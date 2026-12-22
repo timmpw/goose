@@ -17,7 +17,7 @@ function model(overrides: Partial<AvailableModel>): AvailableModel {
     id: 'qwen3-asr-flash',
     label: 'Qwen ASR',
     authType: AuthType.USE_OPENAI,
-    baseUrl: 'https://dashscope.example/v1',
+    baseUrl: 'https://asr.example/v1',
     ...overrides,
   } as AvailableModel;
 }

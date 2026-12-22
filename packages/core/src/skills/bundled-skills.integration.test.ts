@@ -209,7 +209,7 @@ describe('bundled SKILL.md files', () => {
     const reviewDir = path.join(bundledDir, 'review');
 
     expect(fs.existsSync(path.join(reviewDir, 'SKILL.md'))).toBe(true);
-    for (const name of ['posting.md', 'persistence.md', 'aone.md']) {
+    for (const name of ['posting.md', 'persistence.md']) {
       expect(fs.existsSync(path.join(reviewDir, 'references', name))).toBe(
         true,
       );

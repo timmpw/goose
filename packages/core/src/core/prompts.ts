@@ -105,7 +105,7 @@ function getDefaultCoreIdentitySentence(
   const focus = hasOutputStyle
     ? 'responding according to your "Output Style" below, which describes how you should respond to user queries'
     : 'specializing in software engineering tasks';
-  return `You are Qwen Code, ${role} developed by Alibaba Group, ${focus}. Your primary goal is to help users safely and efficiently, adhering strictly to the following instructions and utilizing your available tools.`;
+  return `You are 10Router, ${role}, ${focus}. Your primary goal is to help users safely and efficiently, adhering strictly to the following instructions and utilizing your available tools.`;
 }
 
 /**

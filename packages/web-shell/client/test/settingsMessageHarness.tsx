@@ -62,9 +62,9 @@ export function unsetBoolSetting(): DaemonSettingDescriptor {
 
 export function integerSetting(): DaemonSettingDescriptor {
   return {
-    key: 'tools.webSearch.maxPerSession',
+    key: 'tools.toolSearch.threshold',
     type: 'integer',
-    label: 'Max Searches per Session',
+    label: 'Deferred Tool Preload Threshold (%)',
     category: 'Tools',
     requiresRestart: true,
     default: undefined,

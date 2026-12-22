@@ -35,7 +35,6 @@ import {
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { Buffer } from 'node:buffer';
-import { randomUUID } from 'node:crypto';
 
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
@@ -49,7 +48,7 @@ import { markToolCallArgumentsIncomplete } from '@qwen-code/qwen-code-core/core/
 
 import type { Content, FunctionCall, Part } from '@google/genai';
 import type { Config, RequestLifecycleEvent } from '@qwen-code/qwen-code-core';
-import { ApprovalMode, AuthType } from '@qwen-code/qwen-code-core';
+import { ApprovalMode } from '@qwen-code/qwen-code-core';
 import * as core from '@qwen-code/qwen-code-core';
 import { isUserPromptSubmitContextPartText } from '@qwen-code/qwen-code-core/hooks/user-prompt-submit-context.js';
 import {
@@ -75,8 +74,6 @@ import {
   CHANNEL_WORKFLOW_ORIGIN_META_KEY,
 } from '@qwen-code/channel-base';
 
-import { CAPTURE_SCREEN_CONTEXT_TOOL_NAME } from '../live/capture-screen-context.js';
-import { SPEAK_TO_USER_TOOL_NAME } from '../live/live-speak-to-user.js';
 import { usageHistory } from '@qwen-code/qwen-code-core/telemetry/usage-history.js';
 import {
   collectHistoryReplayUpdates,
@@ -1182,77 +1179,6 @@ describe('Session', () => {
       { idealab: 'openai' },
     );
   });
-
-  it.each([false, true])(
-    'preserves the selected subscription and catalog after logout (other provider: %s)',
-    async (hasProvider) => {
-      let auth: AuthType | undefined = AuthType.QWEN_SUBSCRIPTION;
-      vi.mocked(mockConfig.getAuthType).mockImplementation(() => auth);
-      const clearAuth = vi.fn(() => {
-        auth = undefined;
-      });
-      Object.assign(mockConfig, {
-        clearAuth,
-        setSubscriptionPlan: vi.fn(),
-        getCurrentModelRegistryBaseUrl: vi.fn(),
-      });
-      vi.mocked(mockConfig.getAllConfiguredModels).mockReturnValue(
-        hasProvider
-          ? [
-              {
-                id: 'bailian',
-                label: 'Bailian',
-                authType: AuthType.USE_OPENAI,
-                baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              },
-            ]
-          : [],
-      );
-      vi.mocked(mockConfig.switchModel).mockImplementation(async (next) => {
-        auth = next;
-      });
-      vi.mocked(mockConfig.getModel).mockReturnValue('server-only-model');
-      const registry = new core.BackgroundTaskRegistry();
-      const controller = new AbortController();
-      const task = registry.register({
-        agentId: 'subscription-logout-agent',
-        description: 'Subscription background agent',
-        status: 'running',
-        startTime: Date.now(),
-        abortController: controller,
-        isBackgrounded: true,
-        outputFile: path.join(os.tmpdir(), `${randomUUID()}.jsonl`),
-      });
-      vi.mocked(mockConfig.getBackgroundTaskRegistry).mockReturnValue(registry);
-      vi.spyOn(session, 'sendAvailableCommandsUpdate').mockResolvedValue(
-        undefined,
-      );
-      await session.reloadModelProvidersFromDisk({
-        subscriptionSignedOut: true,
-      });
-      expect(controller.signal.aborted).toBe(true);
-      expect(task.status).toBe('cancelled');
-      expect(task.persistedCancellationStatus).toBe('cancelled');
-      expect(task.notified).toBe(true);
-      expect(clearAuth).not.toHaveBeenCalled();
-      expect(mockConfig.reloadModelProvidersConfig).not.toHaveBeenCalled();
-      expect(
-        mockSettings.reloadScopesFromDiskAtomically,
-      ).not.toHaveBeenCalled();
-      expect(mockConfig.switchModel).not.toHaveBeenCalled();
-      expect(auth).toBe(AuthType.QWEN_SUBSCRIPTION);
-      expect(mockSettings.setValue).not.toHaveBeenCalled();
-      expect(mockClient.extNotification).toHaveBeenCalledWith(
-        'qwen/notify/session/model-update',
-        {
-          v: 1,
-          sessionId: 'test-session-id',
-          currentModelId: expect.stringContaining('server-only-model'),
-          subscriptionSignedOut: true,
-        },
-      );
-    },
-  );
 
   it('does not apply stale model providers when a settings scope cannot reload', async () => {
     vi.mocked(mockSettings.reloadScopesFromDiskAtomically).mockReturnValueOnce(
@@ -3186,70 +3112,6 @@ describe('Session', () => {
     session.dispose();
   });
 
-  it('registers the dedicated Live screen tool and routes it over extMethod', async () => {
-    const directory = path.join(os.tmpdir(), 'qwen-live-appshot');
-    await fs.mkdir(directory, { recursive: true, mode: 0o700 });
-    const screenshotPath = path.join(directory, `${randomUUID()}.png`);
-    await fs.writeFile(
-      screenshotPath,
-      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1]),
-    );
-    const registered = new Map<string, core.AnyDeclarativeTool>();
-    mockToolRegistry.registerTool = vi.fn((tool) => {
-      registered.set(tool.name, tool);
-    });
-    mockToolRegistry.getTool = vi.fn((name: string) => registered.get(name));
-    mockClient.extMethod = vi.fn().mockResolvedValue({
-      appName: 'Safari',
-      windowTitle: 'LIVE_APP_A',
-      accessibilityText: 'AXWindow LIVE_APP_A',
-      screenshotPath,
-    });
-
-    try {
-      await session.enableLiveScreenContext();
-      const screenTool = registered.get(CAPTURE_SCREEN_CONTEXT_TOOL_NAME);
-      expect(screenTool?.name).toBe('capture_screen_context');
-      const invocation = screenTool?.build({});
-      expect(invocation).toBeDefined();
-      await expect(invocation?.getDefaultPermission()).resolves.toBe('allow');
-      await expect(
-        invocation?.execute(new AbortController().signal),
-      ).resolves.toMatchObject({
-        returnDisplay: 'Captured Safari — LIVE_APP_A',
-      });
-      expect(mockClient.extMethod).toHaveBeenCalledWith(
-        'qwen/control/live/capture-screen-context',
-        { callerSessionId: 'test-session-id' },
-      );
-      const speakTool = registered.get(SPEAK_TO_USER_TOOL_NAME);
-      const speakInvocation = speakTool?.build({ message: '测试语音' });
-      await expect(speakInvocation?.getDefaultPermission()).resolves.toBe(
-        'allow',
-      );
-      await session.setLiveConversationActive(true);
-      await session.setLiveConversationActive(true);
-      await speakInvocation?.execute(new AbortController().signal);
-      expect(mockClient.extMethod).toHaveBeenCalledWith(
-        'qwen/control/live/speak-to-user',
-        { callerSessionId: 'test-session-id', message: '测试语音' },
-      );
-      await session.setLiveConversationActive(false);
-      await session.setLiveConversationActive(false);
-      expect(mockConfig.setLiveAppendSystemPrompt).toHaveBeenCalledTimes(2);
-      vi.mocked(mockClient.extMethod).mockClear();
-      await expect(
-        speakInvocation?.execute(new AbortController().signal),
-      ).resolves.toMatchObject({
-        returnDisplay: expect.stringContaining('Voice disconnected'),
-      });
-      expect(mockClient.extMethod).not.toHaveBeenCalled();
-      expect(mockLlmClient.setTools).toHaveBeenCalledOnce();
-    } finally {
-      await fs.unlink(screenshotPath).catch(() => undefined);
-    }
-  });
-
   it('persists Realtime-owned dialogue without adding a backend model turn', async () => {
     await session.setLiveConversationActive(true);
     vi.spyOn(session, 'isIdle').mockReturnValue(false);
@@ -3289,17 +3151,6 @@ describe('Session', () => {
         },
       },
     });
-  });
-
-  it('rejects a conflicting tool at the reserved Live Appshot name', async () => {
-    mockToolRegistry.getTool.mockReturnValue({
-      name: CAPTURE_SCREEN_CONTEXT_TOOL_NAME,
-    });
-
-    await expect(session.enableLiveScreenContext()).rejects.toThrow(
-      /reserved for the trusted Live Appshot channel/u,
-    );
-    expect(mockToolRegistry.registerTool).not.toHaveBeenCalled();
   });
 
   it('holds standalone turns until exact directory binding is committed and released', async () => {

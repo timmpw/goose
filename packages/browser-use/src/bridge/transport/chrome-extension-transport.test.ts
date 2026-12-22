@@ -424,7 +424,7 @@ it.skipIf(process.platform === 'win32')(
     await expect(transport.start()).rejects.toMatchObject({
       code: 'BROWSER_DISCONNECTED',
       message: expect.stringContaining(
-        'install the extension from https://chromewebstore.google.com/detail/qwen-code/hdhmmjclhibojdddmancfgbkleahfaph or enable it at chrome://extensions',
+        'install the Qwen Code extension or enable it at chrome://extensions',
       ),
     });
     expect(transport.isConnected()).toBe(false);
@@ -440,7 +440,7 @@ it('names Windows as unsupported instead of advising an extension install', () =
   expect(other).toContain('freebsd');
   expect(other).not.toContain('Windows');
   for (const message of [windows, other]) {
-    expect(message).not.toContain('install the extension from');
+    expect(message).not.toContain('install the Qwen Code extension');
     expect(message).not.toContain('chrome://extensions');
     // The reason and the next step are the whole point of this branch, and
     // both platforms share this tail verbatim.
@@ -454,7 +454,7 @@ it('names Windows as unsupported instead of advising an extension install', () =
     expect(
       disconnectedMessage('Chrome extension disconnected', platform),
     ).toContain(
-      'install the extension from https://chromewebstore.google.com/detail/qwen-code/hdhmmjclhibojdddmancfgbkleahfaph or enable it at chrome://extensions, then retry. Chrome extension disconnected',
+      'install the Qwen Code extension or enable it at chrome://extensions, then retry. Chrome extension disconnected',
     );
   }
 });
@@ -476,7 +476,7 @@ it('reports Windows as unsupported when discovery finds no host', async () => {
     expect(error).toMatchObject({ code: 'BROWSER_DISCONNECTED' });
     const message = error?.message ?? '';
     expect(message).toContain('Windows');
-    expect(message).not.toContain('install the extension from');
+    expect(message).not.toContain('install the Qwen Code extension');
   } finally {
     platform.mockRestore();
     vi.restoreAllMocks();

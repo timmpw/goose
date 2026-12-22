@@ -15,7 +15,6 @@ import {
 import type { WebShellLanguage } from './i18n';
 import { ZH_TW } from './i18n-zh-tw';
 import { SIMPLIFIED_ONLY_GLYPHS } from './test/zh-tw-glyphs';
-import { CHANNEL_METHOD_PLATFORMS } from './components/channels/channel-platform';
 import { RU_PART6 } from './i18n-ru-part6';
 import * as ruPart1Stub from './i18n-ru-part1.transcript-stub';
 import * as ruPart2Stub from './i18n-ru-part2.transcript-stub';
@@ -57,44 +56,6 @@ const FOLLOWUP_SETTING_KEYS = [
   'settings.label.ui.followupSuggestionCount',
   'settings.description.ui.followupSuggestionCount',
 ] as const;
-
-// The panel's localization cases compare rendered text against the same
-// translator lookup the component performs, so a missing zh entry falls back
-// to EN on both sides and they stay green. Parity has to be asserted here,
-// key by key, including the strings no panel case renders.
-const WEIXIN_LOGIN_KEYS = [
-  'title',
-  'description',
-  'loggedIn',
-  'loggedOut',
-  'login',
-  'relogin',
-  'logout',
-  'refresh',
-  'waiting',
-  'preparing',
-  'scanned',
-  'ready',
-  'expired',
-  'error',
-  'credentialsError',
-  'unsupported',
-  'restartHint',
-  'userId',
-  'savedAt',
-  'qrAlt',
-  'openUrl',
-].map((suffix) => `channels.weixin.${suffix}`);
-
-// The editor labels live in a different namespace, so the prefix above does
-// not reach them. A missing zh `.description` falls back to the plugin's
-// hardcoded English sentence rather than to a raw key, which is the silent
-// degradation this table exists to catch.
-const WEIXIN_EDITOR_KEYS = [
-  'channels.editor.field.weixin.groupPolicy',
-  'channels.editor.field.weixin.groupPolicy.description',
-  'channels.editor.field.weixin.groupPolicy.option.disabled',
-];
 
 const BROWSER_NOTIFICATION_KEYS = [
   'label',
@@ -163,20 +124,10 @@ const SCHEDULED_TASK_DELIVERY_KEYS = [
 ].map((suffix) => `scheduledTasks.delivery.${suffix}`);
 
 const OUTBOUND_CHANNEL_KEYS = [
-  'method.title',
-  'method.description',
-  'method.applicationBot',
-  'method.applicationBot.description',
-  'method.webhook',
-  'method.webhook.description',
   'status.readyToSend',
   'statusDescription.readyToSend',
   'statusDescription.notReadyToSend',
   'statusDescription.outbound',
-  'editor.field.webhook.webhookUrl',
-  'editor.field.webhook.webhookUrl.description',
-  'editor.field.webhook.signingSecret',
-  'editor.field.webhook.signingSecret.description',
   'platform.name.generic-webhook',
   'editor.field.genericWebhook.webhookUrl',
   'editor.field.genericWebhook.webhookUrl.description',
@@ -553,59 +504,6 @@ describe('web-shell i18n catalog', () => {
     );
   });
 
-  it.each(WEB_SHELL_LANGUAGES)(
-    'keeps shared connection and webhook copy platform-neutral in %s',
-    (language) => {
-      const t = getTranslator(language);
-      for (const key of [
-        'channels.method.title',
-        'channels.method.description',
-        'channels.method.webhook.description',
-        'channels.editor.field.webhook.webhookUrl.description',
-        'channels.editor.field.webhook.signingSecret.description',
-      ]) {
-        expect(t(key)).not.toBe(key);
-        expect(t(key)).not.toMatch(/DingTalk|钉钉|Feishu|飞书|WeCom|企业微信/i);
-      }
-      for (const key of [
-        'channels.method.title',
-        'channels.method.description',
-      ]) {
-        expect(t(key, { platform: 'Example platform' })).toContain(
-          'Example platform',
-        );
-      }
-    },
-  );
-
-  it('defines names for every grouped channel platform', () => {
-    for (const platform of new Set(Object.values(CHANNEL_METHOD_PLATFORMS))) {
-      if (!platform) continue;
-      const key = `channels.platform.name.${platform.type}`;
-      for (const language of WEB_SHELL_LANGUAGES) {
-        expect(getTranslator(language)(key)).not.toBe(key);
-      }
-    }
-  });
-
-  it.each([
-    { type: 'dingtalk', english: 'DingTalk', chinese: '钉钉' },
-    { type: 'feishu', english: 'Feishu', chinese: '飞书' },
-    { type: 'wecom', english: 'WeCom', chinese: '企业微信' },
-  ])('localizes $type in the connection chooser', (platform) => {
-    for (const language of ['en', 'zh-CN'] as const) {
-      const t = getTranslator(language);
-      const name = t(`channels.platform.name.${platform.type}`);
-      expect(name).toBe(
-        language === 'zh-CN' ? platform.chinese : platform.english,
-      );
-      expect(t('channels.method.title', { platform: name })).toContain(name);
-      expect(t('channels.method.description', { platform: name })).toContain(
-        name,
-      );
-    }
-  });
-
   it('keeps the channel range message spacing in both locales', () => {
     const en = getTranslator('en');
     const zh = getTranslator('zh-CN');
@@ -631,19 +529,6 @@ describe('web-shell i18n catalog', () => {
     expect(en(key, { minInclusive: 0, max: 5000 })).toBe(
       'Enter a number at least 0 and at most 5000.',
     );
-  });
-
-  it('keeps every WeChat login translation in both locales', () => {
-    const en = getTranslator('en');
-    const zh = getTranslator('zh-CN');
-    for (const key of [...WEIXIN_LOGIN_KEYS, ...WEIXIN_EDITOR_KEYS]) {
-      const vars = { id: 'wx-user-1', time: '2026-11-09 10:00' };
-      expect(en(key, vars)).not.toBe(key);
-      expect(zh(key, vars)).not.toBe(key);
-      // zh against en, not zh against the key: the translator falls back to
-      // EN per key, so a deleted zh entry would otherwise pass both checks.
-      expect(zh(key, vars)).not.toBe(en(key, vars));
-    }
   });
 
   it('keeps every browser notification translation in both locales', () => {

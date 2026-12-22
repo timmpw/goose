@@ -36,14 +36,14 @@ import { collapseRepetitionDegeneration } from './transcribe-audio.js';
 export const OMNI_CAPTION_AUDIO_TOOL_NAME = ToolNames.OMNI_CAPTION_AUDIO;
 
 /**
- * Backend defaults: the same DashScope OpenAI-compatible omni endpoint
+ * Backend defaults: an operator-configured OpenAI-compatible omni endpoint
  * the ASR tool uses (omni models accept audio inputs natively), with the
  * same override surfaces (tool arguments / policyTools settings).
  */
 export const CAPTION_AUDIO_DEFAULTS = {
   model: 'qwen3.5-omni-plus',
-  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-  apiKeyEnv: 'DASHSCOPE_API_KEY',
+  baseUrl: '',
+  apiKeyEnv: '',
   maxInputBytes: 10 * 1024 * 1024,
   chunkSeconds: 180,
   prompt:
@@ -71,7 +71,7 @@ const CHUNK_AUDIO_ARGS = [
   '1',
 ] as const;
 
-/** Detected MIME → the `input_audio.format` token DashScope expects. */
+/** Detected MIME → the `input_audio.format` token the endpoint expects. */
 const INPUT_AUDIO_FORMATS: Record<string, string> = {
   'audio/wav': 'wav',
   'audio/mpeg': 'mp3',
@@ -109,12 +109,12 @@ const TUNABLE_SCHEMA_PROPERTIES = {
   baseUrl: {
     type: 'string',
     description:
-      'OpenAI-compatible endpoint base URL the request is sent to. Defaults to the DashScope compatible-mode endpoint.',
+      'OpenAI-compatible endpoint base URL the request is sent to. Required; there is no default endpoint.',
   },
   apiKeyEnv: {
     type: 'string',
     description:
-      "Environment variable holding the API key for the endpoint. Default 'DASHSCOPE_API_KEY'.",
+      'Environment variable holding the API key for the endpoint. Required.',
   },
   maxInputBytes: {
     type: 'number',
@@ -238,6 +238,12 @@ class CaptionAudioInvocation extends BaseMediaPolicyToolInvocation<CaptionAudioP
       if (inputSizeBytes > maxInputBytes) {
         return mediaPolicyToolError(
           `input audio is ${inputSizeBytes} bytes, over the ${maxInputBytes}-byte caption limit`,
+        );
+      }
+
+      if (!baseUrl || !apiKeyEnv) {
+        return mediaPolicyToolError(
+          'no endpoint is configured (set baseUrl and apiKeyEnv in the policy tool settings)',
         );
       }
 

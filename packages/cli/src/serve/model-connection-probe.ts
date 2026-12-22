@@ -11,6 +11,7 @@ import { Agent } from 'undici';
 import { DEFAULT_OPENAI_BASE_URL } from '@qwen-code/qwen-code-core/core/openaiContentGenerator/constants.js';
 import { AUTH_ENV_MAPPINGS } from '@qwen-code/qwen-code-core/models/constants.js';
 import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
+import { TENROUTER_BASE_URL } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import type { LoadedSettings } from '@qwen-code/settings/config/settings.js';
 import { findModelConfiguration } from './model-configuration.js';
 import { isBlockedAuthProviderHost } from './server/auth-provider-helpers.js';
@@ -50,8 +51,6 @@ export interface ProbeModelConnectionOptions {
 }
 
 const DEFAULT_PROBE_TIMEOUT_MS = 8_000;
-const DEFAULT_ANTHROPIC_BASE_URL = 'https://api.anthropic.com';
-const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
 const ANTHROPIC_API_VERSION = '2023-06-01';
 const UNRESOLVED_ENV_PLACEHOLDER_PATTERN =
   /^\$(?:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\})$/;
@@ -92,9 +91,7 @@ export function resolveDefaultBaseUrl(
     case AuthType.USE_OPENAI_RESPONSES:
       return DEFAULT_OPENAI_BASE_URL;
     case AuthType.USE_ANTHROPIC:
-      return DEFAULT_ANTHROPIC_BASE_URL;
-    case AuthType.USE_GEMINI:
-      return DEFAULT_GEMINI_BASE_URL;
+      return TENROUTER_BASE_URL;
     default:
       return undefined;
   }
@@ -141,24 +138,7 @@ function buildProbeTarget(
       headers: {
         Accept: 'application/json',
         'anthropic-version': ANTHROPIC_API_VERSION,
-        ...(apiKey ? { 'x-api-key': apiKey } : {}),
-      },
-    };
-  }
-
-  if (authType === AuthType.USE_GEMINI) {
-    const url = trimmedPath.endsWith('/models')
-      ? base
-      : trimmedPath.endsWith('/v1beta') || trimmedPath.endsWith('/v1')
-        ? `${base}/models`
-        : `${base}/v1beta/models`;
-    const parsedTarget = new URL(url);
-    return {
-      url,
-      endpoint: `${parsedTarget.origin}${parsedTarget.pathname}`,
-      headers: {
-        Accept: 'application/json',
-        ...(apiKey ? { 'x-goog-api-key': apiKey } : {}),
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
     };
   }
@@ -170,8 +150,7 @@ function isSupportedProbeProtocol(authType: string): boolean {
   return (
     authType === AuthType.USE_OPENAI ||
     authType === AuthType.USE_OPENAI_RESPONSES ||
-    authType === AuthType.USE_ANTHROPIC ||
-    authType === AuthType.USE_GEMINI
+    authType === AuthType.USE_ANTHROPIC
   );
 }
 
@@ -240,7 +219,7 @@ export async function probeModelConfigurationConnection(
       ok: false,
       code: 'unsupported_protocol',
       message:
-        'Connection test is only supported for OpenAI, Anthropic, and Gemini API-key models.',
+        'Connection test is only supported for OpenAI and Anthropic API-key models.',
     };
   }
 

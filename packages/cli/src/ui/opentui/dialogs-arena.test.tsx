@@ -624,7 +624,7 @@ describe('OpenTuiArenaDialog select pane charging', () => {
 
   it('sheds the more-models guide rather than the model rows it would cost', async () => {
     // Two selectable models at a twelve-row region and an 80-column
-    // terminal: the 88-column modelProviders URL wraps to two rows at the
+    // terminal: the 98-column modelProviders hint wraps to two rows at the
     // frame's seventy-column content width, so the guide block costs four
     // rows. Paying it left the window zero rows — and because no key clears
     // the guide, Space and the arrows were refused forever and the dialog
@@ -686,8 +686,8 @@ describe('OpenTuiArenaDialog select pane charging', () => {
   });
 
   it('charges the start hint runs the rows they wrap into at the frame width', () => {
-    // At width 80 the frame's content is seventy columns, so the 88-column
-    // modelProviders URL wraps into two rows and the hint block costs four.
+    // At width 80 the frame's content is seventy columns, so the 98-column
+    // modelProviders hint wraps into two rows and the hint block costs four.
     // At a thirteen-row region the measured charge leaves the window exactly
     // one model row; a flat row per run would leave two and paint a row the
     // unshrinkable frame has no space for.
@@ -703,7 +703,7 @@ describe('OpenTuiArenaDialog select pane charging', () => {
     );
     expect(
       screen.getByText(
-        'https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/#modelproviders',
+        'To add more models, list them under modelProviders in ~/.qwen/settings.json or .qwen/settings.json.',
       ),
     ).toBeTruthy();
     expect(screen.getByText(/\[openai\] model-1/)).toBeTruthy();

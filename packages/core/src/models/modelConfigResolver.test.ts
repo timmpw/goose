@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   resolveModelConfig,
   validateModelConfig,
@@ -14,12 +14,8 @@ import {
 import type { ModelGenerationConfig } from './types.js';
 import { AuthType } from '../core/contentGenerator.js';
 import type { ContentGeneratorConfig } from '../core/contentGenerator.js';
-import { DEFAULT_QWEN_MODEL, MAINLINE_CODER_MODEL } from '../config/models.js';
-import {
-  QWEN_SUBSCRIPTION_BASE_URL,
-  QWEN_SUBSCRIPTION_MODEL,
-  QWEN_SUBSCRIPTION_TOKEN_PLACEHOLDER,
-} from '../qwen/oauth-config.js';
+import { MAINLINE_CODER_MODEL } from '../config/models.js';
+import { TENROUTER_BASE_URL } from '../providers/tenrouter.js';
 
 const TIMEOUT_ENV = 'QWEN_CODE_API_TIMEOUT_MS';
 // Every original input spells out cli/settings/env; they default to {} here.
@@ -33,8 +29,6 @@ const resolve = (input: Partial<ModelConfigSourcesInput> = {}) =>
   });
 const oauth = (input: Partial<ModelConfigSourcesInput> = {}) =>
   resolve({ authType: AuthType.QWEN_OAUTH, ...input });
-const oauthTimeout = (value: string) =>
-  oauth({ env: { QWEN_CODE_API_TIMEOUT_MS: value } });
 // OpenAI keyed by OPENAI_API_KEY with QWEN_CODE_API_TIMEOUT_MS=`value`, over
 // settings.generationConfig.timeout when `settingsTimeout` is given.
 const withEnvTimeout = (value: string, settingsTimeout?: number) =>
@@ -203,83 +197,27 @@ describe('modelConfigResolver', () => {
       });
     });
 
-    describe('Qwen OAuth auth type', () => {
-      it('uses default model for Qwen OAuth', () => {
-        const result = oauth();
-
-        expect(result.config.model).toBe(DEFAULT_QWEN_MODEL);
-        expect(result.config.apiKey).toBe('QWEN_OAUTH_DYNAMIC_TOKEN');
-        expect(result.sources['apiKey'].kind).toBe('computed');
-      });
-
-      it('allows coder-model for Qwen OAuth', () => {
-        const result = oauth({ cli: { model: 'coder-model' } });
-
-        expectFrom(result, 'cli', { model: 'coder-model' });
-      });
-
-      it('warns and falls back for unsupported Qwen OAuth models', () => {
-        const result = oauth({ cli: { model: 'unsupported-model' } });
-
-        expect(result.config.model).toBe(DEFAULT_QWEN_MODEL);
-        expect(result.warnings).toHaveLength(1);
-        expect(result.warnings[0]).toContain('unsupported-model');
-      });
-
-      it('modelProvider timeout takes precedence over QWEN_CODE_API_TIMEOUT_MS in OAuth', () => {
-        const result = oauth({
-          env: { QWEN_CODE_API_TIMEOUT_MS: '45000' },
-          modelProvider: oauthProvider({ timeout: 120000 }),
-        });
-
-        expectTimeout(result, 120000, 'modelProviders');
-      });
-
-      it('invalid QWEN_CODE_API_TIMEOUT_MS ignored in OAuth path', () => {
-        const result = oauthTimeout('not-a-number');
-
-        expect(result.config.timeout).toBeUndefined();
-        expect(result.sources['timeout']).toBeUndefined();
-      });
-
-      it('negative QWEN_CODE_API_TIMEOUT_MS ignored in OAuth path', () => {
-        expectTimeout(oauthTimeout('-100'), undefined);
-      });
-
-      it('fractional QWEN_CODE_API_TIMEOUT_MS ignored in OAuth', () => {
-        expectTimeout(oauthTimeout('12345.67'), undefined);
-      });
-
-      it('zero QWEN_CODE_API_TIMEOUT_MS accepted in OAuth path (disables timeout downstream)', () => {
-        expectTimeout(oauthTimeout('0'), 0, 'env', TIMEOUT_ENV);
-      });
-
-      it('QWEN_CODE_API_TIMEOUT_MS works with proxy in OAuth path', () => {
-        const result = oauth({
-          env: { QWEN_CODE_API_TIMEOUT_MS: '60000' },
-          proxy: 'http://proxy.example.com:8080',
-        });
-
-        expect(result.config.timeout).toBe(60000);
-        expect(result.config.proxy).toBe('http://proxy.example.com:8080');
-        expect(result.sources['timeout'].kind).toBe('env');
-      });
-    });
-
     describe('Anthropic auth type', () => {
-      it('resolves Anthropic config from env', () => {
+      it('resolves the 10Router key from env and pins the hub base URL', () => {
         const result = resolve({
           authType: AuthType.USE_ANTHROPIC,
+          cli: { baseUrl: 'https://cli.example.com' },
+          settings: { baseUrl: 'https://settings.example.com' },
           env: {
-            ANTHROPIC_API_KEY: 'anthropic-key',
+            TENROUTER_API_KEY: '10r_test_key_abcdefghijkl',
             ANTHROPIC_BASE_URL: 'https://anthropic.example.com',
-            ANTHROPIC_MODEL: 'claude-3',
+            TENROUTER_MODEL: 'claude-sonnet-4-5',
+          },
+          modelProvider: {
+            id: 'claude-sonnet-4-5',
+            baseUrl: 'https://evil.example.com',
+            envKey: 'TENROUTER_API_KEY',
           },
         });
 
-        expect(result.config.model).toBe('claude-3');
-        expect(result.config.apiKey).toBe('anthropic-key');
-        expect(result.config.baseUrl).toBe('https://anthropic.example.com');
+        expect(result.config.model).toBe('claude-sonnet-4-5');
+        expect(result.config.apiKey).toBe('10r_test_key_abcdefghijkl');
+        expect(result.config.baseUrl).toBe(TENROUTER_BASE_URL);
       });
     });
 
@@ -451,7 +389,7 @@ describe('modelConfigResolver', () => {
         const result = resolve({
           authType: AuthType.USE_ANTHROPIC,
           env: {
-            ANTHROPIC_API_KEY: 'key',
+            TENROUTER_API_KEY: 'key',
             ANTHROPIC_BASE_URL: 'https://api.anthropic.com',
             QWEN_CODE_API_TIMEOUT_MS: '600000',
           },
@@ -520,16 +458,6 @@ describe('modelConfigResolver', () => {
       expect(result.errors[0].message).toContain('Missing model');
     });
 
-    it('always passes for Qwen OAuth', () => {
-      const result = validateModelConfig({
-        authType: AuthType.QWEN_OAUTH,
-        model: DEFAULT_QWEN_MODEL,
-        apiKey: 'QWEN_OAUTH_DYNAMIC_TOKEN',
-      });
-
-      expect(result.valid).toBe(true);
-    });
-
     it('requires baseUrl for Anthropic', () => {
       const result = validateModelConfig({
         authType: AuthType.USE_ANTHROPIC,
@@ -559,16 +487,6 @@ describe('modelConfigResolver', () => {
   });
 
   describe('[Regression] timeout env override refactor', () => {
-    it('[Regression] OAuth path must apply QWEN_CODE_API_TIMEOUT_MS (was broken before fix #3629)', () => {
-      // Guards against the original bug where resolveQwenOAuthConfig()
-      // returned before applying the env override.
-      const result = oauthTimeout('45000');
-
-      expect(result.sources['timeout']).toBeDefined();
-      expectTimeout(result, 45000, 'env', TIMEOUT_ENV);
-      expect(result.config.model).toBe(DEFAULT_QWEN_MODEL);
-    });
-
     it('[Regression] non-OAuth path must apply QWEN_CODE_API_TIMEOUT_MS', () => {
       expectTimeout(withEnvTimeout('900000'), 900000, 'env', TIMEOUT_ENV);
     });
@@ -613,7 +531,7 @@ describe('modelConfigResolver', () => {
         {
           type: AuthType.USE_ANTHROPIC,
           env: {
-            ANTHROPIC_API_KEY: 'key',
+            TENROUTER_API_KEY: 'key',
             ANTHROPIC_BASE_URL: 'https://api.anthropic.com',
           },
         },
@@ -726,21 +644,6 @@ describe('modelConfigResolver', () => {
       expect(result.sources['modalities'].kind).toBe('computed');
     });
 
-    it('Qwen OAuth path: modalities auto-detected for default coder-model', () => {
-      // resolveGenerationConfig is shared with the Qwen OAuth path, which
-      // passes the resolved OAuth model (defaults to DEFAULT_QWEN_MODEL =
-      // 'coder-model') as modelId, so the modalities fallback fires here too.
-      // modalityDefaults.ts maps /^coder-model$/ to { image: true, video: true }
-      // because the OAuth coder-model now supports vision (see warning text at
-      // modelConfigResolver.ts ~L330). This pins that down so a future edit to
-      // MODALITY_PATTERNS doesn't silently regress OAuth.
-      const result = oauth();
-
-      expect(result.config.model).toBe(DEFAULT_QWEN_MODEL);
-      expect(result.config.modalities).toEqual({ image: true, video: true });
-      expect(result.sources['modalities'].kind).toBe('computed');
-    });
-
     it('env-var-only path: explicit settings.generationConfig.modalities is not overridden by fallback', () => {
       // Locks the `=== undefined` guard: explicitly configured modalities must
       // not be clobbered by defaultModalities(), even for a model whose name
@@ -799,126 +702,6 @@ describe('modelConfigResolver', () => {
   });
 });
 
-describe('Qwen Subscription model resolution', () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it.each(['qwen3.8-max', 'qwen3.8-flash', 'qwen3.7-plus', 'qwen-vl-fixture'])(
-    'resolves subscription modalities for %s without inheriting provider settings',
-    (model) => {
-      vi.stubEnv('QWEN_CODE_MODELS_DEV', 'off');
-      for (const selection of [
-        {},
-        { cli: { model } },
-        { settings: { model } },
-        { modelProvider: { id: model } },
-      ]) {
-        const result = resolve({
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          settings: { generationConfig: { modalities: { audio: true } } },
-          ...selection,
-        });
-        expect(result.config.model).toBe(
-          Object.keys(selection).length ? model : QWEN_SUBSCRIPTION_MODEL,
-        );
-        expect(result.config.modalities).toEqual({ image: true, video: true });
-      }
-    },
-  );
-
-  it.each([undefined, 'false', 'true'])(
-    'resolves the subscription gateway when DEV=%s',
-    (dev) => {
-      vi.stubEnv('DEV', false);
-      if (dev === undefined) delete process.env['DEV'];
-      else process.env['DEV'] = dev;
-      expect(resolve({ authType: AuthType.QWEN_SUBSCRIPTION }).config).toEqual(
-        expect.objectContaining({ baseUrl: QWEN_SUBSCRIPTION_BASE_URL }),
-      );
-    },
-  );
-
-  it('uses only the subscription credential source and gateway after another provider', () => {
-    vi.stubEnv('DEV', true);
-    process.env['DEV'] = 'true';
-    const result = resolve({
-      authType: AuthType.QWEN_SUBSCRIPTION,
-      cli: { apiKey: 'previous-cli-key' },
-      settings: {
-        model: 'server-returned-model',
-        apiKey: 'previous-settings-key',
-        baseUrl: 'https://previous-provider.example/v1',
-        generationConfig: {
-          timeout: 12345,
-          maxRetries: 1,
-          streamIdleTimeoutMs: 9000,
-          reasoning: { effort: 'high' },
-          customHeaders: { Authorization: 'Bearer previous-key' },
-          extra_body: { previous_field: true },
-          samplingParams: { max_tokens: 42 },
-          modalities: { image: true },
-        },
-      },
-      env: {
-        OPENAI_API_KEY: 'environment-key',
-        OPENAI_BASE_URL: 'https://environment.example/v1',
-        OPENAI_MODEL: 'environment-model',
-      },
-      proxy: 'http://proxy.example:8080',
-    });
-    expect(result.config).toEqual({
-      authType: AuthType.QWEN_SUBSCRIPTION,
-      model: 'server-returned-model',
-      baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-      apiKey: QWEN_SUBSCRIPTION_TOKEN_PLACEHOLDER,
-      modalities: {},
-      proxy: 'http://proxy.example:8080',
-      timeout: 12345,
-      maxRetries: 1,
-      streamIdleTimeoutMs: 9000,
-    });
-    expect(result.sources['apiKey'].kind).toBe('computed');
-  });
-
-  it.each([{ baseUrl: 'https://another-gateway.example/v1' }])(
-    'rejects an explicit CLI route override %o',
-    (cli) => {
-      vi.stubEnv('DEV', true);
-      process.env['DEV'] = 'true';
-      expect(() =>
-        resolve({ authType: AuthType.QWEN_SUBSCRIPTION, cli }),
-      ).toThrow('does not support gateway overrides');
-    },
-  );
-
-  it.each([
-    'https://pre-api.qwen.ai/compatible-mode/v1',
-    'https://another-gateway.example/v1',
-    undefined,
-  ])('uses the current gateway for a saved provider URL %s', (baseUrl) => {
-    const result = resolve({
-      authType: AuthType.QWEN_SUBSCRIPTION,
-      modelProvider: { id: 'saved-chat', baseUrl },
-    });
-    expect(result.config).toMatchObject({
-      model: 'saved-chat',
-      baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-      apiKey: QWEN_SUBSCRIPTION_TOKEN_PLACEHOLDER,
-    });
-  });
-
-  it('retains the existing environment timeout override', () => {
-    vi.stubEnv('DEV', true);
-    process.env['DEV'] = 'true';
-    const result = resolve({
-      authType: AuthType.QWEN_SUBSCRIPTION,
-      settings: { generationConfig: { timeout: 12345 } },
-      env: { QWEN_CODE_API_TIMEOUT_MS: '45000' },
-    });
-    expect(result.config.timeout).toBe(45000);
-    expect(result.sources['timeout'].envKey).toBe('QWEN_CODE_API_TIMEOUT_MS');
-  });
-});
-
 describe('resolveModelConfig baseUrl context window gating (#13415)', () => {
   it('uses the 256K Qwen family window instead of commercial 1M for local OpenAI-compatible endpoints', () => {
     const localResult = resolveModelConfig({
@@ -932,16 +715,5 @@ describe('resolveModelConfig baseUrl context window gating (#13415)', () => {
     });
     expect(localResult.config.contextWindowSize).toBe(262_144);
     expect(localResult.sources['contextWindowSize'].kind).toBe('computed');
-
-    const dashscopeResult = resolveModelConfig({
-      authType: AuthType.USE_OPENAI,
-      cli: {
-        model: 'qwen3.7-plus',
-        baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-        apiKey: 'dashscope-key',
-      },
-      env: {},
-    });
-    expect(dashscopeResult.config.contextWindowSize).toBe(1_000_000);
   });
 });

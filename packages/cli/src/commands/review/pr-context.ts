@@ -30,7 +30,6 @@ import {
 } from '../../utils/stdioHelpers.js';
 import { HOSTNAME_RE, resolveGhHost, setGhHost } from './lib/gh.js';
 import { getPlatformReader } from './lib/platform/registry.js';
-import type { PlatformKind } from './lib/platform/types.js';
 import {
   LEDGER_MAX_FINDINGS,
   axesOf,
@@ -63,8 +62,8 @@ export interface PrMetadata {
   baseRefName: string;
   headRefName: string;
   headRefOid: string;
-  /** Absent where the platform reports no diff stats (Aone); the header
-   *  line degrades instead of printing zeros (an asserted empty diff). */
+  /** Absent where the platform reports no diff stats; the header line
+   *  degrades instead of printing zeros (an asserted empty diff). */
   additions?: number;
   deletions?: number;
   changedFiles?: number;
@@ -119,16 +118,12 @@ export function isLegacySuggestionSummary(body: string | undefined): boolean {
 
 /**
  * Issue-channel blocker promotion — minus this pipeline's own ledger
- * carriers. On Aone the posted round summaries are path-less comments, so
- * they land in this channel, and their visible `**[Critical]** R<n>-<k>`
- * lines match `carriesBlockerSignal` — which would self-promote every
- * prior Critical-bearing summary into "Blockers to re-check" beside the
- * ledger section and the inline roots that already own the same findings:
- * every prior Critical rendered three times, each round stacking every
- * earlier summary against BLOCKER_SECTION_BUDGET until genuine human
- * blockers degraded to budget-spent snippets. (GitHub's summaries ride
- * review bodies, which never enter this channel — there the carrier check
- * is a no-op.) Keyed on the marker alone, like `isLegacySuggestionSummary`:
+ * carriers: a ledger-carrying summary in this channel has visible
+ * `**[Critical]** R<n>-<k>` lines that match `carriesBlockerSignal` and
+ * would self-promote into "Blockers to re-check" beside the ledger section
+ * and the inline roots that already own the same findings. (GitHub's
+ * summaries ride review bodies, which never enter this channel — there the
+ * carrier check is a no-op.) Keyed on the marker alone, like `isLegacySuggestionSummary`:
  * it only ever EXCLUDES a comment from promotion, so a third party
  * embedding the marker demotes their own comment and nobody else's.
  * `stripLedgerMarker` removes only a terminus-complete marker and returns
@@ -179,7 +174,6 @@ interface RefContext {
   ownerRepo?: string;
   prNumber?: string;
   host?: string;
-  platform?: PlatformKind;
 }
 
 function refRepo(ctx?: RefContext): { or: string; n: string } {
@@ -195,12 +189,9 @@ function commentBodyCommand(
   ctx?: RefContext,
 ): string {
   const { or, n } = refRepo(ctx);
-  // On GitHub, inline and issue comment ids are global, so only review
-  // bodies need the PR. On Aone EVERY comment body is addressed per-MR
-  // (comment ids are MR-scoped), so every refetch carries `--pr` — a
-  // refetch a reader cannot run is a truncation nobody can complete.
-  const prPart =
-    kind === 'review' || ctx?.platform === 'aone' ? ` --pr ${n}` : '';
+  // Inline and issue comment ids are global, so only review bodies need
+  // the PR.
+  const prPart = kind === 'review' ? ` --pr ${n}` : '';
   const hostPart = ctx?.host ? ` --host ${ctx.host}` : '';
   // `\${` escapes to a literal `${`: the emitted text is a shell command the
   // reader runs, and QWEN_CODE_CLI must expand THERE, not here.
@@ -2361,9 +2352,6 @@ export function buildMarkdown(
   host?: string,
   /** See `renderLedgerSection` — the anchor that survives on disk. */
   persistedSha: string | null = null,
-  /** The platform the target lives on — the refetch commands' addressing
-   *  scheme depends on it (Aone addresses every comment body per-MR). */
-  platform: PlatformKind = 'github',
   /** See `renderLedgerSection` — set when the anchor was grafted forward
    *  from an earlier own marker rather than certified by the winning round. */
   prevLedgerAnchorFromRound?: number,
@@ -2379,7 +2367,7 @@ export function buildMarkdown(
   // Both replied and un-replied blocker roots go to the re-check section,
   // rendered first and in full. Un-replied ones simply have no reply chain.
   const allBlockerRoots = [...repliedBlockerRoots, ...openBlockerRoots];
-  const ctx: RefContext = { ownerRepo, prNumber, host, platform };
+  const ctx: RefContext = { ownerRepo, prNumber, host };
 
   // Issue-level comments are the channel a maintainer's out-of-band review
   // arrives on — a build-and-drive report, a "this is still broken" note. They
@@ -2553,11 +2541,9 @@ export function buildMarkdown(
       parts.push('### Issue-level comments (general PR thread)');
       parts.push('');
       for (const c of settledIssue) {
-        // The settled channel is where Aone's ledger-carrier summaries land
-        // (see `isIssueBlocker`) — the machine JSON must not render into the
-        // context file; the parsed copy already travels in the ledger
-        // section. GitHub's issue comments never carry a marker, so this is
-        // a no-op there.
+        // A ledger-carrier summary in this channel (see `isIssueBlocker`)
+        // must not render its machine JSON into the context file; the parsed
+        // copy already travels in the ledger section.
         parts.push(
           `- by @${c.user?.login ?? '?'}: ${snippetWithRef(stripLedgerMarker(c.body ?? ''), 240, issueCommentRef(c.id, ctx))}`,
         );
@@ -2691,9 +2677,8 @@ async function runPrContext(args: PrContextArgs): Promise<void> {
     ...(v.commitId !== undefined ? { commit_id: v.commitId } : {}),
   });
   const reviews = ctx.verdicts.map(toRawReview);
-  // Where this platform's ledger markers live: GitHub the review bodies,
-  // Aone the posted summary comments. The recovery walk is the same either
-  // way — `recoverLedger` sees only the normalized shape.
+  // Where this platform's ledger markers live (GitHub: the review bodies) —
+  // `recoverLedger` sees only the normalized shape.
   const carriers = ctx.ledgerCarriers.map(toRawReview);
 
   // The reviewing account gates two things here: the ledger recovery's
@@ -2808,22 +2793,13 @@ async function runPrContext(args: PrContextArgs): Promise<void> {
   // detection, so it must be the platform's own host — and only a hostname
   // the refetch command's own setGhHost would accept: gh tolerates aliases
   // HOSTNAME_RE rejects (underscores, IPv6 literals), and baking one
-  // strands every refetch on an exit-2 validation error. On GitHub the
-  // effective host is the explicit --host else an operator-exported
-  // GH_HOST. On Aone only the EXPLICIT flag bakes: an ambient GH_HOST is a
-  // different platform's host and would retarget every refetch at it, and
-  // a flagless Aone run's refetches rely on the cwd clone's origin — the
-  // same detection this run used.
+  // strands every refetch on an exit-2 validation error. The effective host
+  // is the explicit --host else an operator-exported GH_HOST.
   const resolvedHost = resolveGhHost(args.host);
-  const flagHost = args.host?.trim();
   const bakeHost =
-    platform.kind === 'aone'
-      ? flagHost !== undefined && flagHost !== '' && HOSTNAME_RE.test(flagHost)
-        ? flagHost
-        : undefined
-      : resolvedHost !== undefined && HOSTNAME_RE.test(resolvedHost)
-        ? resolvedHost
-        : undefined;
+    resolvedHost !== undefined && HOSTNAME_RE.test(resolvedHost)
+      ? resolvedHost
+      : undefined;
   const md = buildMarkdown(
     prNumber,
     ownerRepo,
@@ -2837,7 +2813,6 @@ async function runPrContext(args: PrContextArgs): Promise<void> {
     prevLedgerMerged,
     bakeHost,
     persistedSha,
-    platform.kind,
     prevRecovered?.anchorFromRound,
   );
 
@@ -2974,7 +2949,7 @@ export const prContextCommand: CommandModule = {
       .option('host', {
         type: 'string',
         describe:
-          "The host the target lives on. An Aone host (*.alibaba-inc.com) selects the a1 backend; omitted: detected from the clone's origin, else GitHub (GH_HOST, then github.com). Baked into the emitted comment-body refetch commands.",
+          'The host the target lives on (e.g. a GitHub Enterprise host); omitted: GH_HOST, then github.com. Baked into the emitted comment-body refetch commands.',
       }),
   handler: async (argv) => {
     const host = (argv as { host?: string }).host;

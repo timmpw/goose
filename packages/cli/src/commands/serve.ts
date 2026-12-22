@@ -12,10 +12,6 @@ import type { ServeArgs, ServeChannelSelection } from '../serve/types.js';
 import type { RunHandle } from '../serve/run-qwen-serve.js';
 import { normalizeServeChannelSelection } from '../serve/channel-selection.js';
 import {
-  buildManagedLocalServeOptionsFromArgv,
-  validateManagedLocalFlags,
-} from '../serve/managed-local-frontdoor-options.js';
-import {
   resolveServeRateLimitOptions,
   validateServeMaxPendingPromptsPerSession,
   validateServeMcpOptions,
@@ -86,8 +82,6 @@ export function validateHostedHarnessPullFlags(args: readonly string[]): void {
     );
   }
 }
-
-export { validateManagedLocalFlags };
 
 export function validateManagedWebFlags(args: readonly string[]): void {
   const supported = new Set([
@@ -231,60 +225,6 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
         description:
           'SHA-256 capability digest for the private Hosted Harness profile. Falls back to QWEN_HOSTED_HARNESS_CAPABILITY_DIGEST.',
       })
-      .option('managed', {
-        type: 'boolean',
-        default: false,
-        description:
-          'Start the daemon and Managed Agent with shared WebShell and embedded storage; downloads the server on first use and requires Java 21.',
-      })
-      .option('managed-only', {
-        type: 'boolean',
-        default: false,
-        description:
-          'Run Managed Local mode without starting the legacy Node Local Daemon (requires --managed). Exposes only the lightweight Managed Web gateway, WebShell, and local diagnostics.',
-      })
-      .option('managed-data-dir', {
-        type: 'string',
-        requiresArg: true,
-        description:
-          'Private persistent data directory for --managed; defaults to <Qwen home>/managed-local.',
-      })
-      .option('managed-approval-mode', {
-        type: 'string',
-        requiresArg: true,
-        description:
-          'Deployment default approval mode for --managed Hosted Sessions: "default" (default) or "auto-edit". Hosted Workspace Shell disallows "yolo" as the deployment default; select Full Access per session in WebShell.',
-      })
-      .option('reset-local-storage', {
-        type: 'boolean',
-        default: false,
-        description:
-          'Archive embedded local H2 database and workspaces into <dataDir>/backups/archived-reset-<timestamp>-<shortId>/ while keeping state.json, then initialize fresh local storage (requires --managed; incompatible with external MySQL).',
-      })
-      .option('managed-db-url', {
-        type: 'string',
-        requiresArg: true,
-        description:
-          'Optional MySQL JDBC URL for --managed (for example jdbc:mysql://127.0.0.1:3306/qwen_managed_agent). Falls back to QWEN_MANAGED_LOCAL_DB_URL and managed.database.url; when omitted, Managed local uses its embedded H2 database.',
-      })
-      .option('managed-db-username', {
-        type: 'string',
-        requiresArg: true,
-        description:
-          'MySQL username for --managed when a MySQL URL is configured. Falls back to QWEN_MANAGED_LOCAL_DB_USERNAME and managed.database.username.',
-      })
-      .option('managed-db-password', {
-        type: 'string',
-        requiresArg: true,
-        description:
-          'MySQL password for --managed. Prefer QWEN_MANAGED_LOCAL_DB_PASSWORD or --managed-db-password-file, since this option puts the password in the process list.',
-      })
-      .option('managed-db-password-file', {
-        type: 'string',
-        requiresArg: true,
-        description:
-          'Path to an owner-only file containing the MySQL password for --managed. Falls back to QWEN_MANAGED_LOCAL_DB_PASSWORD_FILE and managed.database.passwordFile.',
-      })
       .option('managed-web-config', {
         type: 'string',
         requiresArg: true,
@@ -410,7 +350,7 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
       .option('oauth-config', {
         type: 'string',
         description:
-          'Path to a JSON config file for built-in remote OAuth login (GitHub / OIDC / DingTalk). Overrides QWEN_SERVE_OAUTH_CONFIG and operator serve.oauth settings.',
+          'Path to a JSON config file for built-in remote OAuth login (GitHub / OIDC). Overrides QWEN_SERVE_OAUTH_CONFIG and operator serve.oauth settings.',
       })
       .option('experimental-lsp', {
         type: 'boolean',
@@ -885,11 +825,11 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
       }) as unknown as Argv<ServeArgs>,
   handler: async (argv) => {
     if (
-      (argv['managed-web-config'] !== undefined || argv.managed) &&
+      argv['managed-web-config'] !== undefined &&
       validateExecutionSandboxSelection(readOperatorSandboxSettings())
     ) {
       throw new InvalidExecutionSandboxConfigError(
-        'tools.executionSandbox does not support qwen serve with --managed or --managed-web-config.',
+        'tools.executionSandbox does not support qwen serve with --managed-web-config.',
       );
     }
     if (argv['managed-web-config'] !== undefined) {
@@ -898,16 +838,13 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
         if (serveIndex >= 0)
           validateManagedWebFlags(process.argv.slice(serveIndex + 1));
         if (
-          argv.managed ||
-          argv['managed-only'] ||
-          argv['reset-local-storage'] ||
           argv.profile !== 'default' ||
           !argv.web ||
           argv.workspace !== undefined ||
           argv['conversations-dir'] !== undefined
         ) {
           throw new Error(
-            '--managed-web-config cannot be combined with daemon execution or Managed local mode.',
+            '--managed-web-config cannot be combined with daemon execution.',
           );
         }
         const { runManagedWebServe } = await import(
@@ -926,78 +863,6 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
         writeStderrLine(
           `qwen serve: ${error instanceof Error ? error.message : String(error)}`,
         );
-        process.exit(1);
-      }
-    }
-    if (argv.managed) {
-      try {
-        const serveIndex = process.argv.indexOf('serve');
-        if (serveIndex >= 0)
-          validateManagedLocalFlags(process.argv.slice(serveIndex + 1));
-        const managedOptions = buildManagedLocalServeOptionsFromArgv(
-          argv,
-          process.env,
-        );
-        if (argv['managed-db-password'] !== undefined) {
-          writeStderrLine(
-            'qwen serve: --managed-db-password is visible in the process ' +
-              'command line; prefer the QWEN_MANAGED_LOCAL_DB_PASSWORD env var ' +
-              'or --managed-db-password-file.',
-          );
-        }
-        if (argv.token) {
-          writeStderrLine(
-            'qwen serve: --token is visible in the process command line; ' +
-              'prefer the QWEN_SERVER_TOKEN env var for any non-trivial ' +
-              'deployment.',
-          );
-        }
-        const [{ installCliServeHost }, { runManagedLocalServe }] =
-          await Promise.all([
-            import('../serve-host.js'),
-            import('../serve/managed-local-serve.js'),
-          ]);
-        installCliServeHost();
-        const handle = await runManagedLocalServe(managedOptions);
-        await maybeOpenWebShellBrowser(
-          handle,
-          argv.open || argv['open-with-auth'],
-          argv['open-with-auth'],
-        );
-        process.exit(await handle.finished);
-      } catch (error) {
-        writeStderrLine(
-          `qwen serve: ${error instanceof Error ? error.message : String(error)}`,
-        );
-        process.exit(1);
-      }
-    }
-    if (argv['managed-only']) {
-      writeStderrLine('qwen serve: --managed-only requires --managed.');
-      process.exit(1);
-    }
-    if (argv['managed-data-dir'] !== undefined) {
-      writeStderrLine('qwen serve: --managed-data-dir requires --managed.');
-      process.exit(1);
-    }
-    if (argv['managed-approval-mode'] !== undefined) {
-      writeStderrLine(
-        'qwen serve: --managed-approval-mode requires --managed.',
-      );
-      process.exit(1);
-    }
-    if (argv['reset-local-storage']) {
-      writeStderrLine('qwen serve: --reset-local-storage requires --managed.');
-      process.exit(1);
-    }
-    for (const dbFlag of [
-      'managed-db-url',
-      'managed-db-username',
-      'managed-db-password',
-      'managed-db-password-file',
-    ] as const) {
-      if (argv[dbFlag] !== undefined) {
-        writeStderrLine(`qwen serve: --${dbFlag} requires --managed.`);
         process.exit(1);
       }
     }

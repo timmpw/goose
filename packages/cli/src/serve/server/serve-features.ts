@@ -68,7 +68,6 @@ interface CreateServeFeaturesDeps {
   realtimeVoiceEnabled?: () => boolean;
   realtimeVoiceWebEnabled?: () => boolean;
   appLocals?: Record<string, unknown>;
-  liveNativeHostAvailable?: boolean;
   sessionPrRefreshAvailable?: () => boolean;
   standaloneSessionsAvailable?: () => boolean;
   acpHttpEnabled?: boolean;
@@ -122,7 +121,6 @@ export function createServeFeatures(
     realtimeVoiceEnabled,
     realtimeVoiceWebEnabled,
     appLocals,
-    liveNativeHostAvailable,
     sessionPrRefreshAvailable,
     standaloneSessionsAvailable,
     acpHttpEnabled,
@@ -210,15 +208,8 @@ export function createServeFeatures(
         localTerminalOpenAvailable,
         workspaceTrustHotReloadAvailable,
         acpHttpEnabled: currentAcpHttpEnabled,
-        realtimeVoiceEnabled:
-          realtimeVoiceEnabled !== undefined
-            ? realtimeVoiceEnabled()
-            : liveNativeHostAvailable === true &&
-              appLocals?.['liveVoiceEnabled'] === true,
-        realtimeVoiceWebEnabled:
-          realtimeVoiceWebEnabled !== undefined
-            ? realtimeVoiceWebEnabled() === true
-            : appLocals?.['liveVoiceEnabled'] === true,
+        realtimeVoiceEnabled: realtimeVoiceEnabled?.() === true,
+        realtimeVoiceWebEnabled: realtimeVoiceWebEnabled?.() === true,
         sessionPrRefreshAvailable:
           sessionPrRefreshAvailable !== undefined
             ? sessionPrRefreshAvailable() === true

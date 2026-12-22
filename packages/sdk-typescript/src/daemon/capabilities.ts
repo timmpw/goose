@@ -351,11 +351,6 @@ export const SERVE_CAPABILITY_REGISTRY = {
   // overwrites. Mechanical only — does NOT call the LLM. To AI-fill the
   // file, the caller should follow up with `POST /session/:id/prompt`.
   workspace_init: { since: 'v1' },
-  // `POST /workspace/setup-github` installs the fixed
-  // qwen-code-action workflow set into the bound workspace after
-  // explicit consent. The route reuses the interactive `/setup-github`
-  // release lookup, workflow download, and `.gitignore` update logic.
-  workspace_github_setup: { since: 'v1' },
   // `GET /workspaces/:workspace/github/prs` lists the open pull requests
   // of the workspace's GitHub remote via the `gh` CLI (read-only). The tag
   // means the route contract exists; runtime availability of `gh` and its

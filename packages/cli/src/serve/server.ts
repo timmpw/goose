@@ -94,11 +94,7 @@ import type {
 import { createServerSameHostBridgeOptions } from './same-host-bridge-options.js';
 import { createDaemonStatusProvider } from './daemon-status-provider.js';
 import { createWorkspaceProvidersStatusProvider } from './workspace-providers-status.js';
-import {
-  mountAcpHttp,
-  type AcpHttpHandle,
-  type ExtraWsRoute,
-} from './acp-http/index.js';
+import { mountAcpHttp, type AcpHttpHandle } from './acp-http/index.js';
 import { createLiveWorkspaceDelegate } from './live-workspace-delegate.js';
 import { createTerminalWsHandler } from './routes/terminal.js';
 import { registerSshWorkspaceBoundary } from './routes/ssh-workspace.js';
@@ -174,7 +170,6 @@ import { registerAutofixPrSessionStartRoutes } from './routes/autofix-pr-session
 import type { PrRepairModelRouter } from './server/pr-repair-model-router.js';
 import { createHealthRoutes } from './routes/health.js';
 import { registerWorkspaceAuthRoutes } from './routes/workspace-auth.js';
-import { registerWorkspaceSubscriptionRoutes } from './routes/workspace-subscription.js';
 import type { WorkspaceFileSystemFactory } from './fs/index.js';
 import {
   registerWorkspaceFileReadRoutes,
@@ -473,14 +468,6 @@ import {
 } from '@qwen-code/settings/config/settings.js';
 import { runWithoutDebugLogSession } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
 import { getModelProvidersOwnerScope } from '@qwen-code/settings/config/modelProvidersScope.js';
-import { registerLiveRoutes } from './routes/live.js';
-import { registerLiveSetupRoutes } from './routes/live-setup.js';
-import { LiveHostCoordinator } from './live/live-host-coordinator.js';
-import { LiveHostInstaller } from './live/live-host-installer.js';
-import { LiveSessionCoordinator } from './live/live-session-coordinator.js';
-import { LiveSetupController } from './live/live-setup-controller.js';
-import { LiveTaskService } from './live/live-task-service.js';
-import { resolveLiveNativeHostEnabled } from './live/native-host-enabled.js';
 import type { ConversationWorkspace } from './conversations/conversation-workspace.js';
 import { ConversationRuntimeActivityGate } from './conversations/conversation-runtime-activity.js';
 import {
@@ -491,20 +478,11 @@ import { ConversationRuntimeManager } from './conversations/conversation-runtime
 import { StandaloneSessionService } from './conversations/standalone-session-service.js';
 import { StandaloneDeletionJournal } from './conversations/standalone-deletion-journal.js';
 import { checkLegacyConversationRuntimeOwner } from './conversations/conversation-runtime-ownership.js';
-import {
-  assertLiveDiscoveryPublisher,
-  getStableLiveDiscoveryBaseDir,
-} from './live/discovery.js';
+import { getStableLiveDiscoveryBaseDir } from './live/discovery.js';
 import {
   installServeAppLifecycle,
   type ServeAppLifecycleController,
 } from './serve-app-lifecycle.js';
-import {
-  LiveProviderConfigError,
-  readLiveVoiceConfiguration,
-  resolveLiveProviderCredential,
-  type LiveProviderCredential,
-} from './live/provider-credentials.js';
 import type {
   ChildHeapPolicy,
   ChildHeapPolicySnapshot,
@@ -703,9 +681,8 @@ export interface ServeAppDeps extends ServeHealthMonitorDeps {
   deviceFlowRegistry?: DeviceFlowRegistry;
   maxExtensionOperationHistory?: number;
   /**
-   * Extra device-flow providers for tests / future extensions.
-   * Production builds register only `QwenOAuthDeviceFlowProvider`;
-   * passing extra entries here registers them in addition.
+   * Device-flow providers for tests / future extensions. Production builds
+   * register none.
    */
   deviceFlowProviders?: DeviceFlowProvider[];
   /**
@@ -889,9 +866,6 @@ export interface ServeAppDeps extends ServeHealthMonitorDeps {
   runtimePlatform?: NodeJS.Platform;
   voiceTranscriber?: WorkspaceVoiceRouteDeps['transcribe'];
   voiceCoordinator?: WorkspaceVoiceCoordinator;
-  liveCoordinator?: LiveHostCoordinator;
-  liveHostInstaller?: LiveHostInstaller;
-  liveSessionCoordinator?: LiveSessionCoordinator;
   liveConversationWorkspace?: ConversationWorkspace;
   readLiveConversationScheduledTasks?: () => Promise<
     readonly DurableCronTask[]
@@ -899,9 +873,6 @@ export interface ServeAppDeps extends ServeHealthMonitorDeps {
   liveDiscoveryStableBaseDir?: string;
   checkLegacyConversationOwner?: () => Promise<void>;
   serveAppLifecycle?: ServeAppLifecycleController;
-  validateLiveProviderCredential?: (
-    credential: LiveProviderCredential,
-  ) => Promise<void>;
   autofixFleet?: AutofixConcurrencyGate;
   readWatchEvidence?: ReadWatchEvidence;
   getAutofixFleetAuditHooks?: () => AutofixPrFleetAuditRouteHooks | undefined;
@@ -1260,19 +1231,6 @@ export function createServeApp(
       'Managed local Web Terminal requires the ACP WebSocket dispatcher; unset QWEN_SERVE_ACP_HTTP=0.',
     );
   }
-  const runtimePlatform = deps.runtimePlatform ?? process.platform;
-  // Live Voice needs a Web Shell to control it. The audio endpoint is the Web
-  // Shell page itself (`/live/web`) on every platform; the native macOS Host
-  // (`/live/host`) is opt-in through QWEN_SERVE_LIVE_NATIVE_HOST=1.
-  const liveVoiceSurfaceAvailable =
-    !sandboxed &&
-    opts.serveWebShell !== false &&
-    typeof deps.webShellDir === 'string' &&
-    acpHttpEnabledAtBoot;
-  const liveNativeHostAvailable =
-    liveVoiceSurfaceAvailable &&
-    runtimePlatform === 'darwin' &&
-    resolveLiveNativeHostEnabled(daemonEnvAtBoot);
   const primaryRuntimeTrustAuthoritative =
     deps.workspaceTrustHotReloadAvailable === true ||
     deps.primaryWorkspaceTrusted !== undefined ||
@@ -1444,11 +1402,9 @@ export function createServeApp(
             ),
           ),
       gitWorkspaceCloneAvailable,
-      // `realtime_voice` keeps meaning "a native Host can attach": shipped
-      // clients answer it with a macOS install prompt. `appLocals` also feeds
-      // dynamic capabilities installed after boot (e.g. `session_pr_refresh`).
+      // `appLocals` feeds dynamic capabilities installed after boot (e.g.
+      // `session_pr_refresh`).
       appLocals: app.locals,
-      liveNativeHostAvailable,
       standaloneSessionsAvailable: () => standaloneSessionsAvailable,
       acpHttpEnabled: acpHttpEnabledAtBoot,
       workspaceRuntimeRemovalAvailable:
@@ -2016,68 +1972,8 @@ export function createServeApp(
       .some((runtime) => runtime.trusted && enabledFor(runtime.workspaceCwd));
   };
 
-  const liveConfigAtBoot = liveSettingsAtBoot
-    ? readLiveVoiceConfiguration(liveSettingsAtBoot)
-    : undefined;
-  let liveVoiceEnabled =
-    liveVoiceSurfaceAvailable && liveConfigAtBoot?.enabled === true;
-  (
-    app.locals as {
-      liveVoiceEnabled?: boolean;
-      liveVoiceSurfaceAvailable?: boolean;
-    }
-  ).liveVoiceEnabled = liveVoiceEnabled;
-  (
-    app.locals as {
-      liveVoiceEnabled?: boolean;
-      liveVoiceSurfaceAvailable?: boolean;
-    }
-  ).liveVoiceSurfaceAvailable = liveVoiceSurfaceAvailable;
-  const resolveLiveCredential = () => {
-    let settings;
-    try {
-      settings = loadLiveSettings();
-    } catch {
-      throw new LiveProviderConfigError(
-        'Live provider settings could not be loaded.',
-      );
-    }
-    return resolveLiveProviderCredential(settings, { env: daemonEnv });
-  };
-  const liveCoordinator =
-    deps.liveCoordinator ??
-    new LiveHostCoordinator({
-      shortcut: liveConfigAtBoot?.shortcut,
-      getProviderReadiness: () => {
-        try {
-          resolveLiveCredential();
-          return { state: 'ready' };
-        } catch (error) {
-          return {
-            state: 'unavailable',
-            blocker: 'provider_config',
-            message:
-              error instanceof LiveProviderConfigError &&
-              error.message === 'Live Voice is disabled.'
-                ? 'Live Voice is disabled in settings.'
-                : 'Live provider configuration is incomplete.',
-          };
-        }
-      },
-    });
   const stableLiveDiscoveryBaseDir = path.resolve(
     deps.liveDiscoveryStableBaseDir ?? getStableLiveDiscoveryBaseDir(),
-  );
-  liveCoordinator.setAppshotReadiness(
-    liveVoiceEnabled && deps.liveConversationWorkspace
-      ? {
-          state: 'checking',
-          message: 'Checking the dedicated Live Appshot channel.',
-        }
-      : {
-          state: 'unavailable',
-          message: 'The Live Appshot channel is unavailable.',
-        },
   );
   let standaloneSessionService: StandaloneSessionService | undefined;
   const conversationRuntimeManager = deps.liveConversationWorkspace
@@ -2107,24 +2003,9 @@ export function createServeApp(
           return runtime;
         },
         quarantineRuntime: async (runtime) => {
-          liveCoordinatorSealed = true;
-          liveVoiceEnabled = false;
-          (app.locals as { liveVoiceEnabled?: boolean }).liveVoiceEnabled =
-            false;
-          liveCoordinator.setAppshotReadiness({
-            state: 'unavailable',
-            message: 'The Live Appshot channel is unavailable.',
-          });
+          conversationRuntimeSealed = true;
           invalidateServeFeaturesCache();
-          await Promise.all([
-            (
-              app.locals as {
-                sealAndWaitLiveCoordinator?: () => Promise<void>;
-              }
-            ).sealAndWaitLiveCoordinator?.() ?? Promise.resolve(),
-            conversationRuntimeActivity!.sealAndWait(),
-            publishLiveVoiceEnabled(false),
-          ]);
+          await conversationRuntimeActivity!.sealAndWait();
           await workspaceManagementHandle.quarantineOwnedRuntime(runtime);
         },
         onTerminalQuarantine: (runtime) => {
@@ -2132,62 +2013,14 @@ export function createServeApp(
         },
       })
     : undefined;
-  let liveBoundRuntime: WorkspaceRuntime | undefined;
   let liveBindingPromise: Promise<WorkspaceRuntime> | undefined;
   let liveRuntimeBootPromise: Promise<void> | undefined;
   let liveRuntimeBootResult: WorkspaceRuntime | undefined;
   let liveRuntimeBootWarned = false;
-  let liveAppshotChannelPromise: Promise<void> | undefined;
-  let liveCoordinatorSealed = false;
-  const clearLiveRuntimeHandlers = (runtime: WorkspaceRuntime): void => {
-    const handlers: Array<((handler: undefined) => void) | undefined> = [
-      runtime.bridge.setLiveScreenContextCaptureHandler,
-      runtime.bridge.setLiveTaskToolRequestHandler,
-      runtime.bridge.setLiveSpeakToUserHandler,
-    ];
-    for (const clear of handlers) {
-      try {
-        clear?.call(runtime.bridge, undefined);
-      } catch {
-        continue;
-      }
-    }
-  };
-  const bindLiveRuntimeHandlers = (runtime: WorkspaceRuntime): void => {
-    if (liveCoordinatorSealed) {
-      throw new Error('Live Voice is shutting down.');
-    }
-    const setScreenHandler = runtime.bridge.setLiveScreenContextCaptureHandler;
-    const setTaskHandler = runtime.bridge.setLiveTaskToolRequestHandler;
-    const setSpeakHandler = runtime.bridge.setLiveSpeakToUserHandler;
-    if (!setScreenHandler) {
-      throw new Error('Live conversation runtime has no Appshot channel.');
-    }
-    if (!setTaskHandler) {
-      throw new Error('Live conversation runtime has no task-tool channel.');
-    }
-    if (!setSpeakHandler) {
-      throw new Error('Live conversation runtime has no speech channel.');
-    }
-    liveBoundRuntime = runtime;
-    try {
-      setScreenHandler.call(runtime.bridge, ({ callerSessionId }) =>
-        liveCoordinator.captureVisualContext(callerSessionId),
-      );
-      setTaskHandler.call(runtime.bridge, (info) =>
-        liveTaskService.handle(info),
-      );
-      setSpeakHandler.call(runtime.bridge, ({ callerSessionId, message }) =>
-        liveSessionCoordinator.speakToUser(callerSessionId, message),
-      );
-    } catch (error) {
-      clearLiveRuntimeHandlers(runtime);
-      throw error;
-    }
-  };
+  let conversationRuntimeSealed = false;
   const ensureLiveConversationRuntime = (): Promise<WorkspaceRuntime> => {
-    if (liveCoordinatorSealed) {
-      return Promise.reject(new Error('Live Voice is shutting down.'));
+    if (conversationRuntimeSealed) {
+      return Promise.reject(conversationRuntimeUnavailableError());
     }
     if (liveBindingPromise) return liveBindingPromise;
     const pending = (async (): Promise<WorkspaceRuntime> => {
@@ -2196,19 +2029,8 @@ export function createServeApp(
         throw new Error('Live conversation runtime is unavailable.');
       }
       const runtime = await conversationRuntimeManager.ensure();
-      if (liveCoordinatorSealed) {
-        throw new Error('Live Voice is shutting down.');
-      }
-      bindLiveRuntimeHandlers(runtime);
-      const notifyRuntimeReady = (
-        app.locals as {
-          onConversationRuntimeReady?: () => void;
-        }
-      ).onConversationRuntimeReady;
-      if (notifyRuntimeReady) {
-        void Promise.resolve()
-          .then(notifyRuntimeReady)
-          .catch(() => undefined);
+      if (conversationRuntimeSealed) {
+        throw conversationRuntimeUnavailableError();
       }
       return runtime;
     })().finally(() => {
@@ -2262,9 +2084,6 @@ export function createServeApp(
     liveRuntimeBootPromise = pending;
     return pending;
   };
-  if (liveVoiceEnabled) {
-    serveAppLifecycle.setBootStarter(startConversationRuntimeBoot);
-  }
   if (manageScheduledTaskSessions && deps.liveConversationWorkspace) {
     const readTasks =
       deps.readLiveConversationScheduledTasks ??
@@ -2307,7 +2126,7 @@ export function createServeApp(
       ensureRuntime: async (resident) => {
         if (!resident) return ensureConversationRuntimeWithLifecycle();
         await serveAppLifecycle.awaitBootAdmission();
-        if (liveCoordinatorSealed || resident !== liveRuntimeBootResult) {
+        if (conversationRuntimeSealed || resident !== liveRuntimeBootResult) {
           throw conversationRuntimeUnavailableError();
         }
         return conversationRuntimeManager.assertCurrent(resident);
@@ -2367,182 +2186,6 @@ export function createServeApp(
       standaloneSessionService?.disposeDirectoryPins();
     });
   }
-  const verifyLiveAppshotChannel = (): Promise<void> => {
-    if (liveAppshotChannelPromise) return liveAppshotChannelPromise;
-    const pending = ensureConversationRuntimeWithLifecycle()
-      .then(() => {
-        if (!liveCoordinatorSealed) {
-          liveCoordinator.setAppshotReadiness({ state: 'ready' });
-        }
-      })
-      .catch(() => {
-        if (!liveCoordinatorSealed) {
-          liveCoordinator.setAppshotReadiness({
-            state: 'unavailable',
-            message: 'The dedicated Live Appshot channel is unavailable.',
-          });
-        }
-      })
-      .finally(() => {
-        if (liveAppshotChannelPromise === pending) {
-          liveAppshotChannelPromise = undefined;
-        }
-      });
-    liveAppshotChannelPromise = pending;
-    return pending;
-  };
-  const liveTaskService = new LiveTaskService({
-    workspaceRegistry,
-    ensureConversationRuntime: ensureConversationRuntimeWithLifecycle,
-    ...(standaloneSessionService ? { standaloneSessionService } : {}),
-    materializeConversationDirectory: async (sessionId) => {
-      const conversationWorkspace = deps.liveConversationWorkspace;
-      if (!conversationWorkspace) {
-        throw new Error('Live conversation workspace is unavailable.');
-      }
-      return conversationWorkspace.materializeConversationDirectory(sessionId);
-    },
-  });
-  const liveSessionCoordinator =
-    deps.liveSessionCoordinator ??
-    new LiveSessionCoordinator({
-      host: liveCoordinator,
-      ensureConversationRuntime: ensureConversationRuntimeWithLifecycle,
-      workspaceRegistry,
-      getProviderCredential: resolveLiveCredential,
-      materializeConversationDirectory: async (sessionId) => {
-        const conversationWorkspace = deps.liveConversationWorkspace;
-        if (!conversationWorkspace) {
-          throw new Error('Live conversation workspace is unavailable.');
-        }
-        return conversationWorkspace.materializeConversationDirectory(
-          sessionId,
-        );
-      },
-      discardEmptyConversationDirectory: async (sessionId) => {
-        const conversationWorkspace = deps.liveConversationWorkspace;
-        if (!conversationWorkspace) return false;
-        return conversationWorkspace.discardEmptyConversationDirectory(
-          sessionId,
-        );
-      },
-      interruptTaskWaits: (callerSessionId) =>
-        liveTaskService.interruptWait(callerSessionId),
-    });
-  liveCoordinator.setHandlers({
-    beforeStart: async () => {
-      await ensureConversationRuntimeWithLifecycle();
-      await publishLiveVoiceEnabled(true);
-      await assertLiveDiscoveryPublisher(stableLiveDiscoveryBaseDir, {
-        pid: process.pid,
-        instanceNonce: liveCoordinator.daemonInstanceNonce,
-      });
-    },
-    onHostReady: () => {
-      if (!liveVoiceEnabled) return;
-      void verifyLiveAppshotChannel();
-    },
-    onStart: (call) => liveSessionCoordinator.start(call),
-    onStop: (call) => liveSessionCoordinator.stop(call),
-    onInputAudio: (call) => liveSessionCoordinator.pushAudio(call),
-    onScreenFeed: (message) => liveSessionCoordinator.handleScreenFeed(message),
-  });
-  const publishLiveVoiceEnabled = async (enabled: boolean): Promise<void> => {
-    const updateDiscovery = (
-      app.locals as {
-        setLiveDiscoveryEnabled?: (enabled: boolean) => Promise<void>;
-      }
-    ).setLiveDiscoveryEnabled;
-    if (!updateDiscovery) return;
-    await updateDiscovery(enabled).catch((error) => {
-      daemonLog?.warn(
-        `failed to update Live Host discovery: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
-    });
-  };
-  const setLiveVoiceEnabled = async (enabled: boolean): Promise<void> => {
-    if (enabled && !liveVoiceSurfaceAvailable) {
-      throw new Error('Live Voice is available only in WebShell on macOS.');
-    }
-    if (enabled === liveVoiceEnabled) return;
-    if (enabled) {
-      await ensureConversationRuntimeWithLifecycle();
-      liveVoiceEnabled = true;
-      (app.locals as { liveVoiceEnabled?: boolean }).liveVoiceEnabled = true;
-      liveCoordinator.setAppshotReadiness({
-        state: 'checking',
-        message: 'Checking the dedicated Live Appshot channel.',
-      });
-      invalidateServeFeaturesCache();
-      await publishLiveVoiceEnabled(true);
-      void verifyLiveAppshotChannel();
-      return;
-    }
-    liveVoiceEnabled = false;
-    (app.locals as { liveVoiceEnabled?: boolean }).liveVoiceEnabled = false;
-    invalidateServeFeaturesCache();
-    try {
-      await liveCoordinator.deactivate();
-    } catch (error) {
-      liveVoiceEnabled = true;
-      (app.locals as { liveVoiceEnabled?: boolean }).liveVoiceEnabled = true;
-      invalidateServeFeaturesCache();
-      throw error;
-    }
-    liveCoordinator.setAppshotReadiness({
-      state: 'unavailable',
-      message: 'The Live Appshot channel is unavailable.',
-    });
-    await publishLiveVoiceEnabled(false);
-  };
-  (
-    app.locals as {
-      setLiveVoiceEnabled?: (enabled: boolean) => Promise<void>;
-    }
-  ).setLiveVoiceEnabled = setLiveVoiceEnabled;
-  (
-    app.locals as {
-      liveCoordinator?: LiveHostCoordinator;
-      liveSessionCoordinator?: LiveSessionCoordinator;
-      stopLiveCoordinator?: () => void;
-      sealAndWaitLiveCoordinator?: () => Promise<void>;
-    }
-  ).liveCoordinator = liveCoordinator;
-  (
-    app.locals as {
-      liveCoordinator?: LiveHostCoordinator;
-      liveSessionCoordinator?: LiveSessionCoordinator;
-      stopLiveCoordinator?: () => void;
-      sealAndWaitLiveCoordinator?: () => Promise<void>;
-    }
-  ).liveSessionCoordinator = liveSessionCoordinator;
-  let liveCoordinatorStopped = false;
-  const stopLiveCoordinator = () => {
-    liveCoordinatorSealed = true;
-    if (liveCoordinatorStopped) return;
-    liveCoordinatorStopped = true;
-    if (liveBoundRuntime) clearLiveRuntimeHandlers(liveBoundRuntime);
-    liveSessionCoordinator.dispose();
-    liveCoordinator.dispose();
-  };
-  (
-    app.locals as {
-      stopLiveCoordinator?: () => void;
-    }
-  ).stopLiveCoordinator = stopLiveCoordinator;
-  (
-    app.locals as {
-      sealAndWaitLiveCoordinator?: () => Promise<void>;
-    }
-  ).sealAndWaitLiveCoordinator = async () => {
-    stopLiveCoordinator();
-    await Promise.all([
-      liveBindingPromise?.catch(() => undefined),
-      liveAppshotChannelPromise?.catch(() => undefined),
-    ]);
-  };
   if (deps.workspaceTrustHotReloadAvailable === true) {
     (app.locals as { fsFactory?: WorkspaceFileSystemFactory }).fsFactory =
       primaryRouteFileSystemFactory;
@@ -3325,65 +2968,6 @@ export function createServeApp(
       }),
   });
 
-  if (liveVoiceSurfaceAvailable) {
-    registerLiveRoutes(app, {
-      coordinator: liveCoordinator,
-      mutate,
-      ...(deps.persistSetting
-        ? {
-            persistShortcut: async (shortcut: string) => {
-              const assertGenerationOpen =
-                capturePrimaryGenerationAssertion?.() ?? (() => {});
-              await deps.persistSetting!(
-                primaryBoundWorkspace,
-                SettingScope.User,
-                'experimental.liveVoice.shortcut',
-                shortcut,
-                assertGenerationOpen,
-              );
-            },
-          }
-        : {}),
-    });
-    const liveHostInstaller =
-      deps.liveHostInstaller ??
-      new LiveHostInstaller({ platform: runtimePlatform });
-    const liveSetupController = new LiveSetupController({
-      loadSettings: loadLiveSettings,
-      coordinator: liveCoordinator,
-      installer: liveHostInstaller,
-      getEnabled: () => liveVoiceEnabled,
-      setEnabled: setLiveVoiceEnabled,
-      env: daemonEnv,
-      nativeHost: liveNativeHostAvailable,
-      ...(deps.persistSettings
-        ? {
-            persistSettings: async (writes) => {
-              const assertGenerationOpen =
-                capturePrimaryGenerationAssertion?.() ?? (() => {});
-              await deps.persistSettings!(
-                primaryBoundWorkspace,
-                writes,
-                assertGenerationOpen,
-              );
-            },
-          }
-        : {}),
-      ...(deps.validateLiveProviderCredential
-        ? {
-            validateCredential: deps.validateLiveProviderCredential,
-          }
-        : {}),
-    });
-    (
-      app.locals as { liveSetupController?: LiveSetupController }
-    ).liveSetupController = liveSetupController;
-    registerLiveSetupRoutes(app, {
-      controller: liveSetupController,
-      mutate,
-    });
-  }
-
   registerChannelNotifyRoutes(app, {
     boundWorkspace: primaryBoundWorkspace,
     workspaceRegistry,
@@ -3777,22 +3361,6 @@ export function createServeApp(
     uploadGate,
     workspaceRegistry,
   });
-  mountLazyRoutes(app, {
-    match: (req) => /^\/workspace\/setup-github\/?$/i.test(req.path),
-    register: async (r) =>
-      (
-        await import('./routes/workspace-setup-github.js')
-      ).registerWorkspaceSetupGithubRoutes(r, {
-        boundWorkspace: primaryBoundWorkspace,
-        bridge: primaryBridge,
-        env: primaryRuntimeEffectiveEnv,
-        ...primaryRuntimeTrustOptions,
-        captureGenerationAssertion: capturePrimaryGenerationAssertion,
-        mutate,
-        parseClientId: parseClientIdHeader,
-        safeBody,
-      }),
-  });
   registerWorkspaceTrustRoutes(app, {
     boundWorkspace: primaryBoundWorkspace,
     workspace: primaryWorkspace,
@@ -3933,10 +3501,6 @@ export function createServeApp(
       broadcastSettingsChanged,
       parseAndValidateClientId: (req, res) =>
         parseAndValidateWorkspaceClientId(req, res, primaryBridge),
-      // Listed wherever Live Voice exists. The bundled Web Shell trims its
-      // setup card to what applies (`/live/setup` reports `nativeHost`), so
-      // off macOS it never offers to install the native Host.
-      includeLiveVoice: liveVoiceSurfaceAvailable,
     });
     registerWorkspaceQualifiedSettingsRoutes(app, {
       workspaceRegistry,
@@ -4111,47 +3675,6 @@ export function createServeApp(
       }),
   });
 
-  registerWorkspaceSubscriptionRoutes(app, {
-    workspaceRegistry,
-    qwenCodeVersion: deps.qwenCodeVersion,
-    mutate,
-    persistSettings: deps.persistSettings,
-    syncModelProvidersRuntime,
-    sendBridgeError,
-  });
-  const subscriptionAuthHandle = mountLazyRoutes(app, {
-    match: (req) => /^\/auth\/subscription(?:\/|$)/i.test(req.path),
-    register: async (router) => {
-      const { registerSubscriptionAuthRoutes } = await import(
-        './routes/subscription-auth.js'
-      );
-      return registerSubscriptionAuthRoutes(router, mutate, async () => {
-        let failed = false;
-        for (const runtime of workspaceRegistry.listAll()) {
-          if (runtime.generationGuard?.closed) continue;
-          try {
-            runtime.generationGuard?.assertOpen();
-            const result = await runtime.workspaceService.reloadModelProviders(
-              createBuildWorkspaceCtx(runtime.workspaceCwd)(
-                'POST /auth/subscription/revoke',
-              ),
-              { subscriptionSignedOut: true },
-            );
-            if (result.status !== 'applied') failed = true;
-          } catch {
-            failed = true;
-          }
-        }
-        if (failed)
-          throw new Error(
-            'Unable to restore model connections after sign-out.',
-          );
-      });
-    },
-  });
-  const stopSubscriptionAuth = subscriptionAuthHandle.stopSync;
-  app.locals['stopSubscriptionAuth'] = stopSubscriptionAuth;
-
   registerWorkspaceAuthRoutes(app, {
     mutate,
     deviceFlowRegistry,
@@ -4184,7 +3707,7 @@ export function createServeApp(
     strictGate: mutate({ strict: true }),
     daemonLog,
     promptDeadlineMs: opts.promptDeadlineMs,
-    isLiveSessionActive: (id) => liveCoordinator.isActiveSession(id),
+    isLiveSessionActive: () => false,
   });
   registerAutofixPrSessionStartRoutes(app, {
     gate: deps.autofixFleet,
@@ -4244,8 +3767,7 @@ export function createServeApp(
     virtualSubagentSessions,
     conversationRuntimeActivity,
     ...(standaloneSessionService ? { standaloneSessionService } : {}),
-    isLiveSessionActive: (sessionId: string) =>
-      liveCoordinator.isActiveSession(sessionId),
+    isLiveSessionActive: () => false,
     ...(liveConversationWorkspaceForRoutes
       ? {
           ensureConversationRuntime: ensureConversationRuntimeWithLifecycle,
@@ -4927,8 +4449,7 @@ export function createServeApp(
               liveConversationWorkspaceForRoutes.materializeConversationDirectory(
                 sessionId,
               ),
-            isSessionActive: (sessionId: string) =>
-              liveCoordinator.isActiveSession(sessionId),
+            isSessionActive: () => false,
           },
         }
       : {}),
@@ -4995,50 +4516,6 @@ export function createServeApp(
     // server-side via the reused CLI voice pipeline. Shares the ACP upgrade
     // listener's loopback/CSRF/bearer checks.
     extraWsRoutes: applyServeSandboxWsRoutes(sandboxed, [
-      ...(liveVoiceSurfaceAvailable
-        ? [
-            {
-              path: '/live/web',
-              onConnection: (ws, req) => {
-                if (!liveVoiceEnabled) {
-                  ws.close(4003, 'Live Voice is disabled.');
-                  return;
-                }
-                // Same bar as `/voice/stream`: an untrusted workspace never
-                // gets a microphone channel into the daemon.
-                if (!isPrimaryWorkspaceTrusted()) {
-                  ws.close(4003, 'Workspace is not trusted.');
-                  return;
-                }
-                liveCoordinator.attachBrowserHost(ws, {
-                  takeover:
-                    new URL(
-                      req.url ?? '/',
-                      'http://localhost',
-                    ).searchParams.get('takeover') === '1',
-                });
-              },
-            } satisfies ExtraWsRoute,
-          ]
-        : []),
-      ...(liveNativeHostAvailable
-        ? [
-            {
-              path: '/live/host',
-              onConnection: (ws, req) => {
-                if (!liveVoiceEnabled) {
-                  ws.close(4003, 'Live Voice is disabled.');
-                  return;
-                }
-                const header = req.headers['x-qwen-live-nonce'];
-                liveCoordinator.attachHost(
-                  ws,
-                  typeof header === 'string' ? header : undefined,
-                );
-              },
-            } satisfies ExtraWsRoute,
-          ]
-        : []),
       {
         path: '/voice/stream',
         onConnection: createLazyVoiceWsConnectionHandler(
@@ -5262,11 +4739,6 @@ export function createServeApp(
       const pendingDrains = [
         (app.locals['cleanupDaemonUpdate'] as () => Promise<void>)(),
         workspaceManagementHandle.sealAndWait(),
-        (
-          app.locals as {
-            sealAndWaitLiveCoordinator?: () => Promise<void>;
-          }
-        ).sealAndWaitLiveCoordinator?.() ?? Promise.resolve(),
         archiveCoordinator.sealMaintenanceAndWait(),
         conversationRuntimeActivity?.sealAndWait() ?? Promise.resolve(),
       ];
@@ -5293,7 +4765,6 @@ export function createServeApp(
       stopAppResource(locals.stopExtensionGenerationReconciler);
       stopAppResource(locals.stopSessionAgentOrchestrators);
       if (!drainHostedHarness) stopAppResource(locals.stopHostedMountHandbacks);
-      stopAppResource(stopSubscriptionAuth);
       stopAppResource(() => deviceFlowRegistry.dispose());
       stopAppResource(() => rateLimiter?.setDraining(true));
       stopAppResource(() => rateLimiter?.dispose());

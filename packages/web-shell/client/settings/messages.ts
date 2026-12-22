@@ -881,21 +881,6 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'settings.label.tools.toolSearch.threshold': '延迟工具预载阈值（%）',
   'settings.description.tools.toolSearch.threshold':
     '会话启动时为预载延迟工具（内置打包工具和 MCP 工具）划出的上下文窗口百分比预算。当所有延迟工具的 schema 都在预算内时，会在会话开始时全部声明而非按需加载，省去首次使用前的一次 tool_search 桥接往返。设为 0 表示不做基于阈值的预载，延迟工具按需经 ToolSearch + ToolCall 桥加载。',
-  'settings.label.tools.webSearch.enabled': '启用 WebSearch',
-  'settings.description.tools.webSearch.enabled':
-    '设为 false 可禁用内置 web_search 工具。启动时自动启用要求 enabled、model 以及仅限环境变量配置的后端均保持未设置；设为 true 时，只有在仅限环境变量配置的后端也未设置时才允许自动推导，否则必须配置模型。环境变量覆盖：ENABLE_WEB_SEARCH。',
-  'settings.label.tools.webSearch.model': '搜索模型',
-  'settings.description.tools.webSearch.model':
-    '显式搜索路径的模型选择器（“modelId”或“authType:modelId”）。设置了 WEB_SEARCH_BASE_URL 时，它是该端点的纯模型 ID；否则必须匹配带 envKey 的 DashScope 兼容 modelProviders 条目。自动路径使用 qwen3.8-flash。环境变量覆盖：WEB_SEARCH_MODEL。',
-  'settings.label.tools.webSearch.webExtractor': '打开搜索结果页',
-  'settings.description.tools.webSearch.webExtractor':
-    '允许搜索 agent 打开并阅读搜索结果页（DashScope web_extractor），让回答更有依据。DashScope 对此单独计费。环境变量覆盖：WEB_SEARCH_EXTRACTOR。',
-  'settings.label.tools.webSearch.timeoutMs': '搜索超时（毫秒）',
-  'settings.description.tools.webSearch.timeoutMs':
-    '一次 web_search 调用的总时间预算，单位毫秒（默认 120000，上限 600000；其他取值回落到默认值）。搜索 agent 会执行多个查询并可能打开结果页；超出预算时，只要已有至少一次搜索调用完成，就返回已到达的部分结果——如果预算在第一个搜索调用完成前耗尽，工具改为报告超时错误，因为没有任何已执行搜索的叙述不是可审计的证据。低于此预算的单工具执行上限（QWEN_CODE_TOOL_EXECUTION_TIMEOUT_MS）会先触发并丢弃部分结果；请让该上限高于此处的预算。环境变量覆盖：WEB_SEARCH_TIMEOUT_MS。',
-  'settings.label.tools.webSearch.maxPerSession': '每会话最大搜索次数',
-  'settings.description.tools.webSearch.maxPerSession':
-    '单个会话中 web_search 调用的最大次数（默认 200，上限 10000；其他取值回落到默认值）。计数与子代理共享，会话切换时重置（/clear、/resume、分支）。达到上限后跳过后续搜索，并告知模型用已收集的内容继续。环境变量覆盖：WEB_SEARCH_MAX_PER_SESSION。',
   'settings.label.tools.listDirectory.enabled': '启用 ListDirectory',
   'settings.description.tools.listDirectory.enabled':
     '启用内置 list_directory 工具。默认关闭；当它被显式列入 coreTools 白名单（--core-tools / tools.core）时会自动启用。',
@@ -982,7 +967,7 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'settings.option.goals.modelProposed.disabled': '禁用',
   'settings.label.omni.enabled': '启用 Omni 媒体投递',
   'settings.description.omni.enabled':
-    '启用 omni 媒体管线。用 @ 引用的媒体文件（视频、图片、音频）以及 @https:// URL 提供的媒体会被识别（ffprobe）、以内容寻址存储在 .qwen/omni/objects/ 下，经 DashScope 临时上传通道上传，并以 oss:// URL 投递，而不是内联 base64。仅对 DashScope 兼容端点生效。也可通过 QWEN_CODE_ENABLE_OMNI=1 启用。',
+    '启用 omni 媒体管线。此构建不提供基于上传的媒体投递，媒体文件仍以内联方式发送。也可通过 QWEN_CODE_ENABLE_OMNI=1 启用。',
   'settings.label.agents.arena.preserveArtifacts': '保留 Arena 产物',
   'settings.description.agents.arena.preserveArtifacts':
     '启用后，Arena worktree 和会话状态文件会在会话结束或主智能体退出后保留。',
@@ -1565,22 +1550,6 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'Порог предзагрузки отложенных инструментов (%)',
   'settings.description.tools.toolSearch.threshold':
     'Процент окна контекста, отведённый на предзагрузку обычных отложенных инструментов при запуске сессии, включая встроенные и MCP-инструменты. По умолчанию 0, поэтому предзагрузка по порогу отключена. Такие инструменты обычно доступны через стабильный мост ToolSearch + ToolCall, поэтому перед первым использованием требуется дополнительный вызов tool_search. Если задано N и схемы всех подходящих отложенных инструментов укладываются в N% окна контекста, инструменты объявляются сразу и доступны для прямых вызовов без обращения к мосту. В противном случае они остаются доступны через мост, пока оба его инструмента зарегистрированы. Инструменты, переведённые в отложенные через tools.eager, не участвуют в предзагрузке и остаются доступны по запросу, пока мост зарегистрирован. Если один из инструментов моста не зарегистрирован (значение false для tools.toolSearch.enabled отключает оба, а правило запрета tool_search или tool_call отключает один), модель не видит оставшиеся скрытыми инструменты и не может вызвать их через мост в этой сессии. В журнал записывается предупреждение. Эти правила работы моста и выдачи предупреждений относятся к режиму прямого вызова. В режиме CodeModeOnly схемы отложенных инструментов ищутся через tool_search верхнего уровня, а вызовы выполняются через exec. Предзагрузка отложенных инструментов и стартовые каталоги пропускаются. Настройка tools.eager также сокращает начальное описание exec. Если поиск недоступен в текущей области, описание exec включает сигнатуры всех разрешённых инструментов. В режиме прямого вызова инструменты остаются зарегистрированными, поэтому вызов по имени проходит обычную проверку и согласование. Даже при пороге 0 отложенные инструменты могут объявляться через tools.visible, проверку истории при каждом обновлении набора инструментов (включая возобновление сессии, обнаружение MCP, первый вход в режим планирования и изменение определений субагентов), резервную немедленную загрузку при неполном мосте. Поздняя регистрация ACP в демоне оставляет инструменты подсессий отложенными.',
-  'settings.label.tools.webSearch.enabled': 'Включить WebSearch',
-  'settings.description.tools.webSearch.enabled':
-    'false отключает встроенный инструмент web_search. Автозапуск при старте требует, чтобы enabled, model и бэкенд только из переменных окружения оставались незаданными; при true автовывод разрешён, только если бэкенд только из переменных окружения тоже не задан, иначе модель нужно указать. Переопределение: ENABLE_WEB_SEARCH.',
-  'settings.label.tools.webSearch.model': 'Модель поиска',
-  'settings.description.tools.webSearch.model':
-    'Селектор модели явного пути поиска («modelId» или «authType:modelId»). Если задан WEB_SEARCH_BASE_URL, это чистый ID модели этой точки; иначе должна совпасть запись modelProviders с envKey, совместимая с DashScope. Автопуть использует qwen3.8-flash. Переопределение: WEB_SEARCH_MODEL.',
-  'settings.label.tools.webSearch.webExtractor':
-    'Открывать страницы результатов',
-  'settings.description.tools.webSearch.webExtractor':
-    'Разрешить поисковому агенту открывать и читать страницы результатов (DashScope web_extractor), чтобы ответы были обоснованнее. DashScope тарифицирует это отдельно. Переопределение: WEB_SEARCH_EXTRACTOR.',
-  'settings.label.tools.webSearch.timeoutMs': 'Тайм-аут поиска (мс)',
-  'settings.description.tools.webSearch.timeoutMs':
-    'Общий бюджет времени одного вызова web_search в миллисекундах (по умолчанию 120000, максимум 600000; остальные значения откатываются к умолчанию). Поисковый агент делает несколько запросов и может открывать страницы; если бюджет исчерпан после хотя бы одного завершённого поиска, возвращаются частичные результаты — если бюджет кончился до первого поиска, инструмент сообщает ошибку тайм-аута, потому что рассказ без выполненного поиска не является аудируемым доказательством. Более низкий лимит одного инструмента (QWEN_CODE_TOOL_EXECUTION_TIMEOUT_MS) сработает раньше и отбросит частичные результаты; держите его выше этого бюджета. Переопределение: WEB_SEARCH_TIMEOUT_MS.',
-  'settings.label.tools.webSearch.maxPerSession': 'Максимум поисков за сессию',
-  'settings.description.tools.webSearch.maxPerSession':
-    'Максимум вызовов web_search в одной сессии (по умолчанию 200, максимум 10000; остальные значения откатываются к умолчанию). Счётчик общий с субагентами и сбрасывается при смене сессии (/clear, /resume, ветка). По достижении лимита дальнейшие поиски пропускаются, модели предлагается продолжить с уже собранным. Переопределение: WEB_SEARCH_MAX_PER_SESSION.',
   'settings.label.tools.listDirectory.enabled': 'Включить ListDirectory',
   'settings.description.tools.listDirectory.enabled':
     'Включить встроенный инструмент list_directory. По умолчанию выключен; включается автоматически, если явно в белом списке coreTools (--core-tools / tools.core).',
@@ -1677,7 +1646,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
   'settings.option.goals.modelProposed.disabled': 'Отключено',
   'settings.label.omni.enabled': 'Включить доставку медиа Omni',
   'settings.description.omni.enabled':
-    'Включить медиаконвейер omni. Медиафайлы по @ (видео, изображения, аудио) и медиа по URL @https:// распознаются (ffprobe), хранятся адресно по содержимому в .qwen/omni/objects/, загружаются через временный канал DashScope и доставляются как oss:// URL, а не inline base64. Действует только для совместимых с DashScope точек. Также включается QWEN_CODE_ENABLE_OMNI=1.',
+    'Включить медиаконвейер omni. Доставка медиа через загрузку в этой сборке недоступна, поэтому медиафайлы по-прежнему отправляются inline. Также включается QWEN_CODE_ENABLE_OMNI=1.',
   'settings.label.agents.arena.preserveArtifacts': 'Сохранять артефакты Arena',
   'settings.description.agents.arena.preserveArtifacts':
     'Если включено, worktree Arena и файлы состояния сессии сохраняются после конца сессии или выхода главного агента.',
@@ -2219,22 +2188,6 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'عتبة التحميل المسبق للأدوات المؤجلة (%)',
   'settings.description.tools.toolSearch.threshold':
     'نسبة نافذة السياق المخصصة للتحميل المسبق للأدوات المؤجلة عند بدء الجلسة.',
-  'settings.label.tools.webSearch.enabled': 'تفعيل WebSearch',
-  'settings.description.tools.webSearch.enabled':
-    'تعطيل أو تفعيل أداة web_search المدمجة للبحث على الويب.',
-  'settings.label.tools.webSearch.model': 'نموذج البحث',
-  'settings.description.tools.webSearch.model':
-    'محدّد نموذج مسار البحث الصريح ("modelId" أو "authType:modelId").',
-  'settings.label.tools.webSearch.webExtractor': 'فتح صفحات نتائج البحث',
-  'settings.description.tools.webSearch.webExtractor':
-    'السماح لوكيل البحث بفتح صفحات النتائج وقراءتها لدعم الإجابات بالأدلة.',
-  'settings.label.tools.webSearch.timeoutMs': 'مهلة البحث (مللي ثانية)',
-  'settings.description.tools.webSearch.timeoutMs':
-    'الميزانية الزمنية الإجمالية لاستدعاء web_search بالمللي ثانية (الافتراضي 120000، الحد الأقصى 600000).',
-  'settings.label.tools.webSearch.maxPerSession':
-    'الحد الأقصى لعمليات البحث في الجلسة',
-  'settings.description.tools.webSearch.maxPerSession':
-    'أقصى عدد استدعاءات web_search في جلسة واحدة (الافتراضي 200، الحد الأقصى 10000).',
   'settings.label.tools.listDirectory.enabled': 'تفعيل ListDirectory',
   'settings.description.tools.listDirectory.enabled':
     'تفعيل أداة list_directory المدمجة لسرد محتويات المجلدات.',
@@ -2320,7 +2273,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
   'settings.option.goals.modelProposed.disabled': 'معطّل',
   'settings.label.omni.enabled': 'تفعيل تسليم وسائط Omni',
   'settings.description.omni.enabled':
-    'تفعيل خط أنابيب وسائط Omni لرفع الوسائط وتمريرها عبر عناوين oss:// بدلاً من base64.',
+    'تفعيل خط أنابيب وسائط Omni. التسليم عبر الرفع غير متاح في هذا الإصدار، لذا تُرسل ملفات الوسائط مضمّنة. يمكن تفعيله أيضًا عبر QWEN_CODE_ENABLE_OMNI=1.',
   'settings.label.agents.arena.preserveArtifacts': 'الاحتفاظ بمخرجات الساحة',
   'settings.description.agents.arena.preserveArtifacts':
     'الاحتفاظ بأشجار العمل وملفات الحالة لجلسات Arena بعد انتهاء الجلسة.',

@@ -291,10 +291,6 @@ describe('createForkedChat', () => {
       return (vi.mocked(LlmChat).mock.calls[0][2] as Content[]).length;
     };
 
-    it('keeps the whole history on DashScope for a fork on the parent model', () => {
-      expect(forkedHistoryLength(dashScope, parentHistory())).toBe(50);
-    });
-
     it.each([
       ['on another model', dashScope, 'fast-model'],
       [

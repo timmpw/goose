@@ -44,9 +44,6 @@
 // born. Roots posted before the stamp existed carry no id — the matcher
 // cannot reach them, and they degrade to the pre-fix behaviour: a
 // re-post opens a new thread, a fixed ruling reports nothing to resolve.
-//
-// GitHub only: the Aone write path fans findings out as plain MR comments
-// and has no review-thread graph to reply into or resolve.
 
 import { gh, ghWithInput } from './gh.js';
 import { canonicalLedgerId, readClaim } from './ledger.js';

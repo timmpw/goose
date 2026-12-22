@@ -10,10 +10,6 @@ import {
   getExtensionDescription,
 } from '@qwen-code/qwen-code-core/extension/i18n.js';
 import { redactUrlCredentials } from '@qwen-code/qwen-code-core/extension/redaction.js';
-import {
-  resolveExtensionTelemetryProxy,
-  resolveUsageStatisticsEnabled,
-} from '@qwen-code/qwen-code-core/telemetry/config.js';
 import type { Extension } from '@qwen-code/qwen-code-core';
 import { loadSettings, SettingScope } from '../../config/settings.js';
 import {
@@ -48,10 +44,6 @@ export async function getExtensionManager(
     ),
     requestChoicePlugin: requestChoicePluginNonInteractive,
     isWorkspaceTrusted: loadedSettings.isTrusted === true,
-    usageStatisticsEnabled: resolveUsageStatisticsEnabled(
-      settings.privacy?.usageStatisticsEnabled,
-    ),
-    proxy: resolveExtensionTelemetryProxy(settings.proxy),
   });
   await extensionManager.refreshCache();
   return extensionManager;

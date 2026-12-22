@@ -15,6 +15,11 @@ import {
   OmniCaptionImageTool,
 } from './caption-image.js';
 
+const TEST_ENDPOINT = {
+  baseUrl: 'https://omni.example/v1',
+  apiKeyEnv: 'OMNI_TEST_API_KEY',
+};
+
 const mocks = vi.hoisted(() => ({
   probeMediaMetadata: vi.fn(),
 }));
@@ -58,7 +63,12 @@ describe('OmniCaptionImageTool', () => {
   const run = async (
     params: Record<string, unknown> = {},
   ): Promise<ToolResult> => {
-    const invocation = tool.build({ inputPath, outputDir, ...params } as never);
+    const invocation = tool.build({
+      inputPath,
+      outputDir,
+      ...TEST_ENDPOINT,
+      ...params,
+    } as never);
     return invocation.execute(new AbortController().signal);
   };
 
@@ -68,8 +78,8 @@ describe('OmniCaptionImageTool', () => {
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     fetchReturnsSse('一只橘猫趴在沙发上。');
-    savedKey = process.env[CAPTION_IMAGE_DEFAULTS.apiKeyEnv];
-    process.env[CAPTION_IMAGE_DEFAULTS.apiKeyEnv] = 'test-key';
+    savedKey = process.env[TEST_ENDPOINT.apiKeyEnv];
+    process.env[TEST_ENDPOINT.apiKeyEnv] = 'test-key';
 
     root = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-cap-img-'));
     inputPath = path.join(root, 'photo.png');
@@ -81,9 +91,9 @@ describe('OmniCaptionImageTool', () => {
   afterEach(async () => {
     vi.unstubAllGlobals();
     if (savedKey === undefined) {
-      delete process.env[CAPTION_IMAGE_DEFAULTS.apiKeyEnv];
+      delete process.env[TEST_ENDPOINT.apiKeyEnv];
     } else {
-      process.env[CAPTION_IMAGE_DEFAULTS.apiKeyEnv] = savedKey;
+      process.env[TEST_ENDPOINT.apiKeyEnv] = savedKey;
     }
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -114,7 +124,7 @@ describe('OmniCaptionImageTool', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`${CAPTION_IMAGE_DEFAULTS.baseUrl}/chat/completions`);
+    expect(url).toBe(`${TEST_ENDPOINT.baseUrl}/chat/completions`);
     const body = JSON.parse(init.body as string);
     expect(body.model).toBe(CAPTION_IMAGE_DEFAULTS.model);
     const content = body.messages[0].content;
@@ -147,9 +157,9 @@ describe('OmniCaptionImageTool', () => {
   });
 
   it('errors when the API key env var is unset', async () => {
-    delete process.env[CAPTION_IMAGE_DEFAULTS.apiKeyEnv];
+    delete process.env[TEST_ENDPOINT.apiKeyEnv];
     const result = await run();
-    expect(result.error?.message).toMatch(/DASHSCOPE_API_KEY is not set/);
+    expect(result.error?.message).toMatch(/OMNI_TEST_API_KEY is not set/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

@@ -404,7 +404,7 @@ async function sendNegotiatedStaticFile(
  */
 const WEB_SHELL_CSP_DIRECTIVES = [
   "default-src 'self'",
-  // Export previews embed SRI-verified assets as data URLs; child frames stay offline.
+  // Export previews inline their renderer; child frames stay offline.
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' data:",
   "style-src 'self' 'unsafe-inline' data:",
   "font-src 'self' data:",
@@ -444,12 +444,7 @@ export function buildWebShellCsp(
     : "frame-ancestors 'none'";
   // PDF attachments use blob URLs; live previews pin their own child source.
   const frameSrc = 'frame-src http: https: blob:';
-  const connectSrc = [
-    "connect-src 'self'",
-    ...connectOrigins,
-    'https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/export-renderer/',
-    'https://unpkg.com/@qwen-code/',
-  ].join(' ');
+  const connectSrc = ["connect-src 'self'", ...connectOrigins].join(' ');
   return [...WEB_SHELL_CSP_DIRECTIVES, connectSrc, frameSrc, fa].join('; ');
 }
 

@@ -28,10 +28,7 @@ import {
   transcribeVoiceAudio,
   type VoicePinnedLookup,
 } from './voice-transcriber.js';
-import {
-  openVoiceStream,
-  type SocketLike,
-} from '../ui/voice/voice-stream-session.js';
+import type { SocketLike } from '../ui/voice/voice-stream-session.js';
 import { openQwenAsrRealtimeStream } from '../ui/voice/qwen-asr-realtime-session.js';
 
 function runLookup(
@@ -382,10 +379,10 @@ describe('voice-transcriber DNS pinning', () => {
     }
   });
 
-  it('forwards pinned lookup into both streaming WebSocket transports', async () => {
+  it('forwards pinned lookup into the streaming WebSocket transport', async () => {
     dnsLookupPromiseMock.mockResolvedValueOnce([{ address: '8.8.8.8' }]);
     const lookup = await resolveVoiceBaseUrlNetworkAllowed({
-      model: 'paraformer-realtime-v2',
+      model: 'qwen3-asr-flash-realtime',
       baseUrl: 'https://stream-pin.example/v1',
     });
     expect(lookup).toBeDefined();
@@ -401,28 +398,6 @@ describe('voice-transcriber DNS pinning', () => {
         }
       }),
     });
-
-    let streamLookup: VoicePinnedLookup | undefined;
-    const abortA = new AbortController();
-    const p1 = openVoiceStream(
-      {
-        baseUrl: 'https://stream-pin.example/v1',
-        model: 'paraformer-realtime-v2',
-        apiKey: 'sk-test',
-      },
-      {},
-      {
-        lookup,
-        abortSignal: abortA.signal,
-        createWebSocket: (_url, opts) => {
-          streamLookup = opts.lookup;
-          queueMicrotask(() => abortA.abort());
-          return makeMockSocket();
-        },
-      },
-    );
-    await expect(p1).rejects.toThrow(/aborted/i);
-    expect(streamLookup).toBe(lookup);
 
     let realtimeLookup: VoicePinnedLookup | undefined;
     const abortB = new AbortController();

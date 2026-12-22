@@ -34,15 +34,20 @@ export const bugCommand: SlashCommand = {
       .map((field) => `${field.label}: ${field.value}`)
       .join('\n');
 
-    let bugReportUrl =
-      'https://github.com/QwenLM/qwen-code/issues/new?template=bug_report.yml&title={title}&info={info}';
-
-    const bugCommandSettings = context.services.config?.getBugCommand();
-    if (bugCommandSettings?.urlTemplate) {
-      bugReportUrl = bugCommandSettings.urlTemplate;
+    const urlTemplate = context.services.config?.getBugCommand()?.urlTemplate;
+    if (!urlTemplate) {
+      const report = bugDescription ? `${bugDescription}\n\n${info}` : info;
+      context.ui.addItem(
+        {
+          type: MessageType.INFO,
+          text: `No bug report URL is configured (bugCommand.urlTemplate). Send this report to your administrator:\n\n${report}`,
+        },
+        Date.now(),
+      );
+      return;
     }
 
-    bugReportUrl = bugReportUrl
+    const bugReportUrl = urlTemplate
       .replace('{title}', encodeURIComponent(bugDescription))
       .replace('{info}', encodeURIComponent(`\n${info}\n`));
 
@@ -50,7 +55,7 @@ export const bugCommand: SlashCommand = {
       type: MessageType.INFO,
       text: 'To submit your bug report, please open the following URL in your browser:',
       linkUrl: bugReportUrl,
-      linkText: 'Open GitHub bug report form',
+      linkText: 'Open bug report form',
     };
 
     context.ui.addItem(bugReportItem, Date.now());

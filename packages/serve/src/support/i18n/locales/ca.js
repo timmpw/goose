@@ -655,8 +655,8 @@ export default {
   'Manage installed extensions': 'Gestiona les extensions instal·lades',
   'Disable an extension': 'Desactiva una extensió',
   'Enable an extension': 'Activa una extensió',
-  'Install an extension from a git repo or local path':
-    "Instal·la una extensió des d'un dipòsit de Git o un camí local",
+  'Install an extension from a local path':
+    "Instal·la una extensió des d'un camí local",
   'Uninstall an extension': 'Desinstal·la una extensió',
   'No extensions installed.': 'No hi ha extensions instal·lades.',
   'Extension "{{name}}" not found.': 'Extensió "{{name}}" no trobada.',
@@ -693,18 +693,8 @@ export default {
     'Instal·lació cancel·lada per a "{{name}}".',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     'Esteu instal·lant una extensió des de {{originSource}}. Algunes funcions poden no funcionar perfectament amb Qwen Code.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    "--ref i --auto-update no s'apliquen a les extensions del mercat.",
   'Extension "{{name}}" installed successfully and enabled.':
     'L\'extensió "{{name}}" s\'ha instal·lat i activat correctament.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    "La URL de GitHub, el camí local o la font del mercat (marketplace-url:nom-del-connector) de l'extensió a instal·lar.",
-  'The git ref to install from.':
-    'La referència git des de la qual instal·lar.',
-  'Enable auto-update for this extension.':
-    "Activar l'actualització automàtica per a aquesta extensió.",
-  'Enable pre-release versions for this extension.':
-    'Activar les versions preliminars per a aquesta extensió.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     "Acceptar els riscos de seguretat d'instal·lar una extensió i ometre el missatge de confirmació.",
   'The source argument must be provided.': "Cal proporcionar l'argument font.",
@@ -1816,18 +1806,6 @@ export default {
   // ============================================================================
   // Extensions - Ordre d'explorar
   // ============================================================================
-  'Open extensions page in your browser':
-    "Obrir la pàgina d'extensions al vostre navegador",
-  'Unknown extensions source: {{source}}.':
-    "Font d'extensions desconeguda: {{source}}.",
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    "Obriria la pàgina d'extensions al vostre navegador: {{url}} (omès en entorn de proves)",
-  'View available extensions at {{url}}':
-    'Veure les extensions disponibles a {{url}}',
-  'Opening extensions page in your browser: {{url}}':
-    "Obrint la pàgina d'extensions al vostre navegador: {{url}}",
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    "Error en obrir el navegador. Visiteu la galeria d'extensions a {{url}}",
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     'Reintentant en {{seconds}} segons… (intent {{attempt}}/{{maxRetries}})',
   'Press Ctrl+Y to retry': 'Premeu Ctrl+Y per reintentar',
@@ -1962,7 +1940,6 @@ export default {
     'Error en autenticar-se amb el Coding Plan: {{error}}',
   '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'Global',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Seleccioneu la regió per a Coding Plan:',
   'Enter your Coding Plan API key: ':
     'Introduïu la vostra API Key de Coding Plan: ',
@@ -2549,14 +2526,6 @@ export default {
     'Gestiona les fonts de mercat per descobrir extensions.',
   'You need at least one command before continuing.':
     'Cal com a mínim una ordre abans de continuar.',
-  '--registry is only applicable for npm extensions.':
-    "--registry només s'aplica a extensions npm.",
-  'Custom npm registry URL (only for npm extensions).':
-    'URL de registre npm personalitzat (només per a extensions npm).',
-  '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).':
-    "--ref no s'aplica a extensions npm. Useu el sufix @versió (p. ex. @scope/paquet@1.2.0).",
-  'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).':
-    "Instal·la una extensió des d'una URL de repositori git, un camí local, un paquet npm amb àmbit (@scope/nom) o del mercat de Claude (marketplace-url:nom-del-connector).",
   Description: 'Descripció',
   'Delete Session': 'Suprimir sessió',
   'List installed extensions': 'Llistar les extensions instal·lades',
@@ -2672,12 +2641,8 @@ export default {
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     'Per a desenvolupadors individuals · Pagament per crida al model · Quotes de 5 h/setmanals',
   Subscribe: 'Subscriure',
-  'Paid subscription plans from Alibaba Cloud ModelStudio':
-    "Plans de subscripció de pagament d'Alibaba Cloud ModelStudio",
   'Select Subscription Plan': 'Seleccionar el pla de subscripció',
   'Alibaba Cloud Token Plan': "Token Plan d'Alibaba Cloud",
-  'Pay-as-you-go tokens · Configure ModelStudio standard API key':
-    'Tokens de pagament per ús · Configura la clau API estàndard de ModelStudio',
   'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
     'Per a particulars · Tokens de pagament per ús · Endpoint dedicat de Token Plan',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':

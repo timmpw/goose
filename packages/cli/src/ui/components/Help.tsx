@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { TENROUTER_BASE_URL } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Box, Text } from 'ink';
@@ -48,7 +49,6 @@ const TAB_DEFS: Array<{ tab: HelpTab; labelKey: string }> = [
   { tab: 'commands', labelKey: 'commands' },
   { tab: 'custom-commands', labelKey: 'custom-commands' },
 ];
-const DOCS_URL = 'https://qwenlm.github.io/qwen-code-docs/';
 
 export const Help: React.FC<HelpProps> = ({
   commands,
@@ -134,7 +134,7 @@ export const Help: React.FC<HelpProps> = ({
           </Box>
           <Box marginTop={1}>
             <Text color={theme.text.secondary}>
-              {t('For more help:')} <Text underline>{DOCS_URL}</Text>
+              {t('For more help:')} <Text underline>{TENROUTER_BASE_URL}</Text>
             </Text>
           </Box>
           <Box marginTop={1}>

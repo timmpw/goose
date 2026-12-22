@@ -47,7 +47,6 @@ import { clearCiEnv } from './test-utils/ci-env.js';
 import type { CliArgs } from './config/config.js';
 import { type LoadedSettings } from './config/settings.js';
 import { appEvents, AppEvent } from './utils/events.js';
-import { MODEL_CATALOG_REFRESH_ENV } from '@qwen-code/qwen-code-core/models/model-catalog-refresh.js';
 import { EXTERNAL_TOOL_GUARD_REQUIRED_VALUE } from '@qwen-code/acp-bridge/externalToolGuard';
 
 const mockPrepareFileWatchersForProcessExit = vi.hoisted(() => vi.fn());
@@ -74,8 +73,6 @@ const mockStopNonInteractiveOpenAILogHousekeeping = vi.hoisted(() =>
   vi.fn(async () => {}),
 );
 const mockAssertFullIcuAvailable = vi.hoisted(() => vi.fn());
-const mockUpdateBeforeRelaunch = vi.hoisted(() => vi.fn());
-const mockGetInstallationInfo = vi.hoisted(() => vi.fn());
 const mockPersistSessionUsage = vi.hoisted(() => vi.fn());
 const mockRegisterSession = vi.hoisted(
   () =>
@@ -301,15 +298,6 @@ vi.mock('./startup/startup-prefetch.js', () => ({
     mockStartPostRenderPrefetches(...args),
 }));
 
-vi.mock('./ui/update-relaunch.js', () => ({
-  updateBeforeRelaunch: (...args: unknown[]) =>
-    mockUpdateBeforeRelaunch(...args),
-}));
-
-vi.mock('./utils/installationInfo.js', () => ({
-  getInstallationInfo: (...args: unknown[]) => mockGetInstallationInfo(...args),
-}));
-
 vi.mock('./acp-integration/acpAgent.js', () => ({
   runAcpAgent: (...args: unknown[]) => mockRunAcpAgent(...args),
 }));
@@ -429,10 +417,6 @@ describe('llm.tsx main function', () => {
     mockStartNonInteractiveOpenAILogHousekeeping.mockClear();
     mockStopNonInteractiveOpenAILogHousekeeping.mockClear();
     lspConfigWatcherMock.instances.length = 0;
-    mockUpdateBeforeRelaunch.mockResolvedValue(true);
-    mockGetInstallationInfo.mockReturnValue({
-      updateCommand: 'npm install -g @qwen-code/qwen-code@latest',
-    });
     // Store and clear sandbox-related env variables to ensure a consistent test environment
     originalEnvGeminiSandbox = process.env['QWEN_SANDBOX'];
     originalEnvSandbox = process.env['SANDBOX'];
@@ -1241,88 +1225,6 @@ describe('llm.tsx main function', () => {
       QWEN_CODE_PRIVATE_CONVERSATIONS_RUNTIME: '1',
     });
   });
-
-  // The container mounts only the user settings dir and reads passthrough
-  // vars from `process.env`, so an operator opt-out that lives in a System
-  // settings file never reaches the sandboxed CLI through settings: the
-  // handoff itself has to carry it.
-  it.each([
-    ['model opt-out', { model: { catalogRefresh: false } }, 'off'],
-    [
-      'usage-statistics opt-out',
-      { privacy: { usageStatisticsEnabled: false } },
-      'off',
-    ],
-    ['no opt-out', {}, undefined],
-  ])(
-    'carries the operator catalog refresh opt-out into the sandbox handoff (%s)',
-    async (_label, extraSettings, expected) => {
-      const originalArgv = process.argv;
-      process.argv = ['node', 'script.js', '--acp'];
-      const processExitSpy = vi
-        .spyOn(process, 'exit')
-        .mockImplementation((code) => {
-          throw new MockProcessExitError(code);
-        });
-      const { loadCliConfig } = await import('./config/config.js');
-      const { parseArguments } = await import('./config/parse-arguments.js');
-      const { loadSettings } = await import('./config/settings.js');
-      const { loadSandboxConfig } = await import('./config/sandboxConfig.js');
-      const { start_sandbox } = await import('./serve/sandbox.js');
-      vi.mocked(start_sandbox).mockClear();
-      vi.mocked(parseArguments).mockResolvedValue({ acp: true } as CliArgs);
-      delete process.env[MODEL_CATALOG_REFRESH_ENV];
-
-      vi.mocked(loadSettings).mockReturnValue({
-        user: userSettings,
-        errors: [],
-        merged: {
-          advanced: {},
-          security: { auth: {} },
-          ui: {},
-          ...extraSettings,
-        },
-        setValue: vi.fn(),
-        forScope: () => ({ settings: {}, originalSettings: {}, path: '' }),
-        migrationWarnings: [],
-        getSystemHooks: () => undefined,
-        getUserHooks: () => undefined,
-        getProjectHooks: () => undefined,
-      } as never);
-      vi.mocked(loadSandboxConfig).mockResolvedValue({
-        command: 'docker',
-        image: 'ghcr.io/qwenlm/qwen-code:1.0.0',
-      });
-      vi.mocked(loadCliConfig).mockImplementation(
-        async () =>
-          ({
-            getModelsConfig: () => ({ getCurrentAuthType: () => null }),
-            getSessionId: () => '123e4567-e89b-12d3-a456-426614174000',
-          }) as unknown as Config,
-      );
-
-      let refreshAtSpawn: string | undefined;
-      vi.mocked(start_sandbox).mockImplementation((async () => {
-        refreshAtSpawn = process.env[MODEL_CATALOG_REFRESH_ENV];
-        return 0;
-      }) as unknown as typeof start_sandbox);
-
-      try {
-        try {
-          await main();
-        } catch (e) {
-          if (!(e instanceof MockProcessExitError)) throw e;
-        }
-      } finally {
-        process.argv = originalArgv;
-        delete process.env[MODEL_CATALOG_REFRESH_ENV];
-        processExitSpy.mockRestore();
-      }
-
-      expect(start_sandbox).toHaveBeenCalledOnce();
-      expect(refreshAtSpawn).toBe(expected);
-    },
-  );
 
   it('follows its relaunch supervisor before reading any arguments', async () => {
     vi.clearAllMocks();
@@ -2342,8 +2244,6 @@ describe('llm.tsx main function', () => {
       expect.any(Object),
       {
         deferIdeConnection: false,
-        allowSubscriptionStartupFallback: true,
-        allowUnlistedSubscriptionModel: false,
       },
     );
     expect(mockStartNonInteractiveOpenAILogHousekeeping).toHaveBeenCalledWith(
@@ -2834,46 +2734,7 @@ describe('llm.tsx main function', () => {
     expect(sandboxArgs).not.toContain('--session-id');
   });
 
-  it('starts a fresh CLI after the host update completes', async () => {
-    const originalManaged = process.env['QWEN_CODE_MANAGED_NPM_UPDATE'];
-    const originalLauncherCode =
-      process.env['QWEN_CODE_UPDATE_COMPLETE_EXIT_CODE'];
-    delete process.env['QWEN_CODE_MANAGED_NPM_UPDATE'];
-    delete process.env['QWEN_CODE_UPDATE_COMPLETE_EXIT_CODE'];
-
-    try {
-      await runSandboxRelaunch(['node', 'script.js', '--debug', '-p', 'hello']);
-      const { relaunchOnExitCode } = await import('./utils/relaunch.js');
-      const { UPDATE_COMPLETE_EXIT_CODE } = await import(
-        './utils/processUtils.js'
-      );
-      const [, options] = vi.mocked(relaunchOnExitCode).mock.calls[0]!;
-
-      await expect(options?.onUpdateRelaunch?.(true)).resolves.toBe(
-        UPDATE_COMPLETE_EXIT_CODE,
-      );
-
-      expect(mockUpdateBeforeRelaunch).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.any(String),
-        true,
-      );
-    } finally {
-      if (originalManaged === undefined) {
-        delete process.env['QWEN_CODE_MANAGED_NPM_UPDATE'];
-      } else {
-        process.env['QWEN_CODE_MANAGED_NPM_UPDATE'] = originalManaged;
-      }
-      if (originalLauncherCode === undefined) {
-        delete process.env['QWEN_CODE_UPDATE_COMPLETE_EXIT_CODE'];
-      } else {
-        process.env['QWEN_CODE_UPDATE_COMPLETE_EXIT_CODE'] =
-          originalLauncherCode;
-      }
-    }
-  });
-
-  it('passes host update capability into a container sandbox', async () => {
+  it('tells a container sandbox that host updates are unavailable', async () => {
     const originalCapability = process.env['QWEN_CODE_HOST_UPDATE_RELAUNCH'];
 
     try {
@@ -2883,11 +2744,7 @@ describe('llm.tsx main function', () => {
         'docker',
       );
 
-      expect(mockGetInstallationInfo).toHaveBeenCalledWith(
-        expect.any(String),
-        true,
-      );
-      expect(process.env['QWEN_CODE_HOST_UPDATE_RELAUNCH']).toBe('true');
+      expect(process.env['QWEN_CODE_HOST_UPDATE_RELAUNCH']).toBe('false');
     } finally {
       if (originalCapability === undefined) {
         delete process.env['QWEN_CODE_HOST_UPDATE_RELAUNCH'];
@@ -3178,8 +3035,6 @@ describe('llm.tsx main function', () => {
       expect.any(Object),
       {
         deferIdeConnection: false,
-        allowSubscriptionStartupFallback: true,
-        allowUnlistedSubscriptionModel: false,
       },
     );
     expect(mockStartNonInteractiveOpenAILogHousekeeping).toHaveBeenCalledWith(
@@ -3821,8 +3676,6 @@ describe('llm.tsx main function kitty protocol', () => {
       expect.any(Object),
       {
         deferIdeConnection: true,
-        allowSubscriptionStartupFallback: true,
-        allowUnlistedSubscriptionModel: true,
       },
     );
     expect(mockStartPostRenderPrefetches).toHaveBeenCalledWith(
@@ -3952,8 +3805,6 @@ describe('llm.tsx main function kitty protocol', () => {
       expect.any(Object),
       {
         deferIdeConnection: false,
-        allowSubscriptionStartupFallback: true,
-        allowUnlistedSubscriptionModel: false,
       },
     );
     expect(mockStartPostRenderPrefetches).toHaveBeenCalledWith(
@@ -4084,8 +3935,6 @@ describe('llm.tsx main function kitty protocol', () => {
       expect.any(Object),
       {
         deferIdeConnection: false,
-        allowSubscriptionStartupFallback: true,
-        allowUnlistedSubscriptionModel: false,
       },
     );
     expect(mockStartPostRenderPrefetches).toHaveBeenCalledWith(
@@ -4224,8 +4073,6 @@ describe('llm.tsx main function kitty protocol', () => {
       expect.any(Object),
       {
         deferIdeConnection: false,
-        allowSubscriptionStartupFallback: false,
-        allowUnlistedSubscriptionModel: false,
       },
     );
     expect(mockRunAcpAgent).toHaveBeenCalledWith(

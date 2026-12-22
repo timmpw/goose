@@ -24,7 +24,6 @@ import {
 } from '../core/contentGenerator.js';
 import { knownTokenLimit } from '../core/tokenLimits.js';
 import {
-  DEFAULT_DASHSCOPE_BASE_URL,
   DEFAULT_OPENAI_BASE_URL,
   normalizeOpenAiWireBaseUrl,
   resolveResponsesBaseUrl,
@@ -353,10 +352,10 @@ function openAiApiPrefix(
   baseUrl: string | undefined,
 ): string | undefined {
   if (authType === AuthType.USE_OPENAI) {
-    // DashScope supplies a URL when the setting is absent. An explicit empty
-    // string goes to the OpenAI SDK, which uses its native default instead.
+    // Mirrors the OpenAI SDK: only an absent baseUrl reads OPENAI_BASE_URL;
+    // an explicit empty string falls back to the SDK's native default.
     const sdkBaseUrl =
-      baseUrl === undefined ? DEFAULT_DASHSCOPE_BASE_URL : baseUrl;
+      baseUrl === undefined ? process.env['OPENAI_BASE_URL'] : baseUrl;
     return (sdkBaseUrl || DEFAULT_OPENAI_BASE_URL).replace(/\/$/, '');
   }
   if (authType === AuthType.USE_OPENAI_RESPONSES) {

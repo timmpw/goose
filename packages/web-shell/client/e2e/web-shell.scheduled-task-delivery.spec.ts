@@ -52,11 +52,7 @@ async function install(
     channelsFail?: boolean;
     contactsFail?: boolean;
     deferPrimaryContacts?: boolean;
-    configuredWebhook?:
-      | 'dingtalk-webhook'
-      | 'feishu-webhook'
-      | 'wecom-webhook'
-      | 'generic-webhook';
+    configuredWebhook?: 'generic-webhook';
   } = {},
 ) {
   const scenario = createWebShellDaemonScenario({
@@ -95,8 +91,8 @@ async function install(
     },
     channelTypes: [
       {
-        type: 'dingtalk',
-        displayName: 'DingTalk',
+        type: 'telegram',
+        displayName: 'Telegram',
         manageable: true,
         fields: [],
       },
@@ -104,24 +100,14 @@ async function install(
         ? [
             {
               type: options.configuredWebhook,
-              displayName:
-                options.configuredWebhook === 'generic-webhook'
-                  ? 'Generic Webhook'
-                  : options.configuredWebhook === 'wecom-webhook'
-                    ? 'WeCom Webhook'
-                    : options.configuredWebhook === 'feishu-webhook'
-                      ? 'Feishu Webhook'
-                      : 'DingTalk Webhook',
+              displayName: 'Generic Webhook',
               manageable: true,
               fields: [],
               outboundOnly: true,
               defaultDeliveryTarget: {
                 type: 'chat' as const,
                 id: 'default',
-                label:
-                  options.configuredWebhook === 'generic-webhook'
-                    ? 'Configured endpoint'
-                    : 'Configured group',
+                label: 'Configured endpoint',
               },
             },
           ]
@@ -171,7 +157,7 @@ async function install(
                     type:
                       options.configuredWebhook && name === 'ops-bot'
                         ? options.configuredWebhook
-                        : 'dingtalk',
+                        : 'telegram',
                   },
                   secrets: {},
                   startsWithServe: false,
@@ -288,22 +274,17 @@ async function useConfiguredDestination(
   page: Page,
   baseURL: string,
   info: TestInfo,
-  type:
-    | 'dingtalk-webhook'
-    | 'feishu-webhook'
-    | 'wecom-webhook'
-    | 'generic-webhook',
 ) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  const state = await install(page, baseURL, { configuredWebhook: type });
+  const state = await install(page, baseURL, {
+    configuredWebhook: 'generic-webhook',
+  });
   const configuredHint =
-    type === 'generic-webhook'
-      ? 'Messages are sent to the endpoint configured for this Channel.'
-      : 'Messages are sent to the group configured for this Channel.';
+    'Messages are sent to the endpoint configured for this Channel.';
   await createForm(page);
   const channels = page.getByRole('combobox', {
     name: 'Delivery Channel',
@@ -378,19 +359,12 @@ async function useConfiguredDestination(
   expect(errors).toEqual([]);
 }
 
-for (const type of [
-  'dingtalk-webhook',
-  'feishu-webhook',
-  'wecom-webhook',
-  'generic-webhook',
-] as const) {
-  test(`uses a ${type} configured destination without contacts and switches back to manual delivery @smoke`, async ({
-    page,
-    baseURL,
-  }, info) => {
-    await useConfiguredDestination(page, baseURL!, info, type);
-  });
-}
+test('uses a generic-webhook configured destination without contacts and switches back to manual delivery @smoke', async ({
+  page,
+  baseURL,
+}, info) => {
+  await useConfiguredDestination(page, baseURL!, info);
+});
 
 test('preserves an unsupported saved configured target until explicit repair @smoke', async ({
   page,
@@ -401,7 +375,7 @@ test('preserves an unsupported saved configured target until explicit repair @sm
     target: { channelName: 'ops-bot', type: 'user' as const, id: ' old-id ' },
   };
   const state = await install(page, baseURL!, {
-    configuredWebhook: 'dingtalk-webhook',
+    configuredWebhook: 'generic-webhook',
     tasks: [task({ delivery: saved })],
   });
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
@@ -623,7 +597,7 @@ test('saves and clears multiple scheduled delivery Channels @smoke', async ({
 }) => {
   const state = await install(page, baseURL!, {
     multiDelivery: true,
-    configuredWebhook: 'dingtalk-webhook',
+    configuredWebhook: 'generic-webhook',
   });
   await createForm(page);
   const addChannel = page.getByRole('combobox', {
@@ -638,7 +612,7 @@ test('saves and clears multiple scheduled delivery Channels @smoke', async ({
     .selectOption(JSON.stringify(target));
   await addChannel.selectOption('ops-bot');
   const configuredHint = ops.getByText(
-    'Messages are sent to the group configured for this Channel.',
+    'Messages are sent to the endpoint configured for this Channel.',
     { exact: true },
   );
   await expect(configuredHint).toBeVisible();

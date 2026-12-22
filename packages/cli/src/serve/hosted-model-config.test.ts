@@ -21,7 +21,7 @@ const config = {
 };
 
 describe('Hosted Session model configuration', () => {
-  it.each(['openai', 'openai-responses', 'anthropic', 'gemini'])(
+  it.each(['openai', 'openai-responses', 'anthropic'])(
     'maps %s without interpreting credentials as environment references',
     (protocol) => {
       expect(
@@ -31,7 +31,6 @@ describe('Hosted Session model configuration', () => {
         ),
       ).toEqual({
         authType: protocol,
-        ...(protocol === 'gemini' ? { vertexai: false } : {}),
         model: config.model,
         baseUrl: config.base_url,
         apiKey: config.api_key,

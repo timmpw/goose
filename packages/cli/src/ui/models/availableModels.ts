@@ -9,7 +9,6 @@ import type {
   AvailableModel as CoreAvailableModel,
 } from '@qwen-code/qwen-code-core';
 import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
-import { QWEN_OAUTH_MODELS } from '@qwen-code/qwen-code-core/models/constants.js';
 import { t } from '../../i18n/index.js';
 
 export type AvailableModel = {
@@ -18,27 +17,6 @@ export type AvailableModel = {
   description?: string;
   isVision?: boolean;
 };
-
-const CACHED_QWEN_OAUTH_MODELS: AvailableModel[] = QWEN_OAUTH_MODELS.map(
-  (model) => ({
-    id: model.id,
-    label: model.name ?? model.id,
-    description: model.description,
-    isVision: model.capabilities?.vision ?? false,
-  }),
-);
-
-function getQwenOAuthModels(): readonly AvailableModel[] {
-  return CACHED_QWEN_OAUTH_MODELS;
-}
-
-/**
- * Get available Qwen models
- * coder-model now has vision capabilities by default.
- */
-export function getFilteredQwenModels(): AvailableModel[] {
-  return [...getQwenOAuthModels()];
-}
 
 /**
  * Currently we use the single model of `OPENAI_MODEL` in the env.
@@ -99,12 +77,7 @@ export function getAvailableModelsForAuthType(
     try {
       const models = config
         .getAvailableModelsForAuthType(authType)
-        .filter(
-          (model) =>
-            !model.imageOnly &&
-            !model.voiceOnly &&
-            model.subscriptionChatModel !== false,
-        );
+        .filter((model) => !model.imageOnly && !model.voiceOnly);
       if (models.length > 0) {
         return models.map(convertCoreModelToCliModel);
       }
@@ -119,9 +92,6 @@ export function getAvailableModelsForAuthType(
 
   // Fall back to environment variables for specific auth types (no config provided)
   switch (authType) {
-    case AuthType.QWEN_OAUTH: {
-      return [...getQwenOAuthModels()];
-    }
     case AuthType.USE_OPENAI:
     case AuthType.USE_OPENAI_RESPONSES: {
       const openAIModel = getOpenAIAvailableModelFromEnv();

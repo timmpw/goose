@@ -17,14 +17,7 @@ import type {
 import type { SubSessionQuery } from '../tools/sub-session-constants.js';
 
 import { resolveProviderProtocol } from '../models/modelRegistry.js';
-import {
-  subscriptionModelUnavailable,
-  type SubscriptionScene,
-} from '../qwen/subscription-models.js';
-import { QwenSubscriptionSession } from '../qwen/subscription-session.js';
 import { getToolApprovalMode } from '../core/permissionFlow.js';
-import { QWEN_SUBSCRIPTION_BASE_URL } from '../qwen/oauth-config.js';
-import { refreshModelCatalog } from '../models/model-catalog-refresh.js';
 import {
   getModelPreferenceKey,
   resolveModelPreferenceReasoning,
@@ -74,7 +67,6 @@ import type {
   NormalizedOmniProcessingConfig,
   OmniPolicyToolsSettings,
 } from '../omni/policy/types.js';
-import type { OmniUploadConfig } from '../omni/upload-config.js';
 import type { NormalizedOmniMemoryConfig } from '../services/media-memory/config.js';
 import { MediaResourceRegistry } from '../services/media-memory/registry.js';
 import type { ArenaManager } from '../agents/arena/ArenaManager.js';
@@ -121,11 +113,6 @@ import {
   MANAGED_RUNTIME_TOOL_NAMES,
   ManagedRuntimeOutcomeUnknownError,
 } from '../services/execution-environment.js';
-import { isTieredEffortWireModel } from '../core/modalityDefaults.js';
-import {
-  DashScopeOpenAICompatibleProvider,
-  selectDashScopeThinkingKnob,
-} from '../core/openaiContentGenerator/provider/dashscope.js';
 
 // Services
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
@@ -175,10 +162,7 @@ import {
   type ToolExecutionMode,
 } from '../tools/code-mode.js';
 import { CodeModeSession } from '../code-mode/session.js';
-import type {
-  ArtifactHostConfig,
-  ArtifactOssConfig,
-} from '../tools/artifact/publisher.js';
+import type { ArtifactHostConfig } from '../tools/artifact/publisher.js';
 import type {
   LspClient,
   LspServiceReinitializeResult,
@@ -622,7 +606,6 @@ import type {
   ModelSwitchOptions,
 } from '../models/modelsConfig.js';
 import { resolveModelId } from '../utils/modelId.js';
-import type { WebSearchSettings } from '../tools/web-search.js';
 import type { ClaudeMarketplaceConfig } from '../extension/claude-converter.js';
 
 function formatVisionModelSettingForLog(setting: string): string {
@@ -1241,8 +1224,6 @@ export interface ConfigParameters {
   outboundCorrelation?: OutboundCorrelationSettings;
   gitCoAuthor?: GitCoAuthorParam;
   usageStatisticsEnabled?: boolean;
-  /** Whether to refresh the models.dev catalog during initialization. */
-  modelCatalogRefreshEnabled?: boolean;
   /**
    * If true, disables the per-session FileReadCache short-circuit
    * (file_unchanged placeholder). Useful for sessions that may undergo
@@ -1372,9 +1353,8 @@ export interface ConfigParameters {
    */
   artifactRecordingSupported?: boolean;
   artifactAutoOpen?: boolean;
-  artifactPublisher?: 'local' | 'host' | 'oss';
+  artifactPublisher?: 'local' | 'host';
   artifactHost?: ArtifactHostConfig;
-  artifactOss?: ArtifactOssConfig;
   /** Omni multimodal experiment: enable the upload-based media delivery
    * pipeline (omni-experiment branch). */
   omniEnabled?: boolean;
@@ -1385,14 +1365,6 @@ export interface ConfigParameters {
   omniMaxDurationSeconds?: number;
   /** Byte ceiling for omni URL downloads (unset = follow upload cap). */
   omniUrlDownloadMaxFileBytes?: number;
-  /** Upload URL TTL in hours (0 disables the cache; default 47). */
-  omniUploadUrlTtlHours?: number;
-  /** Dedicated DashScope upload endpoint, independent of inference. */
-  omniUploadBaseUrl?: string;
-  /** Environment variable containing the dedicated upload API key. */
-  omniUploadApiKeyEnv?: string;
-  /** Model sent to the DashScope upload-policy endpoint. */
-  omniUploadModel?: string;
   /** Raw `omni.processing.policyTools` map (per-tool settings/runtime/
    * modelAccess). Normalized lazily by the omni policy modules. */
   omniPolicyTools?: OmniPolicyToolsSettings;
@@ -1662,12 +1634,6 @@ export interface ConfigParameters {
    */
   advisorModel?: string;
   advisorMaxUses?: number;
-  /**
-   * Built-in WebSearch settings. `enabled: false` disables the tool; when the
-   * setting is omitted, the tool may derive a backend from the active provider
-   * at startup. An explicit model or env-declared backend takes precedence.
-   */
-  webSearch?: WebSearchSettings;
   /**
    * Safe mode: disables all user customizations (context files, hooks,
    * extensions, skills, MCP servers, rules) for troubleshooting.
@@ -2298,7 +2264,7 @@ export type CurrentSessionScheduledTaskCreator = (
 ) => Promise<CurrentSessionScheduledTaskCreateResult>;
 
 /**
- * A higher-priority static DashScope thinking knob that shadows the global
+ * A higher-priority static thinking knob that shadows the global
  * reasoning-effort tier on the wire (see getReasoningEffortOverride).
  */
 export type ReasoningEffortOverride = {
@@ -2787,7 +2753,6 @@ export class Config {
   private contentGeneratorConfig!: ContentGeneratorConfig;
   private contentGeneratorConfigSources: ContentGeneratorConfigSources = {};
   private contentGenerator?: ContentGenerator;
-  private subscriptionPlan?: 'plus' | 'pro';
   private readonly initialAuthType?: AuthType;
   private initialResolvedAuthType?: AuthType;
   private readonly embeddingModel: string;
@@ -2957,7 +2922,6 @@ export class Config {
   private readonly outboundCorrelationSettings: OutboundCorrelationSettings;
   private readonly gitCoAuthor: GitCoAuthorSettings;
   private readonly usageStatisticsEnabled: boolean;
-  private readonly modelCatalogRefreshEnabled: boolean;
   private readonly fileReadCacheDisabled: boolean;
   private activeTodoReminders = new Map<string, string>();
   private activeTodoWorkChainOwners = new Map<string, string>();
@@ -3067,19 +3031,13 @@ export class Config {
   private readonly artifactRecordingSupported: boolean = true;
   private artifactSnapshotsEnabled = false;
   private readonly artifactAutoOpen: boolean = true;
-  private readonly artifactPublisher: 'local' | 'host' | 'oss' = 'local';
+  private readonly artifactPublisher: 'local' | 'host' = 'local';
   private readonly artifactHost?: ArtifactHostConfig;
-  private readonly artifactOss?: ArtifactOssConfig;
   private readonly omniEnabled: boolean = false;
   private readonly omniMaxUploadFileBytes?: number;
   private readonly omniMaxEstimatedTokens?: number;
   private readonly omniMaxDurationSeconds?: number;
   private readonly omniUrlDownloadMaxFileBytes?: number;
-  private readonly omniUploadUrlTtlHours?: number;
-  private readonly omniUploadBaseUrl?: string;
-  private readonly omniUploadApiKeyEnv?: string;
-  private readonly omniUploadModel?: string;
-  private omniUploadConfig?: OmniUploadConfig;
   private readonly omniPolicyTools?: OmniPolicyToolsSettings;
   private readonly omniFixedPolicies?: Record<string, unknown>;
   private readonly omniTransportGuardPolicies?: Record<string, unknown>;
@@ -3217,15 +3175,6 @@ export class Config {
   private advisorModel?: string;
   private readonly advisorMaxUses: number;
   private readonly advisorUsage = { calls: 0 };
-  private readonly webSearchSettings?: WebSearchSettings;
-  private webSearchNoticeEmitted = false;
-  /**
-   * Per-session web_search call count. An object that is never reassigned:
-   * derived Configs (`deriveConfig` → `Object.create(base)`) must mutate the
-   * same counter, and `this.count++` on a wrapper would create an own
-   * property that shadows the session-global value.
-   */
-  private readonly webSearchSessionUsage = { calls: 0 };
   private visionModel?: string;
   private compactionModel?: string;
   private reasoningSnapshot?: ReasoningSnapshot;
@@ -3480,10 +3429,8 @@ export class Config {
     this.gitCoAuthor = {
       ...normalizeGitCoAuthor(params.gitCoAuthor),
       name: 'Qwen-Coder',
-      email: 'qwen-coder@alibabacloud.com',
     };
-    this.usageStatisticsEnabled = params.usageStatisticsEnabled ?? true;
-    this.modelCatalogRefreshEnabled = params.modelCatalogRefreshEnabled ?? true;
+    this.usageStatisticsEnabled = params.usageStatisticsEnabled ?? false;
     // A Managed session reads in its Runtime worker, so this process could
     // neither elide a repeated read nor prove the read an edit requires.
     this.fileReadCacheDisabled =
@@ -3578,16 +3525,11 @@ export class Config {
     this.artifactAutoOpen = params.artifactAutoOpen ?? true;
     this.artifactPublisher = params.artifactPublisher ?? 'local';
     this.artifactHost = params.artifactHost;
-    this.artifactOss = params.artifactOss;
     this.omniEnabled = params.omniEnabled ?? false;
     this.omniMaxUploadFileBytes = params.omniMaxUploadFileBytes;
     this.omniMaxEstimatedTokens = params.omniMaxEstimatedTokens;
     this.omniMaxDurationSeconds = params.omniMaxDurationSeconds;
     this.omniUrlDownloadMaxFileBytes = params.omniUrlDownloadMaxFileBytes;
-    this.omniUploadUrlTtlHours = params.omniUploadUrlTtlHours;
-    this.omniUploadBaseUrl = params.omniUploadBaseUrl;
-    this.omniUploadApiKeyEnv = params.omniUploadApiKeyEnv;
-    this.omniUploadModel = params.omniUploadModel;
     this.omniPolicyTools = params.omniPolicyTools;
     this.omniFixedPolicies = params.omniFixedPolicies;
     this.omniTransportGuardPolicies = params.omniTransportGuardPolicies;
@@ -3888,8 +3830,6 @@ export class Config {
       enabledExtensionOverrides: this.overrideExtensions,
       isWorkspaceTrusted: this.isTrustedFolder(),
       locale: params.locale,
-      usageStatisticsEnabled: this.usageStatisticsEnabled,
-      proxy: this.proxy,
     });
     this.enableManagedAutoMemory = params.enableManagedAutoMemory ?? true;
     this.automaticMemoryPolicy = params.automaticMemory ?? 'default';
@@ -3923,7 +3863,6 @@ export class Config {
     this.advisorMaxUses = isValidAdvisorMaxUses(params.advisorMaxUses)
       ? params.advisorMaxUses
       : 0;
-    this.webSearchSettings = params.webSearch;
     this.visionModel = params.visionModel || undefined;
     this.compactionModel = params.compactionModel || undefined;
     this.imageModel = params.imageModel || undefined;
@@ -4068,7 +4007,6 @@ export class Config {
           policyTools: this.omniPolicyTools,
           maxUploadFileBytes: this.omniMaxUploadFileBytes,
           maxEstimatedTokens: this.omniMaxEstimatedTokens,
-          urlTtlHours: this.omniUploadUrlTtlHours,
         },
         this.toolRegistry,
       );
@@ -4221,22 +4159,11 @@ export class Config {
   ): Promise<void> {
     this.debugLogger.info('Config initialization started');
     await this.proxyDispatcherReady;
-    if (this.modelCatalogRefreshEnabled && this.usageStatisticsEnabled) {
-      void refreshModelCatalog();
-    }
     options?.signal?.throwIfAborted();
     // Omni multimodal support declares ffmpeg/ffprobe as hard runtime
     // prerequisites: fail fast at startup with an actionable message
     // instead of erroring midway through the first video interaction.
     if (this.isOmniEnabled()) {
-      const { normalizeDedicatedOmniUploadConfig } = await import(
-        '../omni/upload-config.js'
-      );
-      this.omniUploadConfig = normalizeDedicatedOmniUploadConfig({
-        baseUrl: this.omniUploadBaseUrl,
-        apiKeyEnv: this.omniUploadApiKeyEnv,
-        model: this.omniUploadModel,
-      });
       const { assertOmniRuntimeDependencies } = await import(
         '../omni/ffmpeg.js'
       );
@@ -5536,14 +5463,6 @@ export class Config {
     return generator;
   }
 
-  getSubscriptionPlan(): 'plus' | 'pro' | undefined {
-    return this.subscriptionPlan;
-  }
-
-  setSubscriptionPlan(plan: 'plus' | 'pro' | undefined): void {
-    this.subscriptionPlan = plan;
-  }
-
   clearAuth(): void {
     this.backgroundTaskRegistry.abortAll({
       notify: false,
@@ -5556,9 +5475,7 @@ export class Config {
     this.contentGeneratorConfig = { model: '' };
     this.contentGeneratorConfigSources = {};
     this.initialResolvedAuthType = undefined;
-    this.subscriptionPlan = undefined;
     this.modelsConfig.clearAuth();
-    this.toolRegistry?.unregisterTool(ToolNames.WEB_SEARCH);
     this.notifyModelChangeListeners();
   }
 
@@ -5729,107 +5646,16 @@ export class Config {
     this.initialResolvedAuthType = undefined;
   }
 
-  private refreshSubscriptionReasoningSnapshot(): boolean {
-    const current = this.getReasoningSnapshot();
-    const pending = this.latestReasoningSnapshot;
-    const subscription = captureReasoningSnapshot(
-      this.getAllConfiguredModels().filter(
-        (model) => model.authType === AuthType.QWEN_SUBSCRIPTION,
-      ),
-    );
-    const merge = (snapshot: ReasoningSnapshot): ReasoningSnapshot =>
-      Object.freeze([
-        ...snapshot.filter(
-          (row) => row.authType !== AuthType.QWEN_SUBSCRIPTION,
-        ),
-        ...subscription,
-      ]);
-    this.latestReasoningSnapshot = merge(current);
-    const changed = this.applyReasoningOverrides();
-    this.latestReasoningSnapshot = pending
-      ? merge(pending)
-      : this.reasoningSnapshot;
-    return changed;
-  }
-
-  invalidateSubscriptionModels(): void {
-    this.modelsConfig.invalidateSubscriptionModels();
-    this.notifyModelChangeListeners();
-  }
-
-  copySubscriptionModelsFrom(source: Config): void {
-    const models = source.getSubscriptionModelIds();
-    const metadata = source
-      .getAllConfiguredModels()
-      .filter(
-        (model) =>
-          !model.isRuntimeModel &&
-          model.authType === AuthType.QWEN_SUBSCRIPTION &&
-          models.includes(model.id),
-      )
-      .map((model) => ({
-        id: model.id,
-        name: model.label,
-        description: model.description,
-        modalities: model.modalities,
-        contextWindowSize: model.contextWindowSize,
-        thinkingStrength: model.thinkingStrength,
-      }));
-    this.modelsConfig.setSubscriptionModels(models, metadata);
-    if (!this.refreshSubscriptionReasoningSnapshot())
-      this.notifyModelChangeListeners();
-  }
-
-  getSubscriptionModelIds(scene?: SubscriptionScene): string[] {
-    return this.modelsConfig.getSubscriptionModelIds(scene);
-  }
-
-  hasSubscriptionCatalog(scene?: SubscriptionScene): boolean {
-    return this.modelsConfig.hasSubscriptionCatalog(scene);
-  }
-
-  async refreshSubscriptionModels(signal?: AbortSignal) {
-    const result = await this.modelsConfig.refreshSubscriptionModels(
-      signal,
-      this.getCliVersion(),
-    );
-    if (!this.refreshSubscriptionReasoningSnapshot())
-      this.notifyModelChangeListeners();
-    return result;
-  }
-
-  async refreshSubscriptionScenes(signal?: AbortSignal) {
-    const result = await this.modelsConfig.refreshSubscriptionScenes(
-      signal,
-      this.getCliVersion(),
-    );
-    if (!this.refreshSubscriptionReasoningSnapshot())
-      this.notifyModelChangeListeners();
-    return result;
-  }
-
   /**
    * Refresh authentication and rebuild ContentGenerator.
    */
-  async refreshAuth(
-    authMethod: AuthType,
-    isInitialAuth?: boolean,
-    subscriptionFallbackModel?: string,
-    allowUnlistedSubscriptionModel?: boolean,
-  ) {
-    return this.rebuildContentGenerator(
-      authMethod,
-      isInitialAuth,
-      subscriptionFallbackModel,
-      allowUnlistedSubscriptionModel,
-    );
+  async refreshAuth(authMethod: AuthType, isInitialAuth?: boolean) {
+    return this.rebuildContentGenerator(authMethod, isInitialAuth);
   }
 
   private async rebuildContentGenerator(
     authMethod: AuthType,
     isInitialAuth: boolean | undefined,
-    subscriptionFallbackModel?: string,
-    allowUnlistedSubscriptionModel?: boolean,
   ) {
     const hookOwner = captureHookExecutionOwner(this, null);
     if (!this.contentGenerator && authMethod === this.initialAuthType) {
@@ -5856,32 +5682,7 @@ export class Config {
       ? priorReasoning.effort
       : undefined;
 
-    let fallbackModel: string | undefined;
-    if (authMethod === AuthType.QWEN_SUBSCRIPTION) {
-      const models = this.modelsConfig
-        .getAvailableModelsForAuthType(authMethod)
-        .filter((model) => model.subscriptionChatModel !== false)
-        .map((model) => model.id);
-      const selected = this.modelsConfig.getModel();
-      if (selected && !models.includes(selected)) {
-        if (
-          isInitialAuth &&
-          subscriptionFallbackModel &&
-          models.includes(subscriptionFallbackModel)
-        ) {
-          fallbackModel = subscriptionFallbackModel;
-        } else if (
-          !isInitialAuth &&
-          (!allowUnlistedSubscriptionModel ||
-            priorGeneration.authType !== authMethod)
-        ) {
-          throw new Error(subscriptionModelUnavailable(selected));
-        }
-      }
-    }
-
-    // The CLI's resolved subscription credentials preserve an unlisted model during sync.
-    const modelId = fallbackModel ?? this.modelsConfig.getModel();
+    const modelId = this.modelsConfig.getModel();
     this.modelsConfig.syncAfterAuthRefresh(authMethod, modelId);
 
     // Check and consume cached credentials flag
@@ -5981,17 +5782,6 @@ export class Config {
 
     // Initialize BaseLlmClient now that the ContentGenerator is available
     this.baseLlmClient = new BaseLlmClient(this.contentGenerator, this);
-
-    if (
-      this.initialized &&
-      this.toolRegistry &&
-      !this.shellExecutionSandbox &&
-      !this.shouldSkipBuiltinTools() &&
-      this.sessionExecutionEngine !== 'managed'
-    ) {
-      await this.syncWebSearchToolRegistration(this.toolRegistry);
-      await this.llmClient?.setTools();
-    }
 
     // Fire auth_success notification hook (supports both interactive & non-interactive)
     const messageBus = this.getMessageBus();
@@ -6454,11 +6244,9 @@ export class Config {
       // Its scheduled watch tasks stay here: this rotation may be the
       // rollback of a failed switch. The caller drops them through
       // `dropSessionWatchTasks` once the switch commits, or on `/clear`.
-      // The web search budget belongs to the session, like the grants above.
-      this.webSearchSessionUsage.calls = 0;
-      // So does the Advisor budget, reset in place for the same reason the
-      // counter is an object: a derived Config must mutate this one, not
-      // shadow it with an own property.
+      // The Advisor budget belongs to the session, like the grants above. It
+      // is reset in place because a derived Config must mutate this counter,
+      // not shadow it with an own property.
       this.advisorUsage.calls = 0;
     }
     this.clearSessionRestoreProjection();
@@ -7283,22 +7071,6 @@ export class Config {
     return matched.registryBaseUrl;
   }
 
-  /**
-   * Settings for the built-in WebSearch tool. Undefined when the feature was
-   * never configured.
-   */
-  getWebSearchSettings(): WebSearchSettings | undefined {
-    return this.webSearchSettings;
-  }
-
-  /**
-   * Mutable web_search call count for the current session, shared with
-   * derived Configs and reset by {@link startNewSession}.
-   */
-  getWebSearchSessionUsage(): { calls: number } {
-    return this.webSearchSessionUsage;
-  }
-
   private resolveFastModelSelector() {
     if (!this.fastModel) return undefined;
     try {
@@ -7506,66 +7278,11 @@ export class Config {
   }
 
   /**
-   * Return a higher-priority static DashScope knob that shadows the current
-   * global effort on the tiered-effort Qwen families — whatever
-   * `isTieredEffortWireModel` accepts, unless a configured reasoning protocol
-   * overrides it — so interactive callers can report the effective outcome
-   * instead of confirming a tier that will not reach the wire. The provider
-   * resolves extra_body before
-   * samplingParams before the unified reasoning setting; same-layer explicit
-   * effort still wins budget.
+   * No static request knob shadows the global effort tier on the 10Router
+   * wire; kept so interactive callers can still ask.
    */
   getReasoningEffortOverride(): ReasoningEffortOverride | undefined {
-    const cfg = this.getContentGeneratorConfig();
-    if (!cfg || !DashScopeOpenAICompatibleProvider.isDashScopeProvider(cfg)) {
-      return undefined;
-    }
-
-    const configuredReasoning = resolveReasoningForModel(this, cfg);
-    const model = getRequestModel(cfg);
-    const tieredModel = isTieredEffortWireModel(model, configuredReasoning);
-    if (!tieredModel) return undefined;
-
-    const currentEffort = this.getReasoningEffort();
-    const selected = selectDashScopeThinkingKnob(
-      model,
-      cfg.extra_body,
-      cfg.samplingParams,
-      currentEffort,
-      tieredModel,
-    );
-    if (
-      !selected ||
-      selected.source === 'reasoning' ||
-      (selected.field === 'reasoning_effort' &&
-        selected.value === currentEffort)
-    ) {
-      return undefined;
-    }
-    if (selected.field === 'enable_thinking' && selected.value === true) {
-      // An on-switch never blocks the tier — the wire drops the switch and
-      // ships it — so only a request-level effort override can still shadow
-      // the current tier from under it.
-      if (selected.source !== 'extra_body') {
-        return undefined;
-      }
-      const below = selectDashScopeThinkingKnob(
-        model,
-        undefined,
-        cfg.samplingParams,
-        currentEffort,
-        tieredModel,
-      );
-      if (
-        below?.source === 'samplingParams' &&
-        below.field === 'reasoning_effort' &&
-        below.value !== currentEffort
-      ) {
-        return { source: below.source, field: below.field };
-      }
-      return undefined;
-    }
-    return { source: selected.source, field: selected.field };
+    return undefined;
   }
 
   /**
@@ -7774,8 +7491,7 @@ export class Config {
   ): Promise<void> {
     this.initialResolvedAuthType = undefined;
     if (!this.contentGeneratorConfig) {
-      if (initializeIfNeeded || authType === AuthType.QWEN_SUBSCRIPTION)
-        await this.refreshAuth(authType);
+      if (initializeIfNeeded) await this.refreshAuth(authType);
       return;
     }
 
@@ -11089,7 +10805,7 @@ export class Config {
     return this.artifactEnabled;
   }
 
-  getArtifactPublisherKind(): 'local' | 'host' | 'oss' {
+  getArtifactPublisherKind(): 'local' | 'host' {
     return this.artifactPublisher;
   }
 
@@ -11103,10 +10819,6 @@ export class Config {
 
   getArtifactHostConfig(): ArtifactHostConfig | undefined {
     return this.artifactHost;
-  }
-
-  getArtifactOssConfig(): ArtifactOssConfig | undefined {
-    return this.artifactOss;
   }
 
   isOmniEnabled(): boolean {
@@ -11135,14 +10847,6 @@ export class Config {
 
   getOmniUrlDownloadMaxFileBytes(): number | undefined {
     return this.omniUrlDownloadMaxFileBytes;
-  }
-
-  getOmniUploadUrlTtlHours(): number | undefined {
-    return this.omniUploadUrlTtlHours;
-  }
-
-  getOmniUploadConfig(): OmniUploadConfig | undefined {
-    return this.omniUploadConfig;
   }
 
   getOmniPolicyToolsSettings(): OmniPolicyToolsSettings | undefined {
@@ -11239,19 +10943,6 @@ export class Config {
     }
     if (!selector) return undefined;
 
-    if (
-      selector.authType === AuthType.QWEN_SUBSCRIPTION &&
-      (!parsedSetting.baseUrl ||
-        parsedSetting.baseUrl === QWEN_SUBSCRIPTION_BASE_URL) &&
-      !new QwenSubscriptionSession().isSignedIn()
-    ) {
-      return {
-        model: selector.modelId,
-        baseUrl: new URL('/api/v1', QWEN_SUBSCRIPTION_BASE_URL).href,
-        authType: AuthType.QWEN_SUBSCRIPTION,
-      };
-    }
-
     const routeMatches = this.getAllConfiguredModels().filter(
       (model) =>
         isImageGenerationCapable(model) &&
@@ -11264,14 +10955,6 @@ export class Config {
     if (routeMatches.length !== 1) return undefined;
 
     const match = routeMatches[0]!;
-    if (match.authType === AuthType.QWEN_SUBSCRIPTION) {
-      if (!match.subscriptionScenes?.includes('image')) return undefined;
-      return {
-        model: match.id,
-        baseUrl: new URL('/api/v1', QWEN_SUBSCRIPTION_BASE_URL).href,
-        authType: AuthType.QWEN_SUBSCRIPTION,
-      };
-    }
     const apiKeyEnv = match.envKey?.trim();
     const configuredBaseUrl = match.registryBaseUrl?.trim();
     if (!apiKeyEnv || !configuredBaseUrl) return undefined;
@@ -13951,36 +13634,6 @@ export class Config {
     }
   }
 
-  private async syncWebSearchToolRegistration(
-    registry: ToolRegistry,
-    forSubAgent = false,
-  ): Promise<void> {
-    registry.unregisterTool(ToolNames.WEB_SEARCH);
-    const hasExplicitBackend =
-      !!this.webSearchSettings?.model?.trim() ||
-      !!this.webSearchSettings?.baseUrl;
-    if (
-      this.getBareMode() ||
-      this.isSafeMode() ||
-      this.getDisabledTools().has(ToolNames.WEB_SEARCH) ||
-      this.webSearchSettings?.enabled === false ||
-      (hasExplicitBackend && this.webSearchSettings?.enabled !== true)
-    )
-      return;
-    const { evaluateWebSearchGate } = await import('../tools/web-search.js');
-    const gate = evaluateWebSearchGate(this);
-    if (gate.ok) {
-      await this.registerLazyTool(registry, ToolNames.WEB_SEARCH, async () => {
-        const { WebSearchTool } = await import('../tools/web-search.js');
-        return new WebSearchTool(this);
-      });
-      await registry.ensureTool(ToolNames.WEB_SEARCH);
-    } else if (!gate.silent && !this.webSearchNoticeEmitted && !forSubAgent) {
-      this.webSearchNoticeEmitted = true;
-      this.warnings.push(gate.notice);
-    }
-  }
-
   private async syncAdvisorToolRegistration(
     registry: ToolRegistry,
   ): Promise<void> {
@@ -14131,14 +13784,6 @@ export class Config {
         const { WebFetchTool } = await import('../tools/web-fetch.js');
         return new WebFetchTool(this);
       });
-      // WebSearch is opt-out: it registers whenever the gate can resolve a
-      // usable backend — either configured explicitly, or derived from the
-      // provider the main model runs on. `enabled: false` turns it off without
-      // importing anything. A gate failure surfaces a one-time startup notice
-      // only when the tool was actually asked for; a provider with no search
-      // backend fails silently (`gate.silent`), since warning about a feature
-      // the user never configured is noise.
-      await this.syncWebSearchToolRegistration(registry, options?.forSubAgent);
     };
 
     const environment = this.getExecutionEnvironment();

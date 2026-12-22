@@ -446,7 +446,6 @@ function buildWorkspaceProvidersStatus(
         settings.model?.reasoningEffort,
         opaqueRoute,
         preference?.reasoning,
-        model.thinkingStrength,
       );
       const configurationKey = getModelConfigurationKey(
         loaded,

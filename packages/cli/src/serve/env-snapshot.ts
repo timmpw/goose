@@ -21,15 +21,7 @@ import {
  * surface on `/workspace/env`. These are credential-bearing, so cells emit
  * `present: boolean` only — never the value, not even masked.
  */
-const SECRET_ENV_VARS = [
-  'OPENAI_API_KEY',
-  'ANTHROPIC_API_KEY',
-  'GEMINI_API_KEY',
-  'GOOGLE_API_KEY',
-  'DASHSCOPE_API_KEY',
-  'OPENROUTER_API_KEY',
-  'QWEN_SERVER_TOKEN',
-] as const;
+const SECRET_ENV_VARS = ['TENROUTER_API_KEY', 'QWEN_SERVER_TOKEN'] as const;
 
 /**
  * Whitelisted environment variables whose **presence** is reported. Values
@@ -39,9 +31,6 @@ const SECRET_ENV_VARS = [
  * surfaced through other `kind`s with structured value fields.
  */
 const NONSECRET_ENV_VARS = [
-  'OPENAI_BASE_URL',
-  'ANTHROPIC_BASE_URL',
-  'OPENAI_API_BASE',
   'NODE_EXTRA_CA_CERTS',
   'TZ',
   'LANG',

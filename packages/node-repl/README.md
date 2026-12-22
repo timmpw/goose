@@ -188,8 +188,7 @@ These SDK grants follow the host's OS responsibility chain; the standalone
 `QwenCuaDriver.app` grant does not replace them. On Linux, pass the desktop
 environment as described below. Browser automation uses Chrome 125 or later on
 macOS/Linux and requires the
-[Qwen Code browser extension](https://chromewebstore.google.com/detail/qwen-code/hdhmmjclhibojdddmancfgbkleahfaph)
-installed in the Chrome profile you want to control.
+Qwen Code browser extension (`packages/chrome-extension`) installed in the Chrome profile you want to control.
 
 ### Local development and environment
 

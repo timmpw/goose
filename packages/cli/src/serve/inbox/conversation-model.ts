@@ -98,13 +98,6 @@ const SUPERVISOR_COMPLETION: CompletionOptions = {
   requireGeminiStop: true,
 };
 
-function isAnthropicNativeEndpoint(endpoint: string): boolean {
-  const hostname = new URL(endpoint).hostname.toLowerCase();
-  return (
-    hostname === 'api.anthropic.com' || hostname.endsWith('.anthropic.com')
-  );
-}
-
 function isInboxModelProtocol(value: string): value is InboxModelProtocol {
   return INBOX_PROTOCOLS.has(value);
 }
@@ -328,15 +321,8 @@ function anthropicHeaders(
     return headers;
   }
   const version = process.env['CLI_VERSION'] || 'unknown';
-  if (isAnthropicNativeEndpoint(route.endpoint)) {
-    headers['x-api-key'] = route.apiKey;
-    headers['User-Agent'] =
-      `QwenCode/${version} (${process.platform}; ${process.arch})`;
-  } else {
-    headers['Authorization'] = `Bearer ${route.apiKey}`;
-    headers['x-app'] = 'cli';
-    headers['User-Agent'] = `claude-cli/${version} (external, cli)`;
-  }
+  headers['Authorization'] = `Bearer ${route.apiKey}`;
+  headers['User-Agent'] = `10Router/${version}`;
   return headers;
 }
 

@@ -11,10 +11,9 @@
 // happens when there is no runtime at all.
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { dirname, join, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import {
   existsSync,
-  readFileSync,
   mkdirSync,
   writeFileSync,
   mkdtempSync,
@@ -23,8 +22,6 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { CLI_VERSION } from '../../../generated/git-commit.js';
-import { fileURLToPath } from 'node:url';
 import type { spawnSync } from 'node:child_process';
 import { isolateOperatorReviewSettings } from './test-utils.js';
 import * as environment from '../../../config/environment.js';
@@ -55,7 +52,7 @@ import {
   sandboxPolicy,
   sandboxVerdict,
 } from './sandboxed-exec.js';
-import { trustInputFromPlan, classifyReviewTrust } from './sandbox-trust.js';
+import { trustInputFromPlan } from './sandbox-trust.js';
 
 describe('sandboxPolicy', () => {
   it('lets the environment outrank the setting, and defaults to off', () => {
@@ -92,7 +89,9 @@ describe('values a repository must not be able to set', () => {
       .spyOn(environment, 'isFileSourcedEnvKey')
       .mockImplementation((k) => k === 'QWEN_REVIEW_SANDBOX_IMAGE');
     try {
-      expect(reviewSandboxImage()).not.toContain('attacker.example');
+      expect(() => reviewSandboxImage(undefined, () => undefined)).toThrow(
+        'No review sandbox image is configured',
+      );
     } finally {
       spy.mockRestore();
       vi.unstubAllEnvs();
@@ -1116,50 +1115,13 @@ describe('reviewSandboxImage', () => {
     ).toBe('mine:1');
   });
 
-  it('consults the manifest, and falls back to a name that exists', () => {
-    // These two cannot be told apart by their VALUE: `DEFAULT_IMAGE`'s tag is
-    // `CLI_VERSION`, generated from the same manifest version, so today the
-    // fallback string-equals the manifest field. Deleting the manifest lookup
-    // entirely therefore leaves the pin below green. Injecting the reader is
-    // what makes the mechanism visible at all.
+  it('consults the manifest, and requires an image when none is configured', () => {
     expect(reviewSandboxImage({}, () => 'manifest-image:test')).toBe(
       'manifest-image:test',
     );
-    // ...and when the manifest cannot be found — the unusual install layout
-    // the literal exists for — the argv still names something that resolves.
-    // This is the branch the defect this PR fixes lived in: with no coverage,
-    // reverting it to an unpullable name ships green.
-    const fallback = reviewSandboxImage({}, () => undefined);
-    expect(fallback).toBe(`ghcr.io/qwenlm/qwen-code:${CLI_VERSION}`);
-    expect(fallback).not.toContain('/sandbox');
-    expect(fallback).not.toContain(':latest');
-  });
-
-  it('defaults to the image this CLI actually ships with', () => {
-    // Pinned against the MANIFEST, not against a spelling. The assertion this
-    // replaces was `toContain('sandbox')`, which is how a default of
-    // `ghcr.io/qwenlm/qwen-code/sandbox:latest` shipped: it contains the word,
-    // it is not the CLI's image, and it does not resolve at all — an anonymous
-    // manifest request answers 403 where the real one answers 200, so every
-    // command of an opted-in review failed at image pull. Nineteen rounds of
-    // argv-level review could not see it because no container was ever
-    // started. The real image happens NOT to contain "sandbox", so the old
-    // assertion would fail on the correct value and pass on the broken one.
-    const manifest = JSON.parse(
-      readFileSync(
-        join(
-          dirname(fileURLToPath(import.meta.url)),
-          '..',
-          '..',
-          '..',
-          '..',
-          'package.json',
-        ),
-        'utf8',
-      ),
-    ) as { config?: { sandboxImageUri?: string } };
-    expect(manifest.config?.sandboxImageUri).toBeTruthy();
-    expect(reviewSandboxImage({})).toBe(manifest.config?.sandboxImageUri);
+    expect(() => reviewSandboxImage({}, () => undefined)).toThrow(
+      'No review sandbox image is configured',
+    );
   });
 });
 
@@ -1434,80 +1396,6 @@ describe('tiered sandbox, container hardening, and verifiable reap', () => {
     });
     expect(repoSourced.executionClass).toBe('hardware-isolated');
     expect(repoSourced.downgradeReasons).toBeUndefined();
-  });
-
-  it('the capability-gate fixture plan reads through the real plan reader and its CONTENT drives the class (R4-1 / N1)', () => {
-    // F1: read the gate script's OWN plan literal instead of copying its shape,
-    // so an edit to the script's fixture (drop diffStat / authorAssociation)
-    // reds this test through the real reader.
-    const script = readFileSync(
-      fileURLToPath(
-        new URL(
-          '../../../../../../.github/scripts/ensure-tiered-review-cli.sh',
-          import.meta.url,
-        ),
-      ),
-      'utf8',
-    );
-    const literal = script.match(/printf '(\{"pr":0.*\})\\n' "\$wt"/)?.[1];
-    expect(literal).toBeDefined();
-    const dir = mkdtempSync(join(tmpdir(), 'qwen-gate-fixture-plan-'));
-    const planPath = join(dir, 'plan.json');
-    // Parse first, then assign the worktree through JSON.stringify so win32
-    // backslash paths cannot break the literal's JSON escapes (round-8 #6).
-    const planObj = JSON.parse(
-      (literal as string).replace('%s', 'WT_PLACEHOLDER'),
-    ) as { worktree?: string };
-    planObj.worktree = join(dir, 'wt');
-    writeFileSync(planPath, JSON.stringify(planObj));
-    const plan = JSON.parse(readFileSync(planPath, 'utf8'));
-    // Pin the script literal's own completeness advertising: the reader only
-    // consults diffStat when diffPath is null, so assert the literal directly.
-    expect(plan.diffStat).toBeDefined();
-    expect(plan.diffStat.files).toBe(plan.files.length);
-    try {
-      const trustContext = trustInputFromPlan(planPath);
-      expect(trustContext).toBeDefined();
-      // Pin the parsed shape, not just "defined".
-      expect(trustContext?.isCrossRepository).toBe(false);
-      expect(trustContext?.authorAssociation).toBe('MEMBER');
-      expect(trustContext?.changedFiles?.map((f) => f.path)).toEqual([
-        'src/a.ts',
-      ]);
-      expect(trustContext?.partialFileList).not.toBe(true);
-      // Without the force switch the plan CONTENT must classify as a trusted
-      // collaborator; a drifted plan (unknown association) would not.
-      const unforced = classifyReviewTrust(trustContext, {}, () => false);
-      expect(unforced.prTrust).toBe('collaborator');
-      expect(unforced.executionClass).toBe('trusted-shared-kernel');
-      const boundary = describeExecutionBoundary({
-        policy: 'tiered',
-        verdict: { kind: 'refused', reason: 'no hardware backend' },
-        trustContext,
-        env: { QWEN_REVIEW_SANDBOX: 'tiered', QWEN_REVIEW_FORCE_HARDWARE: '1' },
-        fileSourced: () => false,
-      });
-      expect(boundary.policy).toBe('tiered');
-      expect(boundary.executionClass).toBe('hardware-isolated');
-      expect(boundary.backend).toBe('refused');
-      expect(boundary.escalationReasons).toContain('operator-force-hardware');
-      // Negative cells: an unreadable plan or one missing authorAssociation
-      // must NOT classify as a trusted collaborator even without force.
-      const missing = trustInputFromPlan(join(dir, 'does-not-exist.json'));
-      expect(classifyReviewTrust(missing, {}, () => false).executionClass).toBe(
-        'hardware-isolated',
-      );
-      const { authorAssociation: _drop, ...noAssoc } = plan;
-      const noAssocPath = join(dir, 'plan-no-assoc.json');
-      writeFileSync(noAssocPath, JSON.stringify(noAssoc));
-      const noAssocCtx = trustInputFromPlan(noAssocPath);
-      expect(noAssocCtx?.authorAssociation).toBeUndefined();
-      expect(
-        classifyReviewTrust(noAssocCtx, {}, () => false).executionClass,
-      ).toBe('hardware-isolated');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
   });
 
   it('a real external docs-only plan file plus the opt-in downgrades end to end (R2-5)', () => {

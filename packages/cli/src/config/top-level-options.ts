@@ -9,7 +9,6 @@ import {
   APPROVAL_MODE_INFO,
   APPROVAL_MODES,
 } from '@qwen-code/qwen-code-core/config/approval-mode.js';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 
 /**
  * Top-level (global) option definitions shared between the bootstrap
@@ -21,23 +20,7 @@ import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 // The bootstrap entry evaluates this module in-process on every fast path
 // (`qwen --help`, `qwen mcp`, ...), so it imports only leaf core modules and
 // never the `@qwen-code/qwen-code-core` package barrel (which drags the full
-// agent runtime into the entry's static closure). Help output preserves the
-// pre-existing display order (anthropic before qwen-oauth), which differs from
-// AuthType's enum declaration order; Record<AuthType, number> makes adding a
-// new AuthType member without ordering it here a compile error.
-const AUTH_TYPE_ORDER: Record<AuthType, number> = {
-  [AuthType.USE_OPENAI]: 0,
-  [AuthType.USE_OPENAI_RESPONSES]: 1,
-  [AuthType.USE_ANTHROPIC]: 2,
-  [AuthType.QWEN_OAUTH]: 3,
-  [AuthType.QWEN_SUBSCRIPTION]: 4,
-  [AuthType.USE_GEMINI]: 5,
-  [AuthType.USE_VERTEX_AI]: 6,
-};
-
-const AUTH_TYPE_CHOICES: readonly AuthType[] = Object.values(AuthType).sort(
-  (a, b) => AUTH_TYPE_ORDER[a] - AUTH_TYPE_ORDER[b],
-);
+// agent runtime into the entry's static closure).
 
 /** Usage banner shared by both help builders, kept here with the options. */
 export const TOP_LEVEL_USAGE =
@@ -309,14 +292,6 @@ export const DEFAULT_COMMAND_OPTIONS = {
     description:
       'Custom directory path for OpenAI API logs. Overrides settings files.',
   },
-  'openai-api-key': {
-    type: 'string' as const,
-    description: 'OpenAI API key to use for authentication',
-  },
-  'openai-base-url': {
-    type: 'string' as const,
-    description: 'OpenAI base URL (for custom endpoints)',
-  },
   'screen-reader': {
     type: 'boolean' as const,
     description: 'Enable screen reader mode for accessibility.',
@@ -432,11 +407,6 @@ export const DEFAULT_COMMAND_OPTIONS = {
       'and QWEN_DISABLED_SLASH_COMMANDS. Matched case-insensitively ' +
       'against the final command name; a skill command matches under ' +
       'its registered name (rust:pdf) or its authored name (pdf).',
-  },
-  'auth-type': {
-    type: 'string' as const,
-    choices: AUTH_TYPE_CHOICES,
-    description: 'Authentication type',
   },
 } as const satisfies Record<string, Options>;
 

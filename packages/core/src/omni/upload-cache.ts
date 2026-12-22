@@ -24,7 +24,7 @@ interface UploadCacheEntry {
 }
 
 /**
- * Persistent map from object identity to a still-valid DashScope temporary
+ * Persistent map from object identity to a still-valid temporary
  * URL: `(sha256, model, scope) → { ossUrl, uploadedAt, expiresAt }`
  * (storage design §8). Lives at `.qwen/omni/upload-cache.json`.
  *

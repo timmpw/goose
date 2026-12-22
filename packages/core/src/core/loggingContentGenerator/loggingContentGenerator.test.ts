@@ -3023,14 +3023,7 @@ describe('LoggingContentGenerator', () => {
     expect(toolMessage?.content).toBe('hello world');
   });
 
-  it.each([
-    [
-      'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      true,
-      'data:audio/wav;base64,UklGRg==',
-    ],
-    ['https://api.openai.com/v1', false, 'UklGRg=='],
-  ] as const)(
+  it.each([['https://api.openai.com/v1', false, 'UklGRg==']] as const)(
     'mirrors useAudioDataUri=%s in reconstructed OpenAI logs for %s',
     async (baseUrl, expectedUseAudioDataUri, expectedAudioData) => {
       convertLlmRequestToOpenAISpy.mockImplementationOnce(

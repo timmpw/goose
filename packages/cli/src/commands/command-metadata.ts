@@ -55,14 +55,6 @@ export const commandMetadata = {
     command: 'agents',
     describe: 'Session agents: join a coordinator as a runtime',
   },
-  batch: {
-    command: 'batch',
-    describe: 'Run many independent requests through the DashScope Batch API',
-  },
-  update: {
-    command: 'update',
-    describe: 'Check for Qwen Code updates and install if available',
-  },
   sandbox: {
     command: 'sandbox [cmd...]',
     describe:

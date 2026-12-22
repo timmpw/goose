@@ -30,14 +30,14 @@ vi.mock('@qwen-code/serve/support/services/voice-transcriber.js', () => ({
   isStreamingVoiceModel: mocks.isStreamingVoiceModel,
 }));
 
-const originalDashscopeApiKey = process.env['DASHSCOPE_API_KEY'];
+const originalDashscopeApiKey = process.env['VOICE_API_KEY'];
 
 describe('loadDaemonVoiceContext', () => {
   afterEach(() => {
     if (originalDashscopeApiKey === undefined) {
-      delete process.env['DASHSCOPE_API_KEY'];
+      delete process.env['VOICE_API_KEY'];
     } else {
-      process.env['DASHSCOPE_API_KEY'] = originalDashscopeApiKey;
+      process.env['VOICE_API_KEY'] = originalDashscopeApiKey;
     }
     vi.resetModules();
     vi.resetAllMocks();
@@ -67,10 +67,10 @@ describe('loadDaemonVoiceContext', () => {
 
   it('uses the injected runtime env for voice auth and model config resolution', async () => {
     const injectedEnv = {
-      DASHSCOPE_API_KEY: 'runtime-key',
+      VOICE_API_KEY: 'runtime-key',
       OPENAI_API_KEY: 'runtime-openai-key',
     };
-    process.env['DASHSCOPE_API_KEY'] = 'process-key';
+    process.env['VOICE_API_KEY'] = 'process-key';
     mocks.loadSettings.mockReturnValue({
       merged: {
         voiceModel: 'qwen3-asr-flash',
@@ -129,8 +129,8 @@ describe('loadDaemonVoiceContext', () => {
           'internal-asr': [
             {
               id: 'qwen3-asr-flash',
-              baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example.com/compatible-mode/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },

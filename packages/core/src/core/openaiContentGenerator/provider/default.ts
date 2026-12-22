@@ -101,8 +101,8 @@ export class DefaultOpenAICompatibleProvider
   protected cliConfig: Config;
   /**
    * Latch so an effort-clamp warning fires once per provider lifetime. Shared
-   * with subclasses that clamp on their own wire shape (see DashScope) so one
-   * provider instance never repeats the notice.
+   * with subclasses that clamp on their own wire shape so one provider
+   * instance never repeats the notice.
    */
   protected effortClampWarned = false;
 

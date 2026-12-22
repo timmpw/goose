@@ -19,17 +19,6 @@ const mocks = vi.hoisted(() => ({
   responses: vi.fn(),
   anthropic: vi.fn(),
   anthropicClient: vi.fn(),
-  gemini: vi.fn(),
-  geminiClient: vi.fn(),
-}));
-vi.mock('@google/genai', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@google/genai')>()),
-  GoogleGenAI: class {
-    models = { generateContentStream: mocks.gemini };
-    constructor(options: unknown) {
-      mocks.geminiClient(options);
-    }
-  },
 }));
 vi.mock('@anthropic-ai/sdk', () => ({
   default: class {
@@ -51,44 +40,19 @@ vi.mock('openai', () => ({
 beforeEach(() => vi.clearAllMocks());
 
 describe('isolated Managed model attempt', () => {
-  it('disables Gemini SDK retries and host Vertex mode while preserving partial completion', async () => {
-    mocks.gemini.mockResolvedValueOnce(
-      (async function* () {
-        const response = new GenerateContentResponse();
-        response.candidates = [
-          {
-            finishReason: FinishReason.MAX_TOKENS,
-            content: { parts: [{ text: 'partial' }] },
-          },
-        ];
-        yield response;
-      })(),
-    );
-    const result = await generateManagedSideQuery(
-      {
-        model: 'gemini',
-        authType: AuthType.USE_GEMINI,
-        apiKey: 'explicit-key',
-        baseUrl: 'https://gemini.example/v1beta/',
-      },
-      { model: 'gemini', contents: [] },
-      new AbortController().signal,
-    );
-    expect(result).toMatchObject({ text: 'partial', outcome: 'truncated' });
-    expect(mocks.geminiClient).toHaveBeenCalledWith(
-      expect.objectContaining({
-        apiKey: 'explicit-key',
-        vertexai: false,
-        httpOptions: expect.objectContaining({
-          baseUrl: 'https://gemini.example',
-          retryOptions: { attempts: 1 },
-        }),
-      }),
-    );
-    expect(mocks.gemini).toHaveBeenCalledTimes(1);
-    expect(
-      mocks.gemini.mock.calls[0]?.[0].config.httpOptions.retryOptions,
-    ).toEqual({ attempts: 1 });
+  it('rejects Gemini routes', async () => {
+    await expect(
+      generateManagedSideQuery(
+        {
+          model: 'gemini',
+          authType: AuthType.USE_GEMINI,
+          apiKey: 'explicit-key',
+          baseUrl: 'https://gemini.example/v1beta/',
+        },
+        { model: 'gemini', contents: [] },
+        new AbortController().signal,
+      ),
+    ).rejects.toMatchObject({ code: 'model_config_unavailable' });
   });
 
   it('streams Anthropic once with explicit proxy authentication and no inherited key', async () => {

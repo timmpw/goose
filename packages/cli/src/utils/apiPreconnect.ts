@@ -16,6 +16,7 @@
  */
 
 import { getAllProviderBaseUrls } from '@qwen-code/qwen-code-core/providers/all-providers.js';
+import { TENROUTER_BASE_URL } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
 import {
   detectRuntime,
@@ -34,10 +35,7 @@ let preconnectInFlight: Promise<void> | undefined;
  * Default API base URLs by AuthType.
  */
 const DEFAULT_BASE_URLS: Record<string, string> = {
-  openai: 'https://api.openai.com',
-  'qwen-oauth': 'https://coding.dashscope.aliyuncs.com',
-  anthropic: 'https://api.anthropic.com',
-  dashscope: 'https://dashscope.aliyuncs.com',
+  anthropic: TENROUTER_BASE_URL,
 };
 
 /**
@@ -127,7 +125,7 @@ function getPreconnectTargetUrl(
  * Use HEAD request to establish TCP+TLS connection without sending actual request body.
  * Uses the shared undici dispatcher to ensure connection pool is shared with SDK clients.
  *
- * @param authType - Authentication type (openai, qwen-oauth, anthropic, etc.)
+ * @param authType - Authentication type (anthropic for 10Router)
  * @param options - Configuration options
  */
 export function preconnectApi(

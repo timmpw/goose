@@ -54,15 +54,6 @@ export interface ServeArgs {
   port: number;
   hostname: string;
   profile: 'default' | 'hosted-harness';
-  managed: boolean;
-  'managed-only'?: boolean;
-  'managed-data-dir'?: string;
-  'managed-approval-mode'?: string;
-  'reset-local-storage'?: boolean;
-  'managed-db-url'?: string;
-  'managed-db-username'?: string;
-  'managed-db-password'?: string;
-  'managed-db-password-file'?: string;
   'managed-web-config'?: string;
   'hosted-harness-capability-digest'?: string;
   token?: string;
@@ -364,8 +355,8 @@ export interface ServeOptions {
    */
   tlsKey?: string;
   /**
-   * Path to a JSON file containing built-in remote OAuth (GitHub / OIDC /
-   * DingTalk) configuration. Overrides `QWEN_SERVE_OAUTH_CONFIG` and
+   * Path to a JSON file containing built-in remote OAuth (GitHub / OIDC)
+   * configuration. Overrides `QWEN_SERVE_OAUTH_CONFIG` and
    * `serve.oauth` in operator-owned settings.
    */
   oauthConfig?: string;
@@ -796,7 +787,7 @@ export interface ServeAuthProviderCatalog {
   workspaceCwd: string;
   providers: ServeAuthProviderDescriptor[];
   groups: Array<{
-    id: 'qwencloud' | 'alibaba' | 'third-party' | 'custom';
+    id: 'tenrouter';
     label: string;
     description: string;
     providerIds: string[];

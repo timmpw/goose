@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export const REMOTE_OAUTH_PROVIDER_TYPES = [
-  'github',
-  'oidc',
-  'dingtalk',
-] as const;
+export const REMOTE_OAUTH_PROVIDER_TYPES = ['github', 'oidc'] as const;
 
 export type RemoteOAuthProviderType =
   (typeof REMOTE_OAUTH_PROVIDER_TYPES)[number];
@@ -33,13 +29,10 @@ export interface RemoteOAuthProviderInput {
   issuer?: string;
   scopes?: string[];
   webBaseUrl?: string;
-  authBaseUrl?: string;
   apiBaseUrl?: string;
-  corpId?: string;
   allowedSubjects?: string[];
   allowedLogins?: string[];
   allowedEmails?: string[];
-  allowedCorpIds?: string[];
 }
 
 export interface RemoteOAuthConfigInput {
@@ -78,24 +71,9 @@ export interface ResolvedOidcOAuthProvider {
   allowedEmails: ReadonlySet<string>;
 }
 
-export interface ResolvedDingTalkOAuthProvider {
-  id: string;
-  type: 'dingtalk';
-  label: string;
-  clientId: string;
-  clientSecret: string;
-  authBaseUrl: string;
-  apiBaseUrl: string;
-  scopes: readonly string[];
-  allowedSubjects: ReadonlySet<string>;
-  allowedCorpIds: ReadonlySet<string>;
-  corpId?: string;
-}
-
 export type ResolvedRemoteOAuthProvider =
   | ResolvedGitHubOAuthProvider
-  | ResolvedOidcOAuthProvider
-  | ResolvedDingTalkOAuthProvider;
+  | ResolvedOidcOAuthProvider;
 
 export interface ResolvedRemoteOAuthConfig {
   enabled: true;

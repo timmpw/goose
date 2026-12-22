@@ -433,64 +433,8 @@ describe('retryWithBackoff', () => {
     });
   });
 
-  describe('Qwen OAuth 429 error handling', () => {
-    it.each([
-      [
-        'should retry for Qwen OAuth 429 errors that are throttling-related',
-        httpError('Rate limit exceeded', 429),
-        1,
-      ],
-      [
-        'should retry for Qwen OAuth with throttling message',
-        httpError('requests throttling triggered', 429),
-        2,
-      ],
-      [
-        'should retry for Qwen OAuth with throttling error',
-        httpError('throttling', 429),
-        1,
-      ],
-      [
-        'should retry normal errors for Qwen OAuth (not quota-related)',
-        httpError('Network error', 500),
-        2,
-      ],
-    ])('%s', async (_title, error, failures) => {
-      const fn = failing(failures, () => error);
-      const promise = runRetry(fn, {
-        maxAttempts: 5,
-        initialDelayMs: 100,
-        maxDelayMs: 1000,
-        authType: AuthType.QWEN_OAUTH,
-      });
-      await expect(promise).resolves.toBe('success');
-      // failures + 1 success
-      expect(fn).toHaveBeenCalledTimes(failures + 1);
-    });
-
-    it('should throw immediately for Qwen OAuth with insufficient_quota message', async () => {
-      const fn = vi.fn().mockRejectedValue(
-        Object.assign(new Error('Free allocated quota exceeded.'), {
-          status: 429,
-          code: 'insufficient_quota',
-        }),
-      );
-      const promise = runRetry(fn, {
-        maxAttempts: 5,
-        initialDelayMs: 1000,
-        maxDelayMs: 5000,
-        authType: AuthType.QWEN_OAUTH,
-      });
-      await expect(promise).rejects.toThrow(
-        /Qwen OAuth free tier has been discontinued/,
-      );
-      // Should be called only once (no retries)
-      expect(fn).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe('permanent quota-exhaustion fast-fail (any auth)', () => {
-    // Bailian token-plan "1-week quota has been exhausted" surfaces as a 429
+    // A token-plan "1-week quota has been exhausted" error surfaces as a 429
     // from the OpenAI SDK but is permanent: it must fast-fail, not retry.
     const runQuotaExhausted = () => {
       const fn = vi

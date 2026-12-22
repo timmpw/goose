@@ -35,7 +35,6 @@ import type {
   PublicOAuthConfigResponse,
   RemoteOAuthErrorCode,
   ResolvedRemoteOAuthConfig,
-  ResolvedRemoteOAuthProvider,
 } from './types.js';
 
 export {
@@ -77,9 +76,7 @@ export interface CreateRemoteOAuthRuntimeOptions {
 
 function computeOAuthConfigFingerprint(
   config: ResolvedRemoteOAuthConfig,
-  options?: { legacyDingTalkFingerprint?: boolean },
 ): string {
-  const legacyDingTalk = options?.legacyDingTalkFingerprint === true;
   const providers = config.providers
     .map((provider) => {
       if (provider.type === 'github') {
@@ -91,23 +88,6 @@ function computeOAuthConfigFingerprint(
           apiBaseUrl: provider.apiBaseUrl,
           allowedSubjects: [...provider.allowedSubjects].sort(),
           allowedLogins: [...provider.allowedLogins].sort(),
-        };
-      }
-      if (provider.type === 'dingtalk') {
-        return {
-          id: provider.id,
-          type: provider.type,
-          clientId: provider.clientId,
-          authBaseUrl: provider.authBaseUrl,
-          apiBaseUrl: provider.apiBaseUrl,
-          scopes: legacyDingTalk
-            ? [...provider.scopes]
-            : [...provider.scopes].sort(),
-          allowedSubjects: [...provider.allowedSubjects].sort(),
-          allowedCorpIds: [...provider.allowedCorpIds].sort(),
-          ...(legacyDingTalk && provider.corpId !== undefined
-            ? { corpId: provider.corpId }
-            : {}),
         };
       }
       return {
@@ -139,40 +119,18 @@ function readSingleQueryParam(
   return { ok: false };
 }
 
-function mapCallbackError(
-  provider: ResolvedRemoteOAuthProvider,
-  rawError: string,
-): RemoteOAuthErrorCode {
-  if (
-    rawError === 'access_denied' ||
-    (provider.type === 'dingtalk' && rawError === 'deny')
-  ) {
-    return 'access_denied';
-  }
-  return 'provider_error';
+function mapCallbackError(rawError: string): RemoteOAuthErrorCode {
+  return rawError === 'access_denied' ? 'access_denied' : 'provider_error';
 }
 
 function extractCallbackCode(
-  provider: ResolvedRemoteOAuthProvider,
   query: Request['query'],
 ): { ok: true; code: string } | { ok: false; reason: string } {
   const codeParam = readSingleQueryParam(query['code']);
   if (!codeParam.ok) {
     return { ok: false, reason: 'duplicate code query parameter' };
   }
-  const codeValue = codeParam.value.trim();
-  if (provider.type !== 'dingtalk') {
-    return { ok: true, code: codeValue };
-  }
-  const authCodeParam = readSingleQueryParam(query['authCode']);
-  if (!authCodeParam.ok) {
-    return { ok: false, reason: 'duplicate authCode query parameter' };
-  }
-  const authCodeValue = authCodeParam.value.trim();
-  if (authCodeValue && codeValue && authCodeValue !== codeValue) {
-    return { ok: false, reason: 'conflicting authCode and code parameters' };
-  }
-  return { ok: true, code: authCodeValue || codeValue };
+  return { ok: true, code: codeParam.value.trim() };
 }
 
 export function createRemoteOAuthRuntime(
@@ -185,18 +143,6 @@ export function createRemoteOAuthRuntime(
       : undefined);
 
   const configFingerprint = computeOAuthConfigFingerprint(options.config);
-  const hasDingTalk = options.config.providers.some(
-    (provider) => provider.type === 'dingtalk',
-  );
-  const legacyFingerprint = hasDingTalk
-    ? computeOAuthConfigFingerprint(options.config, {
-        legacyDingTalkFingerprint: true,
-      })
-    : undefined;
-  const legacyConfigFingerprints =
-    legacyFingerprint !== undefined && legacyFingerprint !== configFingerprint
-      ? [legacyFingerprint]
-      : undefined;
 
   const sessionStore = new RemoteOAuthSessionStore({
     secureCookies: options.config.secureCookies,
@@ -205,7 +151,6 @@ export function createRemoteOAuthRuntime(
     maxSessions: options.config.maxSessions,
     stateFilePath,
     configFingerprint,
-    legacyConfigFingerprints,
     now: options.now,
     onWarning: (message) => options.daemonLog?.warn(message),
   });
@@ -436,15 +381,11 @@ export function registerRemoteOAuthPreAuthRoutes(
         options?.daemonLog?.warn(
           `OAuth callback returned error="${rawError}" for provider "${provider.id}".`,
         );
-        redirectWithError(
-          res,
-          mapCallbackError(provider, rawError),
-          tx.returnTo,
-        );
+        redirectWithError(res, mapCallbackError(rawError), tx.returnTo);
         return;
       }
 
-      const extracted = extractCallbackCode(provider, req.query);
+      const extracted = extractCallbackCode(req.query);
       if (!extracted.ok) {
         options?.daemonLog?.warn(
           `OAuth callback rejected for provider "${provider.id}": ${extracted.reason}.`,

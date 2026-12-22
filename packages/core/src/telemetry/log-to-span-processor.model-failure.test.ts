@@ -18,7 +18,6 @@ import {
 } from './constants.js';
 import { LogToSpanProcessor } from './log-to-span-processor.js';
 import { logApiError, logApiRetry } from './loggers.js';
-import { QwenLogger } from './qwen-logger/qwen-logger.js';
 import * as sdk from './sdk.js';
 import { ApiErrorEvent, ApiRetryEvent } from './types.js';
 
@@ -67,7 +66,6 @@ describe('LogToSpanProcessor default redaction with model failure_reason', () =>
     loggerProvider = new LoggerProvider({ processors: [processor] });
     logs.setGlobalLoggerProvider(loggerProvider);
     vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(true);
-    vi.spyOn(QwenLogger, 'getInstance').mockReturnValue(undefined);
   });
 
   afterEach(async () => {

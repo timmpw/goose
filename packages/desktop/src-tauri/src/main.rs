@@ -34,15 +34,14 @@ static FULLSCREEN_HIDE_PENDING: AtomicBool = AtomicBool::new(false);
 static FULLSCREEN_HIDE_GENERATION: AtomicU64 = AtomicU64::new(0);
 // Keep the default first-launch workspace aligned with the Electron shell's
 // getDefaultConversationWorkspacePath(), in the removed Electron package's
-// packages/shared/src/config/storage.ts (PR 9085): ~/Documents/Qwen,
+// packages/shared/src/config/storage.ts (PR 9085): ~/Documents/10Router,
 // relocatable through QWEN_DEFAULT_WORKSPACE_DIR (see default_workspace).
-const DEFAULT_WORKSPACE_DIRECTORY: &str = "Qwen";
+const DEFAULT_WORKSPACE_DIRECTORY: &str = "10Router";
 const DESKTOP_DOWNLOAD_URL: &str =
-    "https://github.com/QwenLM/qwen-code/releases/tag/desktop-latest";
+    "https://github.com/timmpw/goose/releases/tag/10router-desktop-latest";
 const UPDATE_CHECK_TIMEOUT: Duration = Duration::from_secs(3);
-const UPDATE_FEED_URLS: [&str; 2] = [
-    "https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/desktop/latest/desktop-latest.json",
-    "https://github.com/QwenLM/qwen-code/releases/download/desktop-latest/desktop-latest.json",
+const UPDATE_FEED_URLS: [&str; 1] = [
+    "https://github.com/timmpw/goose/releases/download/10router-desktop-latest/desktop-latest.json",
 ];
 // Managed deployments pin the app version and apply updates themselves; this
 // is their hard off-switch for the startup update check (#12575).
@@ -222,7 +221,7 @@ fn main() {
     let app = match builder.build(tauri::generate_context!()) {
         Ok(app) => app,
         Err(error) => {
-            eprintln!("Failed to initialize Qwen Code desktop: {error}");
+            eprintln!("Failed to initialize 10Router: {error}");
             return;
         }
     };
@@ -323,7 +322,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         *lock(&state.origin) = None;
         lock(&state.preview_origins).clear();
         let failure = RuntimeFailure {
-            message: format!("Qwen Code stopped: {}", stopped.status),
+            message: format!("10Router stopped: {}", stopped.status),
             kind: classify_failure(state.is_rosetta, false),
         };
         *lock(&state.last_error) = Some(failure.clone());
@@ -337,7 +336,7 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         "main",
         WebviewUrl::App("index.html".into()),
     )
-        .title("Qwen Code")
+        .title("10Router")
         .inner_size(width, height)
         .min_inner_size(900.0, 600.0)
         // The native handler swallows OS file drops before the page sees them;
@@ -494,7 +493,7 @@ async fn choose_workspace(
         move || {
             app.dialog()
                 .file()
-                .set_title("Choose a Qwen Code workspace")
+                .set_title("Choose a 10Router workspace")
                 .blocking_pick_folder()
         }
     })
@@ -661,9 +660,9 @@ async fn install_update(webview: WebviewWindow, app: AppHandle) -> Result<(), St
         move || {
             app.dialog()
                 .message(format!(
-                    "Install Qwen Code Desktop {version} and restart now?"
+                    "Install 10Router {version} and restart now?"
                 ))
-                .title("Qwen Code update")
+                .title("10Router update")
                 .kind(MessageDialogKind::Info)
                 .buttons(MessageDialogButtons::OkCancelCustom(
                     "Install and restart".to_string(),
@@ -881,7 +880,7 @@ fn initial_workspace(app: &AppHandle) -> Result<(PathBuf, bool), String> {
 
 fn default_workspace(app: &AppHandle) -> Result<(PathBuf, bool), String> {
     // Matches the Electron shell, where an empty override falls back to the
-    // ~/Documents/Qwen default.
+    // ~/Documents/10Router default.
     let override_dir =
         default_workspace_override_dir(std::env::var_os("QWEN_DEFAULT_WORKSPACE_DIR"));
     let home = app
@@ -894,7 +893,7 @@ fn default_workspace(app: &AppHandle) -> Result<(PathBuf, bool), String> {
     ))
 }
 
-// An empty override is treated as unset so the ~/Documents/Qwen default wins,
+// An empty override is treated as unset so the ~/Documents/10Router default wins,
 // mirroring the Electron shell's `||` fallback.
 fn default_workspace_override_dir(value: Option<OsString>) -> Option<PathBuf> {
     value
@@ -1161,9 +1160,9 @@ fn check_updates_silently(app: AppHandle) {
             move || {
                 app.dialog()
                     .message(format!(
-                        "Qwen Code Desktop {version} is available. Install and restart now?"
+                        "10Router {version} is available. Install and restart now?"
                     ))
-                    .title("Qwen Code update")
+                    .title("10Router update")
                     .kind(MessageDialogKind::Info)
                     .buttons(MessageDialogButtons::OkCancelCustom(
                         "Install and restart".to_string(),
@@ -1183,9 +1182,9 @@ fn check_updates_silently(app: AppHandle) {
                 move || {
                     app.dialog()
                         .message(format!(
-                            "Qwen Code Desktop {version} could not be installed.\n\n{error}\n\nSave your work before quitting. Reinstall Qwen Code if it does not reopen."
+                            "10Router {version} could not be installed.\n\n{error}\n\nSave your work before quitting. Reinstall 10Router if it does not reopen."
                         ))
-                        .title("Qwen Code update failed")
+                        .title("10Router update failed")
                         .kind(MessageDialogKind::Error)
                         .blocking_show()
                 }
@@ -1549,7 +1548,7 @@ mod tests {
         let _ = fs::remove_dir_all(&home);
 
         let workspace = default_workspace_path(&home, None);
-        assert_eq!(workspace, home.join("Documents/Qwen"));
+        assert_eq!(workspace, home.join("Documents/10Router"));
         ensure_workspace_dir(&workspace).expect("create workspace");
         ensure_workspace_dir(&workspace).expect("reuse workspace");
 
@@ -1655,7 +1654,7 @@ mod tests {
     #[test]
     fn new_windows_allow_only_browser_safe_schemes() {
         assert!(is_safe_external_url(
-            &Url::parse("https://qwen.ai/").expect("https")
+            &Url::parse("https://10r.sokolov.io/").expect("https")
         ));
         assert!(is_safe_external_url(
             &Url::parse("mailto:test@example.com").expect("mailto")
@@ -1899,7 +1898,7 @@ mod tests {
         let url = Url::parse(DESKTOP_DOWNLOAD_URL).expect("download URL");
         assert_eq!(url.scheme(), "https");
         assert_eq!(url.host_str(), Some("github.com"));
-        assert_eq!(url.path(), "/QwenLM/qwen-code/releases/tag/desktop-latest");
+        assert_eq!(url.path(), "/timmpw/goose/releases/tag/10router-desktop-latest");
         assert!(is_safe_external_url(&url));
     }
 

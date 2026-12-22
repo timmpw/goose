@@ -46,16 +46,13 @@ import {
   AGENT_PLUGIN_SCHEMA,
 } from './agent-plugins-v1/index.js';
 import {
-  EXTENSION_GIT_CREDENTIAL_SELECTOR_FILENAME,
-  resolveStoredGitCredential,
-} from './extension-git-credentials.js';
-import { resetLocalGitVersionCacheForTesting } from './github.js';
-import { FileTokenStorage } from '../mcp/token-storage/file-token-storage.js';
+  REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE,
+  RemoteExtensionSourcesDisabledError,
+} from './remote-sources.js';
 import { SkillManager } from '../skills/skill-manager.js';
 import * as skillLoad from '../skills/skill-load.js';
 import * as subagentLoad from '../subagents/subagent-manager.js';
 import * as workflowLoad from '../agents/runtime/workflow-extension.js';
-import { getGlobalDispatcher } from 'undici';
 
 const mockGit = {
   clone: vi.fn(),
@@ -68,15 +65,7 @@ const mockGit = {
   env: vi.fn(),
   path: vi.fn(),
 };
-const mockDownloadFromArchiveUrl = vi.hoisted(() => vi.fn());
-const mockDownloadPublicGitHubArchiveFallback = vi.hoisted(() => vi.fn());
-const mockDownloadFromGitHubRelease = vi.hoisted(() =>
-  vi
-    .fn()
-    .mockRejectedValue(new Error('Mocked GitHub release download failure')),
-);
 const mockExtractArchiveFile = vi.hoisted(() => vi.fn());
-const mockDownloadFromNpmRegistry = vi.hoisted(() => vi.fn());
 
 vi.mock('simple-git', () => ({
   CheckRepoActions: { IS_REPO_ROOT: 'is-repo-root' },
@@ -90,10 +79,6 @@ vi.mock('./github.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./github.js')>();
   return {
     ...actual,
-    downloadFromArchiveUrl: mockDownloadFromArchiveUrl,
-    downloadPublicGitHubArchiveFallback:
-      mockDownloadPublicGitHubArchiveFallback,
-    downloadFromGitHubRelease: mockDownloadFromGitHubRelease,
     extractArchiveFile: mockExtractArchiveFile,
   };
 });
@@ -116,14 +101,6 @@ vi.mock('./archive-safety.js', async (importOriginal) => {
   return {
     ...actual,
     assertDirectorySymlinksAreSafe: mockAssertDirectorySymlinksAreSafe,
-  };
-});
-
-vi.mock('./npm.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./npm.js')>();
-  return {
-    ...actual,
-    downloadFromNpmRegistry: mockDownloadFromNpmRegistry,
   };
 });
 
@@ -227,31 +204,6 @@ const lifecycle = (...operations: string[]) =>
     { id: index + 1, phase: 'end', operation },
   ]);
 
-const OLD_GIT = { major: 2, minor: 34, patch: 1 };
-const FALLBACK_SHA = '0123456789abcdef0123456789abcdef01234567';
-
-function oldGitFallback(write: Writer, sha = FALLBACK_SHA) {
-  mockGit.version.mockResolvedValue(OLD_GIT);
-  mockDownloadPublicGitHubArchiveFallback.mockImplementation(
-    writesTo(write, sha),
-  );
-}
-
-const remote = (url: string) =>
-  mockGit.getRemotes.mockResolvedValue([
-    { name: 'origin', refs: { fetch: url } },
-  ]);
-
-/** A clone of `url` that writes its tree with `write`. */
-function gitRepo(url: string, write: Writer) {
-  mockGit.clone.mockImplementation(async () => {
-    write(mockGit.path());
-  });
-  remote(url);
-  mockGit.fetch.mockResolvedValue(undefined);
-  mockGit.checkout.mockResolvedValue(undefined);
-}
-
 function createExtension({
   extensionsDir = 'extensions-dir',
   name = 'my-extension',
@@ -328,15 +280,8 @@ describe('extension tests', () => {
 
     mockHomedir.mockReturnValue(tempHomeDir);
     vi.spyOn(process, 'cwd').mockReturnValue(tempWorkspaceDir);
-    resetLocalGitVersionCacheForTesting();
     Object.values(mockGit).forEach((fn) => fn.mockReset());
-    mockDownloadFromArchiveUrl.mockReset();
-    mockDownloadPublicGitHubArchiveFallback.mockReset();
-    mockDownloadFromGitHubRelease
-      .mockReset()
-      .mockRejectedValue(new Error('Mocked GitHub release download failure'));
     mockExtractArchiveFile.mockReset();
-    mockDownloadFromNpmRegistry.mockReset();
     mockGit.revparse.mockResolvedValue('sample-commit');
     // Re-attach the real passthrough (see the archive-safety mock).
     mockAssertDirectorySymlinksAreSafe
@@ -458,12 +403,6 @@ describe('extension tests', () => {
     manager.getLoadedExtensions().map((extension) => extension.name);
   const expectConsent = (consent: ReturnType<typeof vi.fn>, fields: object) =>
     expect(consent).toHaveBeenCalledWith(expect.objectContaining(fields));
-  const expectArchiveFallbackFor = (source: string) =>
-    expect(mockDownloadPublicGitHubArchiveFallback).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'git', source }),
-      expect.any(String),
-      undefined,
-    );
   const stubRefreshTools = (manager: ExtensionManager) =>
     vi.spyOn(manager, 'refreshTools').mockResolvedValue();
   const failRefreshTools = (manager: ExtensionManager, message: string) =>
@@ -875,17 +814,6 @@ describe('extension tests', () => {
     const claudePlugin = (name: string) => ({
       '.claude-plugin/plugin.json': { name, version: '1.0.0' },
     });
-    const marketplace = (plugin: object) => ({
-      '.claude-plugin/marketplace.json': {
-        name: 'sample-marketplace',
-        owner: { name: 'Example', email: 'example@example.com' },
-        plugins: [plugin],
-      },
-    });
-    const nestedPlugin = {
-      name: 'sample-plugin',
-      source: { source: 'github', repo: 'example/nested-plugin' },
-    };
     const writeGemini = (name: string) => (destination: string) =>
       writeTree(destination, {
         'gemini-extension.json': { name, version: '1.0.0' },
@@ -1095,263 +1023,25 @@ describe('extension tests', () => {
       expect(exists(installed.path, 'qwen-extension.json')).toBe(false);
     });
 
-    it('installs an Agent Plugin from Git', async () => {
-      const source = 'https://github.com/example/portable-plugin';
-      gitRepo(source, (dir) =>
-        createAgentPlugin(dir, { name: 'git-agent-plugin' }),
+    it.each([
+      { type: 'git' as const, source: 'https://git.example.com/team/ext.git' },
+      { type: 'github-release' as const, source: 'owner/repo' },
+      {
+        type: 'archive-url' as const,
+        source: 'https://example.com/extension.zip',
+      },
+      { type: 'npm' as const, source: '@scope/extension' },
+    ])('rejects $type installs as a disabled remote source', async (source) => {
+      const manager = createExtensionManager();
+
+      await expect(prepare(manager, source)).rejects.toBeInstanceOf(
+        RemoteExtensionSourcesDisabledError,
       );
-
-      const { extension: installed } = await readyInstall({
-        type: 'git',
-        source,
-      });
-
-      expect(installed.name).toBe('git-agent-plugin');
-      expect(installed.installMetadata).toMatchObject({
-        originSource: 'AgentPlugins',
-        gitCommit: 'sample-commit',
-      });
-      expect(exists(installed.path, 'qwen-extension.json')).toBe(false);
-    });
-
-    const readyPublicGit = (source: string) =>
-      readyInstall({ type: 'git', source }, { networkPolicy: 'public' });
-
-    it('materializes validated Agent Plugin symlinks from the old-Git archive fallback', async () => {
-      const source = 'https://github.com/example/agent-plugin';
-      oldGitFallback((destination) => {
-        createAgentPlugin(destination, { name: 'old-git-agent-plugin' });
-        fs.writeFileSync(path.join(destination, 'CLAUDE.md'), '# agents\n');
-        if (process.platform !== 'win32') {
-          fs.symlinkSync('CLAUDE.md', path.join(destination, 'AGENTS.md'));
-        }
-      });
-
-      const { extension: installed } = await readyPublicGit(source);
-
-      expect(installed.name).toBe('old-git-agent-plugin');
-      expect(installed.installMetadata).toMatchObject({
-        type: 'git',
-        source,
-        gitCommit: FALLBACK_SHA,
-        originSource: 'AgentPlugins',
-      });
-      if (process.platform !== 'win32') {
-        const installedAgents = path.join(installed.path, 'AGENTS.md');
-        expect(fs.lstatSync(installedAgents).isFile()).toBe(true);
-        expect(fs.readFileSync(installedAgents, 'utf8')).toBe('# agents\n');
-      }
-      // Releases stay preferred over the archive fallback on older Git.
-      expect(mockDownloadFromGitHubRelease).toHaveBeenCalled();
-      expectArchiveFallbackFor(source);
+      await expect(prepare(manager, source)).rejects.toThrow(
+        REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE,
+      );
       expect(mockGit.clone).not.toHaveBeenCalled();
-    });
-
-    it('re-validates symlinks on the post-conversion tree when the old-Git archive fallback feeds a converter', async () => {
-      // The fallback only validated sourceBeforeConversion; when conversion
-      // relocates the tree (AgentPlugins never does), re-validate the result.
-      let fallbackDestination: string | undefined;
-      oldGitFallback((destination) => {
-        fallbackDestination = destination;
-        writeGemini('old-git-gemini-extension')(destination);
-      });
-
-      const { extension: installed } = await readyPublicGit(
-        'https://github.com/example/gemini-extension',
-      );
-
-      expect(installed.name).toBe('old-git-gemini-extension');
-      expect(installed.installMetadata).toMatchObject({
-        originSource: 'Gemini',
-      });
-      expect(fallbackDestination).toBeDefined();
-      // Gemini conversion copies to a fresh temp dir, so this passes only if
-      // the guard's `localSourcePath !== sourceBeforeConversion` half is
-      // reachable, which gating it on `isAgentPlugin` (the bug) prevents.
-      // Escape the path: raw Windows backslashes would match nothing and pass.
-      const escapedFallbackDestination = fallbackDestination!.replace(
-        /[.*+?^${}()|[\]\\]/g,
-        '\\$&',
-      );
-      expect(mockAssertDirectorySymlinksAreSafe).toHaveBeenCalledWith(
-        expect.not.stringMatching(
-          new RegExp(`^${escapedFallbackDestination}$`),
-        ),
-        undefined,
-      );
-    });
-
-    it('aborts the install when post-conversion re-validation rejects the relocated tree', async () => {
-      // The guard above pins that re-validation is CALLED; this pins that its
-      // rejection (the stale-trust case) aborts the install.
-      oldGitFallback(writeGemini('old-git-gemini-extension-unsafe'));
-      mockAssertDirectorySymlinksAreSafe.mockRejectedValueOnce(
-        new Error('Tar archive contains unsupported link entry: escape'),
-      );
-
-      await expect(
-        readyPublicGit('https://github.com/example/gemini-extension-unsafe'),
-      ).rejects.toThrow('unsupported link entry');
-
-      expect(
-        exists(
-          userExtensionsDir,
-          'old-git-gemini-extension-unsafe',
-          EXTENSIONS_CONFIG_FILENAME,
-        ),
-      ).toBe(false);
-    });
-
-    it('keeps release installs ahead of the old-Git archive fallback', async () => {
-      mockGit.version.mockResolvedValue(OLD_GIT);
-      mockDownloadFromGitHubRelease.mockImplementation(
-        writesTo(extracted('release-extension'), {
-          tagName: 'v2.0.0',
-          type: 'github-release' as const,
-        }),
-      );
-
-      const { extension: installed } = await readyPublicGit(
-        'https://github.com/owner/repo',
-      );
-
-      expect(installed.installMetadata).toMatchObject({
-        type: 'github-release',
-        source: 'https://github.com/owner/repo',
-        releaseTag: 'v2.0.0',
-      });
-      expect(mockDownloadPublicGitHubArchiveFallback).not.toHaveBeenCalled();
-      expect(mockGit.clone).not.toHaveBeenCalled();
-    });
-
-    const gitSource = 'https://git.example.com/team/extension.git';
-    const prepareWithCredential = (
-      manager: ExtensionManager,
-      persistence: 'one_time' | 'stored',
-    ) =>
-      prepare(
-        manager,
-        { type: 'git', source: gitSource },
-        {
-          gitCredential: {
-            username: 'user',
-            password: 'fine-grained-token',
-            persistence,
-          },
-        },
-      );
-    const stagedMetadataOf = (prepared: PreparedExtensionMutation) =>
-      readText(prepared.stagingDirectory, INSTALL_METADATA_FILENAME);
-
-    it('persists a credentialed one-time install as a source-free snapshot', async () => {
-      mockGit.env.mockReturnValue(mockGit);
-      gitRepo(gitSource, (destination) =>
-        writeTree(destination, {
-          [EXTENSIONS_CONFIG_FILENAME]: {
-            name: 'one-time-extension',
-            version: '1.0.0',
-          },
-          '.git/config': 'credential must not be copied',
-        }),
-      );
-      const { manager } = await ready();
-
-      const prepared = await prepareWithCredential(manager, 'one_time');
-
-      expect(prepared.installMetadata).toMatchObject({
-        type: 'snapshot',
-        source: 'snapshot',
-        installId: expect.stringMatching(/^[a-f0-9]{64}$/),
-      });
-      expect(prepared.identity.id).toBe(prepared.installMetadata.installId);
-      expect(exists(prepared.stagingDirectory, '.git')).toBe(false);
-      expect(
-        exists(
-          prepared.stagingDirectory,
-          EXTENSION_GIT_CREDENTIAL_SELECTOR_FILENAME,
-        ),
-      ).toBe(false);
-      const stagedMetadata = stagedMetadataOf(prepared);
-      expect(stagedMetadata).not.toContain('git.example.com');
-      expect(stagedMetadata).not.toContain('fine-grained-token');
-
-      mockLogExtensionInstallEvent.mockClear();
-      const committed = await manager.commitPreparedExtension(prepared);
-      expect(committed.extension?.id).toBe(prepared.identity.id);
-      expect(committed.extension?.installMetadata?.type).toBe('snapshot');
-      expect(mockLogExtensionInstallEvent).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({
-          extension_source: 'snapshot',
-          status: 'success',
-        }),
-      );
-      const telemetry = JSON.stringify(
-        mockLogExtensionInstallEvent.mock.calls.map(([, event]) => event),
-      );
-      expect(telemetry).not.toContain('git.example.com');
-      expect(telemetry).not.toContain('fine-grained-token');
-      const { manager: reloaded, extension } = await ready();
-      expect(extension?.id).toBe(prepared.identity.id);
-      await expect(update(reloaded, extension)).rejects.toMatchObject({
-        code: 'extension_not_updatable',
-      });
-      await manager.disposePreparedExtension(prepared);
-    });
-
-    it('stores managed Git credentials separately from install metadata', async () => {
-      vi.stubEnv('QWEN_HOME', tempHomeDir);
-      vi.stubEnv('QWEN_CODE_FORCE_FILE_STORAGE', 'true');
-      mockGit.env.mockReturnValue(mockGit);
-      gitRepo(gitSource, extracted('stored-extension'));
-      const { manager } = await ready();
-
-      const prepared = await prepareWithCredential(manager, 'stored');
-
-      expect(prepared.installMetadata).toMatchObject({
-        type: 'git',
-        source: gitSource,
-        credentialPersistence: 'stored',
-        installId: expect.stringMatching(/^[a-f0-9]{64}$/),
-      });
-      expect(stagedMetadataOf(prepared)).not.toContain('fine-grained-token');
-
-      const committed = await manager.commitPreparedExtension(prepared);
-      const resolved = await resolveStoredGitCredential(
-        committed.extension!.path,
-      );
-      expect(resolved).toMatchObject({
-        credential: { username: 'user', password: 'fine-grained-token' },
-      });
-      const originalId = committed.identity.id;
-
-      await update(manager, committed.extension!);
-
-      expect(manager.getLoadedExtensions()[0]?.id).toBe(originalId);
-      expect(mockGit.clone).toHaveBeenLastCalledWith(
-        gitSource,
-        './',
-        expect.any(Array),
-      );
-      expect(mockGit.env).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          GIT_CONFIG_KEY_0: `http.${gitSource}.extraHeader`,
-        }),
-      );
-      const storage = new FileTokenStorage(
-        'Qwen Code Extension Git Credentials',
-      );
-      const secret = () => storage.getSecret(resolved.selector.secretKey);
-      await expect(secret()).resolves.not.toBeNull();
-
-      writeTree(path.join(userExtensionsDir, 'stored-extension'), {
-        [EXTENSIONS_CONFIG_FILENAME]: '{',
-      });
-      const { manager: unloaded } = await ready();
-      expect(unloaded.getLoadedExtensions()).toEqual([]);
-      await unloaded.uninstallExtensionById(originalId, false);
-      await expect(secret()).resolves.toBeNull();
-      await manager.disposePreparedExtension(prepared);
+      expect(fs.readdirSync(userExtensionsDir)).toEqual([]);
     });
 
     it('installs and uninstalls within an injected extension store root', async () => {
@@ -1421,43 +1111,6 @@ describe('extension tests', () => {
       await manager.disposePreparedExtension(prepared);
       await manager.disposePreparedExtension(prepared);
       expect(events).toEqual(lifecycle('installExtension'));
-    });
-
-    it('reports the post-adoption store generation for a workspace declaration install', async () => {
-      mockDownloadFromNpmRegistry.mockImplementation(
-        writesTo(extracted('declared-extension', '1.0.0'), {
-          version: '1.0.0',
-          type: 'npm',
-        }),
-      );
-      const { manager } = await ready();
-
-      const prepared = await prepare(
-        manager,
-        { type: 'npm', source: 'declared-extension' },
-        {
-          initialActivation: {
-            scope: 'workspace',
-            workspacePath: tempWorkspaceDir,
-            versioned: true,
-            declarationOwned: true,
-          },
-        },
-      );
-      const committed = await manager.commitPreparedExtension(prepared);
-
-      const authoritative = await manager.getExtensionStoreSnapshot();
-      const policy = authoritative.extensions[committed.identity.id];
-      expect(committed.generation).toBe(authoritative.generation);
-      expect(policy?.declarationOwned).toBe(true);
-      expect(
-        policy?.workspaceOverrides[fs.realpathSync.native(tempWorkspaceDir)],
-      ).toBeUndefined();
-      // The terminal commit result carries the resolved slot identity the
-      // protocol contract documents, not just the policy generation.
-      expect(committed.versionKey).toBe(prepared.installMetadata.versionKey);
-      expect(committed.versionSlot).toBe(prepared.versionSlot);
-      await manager.disposePreparedExtension(prepared);
     });
 
     it('reads an uploaded archive from a local path without persisting that path', async () => {
@@ -1558,22 +1211,6 @@ describe('extension tests', () => {
       } finally {
         await manager.disposePreparedExtension(prepared);
       }
-    });
-
-    it('stops archive preparation when cancellation follows download', async () => {
-      const controller = new AbortController();
-      const reason = new Error('preparation expired');
-      mockDownloadFromArchiveUrl.mockImplementationOnce(async () => {
-        controller.abort(reason);
-      });
-
-      await expect(
-        prepare(
-          createExtensionManager(),
-          { type: 'archive-url', source: 'https://example.com/extension.zip' },
-          { signal: controller.signal },
-        ),
-      ).rejects.toBe(reason);
     });
 
     it('uses the installed path for Claude plugin root replacement', async () => {
@@ -1914,26 +1551,8 @@ describe('extension tests', () => {
       expectConsent(requestConsent, { originSource: 'Qoder' });
     });
 
-    it.each([
-      { type: 'local' as const, source: 'sample-qoder-plugin.zip' },
-      {
-        type: 'archive-url' as const,
-        source: 'https://example.com/sample-qoder-plugin.zip',
-      },
-      { type: 'npm' as const, source: '@example/sample-qoder-plugin' },
-    ])('should install a Qoder plugin from $type', async (installMetadata) => {
-      let source: ExtensionInstallMetadata | string = installMetadata;
-      if (installMetadata.type === 'local') {
-        source = archive(installMetadata.source, writeQoderPlugin);
-      } else if (installMetadata.type === 'archive-url') {
-        mockDownloadFromArchiveUrl.mockImplementation(
-          writesTo(writeQoderPlugin),
-        );
-      } else {
-        mockDownloadFromNpmRegistry.mockImplementation(
-          writesTo(writeQoderPlugin, { version: '1.0.0', type: 'npm' }),
-        );
-      }
+    it('should install a Qoder plugin from a local archive', async () => {
+      const source = archive('sample-qoder-plugin.zip', writeQoderPlugin);
 
       const { extension } = await readyInstall(source);
 
@@ -1944,147 +1563,12 @@ describe('extension tests', () => {
       ]);
     });
 
-    it('should install a Qoder plugin from Git', async () => {
-      const source = 'https://github.com/example/sample-qoder-plugin';
-      gitRepo(source, writeQoderPlugin);
-
-      const { extension } = await readyInstall({ type: 'git', source });
-
-      expect(extension.name).toBe('sample-qoder-plugin');
-      expect(extension.installMetadata?.originSource).toBe('Qoder');
-      expect(extension.installMetadata?.gitCommit).toBe('sample-commit');
-    });
-
-    it('should retain the recorded commit for a converted Claude Git plugin', async () => {
-      const source = 'https://github.com/example/sample-claude-plugin';
-      gitRepo(source, (dir) =>
-        writeTree(dir, claudePlugin('sample-claude-plugin')),
-      );
-
-      const { extension } = await readyInstall({ type: 'git', source });
-
-      expect(extension.installMetadata?.originSource).toBe('Claude');
-      expect(extension.installMetadata?.gitCommit).toBe('sample-commit');
-    });
-
-    const marketplaceSource = 'https://github.com/example/sample-marketplace';
-    const marketplaceInstall = () => ({
-      type: 'git' as const,
-      source: marketplaceSource,
-      pluginName: 'sample-plugin',
-    });
-
-    it('should retain the recorded commit when a marketplace plugin lives in the marketplace repo', async () => {
-      gitRepo(marketplaceSource, (dir) =>
-        writeTree(dir, {
-          ...marketplace({
-            name: 'sample-plugin',
-            source: './plugins/sample-plugin',
-          }),
-          'plugins/sample-plugin/.claude-plugin/plugin.json': {
-            name: 'sample-plugin',
-            version: '1.0.0',
-          },
-          'plugins/sample-plugin/plugin.json': {
-            $schema: AGENT_PLUGIN_SCHEMA,
-            name: 'carried-agent-plugin',
-          },
-        }),
-      );
-
-      const { extension } = await readyInstall(marketplaceInstall());
-
-      expect(extension.name).toBe('sample-plugin');
-      expect(extension.format).toBe('qwen');
-      expect(extension.installMetadata?.originSource).toBe('Claude');
-      expect(extension.installMetadata?.gitCommit).toBe('sample-commit');
-      expect(extension.installMetadata?.externalContent).toBe(false);
-      expect(exists(extension.path, 'plugin.json')).toBe(false);
-    });
-
-    it('should drop the recorded commit when a marketplace plugin resolves from an external source', async () => {
-      let cloneCalls = 0;
-      gitRepo(marketplaceSource, (dir) =>
-        writeTree(
-          dir,
-          ++cloneCalls === 1
-            ? marketplace(nestedPlugin)
-            : claudePlugin('sample-plugin'),
-        ),
-      );
-
-      const { extension } = await readyInstall(marketplaceInstall());
-
-      expect(extension.name).toBe('sample-plugin');
-      expect(extension.installMetadata?.originSource).toBe('Claude');
-      expect(extension.installMetadata?.gitCommit).toBeUndefined();
-      expect(extension.installMetadata?.externalContent).toBe(true);
-    });
-
-    it('should mark external marketplace content downloaded from a GitHub release as not independently updatable', async () => {
-      mockDownloadFromGitHubRelease.mockImplementationOnce(
-        writesTo(
-          (destination) => writeTree(destination, marketplace(nestedPlugin)),
-          { type: 'github-release', tagName: 'v1.0.0' },
-        ),
-      );
-      gitRepo('https://github.com/example/nested-plugin', (dir) =>
-        writeTree(dir, claudePlugin('sample-plugin')),
-      );
-
-      const { extension } = await readyInstall(marketplaceInstall());
-
-      expect(extension.installMetadata).toMatchObject({
-        type: 'github-release',
-        releaseTag: 'v1.0.0',
-        originSource: 'Claude',
-        externalContent: true,
-      });
-      expect(extension.installMetadata?.gitCommit).toBeUndefined();
-    });
-
     it('should emit mutation lifecycle events around install', async () => {
       const { events } = await readyInstall(
         archive('local-extension.zip', 'local-archive-extension'),
       );
 
       expect(events).toEqual(lifecycle('installExtension'));
-    });
-
-    it('should not reuse a dirty tempDir when falling back from GitHub release to git clone', async () => {
-      // Regression for #6334: a failed release download can leave a partial
-      // file in tempDir, and the fallback `git clone` then fails with
-      // "destination path '.' already exists" unless it gets a clean directory.
-      trackTmpDirs();
-      mockDownloadFromGitHubRelease.mockImplementation(
-        async (_meta: ExtensionInstallMetadata, destination: string) => {
-          writeTree(destination, { 'partial.tar.gz': 'partial' });
-          throw new Error('Mocked GitHub release download failure');
-        },
-      );
-      let cloneRanOnCleanDir = false;
-      // cloneFromGit runs `git clone <url> ./` in the tempDir it gave
-      // simpleGit(); mirror real git failing on a non-empty directory.
-      gitRepo('https://github.com/owner/repo', (dir) => {
-        const isEmpty = fs.readdirSync(dir).length === 0;
-        cloneRanOnCleanDir = isEmpty;
-        if (!isEmpty) {
-          throw new Error(
-            "destination path '.' already exists and is not an empty directory.",
-          );
-        }
-        extracted('git-extension')(dir);
-      });
-      const { extension } = await readyInstall(
-        { source: 'https://github.com/owner/repo', type: 'git' },
-        {},
-        new AbortController().signal,
-      );
-
-      expect(mockDownloadFromGitHubRelease).toHaveBeenCalled();
-      // Without the cleanup the clone throws and the install rejects.
-      expect(cloneRanOnCleanDir).toBe(true);
-      expect(extension.name).toBe('git-extension');
     });
 
     it('should clean up converted temp dir for local archive installs', async () => {
@@ -2109,49 +1593,6 @@ describe('extension tests', () => {
       ).toBe(true);
     });
 
-    const archiveUrlInstall = () => ({
-      source: 'https://example.com/archive-extension.zip',
-      type: 'archive-url' as const,
-    });
-
-    it('should install an extension from an archive URL', async () => {
-      mockDownloadFromArchiveUrl.mockImplementation(
-        writesTo(extracted('archive-url-extension')),
-      );
-      const controller = new AbortController();
-
-      const { extension } = await readyInstall(
-        archiveUrlInstall(),
-        {},
-        controller.signal,
-      );
-
-      expect(mockDownloadFromArchiveUrl).toHaveBeenCalledWith(
-        expect.objectContaining(archiveUrlInstall()),
-        expect.any(String),
-        controller.signal,
-      );
-      expect(extension.name).toBe('archive-url-extension');
-      expect(extension.installMetadata).toMatchObject(archiveUrlInstall());
-    });
-
-    it('forces the manager network policy onto remote operations', async () => {
-      mockDownloadFromArchiveUrl.mockImplementation(
-        writesTo(extracted('policy-extension')),
-      );
-
-      await install(createExtensionManager({ networkPolicy: 'public' }), {
-        source: 'https://example.com/policy-extension.zip',
-        type: 'archive-url',
-      });
-
-      expect(mockDownloadFromArchiveUrl).toHaveBeenCalledWith(
-        expect.objectContaining({ networkPolicy: 'public' }),
-        expect.any(String),
-        undefined,
-      );
-    });
-
     /** A download/extract body that records its destination, then throws. */
     const failIn =
       (message: string, seen: { dir?: string }) =>
@@ -2159,20 +1600,6 @@ describe('extension tests', () => {
         seen.dir = destination;
         throw new Error(message);
       };
-
-    it('should clean up the temp dir when archive URL download fails', async () => {
-      const seen: { dir?: string } = {};
-      mockDownloadFromArchiveUrl.mockImplementation(
-        failIn('download failed', seen),
-      );
-
-      await expect(readyInstall(archiveUrlInstall())).rejects.toThrow(
-        'download failed',
-      );
-
-      expect(seen.dir).toBeDefined();
-      expect(fs.existsSync(seen.dir!)).toBe(false);
-    });
 
     it('should clean up the temp dir when local archive extraction fails', async () => {
       const seen: { dir?: string } = {};
@@ -3700,23 +3127,12 @@ describe('extension tests', () => {
         'Marketplace source cannot be empty.',
       );
 
-      // Imported dynamically (not at file top) so this suite's './github.js'
-      // mock keeps its registration order relative to the real marketplace
-      // module graph. Loopback port 1 fails instantly (ECONNREFUSED) — never
-      // touches the network, unlike an example.com fixture which performs a
-      // real DNS lookup and HTTP GET from this suite.
-      const { InsecureArchiveUrlError } = await import('./marketplace.js');
       await expect(
         manager.addSource('http://127.0.0.1:1/plugin.zip'),
-      ).rejects.toBeInstanceOf(InsecureArchiveUrlError);
-
-      // The reason the user sees — the offending URL plus the git@/SSH and
-      // local-path remedies — must survive the marketplace.ts → addSource
-      // boundary, not just the error type. A later edit that re-wraps the
-      // probe failure with a stripped-down message goes red here.
-      await expect(
-        manager.addSource('http://127.0.0.1:1/plugin.zip'),
-      ).rejects.toThrow(/Archive URLs must use https:\/\/ \(got /);
+      ).rejects.toBeInstanceOf(RemoteExtensionSourcesDisabledError);
+      await expect(manager.addSource('some-package')).rejects.toThrow(
+        REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE,
+      );
 
       // Non-archive probe failures must keep the marketplace-specific
       // guidance rather than surfacing the raw install-source error.
@@ -3771,111 +3187,6 @@ describe('extension tests', () => {
 
       await manager.enableExtension('ext1', scope);
       expect(manager.isEnabled('ext1', cwd)).toBe(true);
-    });
-  });
-
-  describe('telemetry config for lifecycle events', () => {
-    function getLoggedTelemetryConfig(mock: {
-      mock: { calls: unknown[][] };
-    }): Config {
-      expect(mock.mock.calls.length).toBeGreaterThan(0);
-      return mock.mock.calls[0]![0] as Config;
-    }
-
-    it('honors usageStatisticsEnabled=false so the RUM logger gate stays closed', async () => {
-      createExtension({
-        extensionsDir: userExtensionsDir,
-        name: 'ext1',
-        version: '1.0.0',
-      });
-
-      const manager = createExtensionManager({ usageStatisticsEnabled: false });
-      await manager.refreshCache();
-      await manager.disableExtension('ext1', SettingScope.User);
-
-      // QwenLogger.getInstance(config) is the only opt-out gate; it closes
-      // only when config.getUsageStatisticsEnabled() is false.
-      const config = getLoggedTelemetryConfig(mockLogExtensionDisable);
-      expect(config.getUsageStatisticsEnabled()).toBe(false);
-    });
-
-    it('honors usageStatisticsEnabled=true explicitly', async () => {
-      createExtension({
-        extensionsDir: userExtensionsDir,
-        name: 'ext1',
-        version: '1.0.0',
-      });
-
-      const manager = createExtensionManager({ usageStatisticsEnabled: true });
-      await manager.refreshCache();
-      await manager.disableExtension('ext1', SettingScope.User);
-
-      const config = getLoggedTelemetryConfig(mockLogExtensionDisable);
-      expect(config.getUsageStatisticsEnabled()).toBe(true);
-    });
-
-    it('forwards the resolved proxy so RUM uploads use it', async () => {
-      createExtension({
-        extensionsDir: userExtensionsDir,
-        name: 'ext1',
-        version: '1.0.0',
-      });
-
-      const dispatcherBefore = getGlobalDispatcher();
-      const manager = createExtensionManager({
-        proxy: 'http://127.0.0.1:7890',
-      });
-      await manager.refreshCache();
-      await manager.disableExtension('ext1', SettingScope.User);
-
-      const config = getLoggedTelemetryConfig(mockLogExtensionDisable);
-      expect(config.getProxy()).toBe('http://127.0.0.1:7890');
-      // The throwaway telemetry Config must NOT install the process-global
-      // undici dispatcher: in `qwen serve` one process hosts many
-      // workspaces, and a per-event global install would re-route the
-      // daemon's own plain `fetch` through a proxy another workspace
-      // configured. Give the (unguarded) async installer every chance to
-      // run, then assert the dispatcher is untouched.
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(getGlobalDispatcher()).toBe(dispatcherBefore);
-    });
-
-    it('keeps usage statistics enabled by default when the option is omitted', async () => {
-      createExtension({
-        extensionsDir: userExtensionsDir,
-        name: 'ext1',
-        version: '1.0.0',
-      });
-
-      const manager = createExtensionManager();
-      await manager.refreshCache();
-      await manager.disableExtension('ext1', SettingScope.User);
-
-      const config = getLoggedTelemetryConfig(mockLogExtensionDisable);
-      expect(config.getUsageStatisticsEnabled()).toBe(true);
-      expect(config.getProxy()).toBeUndefined();
-    });
-
-    it('does not abort the mutation when the proxy is a value a session Config would reject', async () => {
-      createExtension({
-        extensionsDir: userExtensionsDir,
-        name: 'ext1',
-        version: '1.0.0',
-      });
-
-      // normalizeProxyUrl throws for SOCKS proxies; that throw must not
-      // escape the throwaway telemetry Config and fail the extension
-      // command, so the upload falls back to a direct connection.
-      const manager = createExtensionManager({
-        proxy: 'socks5h://127.0.0.1:1080',
-      });
-      await manager.refreshCache();
-
-      await manager.disableExtension('ext1', SettingScope.User);
-      expect(manager.isEnabled('ext1')).toBe(false);
-
-      const config = getLoggedTelemetryConfig(mockLogExtensionDisable);
-      expect(config.getProxy()).toBeUndefined();
     });
   });
 
@@ -4011,66 +3322,6 @@ describe('extension tests', () => {
       expect(await manager.getExtensionStoreSnapshot()).toEqual(before);
       expect(fs.existsSync(prepared.destinationDirectory)).toBe(false);
     }
-
-    it('fails before Git access when managed credentials are unavailable', async () => {
-      addExt({
-        installMetadata: {
-          type: 'git',
-          source: 'https://git.example.com/team/extension.git',
-          gitCommit: 'sample-commit',
-          credentialPersistence: 'stored',
-          installId: 'a'.repeat(64),
-        },
-      });
-      const { manager, extension } = await ready({ networkPolicy: 'public' });
-
-      await expect(update(manager, extension)).rejects.toMatchObject({
-        code: 'extension_credential_unavailable',
-      });
-      expect(mockGit.clone).not.toHaveBeenCalled();
-      expect(mockGit.listRemote).not.toHaveBeenCalled();
-    });
-
-    it('updates an old-Git public GitHub extension through a new archive SHA', async () => {
-      const source = 'https://github.com/owner/repo';
-      addExt({
-        installMetadata: { type: 'git', source, gitCommit: FALLBACK_SHA },
-      });
-      const newSha = '89abcdef0123456789abcdef0123456789abcdef';
-      oldGitFallback(writeMyExtension('2.0.0'), newSha);
-      const { manager, extension } = await ready({ networkPolicy: 'public' });
-
-      await update(manager, extension);
-
-      expect(manager.getLoadedExtensions()[0]?.installMetadata).toMatchObject({
-        source,
-        type: 'git',
-        gitCommit: newSha,
-      });
-      // The manager mutates installMetadata in place (gitCommit gets the new
-      // SHA after the call), so pin only the immutable identity fields.
-      expectArchiveFallbackFor(source);
-      expect(mockGit.clone).not.toHaveBeenCalled();
-    });
-
-    it('applies the update network policy without mutating cached metadata', async () => {
-      const source = 'https://github.com/owner/repo.git';
-      addExt({ installMetadata: { type: 'git', source } });
-      mockGit.version.mockResolvedValue({ major: 2, minor: 52 });
-      mockGit.env.mockReturnValue(mockGit);
-      remote(source);
-      mockGit.listRemote.mockResolvedValue('same-hash\tHEAD');
-      mockGit.revparse.mockResolvedValue('same-hash');
-      const { manager, extension } = await ready({ networkPolicy: 'public' });
-      expect(extension.installMetadata?.networkPolicy).toBeUndefined();
-
-      await manager.checkForAllExtensionUpdates(() => {});
-
-      expect(extension.installMetadata?.networkPolicy).toBeUndefined();
-      expect(mockGit.version).toHaveBeenCalled();
-      expect(mockGit.env).toHaveBeenCalled();
-      expect(mockGit.listRemote).toHaveBeenCalledWith([source, 'HEAD']);
-    });
 
     it('rejects a stale direct update after the artifact changes', async () => {
       const archivePath = archive('direct-update.zip', 'my-extension');
@@ -4853,23 +4104,6 @@ describe('extension tests', () => {
         expect(plugins[0].installSource).toBe(`${source}:${name}`);
       }
       expect(readText(userExtensionsDir, 'marketplaces.json')).toBe(raw);
-    });
-
-    it('keeps the manager policy on parsed metadata and leaves no-cwd remote syntax intact', async () => {
-      const source = 'git@owned.invalid:owner/repo.git:chosen';
-      const manager = createExtensionManager({ networkPolicy: 'public' });
-      const expected = {
-        source: 'git@owned.invalid:owner/repo.git',
-        type: 'git',
-        pluginName: 'chosen',
-        networkPolicy: 'public',
-      };
-      await expect(manager.parseInstallSource(source)).resolves.toEqual(
-        expected,
-      );
-      await expect(
-        manager.parseInstallSource(source, tempWorkspaceDir),
-      ).resolves.toEqual(expected);
     });
   });
 });

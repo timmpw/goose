@@ -13,7 +13,6 @@ import * as path from 'node:path';
 import {
   ALL_PROVIDERS,
   AuthType,
-  CUSTOM_API_KEY_ENV_PREFIX,
   Storage,
   applyProviderInstallPlan,
   getDefaultBaseUrlForProtocol,
@@ -26,14 +25,6 @@ import {
   type ModelProvidersConfig,
 } from '@qwen-code/qwen-code-core';
 import { resolveEnvVarsInObject } from '@qwen-code/qwen-code-core/envVarResolver';
-import {
-  CODING_PLAN_ENV_KEY,
-  CodingPlanRegion,
-  SUBSCRIPTION_PLAN_OPTIONS,
-  findSubscriptionPlanByConfig,
-  getSubscriptionPlanConfig,
-  isSubscriptionPlanConfig,
-} from './subscriptionPlanDefinitions.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -58,15 +49,6 @@ const SETTINGS_DIR_MODE = 0o700;
  * This is the format VSCode Settings UI can render as an editable table.
  */
 export type VSCodeModelProviders = Record<string, string>;
-
-/**
- * Values extracted from ~/.qwen/settings.json for populating VSCode Settings.
- */
-export interface QwenSettingsForVSCode {
-  provider: 'coding-plan' | 'api-key';
-  apiKey: string;
-  codingPlanRegion: 'china' | 'global';
-}
 
 // ---------------------------------------------------------------------------
 // Low-level read/write helpers
@@ -308,72 +290,6 @@ function findOpenaiModels(
 // ---------------------------------------------------------------------------
 
 /**
- * Write Coding Plan configuration to ~/.qwen/settings.json.
- * Auto-injects model providers from the regional template,
- * preserving any existing non-Coding-Plan entries.
- *
- * @returns The injected models as a VSCode key-value map (modelId → baseUrl)
- */
-export function writeCodingPlanConfig(
-  region: 'china' | 'global',
-  apiKey: string,
-): VSCodeModelProviders {
-  const settings = readSettings();
-  const codingRegion =
-    region === 'global' ? CodingPlanRegion.GLOBAL : CodingPlanRegion.CHINA;
-  const planConfig = getSubscriptionPlanConfig('coding', codingRegion);
-
-  // Auth
-  const auth = ensureNestedObject(settings, 'security', 'auth');
-  auth.selectedType = AuthType.USE_OPENAI;
-
-  // API key
-  const env = ensureNestedObject(settings, 'env');
-  env[CODING_PLAN_ENV_KEY] = apiKey;
-
-  // Model providers — merge Coding Plan templates with existing non-CP entries
-  const providers = ensureNestedObject(settings, 'modelProviders');
-  const existing = findOpenaiModels(
-    settings.modelProviders as Record<string, unknown>,
-  );
-  const nonCodingPlan = existing.filter(
-    (e) => !isSubscriptionPlanConfig(e.baseUrl as string, e.envKey as string),
-  );
-  const planModels = planConfig.template.map((model) => ({
-    ...model,
-    envKey: planConfig.envKey,
-  }));
-  providers[AuthType.USE_OPENAI] = [...planModels, ...nonCodingPlan];
-
-  // Coding Plan metadata — write to the providerMetadata namespace that
-  // the CLI now reads from. Remove legacy top-level key if present.
-  const providerMetadata = ensureNestedObject(settings, 'providerMetadata');
-  providerMetadata['coding-plan'] = {
-    region: codingRegion,
-    baseUrl: planConfig.baseUrl,
-    version: planConfig.version,
-  };
-  delete settings.codingPlan;
-
-  // Default model. Write name and its paired baseUrl key-by-key so model
-  // settings the CLI owns (reasoningEffort, maxSessionTurns, …) survive; ''
-  // is the tombstone the model resolver expects when no baseUrl is known.
-  const defaultModel = planConfig.template[0];
-  const model = ensureNestedObject(settings, 'model');
-  model.name = defaultModel?.id ?? 'qwen3.5-plus';
-  model.baseUrl = defaultModel?.baseUrl ?? '';
-
-  writeSettings(settings);
-
-  // Return key-value map for VSCode settings
-  const result: VSCodeModelProviders = {};
-  for (const m of planConfig.template) {
-    result[m.id] = m.baseUrl || '';
-  }
-  return result;
-}
-
-/**
  * Write model providers from VSCode Settings (key-value map) to ~/.qwen/settings.json.
  * Used when provider = "api-key" and user edits the modelProviders map.
  *
@@ -395,13 +311,10 @@ export function writeModelProvidersConfig(params: {
   // API key
   const env = ensureNestedObject(settings, 'env');
   env['OPENAI_API_KEY'] = params.apiKey;
-  for (const plan of SUBSCRIPTION_PLAN_OPTIONS) {
-    delete env[plan.envKey];
-  }
 
   // Convert key-value map to CLI's array format and merge with existing
   // non-target entries so reconfiguring one provider doesn't silently
-  // delete others (e.g. Coding Plan entries with a different envKey).
+  // delete others with a different envKey.
   const providers = ensureNestedObject(settings, 'modelProviders');
   const modelArray = Object.entries(params.modelProviders).map(
     ([id, baseUrl]) => ({
@@ -425,15 +338,6 @@ export function writeModelProvidersConfig(params: {
     model.baseUrl =
       params.modelProviders[params.activeModel] ||
       getDefaultBaseUrlForProtocol(AuthType.USE_OPENAI);
-  }
-
-  for (const plan of SUBSCRIPTION_PLAN_OPTIONS) {
-    delete settings[plan.metadataKey];
-  }
-  const pm = settings.providerMetadata as Record<string, unknown> | undefined;
-  if (pm) {
-    delete pm['coding-plan'];
-    delete pm['token-plan'];
   }
 
   writeSettings(settings);
@@ -672,72 +576,8 @@ export function restoreSettingsSnapshot(
 // ---------------------------------------------------------------------------
 
 /**
- * Read ~/.qwen/settings.json and extract values for VSCode Settings UI.
- * Returns null if no valid configuration found, or if the file is
- * malformed — the panel falls back to the empty/default state instead of
- * crashing the extension on activation. `readSettings` itself now throws
- * on parse failure (so we never silently overwrite a corrupt file in the
- * write paths), so this caller has to catch.
- */
-export function readQwenSettingsForVSCode(): QwenSettingsForVSCode | null {
-  let settings: Record<string, unknown>;
-  try {
-    settings = readSettings();
-  } catch (error) {
-    logger.error(
-      '[settingsWriter] readQwenSettingsForVSCode failed; returning null:',
-      error,
-    );
-    return null;
-  }
-
-  const security = settings.security as Record<string, unknown> | undefined;
-  const auth = security?.auth as Record<string, unknown> | undefined;
-  if (!auth?.selectedType) {
-    return null;
-  }
-
-  const env = (settings.env ?? {}) as Record<string, string>;
-  const modelProviders = settings.modelProviders as
-    | Record<string, unknown>
-    | undefined;
-  const openaiModels = findOpenaiModels(modelProviders);
-  const subscriptionPlan = openaiModels
-    .map((model) =>
-      findSubscriptionPlanByConfig(
-        model.baseUrl as string | undefined,
-        model.envKey as string | undefined,
-      ),
-    )
-    .find((match) => match !== undefined && !!env[match.plan.envKey]);
-
-  if (subscriptionPlan?.plan.id === 'coding') {
-    const region = subscriptionPlan.region === 'global' ? 'global' : 'china';
-    return {
-      provider: 'coding-plan',
-      apiKey: env[subscriptionPlan.plan.envKey] || '',
-      codingPlanRegion: region,
-    };
-  }
-
-  // Non-Coding-Plan — find API key from model providers
-  const firstEnvKey = (openaiModels[0]?.envKey as string) || 'OPENAI_API_KEY';
-  const apiKey = env[firstEnvKey] || '';
-
-  if (!apiKey) {
-    return null;
-  }
-
-  return {
-    provider: 'api-key',
-    apiKey,
-    codingPlanRegion: 'china',
-  };
-}
-
-/**
  * Clear persisted auth credentials from ~/.qwen/settings.json.
- * Removes API keys, auth type selection, and coding plan metadata
+ * Removes API keys, auth type selection, and provider metadata
  * so runtime state matches the cleared VS Code settings.
  */
 export function clearPersistedAuth(): void {
@@ -750,18 +590,10 @@ export function clearPersistedAuth(): void {
       delete (security.auth as Record<string, unknown>).selectedType;
     }
 
-    // Remove API keys: every preset's string envKey + any custom-provider
-    // env var (prefix-matched). Without this, third-party (DeepSeek /
-    // MiniMax / Z.AI / IdeaLab / ModelScope / OpenRouter) and custom
-    // (QWEN_CUSTOM_API_KEY_*) keys would linger on disk after the user
-    // clears authentication.
+    // Remove API keys: every preset's string envKey, so keys do not linger
+    // on disk after the user clears authentication.
     const env = settings.env as Record<string, unknown> | undefined;
     if (env) {
-      // Subscription plan keys (kept explicit in case the provider list
-      // ever drifts from SUBSCRIPTION_PLAN_OPTIONS).
-      for (const plan of SUBSCRIPTION_PLAN_OPTIONS) {
-        delete env[plan.envKey];
-      }
       // Standard OpenAI bucket (legacy + the api-key flow's default).
       delete env['OPENAI_API_KEY'];
       // Every preset provider with a static string envKey.
@@ -770,19 +602,8 @@ export function clearPersistedAuth(): void {
           delete env[p.envKey];
         }
       }
-      // Custom-provider env keys are derived dynamically by
-      // generateCustomEnvKey — match the prefix instead of enumerating.
-      for (const key of Object.keys(env)) {
-        if (key.startsWith(CUSTOM_API_KEY_ENV_PREFIX)) {
-          delete env[key];
-        }
-      }
     }
 
-    // Remove subscription plan metadata (legacy + new namespace)
-    for (const plan of SUBSCRIPTION_PLAN_OPTIONS) {
-      delete settings[plan.metadataKey];
-    }
     const pm = settings.providerMetadata as Record<string, unknown> | undefined;
     if (pm) {
       // Every preset with a static models[] writes providerMetadata.<id>.version

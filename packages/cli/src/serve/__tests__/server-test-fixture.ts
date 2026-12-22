@@ -737,7 +737,6 @@ const EXPECTED_STAGE1_FEATURES = [
   'workspace_permissions',
   'workspace_trust',
   'workspace_init',
-  'workspace_github_setup',
   'workspace_github_prs',
   'workspace_github_prs_refresh',
   'workspace_github_pr_files',
@@ -895,7 +894,6 @@ const EXPECTED_REGISTERED_FEATURES = [
   }).filter(
     (f) =>
       f !== 'workspace_init' &&
-      f !== 'workspace_github_setup' &&
       f !== 'workspace_github_prs' &&
       f !== 'workspace_github_prs_refresh' &&
       f !== 'workspace_github_pr_files' &&
@@ -978,7 +976,6 @@ const EXPECTED_REGISTERED_FEATURES = [
   'workspace_trust_grant',
   'workspace_trust_hot_reload',
   'workspace_init',
-  'workspace_github_setup',
   'workspace_github_prs',
   'workspace_github_prs_refresh',
   'workspace_github_pr_files',

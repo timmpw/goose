@@ -18,7 +18,7 @@ vi.mock('../models/model-catalog.js', () => {
   return { lookupModelCatalog: (model: string) => entries[model] };
 });
 
-describe('models.dev catalog', () => {
+describe('bundled model catalog', () => {
   it('adds catalog modalities to a text-only family', () => {
     expect(defaultModalities('qwen-catalog-vision')).toEqual({ image: true });
   });

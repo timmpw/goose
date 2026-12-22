@@ -650,10 +650,12 @@ function writeConfig(timeoutMs = 1000): ExternalContextConfigV1 {
     timeoutMs,
     write: { enabled: true },
     provider: {
-      type: 'mem0-platform-v3',
-      apiKeyEnv: 'MEM0_API_KEY',
-      apiKey: 'secret',
-      appId: 'fixed-repository',
+      type: 'mem0',
+      preset: 'mem0-v3',
+      endpoint: { origin: 'https://memory.example.com', basePath: '' },
+      credentialEnv: 'MEM0_API_KEY',
+      credential: 'secret',
+      scope: { appId: 'fixed-repository' },
     },
   };
 }

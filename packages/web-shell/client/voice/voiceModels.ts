@@ -25,7 +25,6 @@ export function isVoiceModelId(id: string): boolean {
   const s = id.toLowerCase();
   return (
     /^qwen3-asr-flash-realtime(?:-|$)/.test(s) ||
-    /^qwen3-asr-flash(?:-\d{4}-\d{2}-\d{2})?$/.test(s) ||
-    /^(fun-asr|paraformer).*realtime(?:-|$)/.test(s)
+    /^qwen3-asr-flash(?:-\d{4}-\d{2}-\d{2})?$/.test(s)
   );
 }

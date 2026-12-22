@@ -3,7 +3,6 @@ import {
   versionSpellingAlias,
 } from '../models/model-catalog.js';
 import { KIMI_K3_GENERATION } from '../models/constants.js';
-import { isDashScopeProvider } from './openaiContentGenerator/provider/dashscope-detection.js';
 
 type Model = string;
 type TokenCount = number;
@@ -18,30 +17,18 @@ export type TokenLimitType = 'input' | 'output';
 export interface TokenLimitOptions {
   /**
    * Configured endpoint base URL, when known. Commercial Qwen API 1M rules
-   * (e.g. `/^qwen3\.\d/`) only apply when `baseUrl` is omitted or resolves to
-   * a DashScope / Qwen commercial endpoint; custom or local OpenAI-compatible
-   * endpoints fall through to the open-source 256K Qwen family limit.
+   * (e.g. `/^qwen3\.\d/`) only apply when `baseUrl` is omitted; any
+   * configured endpoint falls through to the 256K Qwen family limit.
    */
   baseUrl?: string;
 }
 
 /**
- * Whether `baseUrl` points at a DashScope or Qwen commercial API endpoint (or
- * is omitted, preserving legacy behavior for callers without endpoint context).
+ * Commercial Qwen context rules only survive for callers without endpoint
+ * context; every configured endpoint is treated as a custom one.
  */
 export function isQwenCommercialBaseUrl(baseUrl: string | undefined): boolean {
-  const trimmed = baseUrl?.trim();
-  if (!trimmed) return true;
-  if (isDashScopeProvider({ baseUrl: trimmed })) return true;
-  try {
-    const hostname = new URL(trimmed).hostname.toLowerCase();
-    return hostname === 'api.qwen.ai' || hostname.endsWith('.qwen.ai');
-  } catch {
-    // A value that is not a URL (e.g. the QWEN_OAUTH sentinel
-    // `DYNAMIC_QWEN_OAUTH_BASE_URL`) cannot be a custom endpoint in use, so
-    // keep the legacy commercial rules.
-    return true;
-  }
+  return !baseUrl?.trim();
 }
 
 export const DEFAULT_TOKEN_LIMIT: TokenCount = 200_000; // 200K tokens
@@ -319,25 +306,24 @@ const PATTERNS: PatternEntry[] = [
   // -------------------
   // Alibaba / Qwen
   // -------------------
-  // Commercial API models (1,000,000 context). Gated on DashScope / Qwen
-  // commercial endpoints so local Qwen3.x/4.x models served over custom
+  // Commercial API models (1,000,000 context). Gated on a missing endpoint
+  // so local Qwen3.x/4.x models served over custom
   // OpenAI-compatible baseUrls fall through to the 256K family limit instead
   // of inheriting a 1M window that disables auto-compaction.
   [/^qwen3-coder-plus/, LIMITS['1m'], { commercialQwenOnly: true }],
   [/^qwen3-coder-flash/, LIMITS['1m'], { commercialQwenOnly: true }],
   [/^qwen3\.\d/, LIMITS['1m'], { commercialQwenOnly: true }],
   // 1M is the forward default for the qwen4 generation, so qwen4.x releases
-  // need no further code change. The catalog still wins once models.dev
+  // need no further code change. The catalog still wins once the upstream catalog
   // publishes a qwen4 entry with a different window.
   [/^qwen4/, LIMITS['1m'], { commercialQwenOnly: true }],
   [/^qwen-plus-latest$/, LIMITS['1m'], { commercialQwenOnly: true }],
   [/^qwen-flash-latest$/, LIMITS['1m'], { commercialQwenOnly: true }],
   // Invite-only series aliases (`qwen-latest-series-invite-202610-m4`) name no
-  // model generation the rows above key on and are absent from models.dev, so
+  // model generation the rows above key on and are absent from the upstream catalog, so
   // they fell through to the 256K family row. The whole series is 1M; the
   // trailing hyphen keeps the prefix off ids that merely share its letters.
   [/^qwen-latest-series-/, LIMITS['1m'], { commercialQwenOnly: true }],
-  [/^coder-model$/, LIMITS['1m'], { commercialQwenOnly: true }],
   // Commercial API models (256K context)
   [/^qwen3-max/, LIMITS['256k']],
   // Open-source Qwen3 variants: 256K native
@@ -348,9 +334,8 @@ const PATTERNS: PatternEntry[] = [
   // -------------------
   // DeepSeek
   // -------------------
-  // The official DeepSeek API serves V4 flash as `deepseek-flash` (the
-  // `deepseek-v4.1-flash` spelling is DashScope's); both V4 names carry the
-  // 1M window, so flash must not fall through to the 128K family rule.
+  // Both V4 names carry the 1M window, so flash must not fall through to the
+  // 128K family rule.
   [/^deepseek-(?:v4|flash)/, LIMITS['1m']], // DeepSeek V4 (flash, pro): 1M
   [/^deepseek/, LIMITS['128k']],
 
@@ -423,7 +408,6 @@ const OUTPUT_PATTERNS: Array<[RegExp, TokenCount]> = [
   // Alibaba / Qwen
   [QWEN4_OUTPUT_EXTENDED, LIMITS['256k']], // qwen4-max: max_tokens caps CoT + answer (262,144 thinking)
   [/^qwen3\.\d/, LIMITS['64k']],
-  [/^coder-model$/, LIMITS['64k']],
   [/^qwen/, LIMITS['32k']], // Qwen fallback (VL, turbo, plus, etc.): 32K
 
   // DeepSeek
@@ -449,7 +433,7 @@ const OUTPUT_PATTERNS: Array<[RegExp, TokenCount]> = [
  * The curated output limit for a normalized id, from its own spelling or from
  * the other spelling of the same version. OUTPUT_PATTERNS is written against
  * one spelling while the catalog commits both, so a spelling no row names
- * would fall through to models.dev's unadjusted `output` and outrank the pin
+ * would fall through to the upstream catalog's unadjusted `output` and outrank the pin
  * on its own twin (`glm-4-7` sized requests at 131,072 while `/^glm-4\.7/`
  * caps `glm-4.7` at 16,384). The id's own row wins, so the twin only reaches
  * ids the alias pass added. `hasExplicitOutputLimit` reads the same rule, so a

@@ -10,10 +10,7 @@ import { BaseMessageHandler } from './BaseMessageHandler.js';
 import { getErrorMessage } from '../../utils/errorMessage.js';
 import {
   ALL_PROVIDERS,
-  ALIBABA_PROVIDERS,
   AuthType,
-  QWENCLOUD_PROVIDERS,
-  THIRD_PARTY_PROVIDERS,
   shouldShowStep,
   resolveBaseUrl,
   resolveModelProtocol,
@@ -37,35 +34,14 @@ export class AuthMessageHandler extends BaseMessageHandler {
     | ((config: ProviderConfig, inputs: ProviderSetupInputs) => Promise<void>)
     | null = null;
 
-  private subscriptionAuthHandler?: (
-    action?: 'logout' | 'upgrade',
-  ) => Promise<void>;
-
-  setSubscriptionAuthHandler(
-    handler: (action?: 'logout' | 'upgrade') => Promise<void>,
-  ): void {
-    this.subscriptionAuthHandler = handler;
-  }
-
   canHandle(messageType: string): boolean {
-    return ['auth', 'logout', 'upgrade', 'getAccountInfo'].includes(
-      messageType,
-    );
+    return ['auth', 'getAccountInfo'].includes(messageType);
   }
 
   async handle(message: { type: string; data?: unknown }): Promise<void> {
     switch (message.type) {
       case 'auth':
-        await this.handleAuthInteractive(
-          (message.data as { subscriptionEnabled?: boolean } | undefined)
-            ?.subscriptionEnabled === true,
-        );
-        break;
-
-      case 'logout':
-      case 'upgrade':
-        if (this.subscriptionAuthHandler)
-          await this.subscriptionAuthHandler(message.type);
+        await this.handleAuthInteractive();
         break;
 
       case 'getAccountInfo':
@@ -189,9 +165,7 @@ export class AuthMessageHandler extends BaseMessageHandler {
    * Handle auth — full interactive auth flow.
    * Dynamically generates provider choices from the shared registry.
    */
-  private async handleAuthInteractive(
-    subscriptionEnabled: boolean,
-  ): Promise<void> {
+  private async handleAuthInteractive(): Promise<void> {
     try {
       // Build grouped provider menu
       const items: Array<{
@@ -221,24 +195,7 @@ export class AuthMessageHandler extends BaseMessageHandler {
         }
       };
 
-      if (subscriptionEnabled) {
-        items.push({
-          label: 'Qwen Account with Subscription',
-          detail: 'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai',
-          value: AuthType.QWEN_SUBSCRIPTION,
-        });
-      }
-      addGroup('QwenCloud', QWENCLOUD_PROVIDERS);
-      addGroup('Alibaba Cloud', ALIBABA_PROVIDERS);
-      addGroup('Third Party', THIRD_PARTY_PROVIDERS);
-
-      // Custom provider is always last
-      const customProviders = ALL_PROVIDERS.filter(
-        (p) => p.uiGroup === 'custom',
-      );
-      if (customProviders.length > 0) {
-        addGroup('Custom', customProviders);
-      }
+      addGroup('Providers', ALL_PROVIDERS);
 
       // Pass items including separators; VSCode QuickPick renders separator
       // entries as non-selectable group headers (mirrors the CLI grouping).
@@ -248,12 +205,6 @@ export class AuthMessageHandler extends BaseMessageHandler {
         'Choose how to connect',
       );
       if (!selectedId) return;
-      if (selectedId === AuthType.QWEN_SUBSCRIPTION) {
-        if (!this.subscriptionAuthHandler)
-          throw new Error('Subscription authentication is unavailable.');
-        await this.subscriptionAuthHandler();
-        return;
-      }
 
       const provider = ALL_PROVIDERS.find((p) => p.id === selectedId);
       if (!provider) {

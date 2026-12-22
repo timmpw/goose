@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { AuthType } from '../../utils/auth-type.js';
-import { resolveResponsesBaseUrl } from '../openaiContentGenerator/constants.js';
-import { isDashScopeProvider } from '../openaiContentGenerator/provider/dashscope-detection.js';
-
-export type ResponsesWireDialectName = 'openai' | 'dashscope';
+export type ResponsesWireDialectName = 'openai';
 
 export type ResponsesInlineAudioEncoding = 'raw_base64' | 'data_uri';
 
@@ -23,7 +19,7 @@ export interface ResponsesWireDialect {
   /**
    * Wire encoding for inline `input_audio.data`:
    * - `'raw_base64'`: standard OpenAI Responses API (no `data:` URI prefix)
-   * - `'data_uri'`: DashScope-compatible Responses API (`data:<mime>;base64,...`)
+   * - `'data_uri'`: `data:<mime>;base64,...` endpoints
    */
   readonly inlineAudioEncoding: ResponsesInlineAudioEncoding;
   /**
@@ -53,8 +49,7 @@ export interface ResponsesWireDialect {
    */
   readonly downgradeRequiredToolChoiceOnReasoning: boolean;
   /**
-   * Whether the endpoint supports the `x-dashscope-ossresourceresolve: enable`
-   * header to resolve `oss://` media URIs.
+   * Whether the endpoint resolves `oss://` media URIs via a request header.
    */
   readonly supportsOssResourceResolveHeader: boolean;
 }
@@ -62,15 +57,6 @@ export interface ResponsesWireDialect {
 const OPENAI_INLINE_AUDIO_FORMATS: ReadonlySet<string> = new Set([
   'wav',
   'mp3',
-]);
-
-const DASHSCOPE_INLINE_AUDIO_FORMATS: ReadonlySet<string> = new Set([
-  'wav',
-  'mp3',
-  'aac',
-  'flac',
-  'ogg',
-  'm4a',
 ]);
 
 /**
@@ -88,39 +74,8 @@ export const OPENAI_RESPONSES_DIALECT: ResponsesWireDialect = Object.freeze({
   supportsOssResourceResolveHeader: false,
 });
 
-/**
- * DashScope-compatible Responses API dialect (DashScope regional hosts,
- * Model Studio / QwenCloud MaaS, and configured `DASHSCOPE_PROXY_BASE_URL`).
- */
-export const DASHSCOPE_RESPONSES_DIALECT: ResponsesWireDialect = Object.freeze({
-  name: 'dashscope',
-  inlineAudioEncoding: 'data_uri',
-  inlineAudioFormats: DASHSCOPE_INLINE_AUDIO_FORMATS,
-  supportsFileAudio: true,
-  supportsInputVideo: true,
-  supportsPlaintextReasoningReplay: true,
-  downgradeRequiredToolChoiceOnReasoning: true,
-  supportsOssResourceResolveHeader: true,
-});
-
-/**
- * Resolve the immutable `ResponsesWireDialect` for a target Responses `baseUrl`
- * (honoring `DASHSCOPE_PROXY_BASE_URL` via `isDashScopeProvider()`).
- *
- * An unset/empty `baseUrl` still honors the proxy environment, matching Chat
- * Completions' provider selection.
- */
 export function resolveResponsesWireDialect(
-  baseUrl?: string,
+  _baseUrl?: string,
 ): ResponsesWireDialect {
-  const effectiveBaseUrl = resolveResponsesBaseUrl(baseUrl);
-  if (!effectiveBaseUrl) {
-    return OPENAI_RESPONSES_DIALECT;
-  }
-  return isDashScopeProvider({
-    authType: AuthType.USE_OPENAI_RESPONSES,
-    baseUrl: effectiveBaseUrl,
-  })
-    ? DASHSCOPE_RESPONSES_DIALECT
-    : OPENAI_RESPONSES_DIALECT;
+  return OPENAI_RESPONSES_DIALECT;
 }

@@ -154,7 +154,6 @@ export const DAEMON_CHAT_CAPABILITY_MAP: Record<
   workspace_trust_grant: [],
   workspace_trust_hot_reload: [],
   workspace_init: [],
-  workspace_github_setup: [],
   workspace_github_prs: [],
   workspace_github_prs_refresh: [],
   workspace_github_pr_files: [],

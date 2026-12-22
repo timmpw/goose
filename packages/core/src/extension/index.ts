@@ -10,6 +10,7 @@ export * from './extensionPreferences.js';
 export * from './npm.js';
 export * from './claude-converter.js';
 export * from './redaction.js';
+export * from './remote-sources.js';
 export * from './extension-store.js';
 export * from './extension-version-key.js';
 export * from './workspace-extension-manifest.js';

@@ -310,8 +310,6 @@ import type {
   SessionMetadataResult,
   DaemonApprovalMode,
   DaemonApprovalModeResult,
-  DaemonGithubSetupRequest,
-  DaemonGithubSetupResult,
   DaemonInitWorkspaceResult,
   DaemonMcpRestartResult,
   DaemonReloadResponse,
@@ -567,7 +565,6 @@ const SUBSCRIPTION_ACTIVATION_TIMEOUT_MS = 65_000;
 const DEFAULT_SESSION_RESTORE_TIMEOUT_MS = 70_000;
 const SESSION_RESTORE_TIMEOUT_HEADROOM_MS = 10_000;
 const VOICE_TRANSCRIPTION_DEFAULT_TIMEOUT_MS = 65_000;
-const GITHUB_SETUP_DEFAULT_TIMEOUT_MS = 90_000;
 const CHANNEL_NOTIFY_DEFAULT_TIMEOUT_MS = 35_000;
 // Keep in sync with DEFAULT_ENSURE_TIMEOUT_MS in
 // packages/cli/src/serve/workspace-runtime-coordinator.ts.
@@ -7652,22 +7649,6 @@ export class DaemonClient {
           throw await this.failOnError(res, 'POST /workspace/init');
         }
         return (await res.json()) as DaemonInitWorkspaceResult;
-      },
-    );
-  }
-
-  async setupGithub(
-    params: DaemonGithubSetupRequest,
-    clientId?: string,
-  ): Promise<DaemonGithubSetupResult> {
-    return await this.jsonRequest<DaemonGithubSetupResult>(
-      '/workspace/setup-github',
-      'POST /workspace/setup-github',
-      {
-        method: 'POST',
-        body: params,
-        clientId,
-        timeoutMs: GITHUB_SETUP_DEFAULT_TIMEOUT_MS,
       },
     );
   }

@@ -18,9 +18,9 @@ import { plugin as emailPlugin } from '@qwen-code/channel-email';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-const DINGTALK: DaemonChannelTypeDescriptor = {
-  type: 'dingtalk',
-  displayName: 'DingTalk',
+const CHAT_BOT: DaemonChannelTypeDescriptor = {
+  type: 'chat-bot',
+  displayName: 'Chat Bot',
   manageable: true,
   fields: [
     {
@@ -60,10 +60,10 @@ const DINGTALK: DaemonChannelTypeDescriptor = {
   ],
 };
 
-const DINGTALK_WITH_ACCESS: DaemonChannelTypeDescriptor = {
-  ...DINGTALK,
+const CHAT_BOT_WITH_ACCESS: DaemonChannelTypeDescriptor = {
+  ...CHAT_BOT,
   fields: [
-    ...DINGTALK.fields,
+    ...CHAT_BOT.fields,
     {
       key: 'privatePolicy',
       label: 'Private Policy',
@@ -135,8 +135,8 @@ const GITHUB_BOUND: DaemonChannelTypeDescriptor = {
 };
 
 const OPTIONAL_SECRET: DaemonChannelTypeDescriptor = {
-  ...DINGTALK,
-  fields: DINGTALK.fields.map((field) =>
+  ...CHAT_BOT,
+  fields: CHAT_BOT.fields.map((field) =>
     field.key === 'clientSecret' ? { ...field, required: false } : field,
   ),
 };
@@ -146,7 +146,7 @@ const GROUP_POLICY_DESCRIPTOR: DaemonChannelTypeDescriptor = {
   displayName: 'GitHub',
   manageable: true,
   fields: [
-    ...DINGTALK.fields,
+    ...CHAT_BOT.fields,
     {
       key: 'groupPolicy',
       label: 'Group Policy',
@@ -375,7 +375,7 @@ const GITLAB_ROUTING: DaemonChannelTypeDescriptor = {
 const INSTANCE: DaemonChannelInstanceSnapshot = {
   name: 'release-bot',
   config: {
-    type: 'dingtalk',
+    type: 'chat-bot',
     clientId: 'stored-id',
     privatePolicy: 'open',
   },
@@ -429,7 +429,7 @@ async function renderDialog({
       <I18nProvider language={language}>
         <ChannelEditorDialog
           open
-          descriptor={DINGTALK}
+          descriptor={CHAT_BOT}
           expectedRevision="revision-1"
           existingNames={[]}
           workspaces={WORKSPACES}
@@ -689,147 +689,11 @@ describe('ChannelEditorDialog', () => {
     },
   );
 
-  it.each([
-    {
-      language: 'en' as const,
-      nameLabel: 'Instance name',
-      urlLabel: 'Webhook URL',
-      secretLabel: 'Signing secret',
-      description: 'The secret webhook address of your custom bot.',
-      saveLabel: 'Save',
-      hidden: ['Access control', 'Conversation management', 'Pairing'],
-    },
-    {
-      language: 'zh-CN' as const,
-      nameLabel: '实例名称',
-      urlLabel: 'Webhook 地址',
-      secretLabel: '加签密钥',
-      description: '自定义机器人的私密 Webhook 地址。',
-      saveLabel: '保存',
-      hidden: ['访问控制', '会话管理', '配对'],
-    },
-  ])('saves a localized send-only Feishu editor in $language', async (copy) => {
-    const descriptor: DaemonChannelTypeDescriptor = {
-      type: 'feishu-webhook',
-      displayName: 'Feishu Webhook',
-      manageable: true,
-      outboundOnly: true,
-      fields: [
-        {
-          key: 'webhookUrl',
-          label: 'Endpoint (descriptor)',
-          kind: 'secret',
-          required: true,
-          envResolvable: true,
-        },
-        {
-          key: 'signingSecret',
-          label: 'Signature (descriptor)',
-          kind: 'secret',
-          envResolvable: true,
-        },
-      ],
-    };
-    const onSave = vi.fn().mockResolvedValue(undefined);
-    await renderDialog({ descriptor, language: copy.language, onSave });
-    expect(document.body.textContent).toContain(copy.description);
-    expect(document.body.textContent).not.toContain('(descriptor)');
-    for (const hidden of copy.hidden) {
-      expect(
-        document.querySelector('[role="dialog"]')?.textContent,
-      ).not.toContain(hidden);
-    }
-    expect(inputByLabel(copy.urlLabel)?.type).toBe('password');
-    expect(inputByLabel(copy.secretLabel)?.type).toBe('password');
-    await act(async () => {
-      setInputValue(inputByLabel(copy.nameLabel)!, 'feishu-notices');
-      setInputValue(inputByLabel(copy.urlLabel)!, '$FEISHU_WEBHOOK_URL');
-      setInputValue(inputByLabel(copy.secretLabel)!, '$FEISHU_SIGNING_SECRET');
-    });
-    const save = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === copy.saveLabel,
-    )!;
-    await act(async () => save.click());
-    expect(onSave).toHaveBeenCalledWith('feishu-notices', {
-      expectedRevision: 'revision-1',
-      config: { type: 'feishu-webhook' },
-      secrets: {
-        webhookUrl: { operation: 'replace', value: '$FEISHU_WEBHOOK_URL' },
-        signingSecret: {
-          operation: 'replace',
-          value: '$FEISHU_SIGNING_SECRET',
-        },
-      },
-    });
-  });
-
-  it.each([
-    {
-      language: 'en' as const,
-      name: 'Instance name',
-      url: 'Webhook URL',
-      save: 'Save',
-      secret: 'Signing secret',
-      hidden: ['Access control', 'Conversation management', 'Pairing'],
-    },
-    {
-      language: 'zh-CN' as const,
-      name: '实例名称',
-      url: 'Webhook 地址',
-      save: '保存',
-      secret: '加签密钥',
-      hidden: ['访问控制', '会话管理', '配对'],
-    },
-  ])('saves a URL-only WeCom webhook editor in $language', async (copy) => {
-    const descriptor: DaemonChannelTypeDescriptor = {
-      type: 'wecom-webhook',
-      displayName: 'WeCom Webhook',
-      manageable: true,
-      outboundOnly: true,
-      fields: [
-        {
-          key: 'webhookUrl',
-          label: 'Endpoint (descriptor)',
-          kind: 'secret',
-          required: true,
-          envResolvable: true,
-        },
-      ],
-    };
-    const onSave = vi.fn().mockResolvedValue(undefined);
-    await renderDialog({ descriptor, language: copy.language, onSave });
-    expect(inputByLabel(copy.url)?.type).toBe('password');
-    expect(inputByLabel(copy.secret)).toBeNull();
-    expect(inputByLabel('Bot ID')).toBeNull();
-    expect(inputByLabel('Bot Secret')).toBeNull();
-    expect(document.body.textContent).not.toContain('(descriptor)');
-    for (const hidden of copy.hidden) {
-      expect(
-        document.querySelector('[role="dialog"]')?.textContent,
-      ).not.toContain(hidden);
-    }
-    await act(async () => {
-      setInputValue(inputByLabel(copy.name)!, 'wecom-notices');
-      setInputValue(inputByLabel(copy.url)!, '$WECOM_WEBHOOK_URL');
-    });
-    const save = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === copy.save,
-    )!;
-    await act(async () => save.click());
-    expect(onSave).toHaveBeenCalledWith('wecom-notices', {
-      expectedRevision: 'revision-1',
-      config: { type: 'wecom-webhook' },
-      secrets: {
-        webhookUrl: { operation: 'replace', value: '$WECOM_WEBHOOK_URL' },
-      },
-    });
-  });
-
   it('shows the default output mode for an existing unconfigured channel and saves a changed mode', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       fields: [
-        ...DINGTALK.fields,
+        ...CHAT_BOT.fields,
         {
           key: 'outputMode',
           label: 'Output Mode',
@@ -880,18 +744,18 @@ describe('ChannelEditorDialog', () => {
 
   it('edits private access with four policies while preserving deprecated keys', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK_WITH_ACCESS,
-      fields: DINGTALK_WITH_ACCESS.fields.filter((field) =>
+      ...CHAT_BOT_WITH_ACCESS,
+      fields: CHAT_BOT_WITH_ACCESS.fields.filter((field) =>
         ['privatePolicy', 'groupPolicy', 'allowedUsers'].includes(field.key),
       ),
-      type: 'dws',
-      displayName: 'DingTalk Workspace',
+      type: 'chat-bot',
+      displayName: 'Chat Bot',
     };
     const instance: DaemonChannelInstanceSnapshot = {
       ...INSTANCE,
-      name: 'dws-bot',
+      name: 'access-bot',
       config: {
-        type: 'dws',
+        type: 'chat-bot',
         senderPolicy: 'open',
         dmPolicy: 'disabled',
         groupPolicy: 'open',
@@ -909,7 +773,7 @@ describe('ChannelEditorDialog', () => {
     );
     await act(async () => save!.click());
     expect(onSave).toHaveBeenCalledWith(
-      'dws-bot',
+      'access-bot',
       expect.objectContaining({
         config: expect.objectContaining({
           senderPolicy: 'open',
@@ -957,8 +821,8 @@ describe('ChannelEditorDialog', () => {
     ).toBe('checked');
 
     const defaultThreadDescriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
-      fields: DINGTALK.fields.map((field) =>
+      ...CHAT_BOT,
+      fields: CHAT_BOT.fields.map((field) =>
         field.key === 'sessionScope' ? { ...field, default: 'thread' } : field,
       ),
     };
@@ -982,9 +846,9 @@ describe('ChannelEditorDialog', () => {
 
   it('localizes named tasks and switches their session scope to user', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       fields: [
-        ...DINGTALK.fields,
+        ...CHAT_BOT.fields,
         {
           key: 'multiSession',
           label: 'Named Sessions (descriptor)',
@@ -1073,7 +937,7 @@ describe('ChannelEditorDialog', () => {
   it('preserves a stored secret until Replace is explicitly selected', async () => {
     await renderDialog({ instance: INSTANCE });
 
-    expect(document.body.textContent).toContain('Edit DingTalk');
+    expect(document.body.textContent).toContain('Edit Chat Bot');
     expect(document.body.textContent).toContain('Stored in environment');
     expect(document.body.textContent).not.toContain('Clear');
     expect(inputByLabel('Client Secret')).toBeNull();
@@ -1142,9 +1006,9 @@ describe('ChannelEditorDialog', () => {
     // `${labelKey}.description` and returns the i18n value whenever the key
     // translates, so this — not the registry literal the catalog serves — is
     // what an operator reads. It is also the only place the replace-not-append
-    // behaviour is documented: an additive promise would have a DingTalk
-    // operator save over the default identity block that DingtalkAdapter.ts
-    // installs only when config.instructions is falsy.
+    // behaviour is documented: an additive promise would have an operator
+    // save over an adapter's default identity block, which adapters install
+    // only when config.instructions is falsy.
     const description = descriptionOf(document.querySelector('textarea'));
     expect(description).toContain('replace their own default guidance');
     expect(description).not.toContain('DESCRIPTOR FALLBACK COPY');
@@ -1540,12 +1404,12 @@ describe('ChannelEditorDialog', () => {
   });
 
   it('renders no bound-session panel for channels without the fields', async () => {
-    await renderDialog({ descriptor: DINGTALK });
+    await renderDialog({ descriptor: CHAT_BOT });
     expect(document.body.textContent).not.toContain('PR-bound sessions');
   });
 
   it('renders no bound-session panel for channels without the fields (zh-CN)', async () => {
-    await renderDialog({ descriptor: DINGTALK, language: 'zh-CN' });
+    await renderDialog({ descriptor: CHAT_BOT, language: 'zh-CN' });
     expect(document.body.textContent).not.toContain('PR 绑定会话');
   });
 
@@ -1746,9 +1610,9 @@ describe('ChannelEditorDialog', () => {
     // the cleared key is absent from the upsert config, the untouched sibling
     // survives.
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       fields: [
-        ...DINGTALK.fields,
+        ...CHAT_BOT.fields,
         {
           key: 'boundSessionActions',
           label: 'Bound Session Actions',
@@ -1769,7 +1633,7 @@ describe('ChannelEditorDialog', () => {
     // A fresh draft shows the add picker, not one row per descriptor option.
     expect(document.querySelectorAll('textarea')).toHaveLength(0);
     expect(fieldByLabel('Bound Session Actions')).not.toBeNull();
-    // This fixture is dingtalk-typed, where the field has no label-key
+    // This fixture is chat-bot-typed, where the field has no label-key
     // registration, so the generic entry copy applies (the template-worded
     // override is pinned in the github-typed cases below).
     expect(document.body.textContent).toContain('No entries configured yet.');
@@ -1820,9 +1684,9 @@ describe('ChannelEditorDialog', () => {
 
   it('removes a record entry through its delete button', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       fields: [
-        ...DINGTALK.fields,
+        ...CHAT_BOT.fields,
         {
           key: 'boundSessionActions',
           label: 'Bound Session Actions',
@@ -1859,9 +1723,9 @@ describe('ChannelEditorDialog', () => {
 
   it('keeps stored record keys the descriptor does not enumerate', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       fields: [
-        ...DINGTALK.fields,
+        ...CHAT_BOT.fields,
         {
           key: 'boundSessionActions',
           label: 'Bound Session Actions',
@@ -1909,9 +1773,9 @@ describe('ChannelEditorDialog', () => {
     // messageRoutes is a record field with no options: the empty state must
     // not call routes "templates", and there is nothing to add from.
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       fields: [
-        ...DINGTALK.fields,
+        ...CHAT_BOT.fields,
         { key: 'messageRoutes', label: 'Message Routes', kind: 'record' },
       ],
     };
@@ -2020,7 +1884,7 @@ describe('ChannelEditorDialog', () => {
     // FIELD_LABEL_KEYS.github must register the field, or the zh-CN editor
     // falls back to the descriptor's English label and description.
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
+      ...CHAT_BOT,
       type: 'github',
       displayName: 'GitHub',
       fields: [
@@ -2102,7 +1966,7 @@ describe('ChannelEditorDialog', () => {
     expect(onSave).toHaveBeenCalledWith('release-bot', {
       expectedRevision: 'revision-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'ding-client-id',
         sessionScope: 'user',
         privatePolicy: 'pairing',
@@ -2158,7 +2022,7 @@ describe('ChannelEditorDialog', () => {
 
   it('explains reserved group IDs under the allowlist field', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
-    await renderDialog({ descriptor: DINGTALK_WITH_ACCESS, onSave });
+    await renderDialog({ descriptor: CHAT_BOT_WITH_ACCESS, onSave });
 
     await act(async () => {
       setInputValue(inputByLabel('Instance name')!, 'release-bot');
@@ -2191,7 +2055,7 @@ describe('ChannelEditorDialog', () => {
 
   it('submits sender and group allowlists in their runtime config shapes', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
-    await renderDialog({ descriptor: DINGTALK_WITH_ACCESS, onSave });
+    await renderDialog({ descriptor: CHAT_BOT_WITH_ACCESS, onSave });
 
     const name = inputByLabel('Instance name');
     const clientId = inputByLabel('Client ID');
@@ -2241,7 +2105,7 @@ describe('ChannelEditorDialog', () => {
     expect(onSave).toHaveBeenCalledWith('release-bot', {
       expectedRevision: 'revision-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'ding-client-id',
         privatePolicy: 'allowlist',
         allowedUsers: ['staff-a', 'staff-b'],
@@ -2260,9 +2124,9 @@ describe('ChannelEditorDialog', () => {
 
   it('edits who can talk in groups and the session operators', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK_WITH_ACCESS,
+      ...CHAT_BOT_WITH_ACCESS,
       fields: [
-        ...DINGTALK_WITH_ACCESS.fields,
+        ...CHAT_BOT_WITH_ACCESS.fields,
         { key: 'operators', label: 'Session Operators', kind: 'string-list' },
       ],
     };
@@ -3238,7 +3102,7 @@ describe('ChannelEditorDialog', () => {
     expect(onSave).toHaveBeenCalledWith('release-bot', {
       expectedRevision: 'revision-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'stored-id',
         privatePolicy: 'open',
         sessionScope: 'user',
@@ -3575,7 +3439,7 @@ describe('GitHub per-repository settings', () => {
     const instance: DaemonChannelInstanceSnapshot = {
       name: 'chat-bot',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'id',
         clientSecret: 'secret',
         groupPolicy: 'allowlist',
@@ -3588,7 +3452,7 @@ describe('GitHub per-repository settings', () => {
       startsWithServe: false,
       runtime: { state: 'stopped' },
     };
-    await renderDialog({ descriptor: DINGTALK_WITH_ACCESS, instance });
+    await renderDialog({ descriptor: CHAT_BOT_WITH_ACCESS, instance });
 
     expect(rowLabels('Require a mention')).toHaveLength(0);
     expect(document.body.textContent).not.toContain('Per-repository settings');
@@ -4390,12 +4254,11 @@ describe('Channel editor progressive disclosure', () => {
 
   it('keeps primary endpoints in Connection while tuning moves to advanced', async () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      type: 'wecom',
-      displayName: 'WeCom',
+      type: 'chat-bot',
+      displayName: 'Chat Bot',
       manageable: true,
       fields: [
         { key: 'botId', label: 'Bot ID', kind: 'string', required: true },
-        { key: 'wsUrl', label: 'WebSocket URL', kind: 'string' },
         { key: 'baseUrl', label: 'Base URL', kind: 'string' },
         {
           key: 'pollInterval',
@@ -4408,9 +4271,8 @@ describe('Channel editor progressive disclosure', () => {
     await renderDialog({ descriptor });
     await expandAdvancedSettings();
 
-    // Both endpoints decide where a token is sent, so a fresh draft must
-    // show them; only genuine tuning collapses.
-    expect(sectionHeadingOf(fieldByLabel('WebSocket URL'))).toBe('Connection');
+    // The endpoint decides where a token is sent, so a fresh draft must show
+    // it; only genuine tuning collapses.
     expect(sectionHeadingOf(fieldByLabel('Base URL'))).toBe('Connection');
     const panel = fieldByLabel('Poll Interval (ms)')?.closest(
       '[data-slot="collapsible"]',
@@ -4741,191 +4603,6 @@ describe('GitHub repository event filter', () => {
     expect(request.config['repoFilterMode']).toBe('off');
     expect(request.config['repoFilter']).toEqual(['Owner/Parked']);
   });
-});
-
-describe('ChannelEditorDialog WeChat login', () => {
-  // Mirrors the weixin plugin's management fields plus the shared controls the
-  // registry appends. Hand-built because @qwen-code/channel-weixin is not a
-  // web-shell devDependency; channel-editor-parity.test.ts owns the drift check
-  // for the platform it can import.
-  const WEIXIN: DaemonChannelTypeDescriptor = {
-    type: 'weixin',
-    displayName: 'WeChat',
-    manageable: true,
-    fields: [
-      {
-        key: 'groupPolicy',
-        label: 'Group Policy',
-        kind: 'enum',
-        required: true,
-        default: 'disabled',
-        options: [{ value: 'disabled', label: 'Disabled' }],
-      },
-      {
-        key: 'privatePolicy',
-        label: 'Private Policy',
-        kind: 'enum',
-        required: true,
-        default: 'pairing',
-        options: [
-          { value: 'disabled', label: 'Disabled' },
-          { value: 'pairing', label: 'Pairing' },
-          { value: 'allowlist', label: 'Allowlist' },
-          { value: 'open', label: 'Open' },
-        ],
-      },
-      { key: 'allowedUsers', label: 'Allowed Users', kind: 'string-list' },
-    ],
-  };
-
-  function loginApi() {
-    return {
-      status: vi.fn().mockResolvedValue({ enabled: true, configured: false }),
-      start: vi.fn(),
-      poll: vi.fn(),
-      cancel: vi.fn(),
-      revoke: vi.fn(),
-    };
-  }
-
-  async function saveDialog() {
-    const save = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Save',
-    );
-    await act(async () => {
-      save?.click();
-    });
-  }
-
-  it('renders the login panel for a WeChat channel', async () => {
-    const api = loginApi();
-    await renderDialog({ descriptor: WEIXIN, weixinLogin: api });
-
-    expect(api.status).toHaveBeenCalled();
-    expect(
-      document.querySelector('[data-testid="weixin-login-panel"]'),
-    ).not.toBeNull();
-    expect(document.body.textContent).toContain('Not logged in');
-  });
-
-  it('does not render the panel for other platforms', async () => {
-    const api = loginApi();
-    await renderDialog({ descriptor: DINGTALK, weixinLogin: api });
-
-    expect(api.status).not.toHaveBeenCalled();
-    expect(
-      document.querySelector('[data-testid="weixin-login-panel"]'),
-    ).toBeNull();
-  });
-
-  it('renders exactly one credentials heading for WeChat', async () => {
-    // The panel brings its own "Credentials" section. The field loop must not
-    // add a second one: groupPolicy/privatePolicy/allowedUsers are shared
-    // access fields and baseUrl is a connection field, so the loop's
-    // credentials section has no fields and does not render.
-    await renderDialog({ descriptor: WEIXIN, weixinLogin: loginApi() });
-
-    const headings = Array.from(document.querySelectorAll('h3')).filter(
-      (heading) => heading.textContent?.trim() === 'Credentials',
-    );
-    expect(headings).toHaveLength(1);
-  });
-
-  it('omits the panel when the host supplies no login API', async () => {
-    await renderDialog({ descriptor: WEIXIN });
-
-    expect(
-      document.querySelector('[data-testid="weixin-login-panel"]'),
-    ).toBeNull();
-  });
-
-  it('renders no credential input, because the token comes from QR login', async () => {
-    await renderDialog({ descriptor: WEIXIN, weixinLogin: loginApi() });
-
-    expect(document.querySelector('input[type="password"]')).toBeNull();
-    const labels = Array.from(document.querySelectorAll('label')).map(
-      (label) => label.textContent ?? '',
-    );
-    expect(labels.some((text) => /token|secret/i.test(text))).toBe(false);
-  });
-
-  it('saves a WeChat channel while logged out', async () => {
-    const onSave = vi.fn().mockResolvedValue(undefined);
-    await renderDialog({
-      descriptor: WEIXIN,
-      weixinLogin: loginApi(),
-      onSave,
-    });
-
-    await act(async () => {
-      setInputValue(inputByLabel('Instance name')!, 'my-weixin');
-    });
-    await saveDialog();
-
-    expect(onSave).toHaveBeenCalledTimes(1);
-    const [name, request] = onSave.mock.calls[0] as [
-      string,
-      { config: Record<string, unknown> },
-    ];
-    expect(name).toBe('my-weixin');
-    expect(request.config['type']).toBe('weixin');
-    // Login state must not gate configuration: the credential is independent.
-    expect(request.config['groupPolicy']).toBe('disabled');
-  });
-
-  it('localizes the WeChat field labels in zh-CN', async () => {
-    await renderDialog({
-      descriptor: WEIXIN,
-      weixinLogin: loginApi(),
-      language: 'zh-CN',
-    });
-
-    expect(document.body.textContent).toContain('未登录');
-    expect(document.body.textContent).toContain('扫码登录');
-    const labels = Array.from(document.querySelectorAll('label')).map(
-      (label) => label.textContent ?? '',
-    );
-    expect(labels.some((text) => text.includes('群聊策略'))).toBe(true);
-    // Descriptor labels are English, so a missing i18n key would surface them.
-    expect(labels.some((text) => text.includes('Group Policy'))).toBe(false);
-  });
-
-  it.each(['en', 'zh-CN'] as const)(
-    'tells the operator the allowlist is optional and wants a platform id in %s',
-    async (language) => {
-      // The shared copy says "stable user IDs", which reads as a WeChat handle
-      // and yields a silently inert entry. The platform override must say the
-      // field can stay empty, name the pairing block, and show the id shape.
-      await renderDialog({
-        descriptor: WEIXIN,
-        weixinLogin: loginApi(),
-        language,
-      });
-
-      const text = document.body.textContent ?? '';
-      if (language === 'zh-CN') {
-        expect(text).toContain('预先放行的用户（可留空）');
-        expect(text).toContain('建议留空');
-        expect(text).toContain('待处理的配对请求');
-        expect(text).toContain('填微信号或昵称不会生效');
-      } else {
-        expect(text).toContain('Pre-approved users (optional)');
-        expect(text).toContain('Leave empty');
-        expect(text).toContain('Pending requests');
-        expect(text).toContain('A WeChat name or handle does not match');
-      }
-      // Both locales show the id shape, and neither falls back to the shared
-      // wording that caused the confusion.
-      expect(text).toContain('oAbCd…@im.wechat');
-      expect(text).not.toContain('Comma-separated stable user IDs');
-      expect(text).not.toContain('用英文逗号分隔稳定用户 ID');
-
-      const input = inputByLabel(
-        language === 'zh-CN' ? '预先放行的用户' : 'Pre-approved users',
-      );
-      expect(input?.getAttribute('placeholder')).toBe('oAbCd…@im.wechat');
-    },
-  );
 });
 
 /**
@@ -5396,7 +5073,7 @@ describe('Email channel editor', () => {
   });
 
   it('leaves the group controls on a group-capable sibling', async () => {
-    await renderDialog({ descriptor: DINGTALK_WITH_ACCESS });
+    await renderDialog({ descriptor: CHAT_BOT_WITH_ACCESS });
 
     const labels = labelTexts();
     expect(labels.some((t) => t.includes('Group policy'))).toBe(true);
@@ -5408,9 +5085,9 @@ describe('QR bind inside the editor', () => {
     // The draft is seeded from the pre-bind instance. Leaving the editor open
     // would let the next Save submit the old empty credentials, which the
     // upsert maps to a secret clear — silently undoing the bind.
-    const qqDescriptor: DaemonChannelTypeDescriptor = {
-      type: 'qq',
-      displayName: 'QQ',
+    const qrDescriptor: DaemonChannelTypeDescriptor = {
+      type: 'qr-bot',
+      displayName: 'QR Bot',
       manageable: true,
       supportsQrLogin: true,
       fields: [
@@ -5419,16 +5096,16 @@ describe('QR bind inside the editor', () => {
       ],
     };
     const instance = {
-      name: 'qq-bot',
-      config: { type: 'qq' },
+      name: 'qr-bot-1',
+      config: { type: 'qr-bot' },
       secrets: { appSecret: { present: false } },
       startsWithServe: false,
       runtime: { state: 'stopped' as const },
     };
     const pending = {
       loginId: 'login-1',
-      channelType: 'qq',
-      channelName: 'qq-bot',
+      channelType: 'qr-bot',
+      channelName: 'qr-bot-1',
       status: 'pending' as const,
       expiresAt: 9_999_999,
       qrCodeDataUrl: 'data:image/png;base64,AAAA',
@@ -5448,7 +5125,7 @@ describe('QR bind inside the editor', () => {
     vi.useFakeTimers();
     try {
       await renderDialog({
-        descriptor: qqDescriptor,
+        descriptor: qrDescriptor,
         instance: instance as never,
         qrLoginActions,
         onOpenChange,
@@ -5476,9 +5153,9 @@ describe('QR bind inside the editor', () => {
     // The panel's release hangs off unmount, so the premise needs exercising:
     // a host that owns `open`, closed through the dialog's own Cancel button.
     // If the dialog ever keeps its content mounted on close, this goes red.
-    const qqDescriptor: DaemonChannelTypeDescriptor = {
-      type: 'qq',
-      displayName: 'QQ',
+    const qrDescriptor: DaemonChannelTypeDescriptor = {
+      type: 'qr-bot',
+      displayName: 'QR Bot',
       manageable: true,
       supportsQrLogin: true,
       fields: [
@@ -5487,16 +5164,16 @@ describe('QR bind inside the editor', () => {
       ],
     };
     const instance = {
-      name: 'qq-bot',
-      config: { type: 'qq' },
+      name: 'qr-bot-1',
+      config: { type: 'qr-bot' },
       secrets: { appSecret: { present: false } },
       startsWithServe: false,
       runtime: { state: 'stopped' as const },
     };
     const pending = {
       loginId: 'login-1',
-      channelType: 'qq',
-      channelName: 'qq-bot',
+      channelType: 'qr-bot',
+      channelName: 'qr-bot-1',
       status: 'pending' as const,
       expiresAt: 9_999_999,
       qrCodeDataUrl: 'data:image/png;base64,AAAA',
@@ -5514,7 +5191,7 @@ describe('QR bind inside the editor', () => {
         <I18nProvider language="en">
           <ChannelEditorDialog
             open={open}
-            descriptor={qqDescriptor}
+            descriptor={qrDescriptor}
             instance={instance as never}
             expectedRevision="revision-1"
             existingNames={[]}

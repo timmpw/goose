@@ -3040,9 +3040,9 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'command.hidden': 'هذا الأمر غير متاح.',
   'help.shortcut.approvals': 'التنقل بين أوضاع الموافقة',
   'help.shortcut.cancel': 'إغلاق مربعات الحوار أو إلغاء العملية',
+  'bug.noReportUrl': (v) =>
+    `لم يتم تكوين عنوان لتقارير الأخطاء. أرسل هذا التقرير إلى المسؤول:\n\n${v?.['report'] ?? ''}`,
   'bug.failed': 'فشل تحميل معلومات النظام لتقرير الخطأ.',
-  'bug.popupBlocked':
-    'تم حظر النافذة المنبثقة — يُرجى السماح بالنوافذ المنبثقة والمحاولة مرة أخرى.',
   'bug.submitted': 'تم فتح تقرير الخطأ في علامة تبويب جديدة.',
   'clear.blocked': 'لا يمكن المسح أثناء البث — ألغِ أولًا (Esc).',
   'error.unknown': 'خطأ غير معروف',
@@ -3814,7 +3814,7 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'auth.purpose.imageHint':
     'استخدم نقطة نهاية توليد صور HTTPS متوافقة مع DashScope أو MiniMax دون استعلام أو جزء مجزأ. إضافة هذا النموذج تحفظ نموذج المحادثة الحالي.',
   'auth.purpose.voiceHint':
-    'استخدم OpenAI Chat Completions مع qwen3-asr-flash أو qwen3-asr-flash-realtime أو fun-asr-realtime أو paraformer-realtime. إضافة هذا النموذج تحفظ نموذج المحادثة الحالي.',
+    'استخدم OpenAI Chat Completions مع qwen3-asr-flash أو qwen3-asr-flash-realtime. إضافة هذا النموذج تحفظ نموذج المحادثة الحالي.',
   'model.setAdvisor': 'تعيين نموذج المستشار',
   'model.setImage': 'تعيين نموذج الصور',
   'model.useMain': 'استخدام النموذج الرئيسي',
@@ -3870,7 +3870,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
     `تم التثبيت، ولكن فشل التفعيل أثناء التشغيل: ${v?.['detail'] ?? ''}`,
   'skills.install.error.authentication': 'المصادقة مطلوبة لرفع المهارات.',
   'skills.install.error.folderRequired': 'أدخل مسار مجلد.',
-  'skills.install.error.githubRequired': 'أدخل رابط GitHub SKILL.md.',
   'skills.install.error.invalidName':
     'أدخل اسمًا مثل my-skill باستخدام أحرف ASCII والأرقام والنقاط والشرطات السفلية أو الواصلات فقط.',
   'skills.install.error.manifestMissing':
@@ -3892,8 +3891,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'skills.install.error.zipTooLarge':
     'يجب ألا يتجاوز ملف ZIP حجم 7,864,071 بايت.',
   'skills.install.error.invalidFolder': 'أدخل مجلد مهارة محليًا صالحًا.',
-  'skills.install.error.githubFailed':
-    'تعذر تنزيل المهارة من GitHub. تحقق من الرابط أو المصادقة وحاول مرة أخرى.',
   'skills.install.error.invalidScope':
     'اختر موقع التثبيت في مساحة العمل أو العام.',
   'skills.install.error.invalidSource':
@@ -3904,7 +3901,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'skills.install.failed': 'فشل رفع المهارة.',
   'skills.install.folder': 'مجلد محلي',
   'skills.install.folderPath': 'مسار المجلد',
-  'skills.install.githubUrl': 'رابط SKILL.md',
   'skills.install.name': 'اسم المهارة',
   'skills.install.scope': 'التثبيت في',
   'skills.install.scope.global': 'عام',
@@ -4551,21 +4547,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'channels.platform.available': 'متاحة',
   'channels.platform.configure': 'تهيئة',
   'channels.platform.add': 'إضافة اتصال',
-  'channels.platform.name.dingtalk': 'DingTalk',
-  'channels.platform.name.feishu': 'Feishu',
-  'channels.platform.name.wecom': 'WeCom',
-  'channels.method.title': (v) => `اختيار اتصال ${v?.['platform'] ?? 'القناة'}`,
-  'channels.method.description': (v) =>
-    `اختر كيفية اتصال هذه القناة بـ ${v?.['platform'] ?? 'المنصة'}.`,
-  'channels.method.applicationBot': 'بوت تطبيق',
-  'channels.method.applicationBot.description':
-    'استقبال الرسائل والرد باستخدام بوت تطبيق.',
-  'channels.method.intelligentBot': 'بوت ذكي',
-  'channels.method.intelligentBot.description':
-    'استقبال الرسائل والرد باستخدام بوت ذكي.',
-  'channels.method.webhook': 'Webhook (إرسال فقط)',
-  'channels.method.webhook.description':
-    'إرسال الإشعارات إلى المجموعة المهيّأة بواسطة webhook لبوت مخصص.',
   'channels.status.readyToSend': 'جاهزة للإرسال',
   'channels.statusDescription.readyToSend':
     'جاهزة محليًا. تُفحص بيانات الاعتماد البعيدة عند الإرسال.',
@@ -4595,7 +4576,7 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'channels.loadError.title': 'تعذر تحميل القنوات',
   'channels.empty.title': 'لا توجد قنوات مدعومة مهيّأة',
   'channels.empty.description':
-    'هيّئ WeChat أو DingTalk أو WeCom أو Feishu أو GitHub أو GitLab أو البريد الإلكتروني لاستقبال الرسائل في مساحة العمل هذه.',
+    'هيّئ GitHub أو GitLab أو البريد الإلكتروني لاستقبال الرسائل في مساحة العمل هذه.',
   'channels.runtimeError': 'خطأ وقت التشغيل في القناة',
   'channels.action.back': 'رجوع',
   'channels.action.refresh': 'تحديث',
@@ -4655,64 +4636,18 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'channels.editor.field.sessionScope.option.single': 'جلسة واحدة مشتركة',
   'channels.qrLogin.title': 'الربط برمز QR',
   'channels.qrLogin.description':
-    'امسح بتطبيق QQ على الجوال لربط بوت. يبقى السر على هذا الجهاز.',
+    'امسح بتطبيق المنصة على الجوال لربط بوت. يبقى السر على هذا الجهاز.',
   'channels.qrLogin.start': 'امسح للربط',
   'channels.qrLogin.refresh': 'رمز جديد',
   'channels.qrLogin.waiting': 'جارٍ تحضير رمز QR…',
-  'channels.qrLogin.scanHint': 'افتح QQ على هاتفك وامسح هذا الرمز.',
-  'channels.qrLogin.imageAlt': 'رمز QR لربط بوت QQ',
+  'channels.qrLogin.scanHint': 'افتح تطبيق المنصة على هاتفك وامسح هذا الرمز.',
+  'channels.qrLogin.imageAlt': 'رمز QR لربط بوت',
   'channels.qrLogin.bound':
     'تم ربط البوت. تستخدم القناة الآن بيانات الاعتماد الجديدة.',
   'channels.qrLogin.failed': 'فشل الربط',
   'channels.qrLogin.expired': 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا.',
   'channels.qrLogin.cancelled': 'تم إلغاء الربط.',
   'channels.qrLogin.error': 'تعذر إتمام ربط رمز QR.',
-  'channels.editor.field.dingtalk.clientId': 'Client ID (AppKey)',
-  'channels.editor.field.dingtalk.clientSecret': 'Client Secret (AppSecret)',
-  'channels.editor.field.webhook.webhookUrl': 'رابط Webhook',
-  'channels.editor.field.webhook.webhookUrl.description':
-    'عنوان webhook السري الخاص بالبوت المخصص لديك.',
-  'channels.editor.field.webhook.signingSecret': 'سر التوقيع',
-  'channels.editor.field.webhook.signingSecret.description':
-    'مطلوب إذا كان التحقق من التوقيع مفعّلًا للبوت المخصص.',
-  'channels.editor.field.weixin.groupPolicy': 'سياسة المجموعات',
-  'channels.editor.field.weixin.groupPolicy.description':
-    'يدعم WeChat iLink Bot الرسائل المباشرة فقط، لذا تبقى المجموعات معطّلة.',
-  'channels.editor.field.weixin.groupPolicy.option.disabled': 'معطّل',
-  'channels.editor.field.weixin.allowedUsers':
-    'المستخدمون المعتمدون مسبقًا (اختياري)',
-  'channels.editor.field.weixin.allowedUsers.description':
-    'اتركه فارغًا ووافق على الأشخاص ضمن "الطلبات المعلقة" أدناه بدلًا من ذلك — فالموافقة تُحفظ. املأ هذا فقط لاعتماد شخص تملك بالفعل معرّف مستخدمه على المنصة (يبدو مثل oAbCd…@im.wechat). لا يتطابق اسم WeChat أو معرّفه هنا ويُتجاهل بصمت.',
-  'channels.weixin.title': 'حساب WeChat',
-  'channels.weixin.description':
-    'سجّل الدخول بمسح رمز QR عبر WeChat. يُشارَك هذا الحساب بين كل قنوات WeChat على هذه الخدمة الخلفية.',
-  'channels.weixin.loggedIn': 'مسجل الدخول',
-  'channels.weixin.loggedOut': 'غير مسجل الدخول',
-  'channels.weixin.login': 'تسجيل الدخول برمز QR',
-  'channels.weixin.relogin': 'تسجيل الدخول مرة أخرى',
-  'channels.weixin.logout': 'تسجيل الخروج',
-  'channels.weixin.refresh': 'تحديث رمز QR',
-  'channels.weixin.waiting': 'امسح رمز QR عبر WeChat.',
-  'channels.weixin.preparing': 'جارٍ تحضير رمز QR جديد…',
-  'channels.weixin.scanned': 'تم المسح. أكّد على هاتفك.',
-  'channels.weixin.ready': 'تم ربط WeChat.',
-  'channels.weixin.expired': 'انتهت صلاحية رمز QR. حدّث للمحاولة مرة أخرى.',
-  'channels.weixin.error': 'فشل تسجيل الدخول إلى WeChat. حاول مرة أخرى.',
-  'channels.weixin.credentialsError':
-    'تم ربط WeChat، ولكن تعذر على الخدمة الخلفية حفظ بيانات الاعتماد. تحقق من قابلية الكتابة في مجلد المنزل الخاص بها، ثم حاول مرة أخرى.',
-  'channels.weixin.unsupported':
-    'لا تدعم هذه الخدمة الخلفية تسجيل دخول WeChat. حدّث الخدمة الخلفية، أو شغّل "qwen channel configure-weixin" على المضيف.',
-  'channels.weixin.restartHint':
-    'تحتفظ القنوات التي تعمل بالفعل بالحساب السابق حتى تتم إعادة تشغيلها.',
-  'channels.weixin.userId': (v) => `معرّف المستخدم: ${v?.['id'] ?? ''}`,
-  'channels.weixin.savedAt': (v) => `سُجّل الدخول في ${v?.['time'] ?? ''}`,
-  'channels.weixin.qrAlt': 'رمز QR لتسجيل دخول WeChat',
-  'channels.weixin.openUrl': 'فتح رابط تسجيل الدخول',
-  'channels.editor.field.wecom.botId': 'Bot ID',
-  'channels.editor.field.wecom.secret': 'Bot Secret',
-  'channels.editor.field.wecom.wsUrl': 'رابط WebSocket',
-  'channels.editor.field.feishu.clientId': 'App ID',
-  'channels.editor.field.feishu.clientSecret': 'App Secret',
   'channels.editor.field.github.token': 'رمز الوصول الشخصي (PAT)',
   'channels.editor.field.github.token.description':
     'رمز PAT كلاسيكي اختياري بنطاق "notifications". يتجاوز مصادقة gh المحلية',
@@ -4949,9 +4884,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'channels.editor.field.shared.outputMode.option.per_turn':
     'لكل دور (افتراضي)',
   'channels.editor.field.shared.privatePolicy': 'سياسة الرسائل المباشرة',
-  'channels.editor.field.dws.privatePolicy': 'سياسة الرسائل المباشرة',
-  'channels.editor.field.dws.privatePolicy.description':
-    'يتحكم في المستخدمين الذين يمكنهم بدء مهام الرسائل المباشرة وإشعارات المستندات والمهام الأصلية (native-todo).',
   'channels.editor.field.shared.privatePolicy.description':
     'اختر من يمكنه بدء محادثة مباشرة مع هذه القناة.',
   'channels.editor.field.shared.privatePolicy.option.disabled': 'معطّل',

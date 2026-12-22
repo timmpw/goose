@@ -201,24 +201,6 @@ describe('classifyRetryError', () => {
     expectVerdict(error, UNCLASSIFIED);
   });
 
-  it('marks Qwen OAuth free-tier quota errors as fail-fast', () => {
-    expectVerdict(
-      {
-        status: 429,
-        code: 'insufficient_quota',
-        message: 'Free allocated quota exceeded',
-      },
-      {
-        kind: 'provider-business',
-        diagnosis: 'fail-fast',
-        statusCode: 429,
-        providerCode: 'insufficient_quota',
-        reason: 'qwen-oauth-free-tier-quota',
-      },
-      { authType: AuthType.QWEN_OAUTH },
-    );
-  });
-
   it('marks request validation errors as fail-fast', () => {
     expectVerdict(
       {

@@ -706,7 +706,7 @@ import {
   navigateToDaemon,
 } from './config/daemon';
 import { Button } from './components/ui/button';
-import { isDesktopShell, openExternalUrl } from './utils/externalOpen';
+import { isDesktopShell } from './utils/externalOpen';
 import {
   installWebShellShadowStyles,
   resolveWebShellShadowDom,
@@ -24200,39 +24200,15 @@ export function App({
                     .filter(([, v]) => v)
                     .map(([k, v]) => `${k}: ${v}`)
                     .join('\n');
-                  const url =
-                    `https://github.com/QwenLM/qwen-code/issues/new?template=bug_report.yml` +
-                    `&title=${encodeURIComponent(bugTitle)}` +
-                    `&info=${encodeURIComponent('\n' + fields + '\n')}`;
-                  if (isDesktopShell()) {
-                    await openExternalUrl(url);
-                    if (owner.isCurrent())
-                      dispatchReadOnlyStatus(
-                        t('bug.submitted'),
-                        undefined,
-                        localCommandId,
-                      );
-                  } else {
-                    const win = window.open(url, '_blank');
-                    if (win) {
-                      win.opener = null;
-                      if (owner.isCurrent())
-                        dispatchReadOnlyStatus(
-                          t('bug.submitted'),
-                          undefined,
-                          localCommandId,
-                        );
-                    } else {
-                      if (owner.isCurrent())
-                        dispatchReadOnlyStatus(
-                          t('bug.popupBlocked'),
-                          undefined,
-                          localCommandId,
-                        );
-                      if (owner.isCurrent())
-                        pushToast('error', t('bug.popupBlocked'));
-                    }
-                  }
+                  const report = [bugTitle, fields]
+                    .filter(Boolean)
+                    .join('\n\n');
+                  if (owner.isCurrent())
+                    dispatchReadOnlyStatus(
+                      t('bug.noReportUrl', { report }),
+                      undefined,
+                      localCommandId,
+                    );
                 }
               })
               .catch((error: unknown) => {

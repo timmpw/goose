@@ -244,20 +244,6 @@ describe('settings reference schema sync', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('keeps general.batchAutoCollect explicitly documented', () => {
-    const documented = documentedSettings().get('general.batchAutoCollect');
-    const schema = getSettingsSchema().general.properties.batchAutoCollect;
-
-    expect(documented).toMatchObject({
-      type: 'boolean',
-      default: '`true`',
-    });
-    expect(schema).toMatchObject({
-      type: 'boolean',
-      default: true,
-    });
-  });
-
   it('keeps experimental.modelAvailabilityTracking explicitly documented', () => {
     const documented = documentedSettings().get(
       'experimental.modelAvailabilityTracking',

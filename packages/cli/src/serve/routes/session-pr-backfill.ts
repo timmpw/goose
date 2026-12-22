@@ -40,13 +40,6 @@ import {
   normalizeSegment,
 } from '@qwen-code/serve/support/commands/review/lib/remote-match.js';
 import type { SendBridgeError } from '../server/error-response.js';
-import {
-  AONE_MAX_MR_VIEW_CALLS_PER_RUN,
-  defaultAoneMrBackend,
-  isAoneDetailUrlForRepo,
-  resolveAoneWorkspaceRepo,
-  type AoneMrBackend,
-} from '../server/aone-mrs.js';
 import { DaemonDrainingError } from '../server/session-archive.js';
 import { invalidateWorkspaceSessionListCache } from '../server/session-list.js';
 import type { SessionPrArchiveLane } from '../server/session-pr-refresh.js';
@@ -65,11 +58,6 @@ export interface SessionPrBackfillOptions {
    * app-wide coordinator; only tests omit it.
    */
   archiveCoordinator?: SessionPrArchiveLane;
-  /**
-   * The a1 read backend for Aone workspaces. Tests substitute fakes; the
-   * daemon uses {@link defaultAoneMrBackend}.
-   */
-  aoneBackend?: AoneMrBackend;
   /**
    * A `/review`, `/verify-pr`, or `/autofix-pr` command from a prompt the
    * daemon has just admitted. Its mentions are bound directly instead of
@@ -118,10 +106,9 @@ export interface SessionPrBackfillWorkspaceResult {
   /** Resolved numbers skipped because they exceed the sidecar cap. */
   overLimit: number;
   /**
-   * Planned numbers whose URL could not be resolved this run. On GitHub a
-   * number with no gh page entry, no `/review <url>` form and no
-   * resolvable remote; on Aone any planned number, since every URL comes
-   * from a capped `mr view` and can fail or lose the view-budget race.
+   * Planned numbers whose URL could not be resolved this run: a number
+   * with no gh page entry, no `/review <url>` form and no resolvable
+   * remote.
    */
   unresolved: number;
   /**
@@ -140,7 +127,7 @@ export interface SessionPrBackfillWorkspaceResult {
    */
   ghAvailable?: boolean;
   /** The detected PR platform for this workspace's origin. */
-  platform?: 'github' | 'aone';
+  platform?: 'github';
   /** Sidecar writes that failed; the affected session keeps its bindings. */
   writeErrors?: number;
   error?: string;
@@ -451,10 +438,6 @@ function collectCommandPrNumbersFromPrompts(prompts: readonly string[]): {
  * pure noise) — on every platform. GitHub workspaces resolve numbers to
  * URLs via one batched `gh pr list --state all` per workspace (repo-gated),
  * else URL forms, else the workspace's git remote web URL.
- * Aone workspaces view each planned number through `a1 repo mr view`
- * (capped per run) — Aone links are never assembled from the remote — and
- * repair the fabricated `<origin>/pull/<N>` bindings the pre-Aone backfill
- * persisted.
  */
 export async function backfillWorkspaceSessionPrs(
   runtime: WorkspaceRuntime,
@@ -486,13 +469,6 @@ export async function backfillWorkspaceSessionPrs(
     runtime.env.effectiveEnv,
   );
   const workspaceRepoKey = remote ? repoKeyFromWebUrl(remote) : undefined;
-  // Origin-based platform detection, before the scan: on Aone a session
-  // holding a sidecar is a candidate even without a source, so the legacy
-  // repair below reaches bindings whose worktree sidecar is gone.
-  const aoneRepo = await resolveAoneWorkspaceRepo(
-    runtime.workspaceCwd,
-    runtime.env.effectiveEnv,
-  );
   const live = options.liveCommand;
   // The live turn may not have a transcript yet; resolve its archive state
   // best-effort and default to active, matching the shell post-hook.
@@ -593,19 +569,7 @@ export async function backfillWorkspaceSessionPrs(
       worktree && !live
         ? parsePrNumberFromWorktree(worktree.slug, worktree.worktreeBranch)
         : undefined;
-    const hasSidecar =
-      aoneRepo !== undefined &&
-      existsSync(
-        sessionService.getPrSessionPathForArchiveState(
-          entry.sessionId,
-          entry.archiveState,
-        ),
-      );
-    if (
-      conventionNumber === undefined &&
-      reviewed.mentions.length === 0 &&
-      !hasSidecar
-    ) {
+    if (conventionNumber === undefined && reviewed.mentions.length === 0) {
       continue;
     }
     candidates.push({
@@ -641,61 +605,17 @@ export async function backfillWorkspaceSessionPrs(
   // when the workspace key is unknown (no resolvable origin): the remote
   // fallback is already disabled in that state.
   let pageMapTrusted = false;
-  // Aone only: resolves a planned number's URL through one capped, cached
-  // `mr view` — the sole sanctioned source of an Aone MR URL. The view is
-  // this repo's own attested read, so its entries feed the trusted page
-  // maps (URL, state) and the same-PR identity guard directly.
-  let resolveAoneUrl:
-    | ((number: number) => Promise<string | undefined>)
-    | undefined;
-  // Aone only: recognises the fabricated `<origin>/pull/<N>` URLs the
-  // pre-Aone backfill persisted, so the plan can repair them in place.
-  let isLegacyFabricated:
-    | ((url: string, number: number) => boolean)
-    | undefined;
-  if (aoneRepo) {
-    result.platform = 'aone';
-    const aoneBackend = options.aoneBackend ?? defaultAoneMrBackend;
-    const viewCache = new Map<number, string | undefined>();
-    let viewCalls = 0;
-    resolveAoneUrl = async (number) => {
-      if (viewCache.has(number)) return viewCache.get(number);
-      let url: string | undefined;
-      if (viewCalls < AONE_MAX_MR_VIEW_CALLS_PER_RUN) {
-        viewCalls += 1;
-        try {
-          const view = await aoneBackend.view(aoneRepo.repoPath, number);
-          url = view.url;
-          numberToUrl.set(number, url);
-          pageUrlByNumber.set(number, url);
-          pageStateByNumber.set(number, view.state);
-        } catch {
-          url = undefined;
-        }
-      }
-      viewCache.set(number, url);
-      return url;
-    };
-    pageMapTrusted = true;
-    // Such an entry can never match a real detailUrl — its state would
-    // stay frozen, and it would spend one view call per refresh sweep,
-    // forever. Detect exactly that shape; any other URL keeps its
-    // foreign-repo protection.
-    isLegacyFabricated = (url, number) =>
-      remote !== undefined &&
-      canonicalSessionPrUrl(url) ===
-        canonicalSessionPrUrl(`${remote}/pull/${number}`);
-  } else {
-    result.platform = 'github';
-  }
-  const prs = aoneRepo
-    ? undefined
-    : await fetchPullRequests(runtime.workspaceCwd, runtime.env.effectiveEnv, {
-        state: 'all',
-        limit: 500,
-        slim: true,
-      });
-  if (prs) result.ghAvailable = prs.kind === 'ok';
+  result.platform = 'github';
+  const prs = await fetchPullRequests(
+    runtime.workspaceCwd,
+    runtime.env.effectiveEnv,
+    {
+      state: 'all',
+      limit: 500,
+      slim: true,
+    },
+  );
+  result.ghAvailable = prs.kind === 'ok';
   if (prs?.kind === 'ok') {
     for (const pr of prs.pullRequests) {
       // The sidecar snapshot has no 'draft' variant — a draft is still open.
@@ -876,28 +796,9 @@ export async function backfillWorkspaceSessionPrs(
     // the reader fails the WHOLE sidecar closed on one over-long or
     // control-character url — persisting it would wipe every binding and
     // re-poison on each run.
-    // On Aone the capture (`/pull/<N>`) can only ever match the fabricated
-    // `<origin>/pull/<N>` shape the pre-Aone backfill persisted (real MR
-    // links are `…/codereview/<id>`), so a form is admitted only when it
-    // is exactly this workspace's own fabricated shape — a FULL-path
-    // comparison, because the two-segment repo key collapses nested groups
-    // and would let a sibling project's form through — and it supplies
-    // the NUMBER only: the URL always comes from `mr view`.
     const formUrlByNumber = new Map<number, string>();
     for (const form of candidate.urlForms) {
       if (!isValidSessionPrUrl(form.url)) continue;
-      if (isLegacyFabricated) {
-        if (isLegacyFabricated(form.url, form.number)) {
-          formUrlByNumber.set(form.number, form.url);
-        } else {
-          // Aone-only: a form that is not this workspace's fabricated shape
-          // names a different repository (real MR links are `…/codereview/
-          // <id>`), so it is a decline for the same reason a GitHub form from
-          // another repo is.
-          result.repoDeclined = (result.repoDeclined ?? 0) + 1;
-        }
-        continue;
-      }
       const repoKey = repoKeyFromWebUrl(form.url);
       if (repoKey !== undefined && allowedRepoKeys.has(repoKey)) {
         formUrlByNumber.set(form.number, form.url);
@@ -941,8 +842,6 @@ export async function backfillWorkspaceSessionPrs(
       namedAsOwn.add(candidate.conventionNumber);
     }
     const lendableFormUrl = (number: number): string | undefined => {
-      // Aone links are never assembled: a form never supplies a URL there.
-      if (resolveAoneUrl) return undefined;
       const url = formUrlByNumber.get(number);
       if (url === undefined || !namedAsOwn.has(number)) return url;
       const key = repoKeyFromWebUrl(url);
@@ -975,10 +874,7 @@ export async function backfillWorkspaceSessionPrs(
         return parsed !== undefined && segmentsMatch(parsed, identity);
       });
     };
-    // The legacy-repair pass below must stay reachable for a session with
-    // nothing planned this run, so only the GitHub path — which has no
-    // repairs — skips on empty numbers before reading the sidecar.
-    if (numbers.length === 0 && !isLegacyFabricated) continue;
+    if (numbers.length === 0) continue;
     // Re-resolve the session's CURRENT archive state immediately before the
     // snapshot read and locked write: an archive/restore transition landing
     // during the scan and gh window above must not strand the new bindings
@@ -1015,26 +911,6 @@ export async function backfillWorkspaceSessionPrs(
     } catch {
       existing = null;
     }
-    // Repair legacy fabricated bindings (Aone only): re-resolve their
-    // numbers through the same capped view path. Successfully viewed ones
-    // are rewritten in the commit below (keeping their createdAt and
-    // provenance); failed ones stay as they are and the next run retries.
-    const repairs = new Map<
-      number,
-      { url: string; state: SessionPr['state'] | undefined }
-    >();
-    if (isLegacyFabricated && resolveAoneUrl && existing) {
-      for (const entry of existing) {
-        if (!isLegacyFabricated(entry.url, entry.number)) continue;
-        const url = await resolveAoneUrl(entry.number);
-        if (url === undefined) continue;
-        repairs.set(entry.number, {
-          url,
-          state: pageStateByNumber.get(entry.number),
-        });
-      }
-    }
-    if (numbers.length === 0 && repairs.size === 0) continue;
     const existingNumbers = new Set((existing ?? []).map((pr) => pr.number));
     // A live bind names only the current command, so the sweep's
     // transcript-order plan does not carry the session's older review
@@ -1064,20 +940,14 @@ export async function backfillWorkspaceSessionPrs(
       if (url === undefined && pageMapTrusted) {
         url = pageUrlByNumber.get(number);
       }
-      if (url === undefined) {
-        if (resolveAoneUrl) {
-          // Aone links are never assembled: a number the view budget or
-          // the platform declines stays unresolved for the next run.
-          url = await resolveAoneUrl(number);
-        } else if (remote !== undefined) {
-          // Fork layout: the RELATED page (confirmed fork parent) is
-          // preferred over a synthesized fork URL (forks host no PRs; the
-          // link would 404). Only a number the page lacks entirely falls
-          // back to the workspace remote (gh unavailable, divergent page,
-          // or outside the list window) — a bare reviewed number names
-          // this repo's PR N.
-          url = `${remote}/pull/${number}`;
-        }
+      if (url === undefined && remote !== undefined) {
+        // Fork layout: the RELATED page (confirmed fork parent) is
+        // preferred over a synthesized fork URL (forks host no PRs; the
+        // link would 404). Only a number the page lacks entirely falls
+        // back to the workspace remote (gh unavailable, divergent page,
+        // or outside the list window) — a bare reviewed number names
+        // this repo's PR N.
+        url = `${remote}/pull/${number}`;
       }
       // Every url source is checked once here: a remote-derived url can
       // exceed the bound too (an absurd origin), and the sidecar writer
@@ -1185,26 +1055,7 @@ export async function backfillWorkspaceSessionPrs(
         if (!liveCandidate && !existsSync(transcriptPath)) {
           return null;
         }
-        // Repair legacy fabricated URLs first (Aone only), so the repaired
-        // entries plan under their real identity and their state unblocks
-        // the refresh sweep. The re-check keeps a concurrently landed
-        // non-legacy rewrite of the same number untouched.
-        const base =
-          repairs.size === 0
-            ? fresh
-            : fresh.map((entry) => {
-                const repair = repairs.get(entry.number);
-                return repair && isLegacyFabricated?.(entry.url, entry.number)
-                  ? {
-                      ...entry,
-                      url: repair.url,
-                      ...(repair.state !== undefined
-                        ? { state: repair.state }
-                        : {}),
-                    }
-                  : entry;
-              });
-        const freshNumbers = new Set(base.map((entry) => entry.number));
+        const freshNumbers = new Set(fresh.map((entry) => entry.number));
         // Only entries seen in the snapshot are subject to this plan; newer
         // ones are bindings this run never planned for and must keep.
         // Snapshot-held numbers this run re-offers are occupants, not
@@ -1217,23 +1068,11 @@ export async function backfillWorkspaceSessionPrs(
           // trimming it would let a later run flip it to this repo's PR.
           const resolved =
             numberToUrl.get(entry.number) ?? urls.get(entry.number);
-          // Aone fails CLOSED unless the entry is provably one of this
-          // repo's own MRs — either view-attested this run, or matching
-          // the exact detailUrl shape for this repoPath (the shape a
-          // previous successful bind or repair persisted). The shape check
-          // is what keeps a full sidecar's re-planned entries trimmable
-          // WITHOUT spending the view budget re-attesting them every run;
-          // anything else stays foreign and kept. GitHub keeps the
-          // fail-open default: an unlisted convention binding stays
-          // re-plannable.
-          const samePr = aoneRepo
-            ? (resolved !== undefined &&
-                canonicalSessionPrUrl(entry.url) ===
-                  canonicalSessionPrUrl(resolved)) ||
-              isAoneDetailUrlForRepo(aoneRepo.repoPath, entry.number, entry.url)
-            : resolved === undefined ||
-              canonicalSessionPrUrl(entry.url) ===
-                canonicalSessionPrUrl(resolved);
+          // Fail-open: an unlisted convention binding stays re-plannable.
+          const samePr =
+            resolved === undefined ||
+            canonicalSessionPrUrl(entry.url) ===
+              canonicalSessionPrUrl(resolved);
           return (
             droppable.has(entry.number) &&
             existingNumbers.has(entry.number) &&
@@ -1241,7 +1080,7 @@ export async function backfillWorkspaceSessionPrs(
             samePr
           );
         };
-        const foreignEntries = base.filter((entry) => !plannedFor(entry));
+        const foreignEntries = fresh.filter((entry) => !plannedFor(entry));
         // Fresh-foreign numbers already hold their slots; billing them
         // again as plan members trims a snapshot binding even though the
         // cap is never exceeded.
@@ -1268,7 +1107,7 @@ export async function backfillWorkspaceSessionPrs(
           // displaces it either.
           result.overLimit += plan.length - slots;
           const heldSource = new Map(
-            base.map((entry) => [entry.number, entry.source] as const),
+            fresh.map((entry) => [entry.number, entry.source] as const),
           );
           const rank = (number: number): number => {
             const stamp = sessionPrSourceAuthority(
@@ -1315,17 +1154,9 @@ export async function backfillWorkspaceSessionPrs(
         // The stamp needs ATTESTED identity, the bar upsertSessionPrs sets
         // for its upgrade: the entry's canonical url is the one gh resolved
         // for the number, or this workspace's own `<remote>/pull/<N>` shape
-        // (a url names its repository by path), or on Aone the exact
-        // detailUrl shape for this repoPath. Anything else stays as it is
-        // until a later run can attest it.
+        // (a url names its repository by path). Anything else stays as it
+        // is until a later run can attest it.
         const attested = (entry: SessionPr): boolean => {
-          if (aoneRepo) {
-            return isAoneDetailUrlForRepo(
-              aoneRepo.repoPath,
-              entry.number,
-              entry.url,
-            );
-          }
           const canonical = canonicalSessionPrUrl(entry.url);
           const resolved = numberToUrl.get(entry.number);
           // In the fork layout the workspace's own numbers live on the
@@ -1346,7 +1177,7 @@ export async function backfillWorkspaceSessionPrs(
                 canonicalSessionPrUrl(`${remote}/pull/${entry.number}`))
           );
         };
-        const kept = base
+        const kept = fresh
           .filter((entry) => planSet.has(entry.number) || !plannedFor(entry))
           .map((entry) => {
             if (!planSet.has(entry.number) || !attested(entry)) return entry;
@@ -1400,9 +1231,6 @@ export async function backfillWorkspaceSessionPrs(
         }
         added = additions.length;
         const next = [...kept, ...additions];
-        // Compare against the PERSISTED list, not the repaired one: when a
-        // repair rewrote an entry in `base`, `next` matching `base` is the
-        // change that must commit, not a no-op.
         return next.length === fresh.length &&
           next.every((entry, index) => entry === fresh[index])
           ? null

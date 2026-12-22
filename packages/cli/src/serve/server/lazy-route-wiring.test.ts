@@ -29,14 +29,11 @@ import {
 } from '../workspace-agents.js';
 import { mountWorkspaceGenerationRoutes } from '../workspace-generation.js';
 import { registerWorkspaceExtensionRoutes } from '../routes/workspace-extensions.js';
-import { registerWorkspaceSetupGithubRoutes } from '../routes/workspace-setup-github.js';
 import {
   registerWorkspaceVoiceRoutes,
   registerWorkspaceQualifiedVoiceRoutes,
 } from '../routes/workspace-voice.js';
 import { registerA2uiActionRoutes } from '../routes/a2ui-action.js';
-import * as subscriptionAuthModule from '../routes/subscription-auth.js';
-import * as weixinAuthModule from '../routes/weixin-auth.js';
 import { registerWorkspaceChannelManagementRoutes } from '../routes/workspace-channel-management.js';
 import {
   registerWorkspaceSkillsRoutes,
@@ -367,62 +364,6 @@ describe('createServeApp lazy-route wiring regressions', () => {
     await vi.waitFor(() => expect(snapshotSpy).toHaveBeenCalledTimes(1));
   });
 
-  it('drains loaded subscription and Weixin auth handlers through app-local stopSync hooks', async () => {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-auth-stop-'));
-    cleanups.push(() => fs.rm(tmpDir, { recursive: true, force: true }));
-    const stopSubscription = vi.fn();
-    const stopWeixin = vi.fn();
-    const realSubscriptionRegister =
-      subscriptionAuthModule.registerSubscriptionAuthRoutes;
-    const realWeixinRegister = weixinAuthModule.registerWeixinAuthRoutes;
-    vi.spyOn(
-      subscriptionAuthModule,
-      'registerSubscriptionAuthRoutes',
-    ).mockImplementation((...args) => {
-      const dispose = realSubscriptionRegister(...args);
-      return () => {
-        stopSubscription();
-        dispose();
-      };
-    });
-    vi.spyOn(weixinAuthModule, 'registerWeixinAuthRoutes').mockImplementation(
-      (...args) => {
-        const dispose = realWeixinRegister(...args);
-        return () => {
-          stopWeixin();
-          dispose();
-        };
-      },
-    );
-
-    const app = createServeApp(baseOpts, undefined, {
-      boundWorkspace: tmpDir,
-      bridge: makeBridge(),
-      primaryWorkspaceTrusted: true,
-    } as never);
-    cleanups.push(() => getServeAppLifecycle(app).close());
-
-    for (const path of [
-      '/auth/subscription/flows/nonexistent-id',
-      '/auth/weixin/flows/nonexistent-id',
-    ]) {
-      const res = await request(app)
-        .get(path)
-        .set('Host', '127.0.0.1:4170')
-        .set('Authorization', `Bearer ${TOKEN}`);
-      expect(res.status).toBe(404);
-      expect(res.body.code).toBe('flow_not_found');
-    }
-
-    expect(
-      subscriptionAuthModule.registerSubscriptionAuthRoutes,
-    ).toHaveBeenCalledTimes(1);
-    expect(weixinAuthModule.registerWeixinAuthRoutes).toHaveBeenCalledTimes(1);
-    await expect(getServeAppLifecycle(app).close()).resolves.toBeUndefined();
-    expect(stopSubscription).toHaveBeenCalledTimes(1);
-    expect(stopWeixin).toHaveBeenCalledTimes(1);
-  });
-
   it('R3-2: routes every registered path across all lazy mounts through createServeApp without Express fallthrough 404', async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-lazy-all-'));
     cleanups.push(() => fs.rm(tmpDir, { recursive: true, force: true }));
@@ -655,19 +596,6 @@ describe('createServeApp lazy-route wiring regressions', () => {
         ),
       },
       {
-        name: 'workspace-setup-github',
-        routes: extractRoutes((r) =>
-          registerWorkspaceSetupGithubRoutes(r, {
-            boundWorkspace: tmpDir,
-            bridge: makeBridge(),
-            env: {},
-            mutate: noopMutate as never,
-            parseClientId: () => undefined,
-            safeBody: noopSafeBody as never,
-          }),
-        ),
-      },
-      {
         name: 'workspace-voice',
         routes: [
           ...extractRoutes((r) =>
@@ -703,21 +631,6 @@ describe('createServeApp lazy-route wiring regressions', () => {
             isWorkspaceTrusted: () => true,
             getMcpServers: async () => [],
           }),
-        ),
-      },
-      {
-        name: 'subscription-auth',
-        routes: extractRoutes((r) =>
-          subscriptionAuthModule.registerSubscriptionAuthRoutes(
-            r,
-            noopMutate as never,
-          ),
-        ),
-      },
-      {
-        name: 'weixin-auth',
-        routes: extractRoutes((r) =>
-          weixinAuthModule.registerWeixinAuthRoutes(r, noopMutate as never),
         ),
       },
       {

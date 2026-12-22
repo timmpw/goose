@@ -79,9 +79,6 @@ describe('DELETE /workspace/settings', () => {
       'user',
     ]);
     expect(byKey.get('general.outputLanguage')?.writableScopes).toEqual([]);
-    expect(byKey.get('experimental.liveVoice.enabled')?.writableScopes).toEqual(
-      [],
-    );
   });
 
   it('unsets a user-scope setting via query params, passes through strict mutate gate, and broadcasts settings_changed', async () => {
@@ -230,7 +227,7 @@ describe('DELETE /workspace/settings', () => {
     );
   });
 
-  it('rejects read-only, live-managed, unknown, disallowed, and malformed keys/scopes', async () => {
+  it('rejects read-only, unknown, disallowed, and malformed keys/scopes', async () => {
     const { app, persistSetting } = makeApp();
 
     const readOnly = await request(app).delete(
@@ -238,12 +235,6 @@ describe('DELETE /workspace/settings', () => {
     );
     expect(readOnly.status).toBe(400);
     expect(readOnly.body.code).toBe('disallowed_key');
-
-    const liveManaged = await request(app).delete(
-      '/workspace/settings?scope=user&key=experimental.liveVoice.enabled',
-    );
-    expect(liveManaged.status).toBe(400);
-    expect(liveManaged.body.code).toBe('live_managed_setting');
 
     const unknown = await request(app).delete(
       '/workspace/settings?scope=user&key=does.not.exist',

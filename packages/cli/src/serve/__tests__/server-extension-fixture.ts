@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { vi } from 'vitest';
 import type {
   Extension,
@@ -16,6 +19,17 @@ import {
   ExtensionUpdateState,
 } from '@qwen-code/qwen-code-core/extension/extensionManager.js';
 import * as extensionGithub from '@qwen-code/qwen-code-core/extension/github.js';
+
+let localExtensionRoot: string | undefined;
+
+export function localExtensionSource(name: string): string {
+  localExtensionRoot ??= mkdtempSync(
+    path.join(os.tmpdir(), 'qwen-serve-local-extension-'),
+  );
+  const directory = path.join(localExtensionRoot, name);
+  mkdirSync(directory, { recursive: true });
+  return directory;
+}
 
 export const testExtension = (name = 'test-ext'): Extension =>
   ({

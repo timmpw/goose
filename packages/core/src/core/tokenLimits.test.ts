@@ -25,7 +25,7 @@ vi.mock('../models/model-catalog.js', async (importOriginal) => {
     // custom/local baseUrls instead of short-circuiting to 1M.
     'qwen3-coder-plus': { context: 1_000_000 },
     'qwen3.7-plus': { context: 1_000_000 },
-    // Live models.dev values for commercial-only ids whose real window sits
+    // Upstream catalog values for commercial-only ids whose real window sits
     // either side of the 256K family fallback.
     'qwen3.5-omni-flash': { context: 196_608 },
     'qwen3.7-flash': { context: 991_808 },
@@ -270,7 +270,6 @@ describe('tokenLimit', () => {
       expect(tokenLimit('qwen3-coder-plus-20250601')).toBe(1000000);
       expect(tokenLimit('qwen3-coder-flash')).toBe(1000000);
       expect(tokenLimit('qwen3.5-plus')).toBe(1000000);
-      expect(tokenLimit('coder-model')).toBe(1000000);
     });
 
     it('should return 256K for Qwen3 non-commercial models', () => {
@@ -326,15 +325,13 @@ describe('tokenLimit', () => {
       expect(tokenLimit('qwen-vl-max-latest')).toBe(262144);
     });
 
-    it('should gate commercial 1M Qwen rules on DashScope / Qwen endpoints', () => {
+    it('should gate commercial 1M Qwen rules on a missing endpoint', () => {
       const localBaseUrl = 'http://127.0.0.1:8080/v1';
       const customBaseUrl = 'https://llm.example.com/v1';
-      const dashscopeBaseUrl =
-        'https://dashscope.aliyuncs.com/compatible-mode/v1';
-      const subscriptionBaseUrl = 'https://api.qwen.ai/compatible-mode/v1';
+      const hubBaseUrl = 'https://10r.sokolov.io';
 
       // Local / custom OpenAI-compatible endpoints must not inherit commercial
-      // 1M windows for Qwen3.x/4.x ids absent from models.dev (#13415).
+      // 1M windows for Qwen3.x/4.x ids absent from the upstream catalog (#13415).
       expect(
         tokenLimit('Qwen/Qwen3.6-35B-A3B-Q4_K_M', 'input', {
           baseUrl: localBaseUrl,
@@ -360,29 +357,11 @@ describe('tokenLimit', () => {
       expect(
         tokenLimit('Qwen/Qwen4-35B-A3B', 'input', { baseUrl: localBaseUrl }),
       ).toBe(262144);
-      expect(
-        tokenLimit('coder-model', 'input', { baseUrl: localBaseUrl }),
-      ).toBe(DEFAULT_TOKEN_LIMIT);
 
-      // DashScope / Qwen commercial endpoints and the QWEN_OAUTH sentinel keep
-      // the 1M commercial rules.
       expect(
-        tokenLimit('qwen3-coder-plus', 'input', { baseUrl: dashscopeBaseUrl }),
-      ).toBe(1000000);
-      expect(
-        tokenLimit('qwen3.7-plus', 'input', { baseUrl: dashscopeBaseUrl }),
-      ).toBe(1000000);
-      expect(
-        tokenLimit('qwen4-max', 'input', { baseUrl: subscriptionBaseUrl }),
-      ).toBe(1000000);
-      expect(
-        tokenLimit('coder-model', 'input', { baseUrl: dashscopeBaseUrl }),
-      ).toBe(1000000);
-      expect(
-        tokenLimit('coder-model', 'input', {
-          baseUrl: 'DYNAMIC_QWEN_OAUTH_BASE_URL',
-        }),
-      ).toBe(1000000);
+        tokenLimit('qwen3-coder-plus', 'input', { baseUrl: hubBaseUrl }),
+      ).toBe(262144);
+      expect(tokenLimit('qwen3-coder-plus', 'input')).toBe(1000000);
     });
   });
 
@@ -394,8 +373,6 @@ describe('tokenLimit', () => {
     });
 
     it('should return 1M/384K for the official API deepseek-flash name', () => {
-      // api.deepseek.com serves V4 flash as `deepseek-flash`; the DashScope
-      // spelling `deepseek-v4.1-flash` is rejected by the official endpoint.
       expect(tokenLimit('deepseek-flash')).toBe(1000000);
       expect(tokenLimit('deepseek-flash', 'output')).toBe(384000);
     });
@@ -683,7 +660,6 @@ describe('tokenLimit with output type', () => {
     it('should return correct output limits for Qwen models', () => {
       expect(tokenLimit('qwen3.5-plus', 'output')).toBe(65536);
       expect(tokenLimit('qwen3.6-plus', 'output')).toBe(65536);
-      expect(tokenLimit('coder-model', 'output')).toBe(65536);
       // Models without specific output limits fall back to Qwen default (32K)
       expect(tokenLimit('qwen3-max', 'output')).toBe(32768);
       expect(tokenLimit('qwen3-max-2026-01-23', 'output')).toBe(32768);
@@ -968,7 +944,7 @@ describe('quantized builds', () => {
   });
 });
 
-describe('models.dev catalog', () => {
+describe('bundled model catalog', () => {
   it('takes limits from the catalog before the regex tables', () => {
     expect(tokenLimit('catalog-model', 'input')).toBe(123_456);
     expect(tokenLimit('catalog-model', 'output')).toBe(7_890);
@@ -985,7 +961,7 @@ describe('models.dev catalog', () => {
   it('lets a curated row on the other spelling outrank the catalog output', () => {
     // OUTPUT_PATTERNS is written against one spelling of a version while the
     // catalog commits both, so the spelling no row names fell through to
-    // models.dev's unadjusted `output` (131,072) and outranked the 16,384
+    // the upstream catalog's unadjusted `output` (131,072) and outranked the 16,384
     // `/^glm-4\.7/` pins its twin to. `hasExplicitOutputLimit` reads the same
     // rule, or a limit this curated would not clamp an explicit max_tokens.
     expect(tokenLimit('glm-4-7', 'output')).toBe(16_384);

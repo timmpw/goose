@@ -887,6 +887,11 @@ async function handleStart(argv: StartArgs): Promise<void> {
     process.exitCode = 1;
     return;
   }
+  if (argv.managed) {
+    writeStderrLine('qwen daemon: Managed local mode is not available.');
+    process.exitCode = 1;
+    return;
+  }
   const managedConfig = validateManagedStartOptions(argv);
   if ('error' in managedConfig) {
     writeStderrLine(`qwen daemon: ${managedConfig.error}`);
@@ -2237,30 +2242,6 @@ const startCommand: CommandModule<unknown, StartArgs> = {
           type: 'boolean',
           default: false,
           describe: 'Output a JSON summary',
-        })
-        .option('managed', {
-          type: 'boolean',
-          default: false,
-          describe:
-            'Start local Managed Agent (`qwen serve --managed`) in the background',
-        })
-        .option('managed-data-dir', {
-          type: 'string',
-          requiresArg: true,
-          describe:
-            'Private persistent data directory for --managed (defaults to <Qwen home>/managed-local)',
-        })
-        .option('managed-approval-mode', {
-          type: 'string',
-          requiresArg: true,
-          describe:
-            'Deployment default approval mode for --managed Hosted Sessions: "default" or "auto-edit"',
-        })
-        .option('managed-only', {
-          type: 'boolean',
-          default: false,
-          describe:
-            'Start --managed without Local Daemon workspaces (requires --managed)',
         }),
     ),
   handler: async (argv) => {

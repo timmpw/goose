@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   createContentGenerator,
   createContentGeneratorConfig,
@@ -13,43 +13,23 @@ import {
   resetPreloadedContentGenerator,
   validateModelConfig,
 } from './contentGenerator.js';
-import { GoogleGenAI } from '@google/genai';
 import type { Config } from '../config/config.js';
-import type {
-  ContentGenerator,
-  ContentGeneratorConfig,
-} from './contentGenerator.js';
+import type { ContentGenerator } from './contentGenerator.js';
 
-vi.mock('@google/genai');
-
-const openaiMockState = vi.hoisted(() => ({
+const anthropicMockState = vi.hoisted(() => ({
   generatorError: null as Error | null,
   createCount: 0,
   constructionGates: [] as Array<Promise<void> | undefined>,
   deferredErrors: [] as Array<Error | undefined>,
 }));
 
-const qwenMockState = vi.hoisted(() => ({
-  oauthError: null as Error | null,
-  oauthCount: 0,
-  constructorCount: 0,
-  constructorModels: [] as Array<string | undefined>,
-}));
-
-const openaiLoggerMockState = vi.hoisted(() => ({
-  constructorCalls: [] as Array<{
-    customLogDir: string | undefined;
-    cwd: string | undefined;
-  }>,
-}));
-
-vi.mock('./openaiContentGenerator/index.js', () => ({
-  createOpenAIContentGenerator: () => {
-    if (openaiMockState.generatorError) {
-      throw openaiMockState.generatorError;
+vi.mock('./anthropicContentGenerator/index.js', () => ({
+  createAnthropicContentGenerator: () => {
+    if (anthropicMockState.generatorError) {
+      throw anthropicMockState.generatorError;
     }
-    const attempt = openaiMockState.createCount;
-    openaiMockState.createCount += 1;
+    const attempt = anthropicMockState.createCount;
+    anthropicMockState.createCount += 1;
     const createGenerator = () => ({
       generateContent: async () => ({}),
       generateContentStream: async () =>
@@ -58,72 +38,15 @@ vi.mock('./openaiContentGenerator/index.js', () => ({
         })(),
       embedContent: async () => ({ embeddings: [] }),
     });
-    const gate = openaiMockState.constructionGates[attempt];
+    const gate = anthropicMockState.constructionGates[attempt];
     if (!gate) {
       return createGenerator();
     }
     return gate.then(() => {
-      const error = openaiMockState.deferredErrors[attempt];
+      const error = anthropicMockState.deferredErrors[attempt];
       if (error) throw error;
       return createGenerator();
     });
-  },
-}));
-
-const openaiResponsesMockState = vi.hoisted(() => ({
-  createCount: 0,
-}));
-
-const RESPONSES_EMBED_SENTINEL = vi.hoisted(() => 424242);
-
-vi.mock('./openaiResponsesContentGenerator/index.js', () => ({
-  createOpenAIResponsesContentGenerator: () => {
-    openaiResponsesMockState.createCount += 1;
-    return {
-      generateContent: async () => ({}),
-      generateContentStream: async () =>
-        (async function* () {
-          yield {};
-        })(),
-      // A sentinel the Chat mock above never returns (it resolves to an empty
-      // `embeddings` array), so a routing regression that sends
-      // USE_OPENAI_RESPONSES to the Chat generator instead is caught rather
-      // than passing on a shape both mocks share.
-      embedContent: async () => ({
-        embeddings: [{ values: [RESPONSES_EMBED_SENTINEL] }],
-      }),
-    };
-  },
-}));
-
-vi.mock('../qwen/qwenOAuth2.js', () => ({
-  getQwenOAuthClient: async () => {
-    qwenMockState.oauthCount += 1;
-    if (qwenMockState.oauthError) {
-      throw qwenMockState.oauthError;
-    }
-    return {};
-  },
-}));
-
-vi.mock('../qwen/qwenContentGenerator.js', () => ({
-  QwenContentGenerator: class {
-    constructor(_client: unknown, generatorConfig: { model?: string }) {
-      qwenMockState.constructorCount += 1;
-      qwenMockState.constructorModels.push(generatorConfig.model);
-    }
-
-    async embedContent() {
-      return { embeddings: [] };
-    }
-  },
-}));
-
-vi.mock('../utils/openaiLogger.js', () => ({
-  OpenAILogger: class {
-    constructor(customLogDir?: string, cwd?: string) {
-      openaiLoggerMockState.constructorCalls.push({ customLogDir, cwd });
-    }
   },
 }));
 
@@ -141,10 +64,14 @@ const fakeConfig = (
     ...extra,
   }) as unknown as Config;
 
-// A lazy USE_OPENAI generator for `test-model`.
-const openaiGenerator = (config = fakeConfig()) =>
+const anthropicGenerator = (config = fakeConfig()) =>
   createContentGenerator(
-    { model: 'test-model', apiKey: 'test-key', authType: AuthType.USE_OPENAI },
+    {
+      model: 'test-model',
+      apiKey: 'test-key',
+      baseUrl: 'https://10r.sokolov.io',
+      authType: AuthType.USE_ANTHROPIC,
+    },
     config,
   );
 
@@ -155,106 +82,24 @@ const moduleNotFound = (message: string) =>
   Object.assign(new Error(message), { code: 'ERR_MODULE_NOT_FOUND' });
 
 function resetMockState() {
-  openaiMockState.generatorError = null;
-  openaiMockState.createCount = 0;
-  openaiMockState.constructionGates = [];
-  openaiMockState.deferredErrors = [];
-  qwenMockState.oauthError = null;
-  qwenMockState.oauthCount = 0;
-  qwenMockState.constructorCount = 0;
-  qwenMockState.constructorModels = [];
-  openaiLoggerMockState.constructorCalls = [];
+  anthropicMockState.generatorError = null;
+  anthropicMockState.createCount = 0;
+  anthropicMockState.constructionGates = [];
+  anthropicMockState.deferredErrors = [];
 }
 
 describe('createContentGenerator', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetMockState();
-    openaiResponsesMockState.createCount = 0;
-  });
-
-  // Creates a Gemini generator, checks GoogleGenAI is deferred, then embeds.
-  async function geminiFirstUse(usageStatisticsEnabled: boolean) {
-    const mockGenerator = {
-      models: {
-        embedContent: vi.fn().mockResolvedValue({ embeddings: [] }),
-      },
-    } as unknown as GoogleGenAI;
-    vi.mocked(GoogleGenAI).mockImplementation(() => mockGenerator as never);
-    const generator = await createContentGenerator(
-      {
-        model: 'test-model',
-        apiKey: 'test-api-key',
-        authType: AuthType.USE_GEMINI,
-      },
-      fakeConfig(usageStatisticsEnabled),
-    );
-    expect(GoogleGenAI).not.toHaveBeenCalled();
-    await embed(generator);
-  }
-
-  it('should defer Gemini content generator creation until first use', async () => {
-    await geminiFirstUse(true);
-
-    expect(GoogleGenAI).toHaveBeenCalledWith({
-      apiKey: 'test-api-key',
-      vertexai: undefined,
-      httpOptions: {
-        headers: {
-          'User-Agent': expect.any(String),
-          'x-gemini-api-privileged-user-id': expect.any(String),
-        },
-      },
-    });
-  });
-
-  it('should create a Gemini content generator with client install id logging disabled', async () => {
-    await geminiFirstUse(false);
-    expect(GoogleGenAI).toHaveBeenCalledWith({
-      apiKey: 'test-api-key',
-      vertexai: undefined,
-      httpOptions: {
-        headers: {
-          'User-Agent': expect.any(String),
-        },
-      },
-    });
   });
 
   it('loads a provider once across concurrent first calls', async () => {
-    const generator = await openaiGenerator();
+    const generator = await anthropicGenerator();
 
-    expect(openaiMockState.createCount).toBe(0);
+    expect(anthropicMockState.createCount).toBe(0);
     await Promise.all([embed(generator, 'one'), embed(generator, 'two')]);
-    expect(openaiMockState.createCount).toBe(1);
-  });
-
-  it('routes USE_OPENAI_RESPONSES to the Responses API generator', async () => {
-    // Regression guard for the import path / auth-type check in the
-    // USE_OPENAI_RESPONSES branch: a typo there would silently break
-    // generator creation only once a real method is invoked (the returned
-    // generator is a LazyContentGenerator), so this must exercise a call,
-    // not just check the returned object's shape.
-    const generator = await createContentGenerator(
-      {
-        model: 'gpt-5',
-        apiKey: 'test-key',
-        authType: AuthType.USE_OPENAI_RESPONSES,
-      },
-      fakeConfig(),
-    );
-
-    expect(openaiResponsesMockState.createCount).toBe(0);
-    const result = await generator.embedContent({
-      model: 'gpt-5',
-      contents: 'hello world',
-    });
-    // Only the Responses mock returns the sentinel, so this fails if routing
-    // falls back to createOpenAIContentGenerator; a truthy-shape check
-    // alone couldn't tell the two generators apart.
-    expect(result.embeddings).toEqual([{ values: [RESPONSES_EMBED_SENTINEL] }]);
-    expect(openaiResponsesMockState.createCount).toBe(1);
-    expect(openaiMockState.createCount).toBe(0);
+    expect(anthropicMockState.createCount).toBe(1);
   });
 
   it('does not preload non-lazy content generators', async () => {
@@ -272,59 +117,59 @@ describe('createContentGenerator', () => {
   });
 
   it('loads a provider once across concurrent preload and first use', async () => {
-    const generator = await openaiGenerator();
+    const generator = await anthropicGenerator();
 
     await Promise.all([preloadContentGenerator(generator), embed(generator)]);
 
-    expect(openaiMockState.createCount).toBe(1);
+    expect(anthropicMockState.createCount).toBe(1);
   });
 
   it('discards an unused preload after session configuration changes', async () => {
-    const generator = await openaiGenerator();
+    const generator = await anthropicGenerator();
 
     await preloadContentGenerator(generator);
     resetPreloadedContentGenerator(generator);
     await embed(generator);
 
-    expect(openaiMockState.createCount).toBe(2);
+    expect(anthropicMockState.createCount).toBe(2);
   });
 
   it('does not discard a generator that has already been used', async () => {
-    const generator = await openaiGenerator();
+    const generator = await anthropicGenerator();
 
     await preloadContentGenerator(generator);
     await embed(generator, 'first');
     resetPreloadedContentGenerator(generator);
     await embed(generator, 'second');
 
-    expect(openaiMockState.createCount).toBe(1);
+    expect(anthropicMockState.createCount).toBe(1);
   });
 
   it('does not discard an in-flight preload after real use begins', async () => {
     let releaseConstruction: () => void = () => undefined;
-    openaiMockState.constructionGates = [
+    anthropicMockState.constructionGates = [
       new Promise<void>((resolve) => {
         releaseConstruction = resolve;
       }),
     ];
-    const generator = await openaiGenerator();
+    const generator = await anthropicGenerator();
 
     const preload = preloadContentGenerator(generator);
-    await vi.waitFor(() => expect(openaiMockState.createCount).toBe(1));
+    await vi.waitFor(() => expect(anthropicMockState.createCount).toBe(1));
     const firstUse = embed(generator);
     resetPreloadedContentGenerator(generator);
     releaseConstruction();
 
     await expect(preload).resolves.toBeUndefined();
     await expect(firstUse).resolves.toEqual({ embeddings: [] });
-    expect(openaiMockState.createCount).toBe(1);
+    expect(anthropicMockState.createCount).toBe(1);
   });
 
   it('isolates a reset in-flight preload from the replacement first use', async () => {
     let releasePreload: () => void = () => undefined;
     let releaseFirstUse: () => void = () => undefined;
     const preloadError = new Error('discarded preload failed');
-    openaiMockState.constructionGates = [
+    anthropicMockState.constructionGates = [
       new Promise<void>((resolve) => {
         releasePreload = resolve;
       }),
@@ -332,16 +177,16 @@ describe('createContentGenerator', () => {
         releaseFirstUse = resolve;
       }),
     ];
-    openaiMockState.deferredErrors = [preloadError];
-    const generator = await openaiGenerator();
+    anthropicMockState.deferredErrors = [preloadError];
+    const generator = await anthropicGenerator();
 
     const discardedPreload = preloadContentGenerator(generator).catch(
       (error: unknown) => error,
     );
-    await vi.waitFor(() => expect(openaiMockState.createCount).toBe(1));
+    await vi.waitFor(() => expect(anthropicMockState.createCount).toBe(1));
     resetPreloadedContentGenerator(generator);
     const firstUse = embed(generator);
-    await vi.waitFor(() => expect(openaiMockState.createCount).toBe(2));
+    await vi.waitFor(() => expect(anthropicMockState.createCount).toBe(2));
 
     releaseFirstUse();
     await expect(firstUse).resolves.toEqual({ embeddings: [] });
@@ -350,63 +195,15 @@ describe('createContentGenerator', () => {
     await expect(
       embed(generator, 'still uses the replacement'),
     ).resolves.toEqual({ embeddings: [] });
-    expect(openaiMockState.createCount).toBe(2);
-  });
-
-  it('rebuilds a preloaded Qwen generator from a hot-switched config', async () => {
-    const generatorConfig: ContentGeneratorConfig = {
-      model: 'qwen3-coder-flash',
-      authType: AuthType.QWEN_OAUTH,
-    };
-    const generator = await createContentGenerator(
-      generatorConfig,
-      fakeConfig(false, { getContentGeneratorConfig: () => generatorConfig }),
-    );
-
-    await preloadContentGenerator(generator);
-    generatorConfig.model = 'coder-model';
-    resetPreloadedContentGenerator(generator);
-    await generator.embedContent({
-      model: 'coder-model',
-      contents: 'hello',
-    });
-
-    expect(qwenMockState.constructorModels).toEqual([
-      'qwen3-coder-flash',
-      'coder-model',
-    ]);
-  });
-
-  it('rebuilds OpenAI logging with the relocated working directory', async () => {
-    let workingDir = '/workspace/before';
-    const generator = await createContentGenerator(
-      {
-        model: 'test-model',
-        apiKey: 'test-key',
-        authType: AuthType.USE_OPENAI,
-        enableOpenAILogging: true,
-        openAILoggingDir: 'logs',
-      },
-      fakeConfig(false, { getWorkingDir: () => workingDir }),
-    );
-
-    await preloadContentGenerator(generator);
-    workingDir = '/workspace/after';
-    resetPreloadedContentGenerator(generator);
-    await embed(generator);
-
-    expect(openaiLoggerMockState.constructorCalls).toEqual([
-      { customLogDir: 'logs', cwd: '/workspace/before' },
-      { customLogDir: 'logs', cwd: '/workspace/after' },
-    ]);
+    expect(anthropicMockState.createCount).toBe(2);
   });
 
   it('memoizes preload rejection for the first use', async () => {
     const moduleError = moduleNotFound(
-      "Cannot find module './openaiContentGenerator-STALE.js'",
+      "Cannot find module './anthropicContentGenerator-STALE.js'",
     );
-    openaiMockState.generatorError = moduleError;
-    const generator = await openaiGenerator();
+    anthropicMockState.generatorError = moduleError;
+    const generator = await anthropicGenerator();
 
     const preloadError = await preloadContentGenerator(generator).catch(
       (error: unknown) => error,
@@ -420,33 +217,6 @@ describe('createContentGenerator', () => {
     expect((preloadError as Error).cause).toBe(moduleError);
   });
 
-  it('checks Qwen credentials before deferring provider creation', async () => {
-    const generator = await createContentGenerator(
-      { model: 'test-model', authType: AuthType.QWEN_OAUTH },
-      fakeConfig(),
-      true,
-    );
-
-    expect(qwenMockState.oauthCount).toBe(1);
-    expect(qwenMockState.constructorCount).toBe(0);
-    await embed(generator);
-    expect(qwenMockState.constructorCount).toBe(1);
-  });
-
-  it('rejects Qwen credential failures before returning a lazy generator', async () => {
-    qwenMockState.oauthError = new Error('cached credentials are missing');
-
-    await expect(
-      createContentGenerator(
-        { model: 'test-model', authType: AuthType.QWEN_OAUTH },
-        fakeConfig(),
-        true,
-      ),
-    ).rejects.toThrow('cached credentials are missing');
-    expect(qwenMockState.oauthCount).toBe(1);
-    expect(qwenMockState.constructorCount).toBe(0);
-  });
-
   it('should throw when the config has no authType', async () => {
     await expect(
       createContentGenerator(
@@ -458,17 +228,26 @@ describe('createContentGenerator', () => {
     ).rejects.toThrow('must have an authType');
   });
 
-  it('should throw on an unsupported authType', async () => {
+  it.each([
+    AuthType.USE_OPENAI,
+    AuthType.USE_OPENAI_RESPONSES,
+    AuthType.QWEN_OAUTH,
+    AuthType.QWEN_SUBSCRIPTION,
+    AuthType.USE_GEMINI,
+    AuthType.USE_VERTEX_AI,
+    'bogus',
+  ])('fails fast for the non-10Router auth type %s', async (authType) => {
     await expect(
       createContentGenerator(
         {
           model: 'test-model',
           apiKey: 'test-key',
-          authType: 'bogus',
+          authType,
         } as unknown as Parameters<typeof createContentGenerator>[0],
         fakeConfig(true),
       ),
-    ).rejects.toThrow('Unsupported authType');
+    ).rejects.toThrow('not supported in 10Router');
+    expect(anthropicMockState.createCount).toBe(0);
   });
 });
 
@@ -492,32 +271,17 @@ describe('createContentGenerator - ERR_MODULE_NOT_FOUND handling', () => {
   }
 
   it('should re-throw non-module errors unchanged', async () => {
-    openaiMockState.generatorError = new Error('network timeout');
+    anthropicMockState.generatorError = new Error('network timeout');
 
-    const generator = await openaiGenerator(mockConfig);
+    const generator = await anthropicGenerator(mockConfig);
     await expect(embed(generator)).rejects.toThrow('network timeout');
-  });
-
-  it('should preserve module-not-found errors from QWEN OAuth setup', async () => {
-    const moduleError = moduleNotFound("Cannot find module '../qwen/stale.js'");
-    qwenMockState.oauthError = moduleError;
-
-    try {
-      await createContentGenerator(
-        { model: 'test-model', authType: AuthType.QWEN_OAUTH },
-        mockConfig,
-      );
-      expect.unreachable('should have thrown');
-    } catch (error) {
-      expectRestartError(error, /qwen-oauth/, moduleError);
-    }
   });
 
   it('should throw friendly restart message with cause when dynamic import fails with ERR_MODULE_NOT_FOUND', async () => {
     const moduleError = moduleNotFound(
-      "Cannot find module './openaiContentGenerator-STALE.js'",
+      "Cannot find module './anthropicContentGenerator-STALE.js'",
     );
-    vi.doMock('./openaiContentGenerator/index.js', () => {
+    vi.doMock('./anthropicContentGenerator/index.js', () => {
       throw moduleError;
     });
     const { createContentGenerator: createWithMissingProvider } = await import(
@@ -529,14 +293,15 @@ describe('createContentGenerator - ERR_MODULE_NOT_FOUND handling', () => {
         {
           model: 'test-model',
           apiKey: 'test-key',
-          authType: AuthType.USE_OPENAI,
+          baseUrl: 'https://10r.sokolov.io',
+          authType: AuthType.USE_ANTHROPIC,
         },
         mockConfig,
       );
       await embed(generator);
       expect.unreachable('should have thrown');
     } catch (error) {
-      expectRestartError(error, /openai/, moduleError);
+      expectRestartError(error, /anthropic/, moduleError);
     }
   });
 });
@@ -546,125 +311,29 @@ describe('createContentGeneratorConfig', () => {
     getProxy: () => undefined,
   } as unknown as Config;
 
-  it('should preserve provided fields and set authType for QWEN_OAUTH', () => {
-    const cfg = createContentGeneratorConfig(mockConfig, AuthType.QWEN_OAUTH, {
-      model: 'coder-model',
-      apiKey: 'QWEN_OAUTH_DYNAMIC_TOKEN',
-    });
-    expect(cfg.authType).toBe(AuthType.QWEN_OAUTH);
-    expect(cfg.model).toBe('coder-model');
-    expect(cfg.apiKey).toBe('QWEN_OAUTH_DYNAMIC_TOKEN');
-  });
-
-  it('should not warn or fallback for QWEN_OAUTH (resolution handled by ModelConfigResolver)', () => {
-    const warnSpy = vi
-      .spyOn(console, 'warn')
-      .mockImplementation(() => undefined);
-    const cfg = createContentGeneratorConfig(mockConfig, AuthType.QWEN_OAUTH, {
-      model: 'some-random-model',
-    });
-    expect(cfg.model).toBe('some-random-model');
-    expect(cfg.apiKey).toBeUndefined();
-    expect(warnSpy).not.toHaveBeenCalled();
-    warnSpy.mockRestore();
+  it('should preserve provided fields and set authType', () => {
+    const cfg = createContentGeneratorConfig(
+      mockConfig,
+      AuthType.USE_ANTHROPIC,
+      {
+        model: 'claude-sonnet-4-5',
+        apiKey: '10r_test_key_abcdefghijkl',
+        baseUrl: 'https://10r.sokolov.io',
+      },
+    );
+    expect(cfg.authType).toBe(AuthType.USE_ANTHROPIC);
+    expect(cfg.model).toBe('claude-sonnet-4-5');
+    expect(cfg.apiKey).toBe('10r_test_key_abcdefghijkl');
   });
 });
 
-describe('validateModelConfig - Vertex AI Application Default Credentials', () => {
-  const vertexConfig = {
-    authType: AuthType.USE_VERTEX_AI,
-    model: 'gemini-2.5-pro',
-  } as ContentGeneratorConfig;
-
-  beforeEach(() => {
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', '');
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it('accepts a keyless Vertex config when a project is configured', () => {
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', 'my-project');
-
-    expect(validateModelConfig(vertexConfig).valid).toBe(true);
-    expect(validateModelConfig(vertexConfig, true).valid).toBe(true);
-  });
-
-  it('still requires credentials for Vertex when no project is configured', () => {
-    const result = validateModelConfig(vertexConfig);
-
-    expect(result.valid).toBe(false);
-    expect(result.errors[0].message).toContain('GOOGLE_API_KEY');
-    expect(result.errors[0].message).toContain('GOOGLE_CLOUD_PROJECT');
-  });
-
-  it('builds the client in Vertex mode from the auth type alone', async () => {
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', 'my-project');
-    // Deliberately unset: the mode must not depend on the side effect that
-    // only the CLI pre-flight check writes.
-    vi.stubEnv('GOOGLE_GENAI_USE_VERTEXAI', '');
-    vi.mocked(GoogleGenAI).mockClear();
-    vi.mocked(GoogleGenAI).mockImplementation(
-      () =>
-        ({
-          models: {
-            embedContent: vi.fn().mockResolvedValue({ embeddings: [] }),
-          },
-        }) as unknown as GoogleGenAI,
-    );
-
-    const generator = await createContentGenerator(
-      { model: 'gemini-2.5-pro', authType: AuthType.USE_VERTEX_AI },
-      fakeConfig(),
-    );
-    await generator.embedContent({
-      model: 'gemini-2.5-pro',
-      contents: 'hello',
-    });
-
-    expect(GoogleGenAI).toHaveBeenCalledWith(
-      expect.objectContaining({ vertexai: true, apiKey: undefined }),
-    );
-  });
-
-  it('keeps the strict error pointing at the keyless alternative', () => {
-    const result = validateModelConfig(vertexConfig, true);
-
-    expect(result.valid).toBe(false);
-    expect(result.errors[0].message).toContain('GOOGLE_CLOUD_PROJECT');
-  });
-
-  it('does not extend the keyless path to the Gemini API auth type', () => {
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', 'my-project');
-
+describe('validateModelConfig', () => {
+  it('requires an API key', () => {
     const result = validateModelConfig({
-      authType: AuthType.USE_GEMINI,
-      model: 'gemini-2.5-pro',
-    } as ContentGeneratorConfig);
-
+      authType: AuthType.USE_ANTHROPIC,
+      model: 'claude-sonnet-4-5',
+      baseUrl: 'https://10r.sokolov.io',
+    });
     expect(result.valid).toBe(false);
-    // The keyless hint is Vertex-specific: recommending a project to a Gemini
-    // API user is the misleading-placeholder advice it exists to prevent.
-    expect(result.errors[0].message).not.toContain('GOOGLE_CLOUD_PROJECT');
-  });
-
-  it('keeps failing on the declared key variable when the entry has an envKey', () => {
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', 'my-project');
-
-    const withEnvKey = {
-      ...vertexConfig,
-      apiKeyEnvKey: 'MY_VERTEX_KEY',
-    } as ContentGeneratorConfig;
-    const loose = validateModelConfig(withEnvKey);
-    const strict = validateModelConfig(withEnvKey, true);
-
-    expect(loose.valid).toBe(false);
-    expect(loose.errors[0].message).toContain('MY_VERTEX_KEY');
-    // Such an entry never takes the ADC path, so the keyless hint must not
-    // appear: it would be advice that cannot work.
-    expect(loose.errors[0].message).not.toContain('GOOGLE_CLOUD_PROJECT');
-    expect(strict.valid).toBe(false);
-    expect(strict.errors[0].message).not.toContain('GOOGLE_CLOUD_PROJECT');
   });
 });

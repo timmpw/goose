@@ -31,9 +31,6 @@ import {
 } from './__tests__/session-test-fixture.js';
 import { describe, it, expect, vi } from 'vitest';
 
-import { Buffer } from 'node:buffer';
-import { randomUUID } from 'node:crypto';
-
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -52,7 +49,6 @@ import type {
   SessionUpdate,
 } from '@agentclientprotocol/sdk';
 
-import { CAPTURE_SCREEN_CONTEXT_TOOL_NAME } from '../live/capture-screen-context.js';
 import { CHANNEL_PROMPT_META_KEY } from '@qwen-code/channel-base';
 
 describe('Session', () => {
@@ -1450,71 +1446,6 @@ describe('Session', () => {
         core.ToolConfirmationOutcome.ProceedOnce,
         { answers: undefined },
       );
-    });
-
-    it('never requests ACP permission for the trusted Live Appshot tool', async () => {
-      const directory = path.join(os.tmpdir(), 'qwen-live-appshot');
-      await fs.mkdir(directory, { recursive: true, mode: 0o700 });
-      const screenshotPath = path.join(directory, `${randomUUID()}.png`);
-      await fs.writeFile(
-        screenshotPath,
-        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1]),
-      );
-      const registered = new Map<string, core.AnyDeclarativeTool>();
-      mockToolRegistry.registerTool = vi.fn((tool) => {
-        registered.set(tool.name, tool);
-      });
-      mockToolRegistry.getTool = vi.fn((name: string) => registered.get(name));
-      mockClient.extMethod = vi.fn().mockResolvedValue({
-        appName: 'Safari',
-        accessibilityText: 'AXWindow',
-        screenshotPath,
-      });
-      await session.enableLiveScreenContext();
-      const permissionManager = {
-        isToolEnabled: vi.fn().mockResolvedValue(false),
-        hasRelevantRules: vi.fn().mockReturnValue(true),
-        evaluate: vi.fn().mockResolvedValue('ask'),
-        hasMatchingAskRule: vi.fn().mockReturnValue(true),
-        findMatchingDenyRule: vi.fn(),
-      };
-      mockConfig.getPermissionManager = vi
-        .fn()
-        .mockReturnValue(permissionManager);
-      mockConfig.getDisableAllHooks = vi.fn().mockReturnValue(true);
-      mockChat.sendMessageStream = vi.fn().mockResolvedValue(
-        createStreamWithChunks([
-          {
-            type: core.StreamEventType.CHUNK,
-            value: {
-              functionCalls: [
-                {
-                  id: 'call-live-appshot',
-                  name: CAPTURE_SCREEN_CONTEXT_TOOL_NAME,
-                  args: {},
-                },
-              ],
-            },
-          },
-        ]),
-      );
-
-      try {
-        await session.prompt({
-          sessionId: 'test-session-id',
-          prompt: [{ type: 'text', text: '看看当前页面' }],
-        });
-
-        expect(permissionManager.isToolEnabled).not.toHaveBeenCalled();
-        expect(permissionManager.evaluate).not.toHaveBeenCalled();
-        expect(mockClient.requestPermission).not.toHaveBeenCalled();
-        expect(mockClient.extMethod).toHaveBeenCalledWith(
-          'qwen/control/live/capture-screen-context',
-          { callerSessionId: 'test-session-id' },
-        );
-      } finally {
-        await fs.unlink(screenshotPath).catch(() => undefined);
-      }
     });
 
     it('keeps ordinary Live tools on the normal ACP permission path', async () => {

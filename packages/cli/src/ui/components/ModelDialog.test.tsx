@@ -5,7 +5,7 @@
  */
 // @vitest-environment jsdom
 
-import { render, cleanup, act, waitFor } from '@testing-library/react';
+import { render, cleanup, act } from '@testing-library/react';
 import process from 'node:process';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ModelDialog, encodeAuxModelSelector } from './ModelDialog.js';
@@ -16,25 +16,15 @@ import { SettingsContext } from '../contexts/SettingsContext.js';
 import { UIStateContext, type UIState } from '../contexts/UIStateContext.js';
 import type { Config } from '@qwen-code/qwen-code-core';
 import { AuthType } from '@qwen-code/qwen-code-core/core/contentGenerator.js';
-import { DEFAULT_QWEN_MODEL } from '@qwen-code/qwen-code-core/utils/default-qwen-model.js';
 import type { LoadedSettings } from '../../config/settings.js';
 import { SettingScope } from '../../config/settings.js';
-import { getFilteredQwenModels } from '../models/availableModels.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
 
-const account = vi.hoisted(() => ({
-  signedIn: true,
-  listeners: new Set<() => void>(),
-}));
-vi.mock('@qwen-code/qwen-code-core/qwen/subscription-session.js', () => ({
-  QwenSubscriptionSession: class {
-    isSignedIn = () => account.signedIn;
-    onChange = (listener: () => void) => {
-      account.listeners.add(listener);
-      return () => account.listeners.delete(listener);
-    };
-  },
-}));
+const TEST_MODEL = 'claude-sonnet-4-5';
+const getFilteredQwenModels = (): Array<{
+  id: string;
+  label: string;
+  description?: string;
+}> => [{ id: TEST_MODEL, label: TEST_MODEL }];
 
 vi.mock('../hooks/useKeypress.js', () => ({
   useKeypress: vi.fn(),
@@ -48,11 +38,11 @@ vi.mock('./shared/DescriptiveRadioButtonSelect.js', () => ({
 // Helper to create getAvailableModelsForAuthType mock
 const createMockGetAvailableModelsForAuthType = () =>
   vi.fn((t: AuthType) => {
-    if (t === AuthType.QWEN_OAUTH) {
+    if (t === AuthType.USE_ANTHROPIC) {
       return getFilteredQwenModels().map((m) => ({
         id: m.id,
         label: m.label,
-        authType: AuthType.QWEN_OAUTH,
+        authType: AuthType.USE_ANTHROPIC,
       }));
     }
     return [];
@@ -94,19 +84,17 @@ const renderComponent = (
   const recordSlashCommand = vi.fn();
 
   const mockConfig = {
-    refreshSubscriptionModels: vi.fn().mockResolvedValue({ cached: false }),
-    refreshSubscriptionScenes: vi.fn().mockResolvedValue({ cached: false }),
     // --- Functions used by ModelDialog ---
-    getModel: vi.fn(() => DEFAULT_QWEN_MODEL),
+    getModel: vi.fn(() => TEST_MODEL),
     setModel: vi.fn().mockResolvedValue(undefined),
     switchModel: vi.fn().mockResolvedValue(undefined),
-    getAuthType: vi.fn(() => 'qwen-oauth'),
+    getAuthType: vi.fn(() => AuthType.USE_ANTHROPIC),
     getAllConfiguredModels: vi.fn(() =>
       getFilteredQwenModels().map((m) => ({
         id: m.id,
         label: m.label,
         description: m.description || '',
-        authType: AuthType.QWEN_OAUTH,
+        authType: AuthType.USE_ANTHROPIC,
       })),
     ),
     getModelsConfig: vi.fn(() => ({
@@ -122,8 +110,8 @@ const renderComponent = (
     getSessionId: vi.fn(() => 'mock-session-id'),
     getDebugMode: vi.fn(() => false),
     getContentGeneratorConfig: vi.fn(() => ({
-      authType: AuthType.QWEN_OAUTH,
-      model: DEFAULT_QWEN_MODEL,
+      authType: AuthType.USE_ANTHROPIC,
+      model: TEST_MODEL,
     })),
     getUseModelRouter: vi.fn(() => false),
     getProxy: vi.fn(() => undefined),
@@ -163,8 +151,6 @@ const renderComponent = (
 describe('<ModelDialog />', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    account.signedIn = true;
-    account.listeners.clear();
     // Ensure env-based fallback models don't leak into this suite from the developer environment.
     delete process.env['OPENAI_MODEL'];
     delete process.env['ANTHROPIC_MODEL'];
@@ -209,227 +195,6 @@ describe('<ModelDialog />', () => {
     expect(getByText('Select Model')).toBeDefined();
   });
 
-  it.each([
-    [{}, 'refreshSubscriptionModels'],
-    [{ isImageModelMode: true }, 'refreshSubscriptionScenes'],
-    [{ isVoiceModelMode: true }, 'refreshSubscriptionScenes'],
-  ] as const)(
-    'refreshes the catalog on every picker opening: %j',
-    async (props, method) => {
-      const refresh = vi.fn().mockResolvedValue({ cached: false });
-      const overrides = { [method]: refresh };
-      const first = renderComponent(props, overrides);
-      await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
-      await waitFor(() =>
-        expect(first.queryByText('Loading models from provider…')).toBeNull(),
-      );
-      first.unmount();
-      const second = renderComponent(props, overrides);
-      await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
-      await waitFor(() =>
-        expect(second.queryByText('Loading models from provider…')).toBeNull(),
-      );
-    },
-  );
-
-  it('keeps the existing list interactive without loading during the first directory request', async () => {
-    let finish!: (value: { models: string[]; cached: boolean }) => void;
-    const refresh = vi.fn(
-      () =>
-        new Promise<{ models: string[]; cached: boolean }>((resolve) => {
-          finish = resolve;
-        }),
-    );
-    const dialog = renderComponent(
-      {},
-      {
-        refreshSubscriptionModels: refresh,
-      },
-    );
-    expect(dialog.queryByText('Loading models from provider…')).toBeNull();
-    expect(mockedSelect).toHaveBeenCalled();
-    expect(mockedSelect.mock.calls.at(-1)![0].isFocused).toBe(true);
-    await act(async () => finish({ models: [], cached: false }));
-    expect(dialog.queryByText('Loading models from provider…')).toBeNull();
-    expect(mockedSelect).toHaveBeenCalled();
-  });
-
-  it.each(['unchanged', 'changed', 'removed-highlight'] as const)(
-    'keeps a cached directory interactive and reconciles the highlighted route during refresh (%s)',
-    async (scenario) => {
-      const changed = scenario !== 'unchanged';
-      const api = {
-        id: 'api',
-        label: 'API',
-        authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://api.example/v1',
-      };
-      const subscription = {
-        id: 'cached',
-        label: 'Cached',
-        authType: AuthType.QWEN_SUBSCRIPTION,
-        baseUrl: 'https://subscription.example/v1',
-      };
-      let models = [subscription, api];
-      let finish!: (value: { models: string[]; cached: boolean }) => void;
-      const refresh = vi.fn(
-        () =>
-          new Promise<{ models: string[]; cached: boolean }>((resolve) => {
-            finish = resolve;
-          }),
-      );
-      const dialog = renderComponent(
-        {},
-        {
-          getAllConfiguredModels: () => models,
-          getSubscriptionModelIds: () =>
-            models
-              .filter((model) => model.authType === AuthType.QWEN_SUBSCRIPTION)
-              .map(({ id }) => id),
-          getAuthType: () => AuthType.USE_OPENAI,
-          getModel: () => 'api',
-          getModelsConfig: vi.fn().mockReturnValue({
-            getGenerationConfig: () => ({ baseUrl: api.baseUrl }),
-          }),
-          refreshSubscriptionModels: refresh,
-        },
-      );
-      const current = () => mockedSelect.mock.calls.at(-1)![0];
-      expect(dialog.queryByText('Loading models from provider…')).toBeNull();
-      expect(current().isFocused).toBe(true);
-      const before = current().items.map(({ value }) => value);
-      const apiValue = before.find((value) =>
-        String(value).startsWith('openai:'),
-      )!;
-      const highlighted =
-        scenario === 'removed-highlight' ? before[0]! : apiValue;
-      act(() => current().onHighlight?.(highlighted));
-      if (changed) models = [{ ...subscription, id: 'new', label: 'New' }, api];
-      await act(async () =>
-        finish({
-          models: models
-            .filter((model) => model.authType === AuthType.QWEN_SUBSCRIPTION)
-            .map(({ id }) => id),
-          cached: false,
-        }),
-      );
-      expect(dialog.queryByText('Loading models from provider…')).toBeNull();
-      expect(current().isFocused).toBe(true);
-      expect(current().items[current().initialIndex!]?.value).toBe(
-        scenario === 'removed-highlight' ? apiValue : highlighted,
-      );
-      expect(dialog.getByText(/Base URL/)).toBeDefined();
-      if (changed) {
-        expect(current().items.map(({ value }) => value)).not.toContain(
-          before[0],
-        );
-        expect(
-          current().items.some(({ value }) => String(value).includes(':new')),
-        ).toBe(true);
-      } else expect(current().items.map(({ value }) => value)).toEqual(before);
-      expect(dialog.mockSettings.setValue).not.toHaveBeenCalled();
-      expect(dialog.mockConfig.switchModel).not.toHaveBeenCalled();
-    },
-  );
-
-  it('hides subscription entries on external logout without changing the selected model and restores them after login', () => {
-    const { mockConfig, mockSettings, props } = renderComponent(
-      {},
-      {
-        getModel: () => 'qwen3.8-max',
-        getAuthType: () => AuthType.QWEN_SUBSCRIPTION,
-        getAllConfiguredModels: () => [
-          {
-            id: 'qwen3.8-max',
-            label: 'Subscription',
-            authType: AuthType.QWEN_SUBSCRIPTION,
-          },
-          {
-            id: 'qwen3.8-max',
-            label: 'API key model',
-            authType: AuthType.USE_OPENAI,
-          },
-        ],
-      },
-    );
-    const values = () =>
-      mockedSelect.mock.calls.at(-1)![0].items.map(({ value }) => value);
-    expect(values()).toContain(`${AuthType.QWEN_SUBSCRIPTION}::qwen3.8-max`);
-    act(() => {
-      account.signedIn = false;
-      account.listeners.forEach((listener) => listener());
-    });
-    expect(values()).not.toContain(
-      `${AuthType.QWEN_SUBSCRIPTION}::qwen3.8-max`,
-    );
-    expect(values()).toContain(`${AuthType.USE_OPENAI}::qwen3.8-max`);
-    expect(mockConfig.getModel()).toBe('qwen3.8-max');
-    expect(mockConfig.getAuthType()).toBe(AuthType.QWEN_SUBSCRIPTION);
-    expect(mockConfig.switchModel).not.toHaveBeenCalled();
-    expect(mockSettings.setValue).not.toHaveBeenCalled();
-    expect(props.onClose).not.toHaveBeenCalled();
-    act(() => {
-      account.signedIn = true;
-      account.listeners.forEach((listener) => listener());
-    });
-    expect(values()).toContain(`${AuthType.QWEN_SUBSCRIPTION}::qwen3.8-max`);
-  });
-
-  it('confirms subscription model selection without exposing API configuration', async () => {
-    const model = 'qwen3.8-max';
-    const baseUrl = 'https://api.qwen.ai/compatible-mode/v1';
-    const { mockConfig, mockHistoryManager, recordSlashCommand, props } =
-      renderComponent(
-        {},
-        {
-          getAuthType: () => AuthType.QWEN_SUBSCRIPTION,
-          getModel: () => model,
-          getAllConfiguredModels: () => [
-            {
-              id: model,
-              label: model,
-              authType: AuthType.QWEN_SUBSCRIPTION,
-              baseUrl,
-            },
-          ],
-          getContentGeneratorConfig: () => ({
-            authType: AuthType.QWEN_SUBSCRIPTION,
-            model,
-            baseUrl,
-            apiKey: 'qwen-subscription-placeholder',
-          }),
-        },
-      );
-    const select = mockedSelect.mock.calls.at(-1)![0];
-    const option = select.items.find(
-      (item) =>
-        typeof item.value === 'string' &&
-        item.value.startsWith(`${AuthType.QWEN_SUBSCRIPTION}::`),
-    );
-    expect(option).toBeDefined();
-    await act(async () => {
-      await select.onSelect(option!.value);
-    });
-    expect(mockConfig.switchModel).toHaveBeenCalledWith(
-      AuthType.QWEN_SUBSCRIPTION,
-      model,
-      { baseUrl, initializeIfNeeded: true },
-    );
-    const feedback = vi
-      .mocked(mockHistoryManager.addItem)
-      .mock.calls.at(-1)![0];
-    expect.soft(feedback).toEqual({ type: 'info', text: 'Model: qwen3.8-max' });
-    expect
-      .soft(JSON.stringify(feedback))
-      .not.toMatch(/authType|Base URL|API key|compatible-mode|placeholder/);
-    expect(recordSlashCommand).toHaveBeenCalledWith({
-      phase: 'result',
-      rawCommand: '/model',
-      outputHistoryItems: [{ type: 'info', text: 'Model: qwen3.8-max' }],
-    });
-    expect(props.onClose).toHaveBeenCalledOnce();
-  });
-
   it('passes all model options to DescriptiveRadioButtonSelect', () => {
     renderComponent();
     expect(mockedSelect).toHaveBeenCalledTimes(1);
@@ -438,53 +203,9 @@ describe('<ModelDialog />', () => {
     expect(props.items).toHaveLength(getFilteredQwenModels().length);
     // coder-model is the only model and it has vision capability
     expect(props.items[0].value).toBe(
-      `${AuthType.QWEN_OAUTH}::${DEFAULT_QWEN_MODEL}`,
+      `${AuthType.USE_ANTHROPIC}::${TEST_MODEL}`,
     );
     expect(props.showNumbers).toBe(true);
-  });
-
-  it('shows subscription models in gateway order ahead of other providers', () => {
-    renderComponent(
-      {},
-      {
-        getAuthType: () => AuthType.USE_OPENAI,
-        getModel: () => 'api',
-        getAllConfiguredModels: () => [
-          {
-            id: 'runtime',
-            label: 'Runtime',
-            authType: AuthType.USE_OPENAI,
-            isRuntimeModel: true,
-            runtimeSnapshotId: '$runtime|openai|runtime',
-          },
-          { id: 'api', label: 'API', authType: AuthType.USE_OPENAI },
-          {
-            id: 'qwen4',
-            label: 'Qwen4',
-            authType: AuthType.QWEN_SUBSCRIPTION,
-          },
-          {
-            id: 'qwen3.8-flash',
-            label: 'Flash',
-            authType: AuthType.QWEN_SUBSCRIPTION,
-          },
-          {
-            id: 'qwen3.8-max',
-            label: 'Max',
-            authType: AuthType.QWEN_SUBSCRIPTION,
-          },
-        ],
-      },
-    );
-    const select = mockedSelect.mock.calls[0][0];
-    expect(select.items.map(({ value }) => value)).toEqual([
-      'qwen-subscription::qwen4',
-      'qwen-subscription::qwen3.8-flash',
-      'qwen-subscription::qwen3.8-max',
-      '$runtime|openai|runtime',
-      'openai::api',
-    ]);
-    expect(select.items[select.initialIndex!]?.value).toBe('openai::api');
   });
 
   it('can turn Advisor off when no models are available', async () => {
@@ -1013,38 +734,6 @@ describe('<ModelDialog />', () => {
     ).toBeDefined();
   });
 
-  it('shows every discovered subscription model in the selector', async () => {
-    const switchModel = vi.fn().mockResolvedValue(undefined);
-    renderComponent(
-      {},
-      {
-        getAuthType: vi.fn(() => AuthType.QWEN_SUBSCRIPTION),
-        getModel: vi.fn(() => 'independent-alpha'),
-        getAllConfiguredModels: vi.fn(() =>
-          ['independent-alpha', 'independent-beta'].map((id) => ({
-            id,
-            label: id,
-            authType: AuthType.QWEN_SUBSCRIPTION,
-          })),
-        ),
-        switchModel,
-      },
-    );
-    const select = mockedSelect.mock.calls[0][0];
-    expect(select.items.map((item) => item.value)).toEqual([
-      'qwen-subscription::independent-alpha',
-      'qwen-subscription::independent-beta',
-    ]);
-    await act(async () => {
-      await select.onSelect('qwen-subscription::independent-beta');
-    });
-    expect(switchModel).toHaveBeenCalledWith(
-      AuthType.QWEN_SUBSCRIPTION,
-      'independent-beta',
-      expect.any(Object),
-    );
-  });
-
   it('hides discontinued qwen-oauth models for other auth types', () => {
     renderComponent(
       {},
@@ -1052,8 +741,8 @@ describe('<ModelDialog />', () => {
         getAuthType: vi.fn(() => AuthType.USE_OPENAI),
         getAllConfiguredModels: vi.fn(() => [
           {
-            id: DEFAULT_QWEN_MODEL,
-            label: DEFAULT_QWEN_MODEL,
+            id: TEST_MODEL,
+            label: TEST_MODEL,
             authType: AuthType.QWEN_OAUTH,
           },
           {
@@ -1071,7 +760,7 @@ describe('<ModelDialog />', () => {
   });
 
   it('initializes with the model from ConfigContext', () => {
-    const mockGetModel = vi.fn(() => DEFAULT_QWEN_MODEL);
+    const mockGetModel = vi.fn(() => TEST_MODEL);
     renderComponent(
       {},
       {
@@ -1084,9 +773,7 @@ describe('<ModelDialog />', () => {
     expect(mockGetModel).toHaveBeenCalled();
     // Calculate expected index dynamically based on model list
     const qwenModels = getFilteredQwenModels();
-    const expectedIndex = qwenModels.findIndex(
-      (m) => m.id === DEFAULT_QWEN_MODEL,
-    );
+    const expectedIndex = qwenModels.findIndex((m) => m.id === TEST_MODEL);
     expect(mockedSelect).toHaveBeenCalledWith(
       expect.objectContaining({
         initialIndex: expectedIndex,
@@ -1119,7 +806,7 @@ describe('<ModelDialog />', () => {
 
     expect(mockGetModel).toHaveBeenCalled();
 
-    // When getModel returns undefined, preferredModel falls back to DEFAULT_QWEN_MODEL
+    // When getModel returns undefined, preferredModel falls back to TEST_MODEL
     // which has index 0, so initialIndex should be 0
     expect(mockedSelect).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1128,34 +815,6 @@ describe('<ModelDialog />', () => {
       undefined,
     );
     expect(mockedSelect).toHaveBeenCalledTimes(1);
-  });
-
-  it('blocks qwen-oauth model selection with an error message (discontinued)', async () => {
-    const { props, mockConfig } = renderComponent(
-      {},
-      {
-        getAvailableModelsForAuthType: vi.fn((t: AuthType) => {
-          if (t === AuthType.QWEN_OAUTH) {
-            return getFilteredQwenModels().map((m) => ({
-              id: m.id,
-              label: m.label,
-              authType: AuthType.QWEN_OAUTH,
-            }));
-          }
-          return [];
-        }),
-      },
-    );
-
-    const childOnSelect = mockedSelect.mock.calls[0][0].onSelect;
-    expect(childOnSelect).toBeDefined();
-
-    await childOnSelect(`${AuthType.QWEN_OAUTH}::${DEFAULT_QWEN_MODEL}`);
-
-    // qwen-oauth is discontinued — switchModel should NOT be called
-    expect(mockConfig?.switchModel).not.toHaveBeenCalled();
-    // Dialog should NOT close (user stays in the dialog to see the error)
-    expect(props.onClose).not.toHaveBeenCalled();
   });
 
   it('calls config.switchModel and onClose when selecting a non-OAuth model', async () => {
@@ -2052,212 +1711,6 @@ describe('<ModelDialog />', () => {
     expect(props.onClose).not.toHaveBeenCalled();
   });
 
-  it('highlights the cross-auth row for a bare fast-model setting', () => {
-    account.signedIn = false;
-    // `/model --fast deepseek-v4-flash` validates across all providers and
-    // persists the bare model id. When the dialog re-opens, it must locate
-    // the right row even though the setting carries no authType prefix —
-    // otherwise the highlight falls back to the current auth's first row
-    // and Enter would silently overwrite the setting.
-    const mockSettings = {
-      isTrusted: true,
-      user: { settings: {} },
-      workspace: { settings: {} },
-      merged: { fastModel: 'deepseek-v4-flash' },
-      setValue: vi.fn(),
-    } as unknown as LoadedSettings;
-
-    const allModels = [
-      {
-        id: 'claude-opus-4-7',
-        label: 'claude-opus-4-7',
-        description: '',
-        authType: AuthType.USE_ANTHROPIC,
-      },
-      {
-        id: 'deepseek-v4-flash',
-        label: 'deepseek-v4-flash',
-        description: '',
-        authType: AuthType.USE_OPENAI,
-      },
-    ];
-
-    render(
-      <SettingsContext.Provider value={mockSettings}>
-        <ConfigContext.Provider
-          value={
-            {
-              getModel: vi.fn(() => 'claude-opus-4-7'),
-              getAuthType: vi.fn(() => AuthType.USE_ANTHROPIC),
-              getAllConfiguredModels: vi.fn(() => allModels),
-              getContentGeneratorConfig: vi.fn(() => ({
-                authType: AuthType.USE_ANTHROPIC,
-                model: 'claude-opus-4-7',
-              })),
-              getModelsConfig: vi.fn(() => ({
-                getGenerationConfig: vi.fn(() => ({ baseUrl: undefined })),
-              })),
-              getActiveRuntimeModelSnapshot: vi.fn(() => undefined),
-              getUsageStatisticsEnabled: vi.fn(() => false),
-              getSessionId: vi.fn(() => 'session'),
-              getDebugMode: vi.fn(() => false),
-              getUseModelRouter: vi.fn(() => false),
-              getProxy: vi.fn(() => undefined),
-            } as unknown as Config
-          }
-        >
-          <ModelDialog onClose={vi.fn()} isFastModelMode={true} />
-        </ConfigContext.Provider>
-      </SettingsContext.Provider>,
-    );
-
-    const items = mockedSelect.mock.calls[0][0].items;
-    const deepseekIndex = items.findIndex((item) =>
-      String(item.value).includes('deepseek-v4-flash'),
-    );
-    expect(deepseekIndex).toBeGreaterThanOrEqual(0);
-    expect(mockedSelect.mock.calls[0][0].initialIndex).toBe(deepseekIndex);
-  });
-
-  it('highlights the cross-auth row for a bare vision-model setting', () => {
-    account.signedIn = false;
-    // `/model --vision qwen-vl-max` validates across all providers and persists
-    // the bare model id. When the dialog re-opens in vision mode, the
-    // preferred-entry resolution must locate that row even though the setting
-    // carries no authType prefix — otherwise the highlight falls back to the
-    // current auth's first row and Enter would silently overwrite the setting.
-    const mockSettings = {
-      isTrusted: true,
-      user: { settings: {} },
-      workspace: { settings: {} },
-      merged: { visionModel: 'qwen-vl-max' },
-      setValue: vi.fn(),
-    } as unknown as LoadedSettings;
-
-    const allModels = [
-      {
-        id: 'claude-opus-4-7',
-        label: 'claude-opus-4-7',
-        description: '',
-        authType: AuthType.USE_ANTHROPIC,
-      },
-      {
-        id: 'qwen-vl-max',
-        label: 'qwen-vl-max',
-        description: '',
-        authType: AuthType.USE_OPENAI,
-      },
-    ];
-
-    render(
-      <SettingsContext.Provider value={mockSettings}>
-        <ConfigContext.Provider
-          value={
-            {
-              getModel: vi.fn(() => 'claude-opus-4-7'),
-              getAuthType: vi.fn(() => AuthType.USE_ANTHROPIC),
-              getAllConfiguredModels: vi.fn(() => allModels),
-              getContentGeneratorConfig: vi.fn(() => ({
-                authType: AuthType.USE_ANTHROPIC,
-                model: 'claude-opus-4-7',
-              })),
-              getModelsConfig: vi.fn(() => ({
-                getGenerationConfig: vi.fn(() => ({ baseUrl: undefined })),
-              })),
-              getActiveRuntimeModelSnapshot: vi.fn(() => undefined),
-              getUsageStatisticsEnabled: vi.fn(() => false),
-              getSessionId: vi.fn(() => 'session'),
-              getDebugMode: vi.fn(() => false),
-              getUseModelRouter: vi.fn(() => false),
-              getProxy: vi.fn(() => undefined),
-            } as unknown as Config
-          }
-        >
-          <ModelDialog onClose={vi.fn()} isVisionModelMode={true} />
-        </ConfigContext.Provider>
-      </SettingsContext.Provider>,
-    );
-
-    const items = mockedSelect.mock.calls[0][0].items;
-    const visionIndex = items.findIndex((item) =>
-      String(item.value).includes('qwen-vl-max'),
-    );
-    expect(visionIndex).toBeGreaterThanOrEqual(0);
-    expect(mockedSelect.mock.calls[0][0].initialIndex).toBe(visionIndex);
-  });
-
-  it('highlights the matching baseUrl for duplicate vision-model settings', () => {
-    account.signedIn = false;
-    const selectedBaseUrl = 'https://token-plan.example.com/v1';
-    const mockSettings = {
-      isTrusted: true,
-      user: { settings: {} },
-      workspace: { settings: {} },
-      merged: {
-        visionModel: `openai:qwen3.7-plus\0${selectedBaseUrl}`,
-      },
-      setValue: vi.fn(),
-    } as unknown as LoadedSettings;
-
-    const allModels = [
-      {
-        id: 'qwen3.7-plus',
-        label: '[ModelStudio Standard] qwen3.7-plus',
-        description: '',
-        authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      },
-      {
-        id: 'qwen3.7-plus',
-        label: '[ModelStudio Token Plan] qwen3.7-plus',
-        description: '',
-        authType: AuthType.USE_OPENAI,
-        baseUrl: selectedBaseUrl,
-      },
-    ];
-
-    render(
-      <SettingsContext.Provider value={mockSettings}>
-        <ConfigContext.Provider
-          value={
-            {
-              getModel: vi.fn(() => 'qwen3.7-max'),
-              getAuthType: vi.fn(() => AuthType.USE_OPENAI),
-              getAllConfiguredModels: vi.fn(() => allModels),
-              getContentGeneratorConfig: vi.fn(() => ({
-                authType: AuthType.USE_OPENAI,
-                model: 'qwen3.7-max',
-                baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              })),
-              getModelsConfig: vi.fn(() => ({
-                getGenerationConfig: vi.fn(() => ({
-                  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-                })),
-              })),
-              getActiveRuntimeModelSnapshot: vi.fn(() => undefined),
-              getUsageStatisticsEnabled: vi.fn(() => false),
-              getSessionId: vi.fn(() => 'session'),
-              getDebugMode: vi.fn(() => false),
-              getUseModelRouter: vi.fn(() => false),
-              getProxy: vi.fn(() => undefined),
-            } as unknown as Config
-          }
-        >
-          <ModelDialog onClose={vi.fn()} isVisionModelMode={true} />
-        </ConfigContext.Provider>
-      </SettingsContext.Provider>,
-    );
-
-    const items = mockedSelect.mock.calls[0][0].items;
-    const visionIndex = items.findIndex(
-      (item) =>
-        String(item.value).includes('qwen3.7-plus') &&
-        String(item.value).includes(selectedBaseUrl),
-    );
-    expect(visionIndex).toBeGreaterThanOrEqual(0);
-    expect(mockedSelect.mock.calls[0][0].initialIndex).toBe(visionIndex);
-  });
-
   it.each(['fast', 'compaction', 'vision', 'image'] as const)(
     'highlights the matching baseUrl for duplicate %s-model settings',
     (mode) => {
@@ -2371,110 +1824,6 @@ describe('<ModelDialog />', () => {
     expect(select.initialIndex).toBe(selectedIndex);
   });
 
-  it.each(['fast', 'compaction', 'vision', 'image'] as const)(
-    'falls back to the same-id row when the pinned endpoint matches none (%s, #12760)',
-    (mode) => {
-      account.signedIn = false;
-      // A project that declares its own `modelProviders` replaces the user's, so
-      // a globally pinned endpoint can match no row here. Without a same-id
-      // fallback the dialog highlights the current auth's first row and Enter
-      // silently overwrites the setting.
-      const mockSettings = {
-        isTrusted: true,
-        user: { settings: {} },
-        workspace: { settings: {} },
-        merged: {
-          [`${mode}Model`]:
-            'openai:shared-fast\0https://removed-provider.example.com/v1',
-        },
-        setValue: vi.fn(),
-      } as unknown as LoadedSettings;
-
-      const allModels = [
-        {
-          id: 'qwen3.7-max',
-          label: 'qwen3.7-max',
-          description: '',
-          authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://free-quota.example.com/v1',
-          envKey: 'IMAGE_API_KEY',
-          supportsImageGeneration: true,
-        },
-        {
-          id: 'shared-fast',
-          label: '[Free Quota] shared-fast',
-          description: '',
-          authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://free-quota.example.com/v1',
-          envKey: 'IMAGE_API_KEY',
-          supportsImageGeneration: true,
-        },
-        {
-          id: 'shared-fast',
-          label: '[Token Plan] shared-fast',
-          description: '',
-          authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://token-plan.example.com/v1',
-          envKey: 'IMAGE_API_KEY',
-          supportsImageGeneration: true,
-        },
-      ];
-
-      render(
-        <SettingsContext.Provider value={mockSettings}>
-          <ConfigContext.Provider
-            value={
-              {
-                getModel: vi.fn(() => 'qwen3.7-max'),
-                getAuthType: vi.fn(() => AuthType.USE_OPENAI),
-                getAllConfiguredModels: vi.fn(() => allModels),
-                getContentGeneratorConfig: vi.fn(() => ({
-                  authType: AuthType.USE_OPENAI,
-                  model: 'qwen3.7-max',
-                  // The primary's own endpoint owns no same-id row, so the
-                  // documented fall-through key cannot resolve either.
-                  baseUrl: 'https://primary-endpoint.example.com/v1',
-                })),
-                getModelsConfig: vi.fn(() => ({
-                  getGenerationConfig: vi.fn(() => ({
-                    baseUrl: 'https://primary-endpoint.example.com/v1',
-                  })),
-                })),
-                // Image mode lists only rows with a resolvable image route.
-                resolveImageGenerationModel: vi.fn((selector: string) => ({
-                  model: selector,
-                  baseUrl: 'https://images.example.com/v1',
-                  apiKeyEnv: 'IMAGE_API_KEY',
-                })),
-                getActiveRuntimeModelSnapshot: vi.fn(() => undefined),
-                getUsageStatisticsEnabled: vi.fn(() => false),
-                getSessionId: vi.fn(() => 'session'),
-                getDebugMode: vi.fn(() => false),
-                getUseModelRouter: vi.fn(() => false),
-                getProxy: vi.fn(() => undefined),
-              } as unknown as Config
-            }
-          >
-            <ModelDialog
-              onClose={vi.fn()}
-              isFastModelMode={mode === 'fast'}
-              isCompactionModelMode={mode === 'compaction'}
-              isVisionModelMode={mode === 'vision'}
-              isImageModelMode={mode === 'image'}
-            />
-          </ConfigContext.Provider>
-        </SettingsContext.Provider>,
-      );
-
-      const items = mockedSelect.mock.calls[0][0].items;
-      const sameIdIndex = items.findIndex((item) =>
-        String(item.value).includes('shared-fast'),
-      );
-      expect(sameIdIndex).toBeGreaterThan(0);
-      expect(mockedSelect.mock.calls[0][0].initialIndex).toBe(sameIdIndex);
-    },
-  );
-
   it('passes onHighlight to DescriptiveRadioButtonSelect', () => {
     renderComponent();
 
@@ -2504,7 +1853,7 @@ describe('<ModelDialog />', () => {
     expect(mockHistoryManager.addItem).toHaveBeenCalledWith(
       {
         type: 'info',
-        text: `Kept model as ${DEFAULT_QWEN_MODEL}`,
+        text: `Kept model as ${TEST_MODEL}`,
       },
       expect.any(Number),
     );
@@ -2555,7 +1904,7 @@ describe('<ModelDialog />', () => {
       phase: 'result',
       rawCommand: '/model',
       outputHistoryItems: [
-        { type: 'info', text: `Kept model as ${DEFAULT_QWEN_MODEL}` },
+        { type: 'info', text: `Kept model as ${TEST_MODEL}` },
       ],
     });
   });
@@ -2749,101 +2098,6 @@ describe('<ModelDialog />', () => {
     );
   });
 
-  it('rejects shadowed subscription configuration before changing the primary runtime', async () => {
-    const model = {
-      id: 'selected',
-      label: 'Selected',
-      authType: AuthType.QWEN_SUBSCRIPTION,
-      subscriptionChatModel: true,
-    };
-    const switchModel = vi.fn();
-    const { props, mockSettings } = renderComponent(
-      {},
-      {
-        getAllConfiguredModels: () => [model],
-        getAuthType: () => AuthType.USE_OPENAI,
-        getContentGeneratorConfig: () => ({
-          authType: AuthType.USE_OPENAI,
-          model: 'previous',
-        }),
-        switchModel,
-      },
-      {
-        forScope: (scope) =>
-          scope === SettingScope.System
-            ? ({
-                settings: { modelProviders: { 'qwen-subscription': [] } },
-                originalSettings: {},
-                path: '/mock/settings.json',
-              } as ReturnType<LoadedSettings['forScope']>)
-            : ({ settings: {}, originalSettings: {} } as ReturnType<
-                LoadedSettings['forScope']
-              >),
-      },
-    );
-    await act(async () => {
-      await mockedSelect.mock.calls
-        .at(-1)![0]
-        .onSelect(`${AuthType.QWEN_SUBSCRIPTION}::selected`);
-    });
-    expect(switchModel).not.toHaveBeenCalled();
-    expect(mockSettings.setValue).not.toHaveBeenCalled();
-    expect(props.onClose).not.toHaveBeenCalled();
-  });
-
-  it('explains expired subscription selection and still permits another provider', async () => {
-    const switchModel = vi.fn(async (authType: AuthType) => {
-      if (authType === AuthType.QWEN_SUBSCRIPTION)
-        throw new SubscriptionOAuthError('session_changed');
-    });
-    const { container, props, mockSettings } = renderComponent(
-      {},
-      {
-        getModel: () => 'qwen3.8-max',
-        getAuthType: () => AuthType.QWEN_SUBSCRIPTION,
-        switchModel,
-        getAllConfiguredModels: () => [
-          {
-            id: 'qwen3.8-flash',
-            label: 'Qwen Flash',
-            authType: AuthType.QWEN_SUBSCRIPTION,
-          },
-          {
-            id: 'alternate',
-            label: 'Alternate',
-            authType: AuthType.USE_OPENAI,
-          },
-        ],
-        getContentGeneratorConfig: () => ({
-          authType: AuthType.USE_OPENAI,
-          model: 'alternate',
-        }),
-      },
-    );
-    await act(async () => {
-      await mockedSelect.mock.calls
-        .at(-1)![0]
-        .onSelect(`${AuthType.QWEN_SUBSCRIPTION}::qwen3.8-flash`);
-    });
-    expect(container.textContent).toContain(
-      'Your login credentials are no longer valid. Run /auth to sign in again.',
-    );
-    expect(container.textContent).not.toContain('session_changed');
-    expect(props.onClose).not.toHaveBeenCalled();
-    expect(mockSettings.setValue).not.toHaveBeenCalled();
-    await act(async () => {
-      await mockedSelect.mock.calls
-        .at(-1)![0]
-        .onSelect(`${AuthType.USE_OPENAI}::alternate`);
-    });
-    expect(props.onClose).toHaveBeenCalledOnce();
-    expect(mockSettings.setValue).toHaveBeenCalledWith(
-      expect.anything(),
-      'model.name',
-      'alternate',
-    );
-  });
-
   it('ignores escape while a model selection is in flight', async () => {
     let resolveSwitch: (() => void) | undefined;
     const switchModel = vi.fn(
@@ -2996,85 +2250,6 @@ describe('<ModelDialog />', () => {
     expect(mockHistoryManager.addItem).not.toHaveBeenCalled();
     expect(recordSlashCommand).not.toHaveBeenCalled();
     expect(props.onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('updates initialIndex when config context changes', () => {
-    account.signedIn = false;
-    const mockGetModel = vi.fn(() => DEFAULT_QWEN_MODEL);
-    const mockGetAuthType = vi.fn(() => 'qwen-oauth');
-    const mockGetModelsConfig = vi.fn(() => ({
-      getGenerationConfig: vi.fn(() => ({ baseUrl: undefined })),
-    }));
-    const mockGetActiveRuntimeModelSnapshot = vi.fn(() => undefined);
-    const mockSettings = {
-      isTrusted: true,
-      user: { settings: {} },
-      workspace: { settings: {} },
-      setValue: vi.fn(),
-    } as unknown as LoadedSettings;
-    const { rerender } = render(
-      <SettingsContext.Provider value={mockSettings}>
-        <ConfigContext.Provider
-          value={
-            {
-              getModel: mockGetModel,
-              getAuthType: mockGetAuthType,
-              getAvailableModelsForAuthType:
-                createMockGetAvailableModelsForAuthType(),
-              getAllConfiguredModels: vi.fn(() =>
-                getFilteredQwenModels().map((m) => ({
-                  id: m.id,
-                  label: m.label,
-                  description: m.description || '',
-                  authType: AuthType.QWEN_OAUTH,
-                })),
-              ),
-              getModelsConfig: mockGetModelsConfig,
-              getActiveRuntimeModelSnapshot: mockGetActiveRuntimeModelSnapshot,
-            } as unknown as Config
-          }
-        >
-          <ModelDialog onClose={vi.fn()} />
-        </ConfigContext.Provider>
-      </SettingsContext.Provider>,
-    );
-
-    // DEFAULT_QWEN_MODEL (coder-model) is at index 0
-    expect(mockedSelect.mock.calls[0][0].initialIndex).toBe(0);
-
-    mockGetModel.mockReturnValue(DEFAULT_QWEN_MODEL);
-    const newMockConfig = {
-      getModel: mockGetModel,
-      getAuthType: mockGetAuthType,
-      getAvailableModelsForAuthType: createMockGetAvailableModelsForAuthType(),
-      getAllConfiguredModels: vi.fn(() =>
-        getFilteredQwenModels().map((m) => ({
-          id: m.id,
-          label: m.label,
-          description: m.description || '',
-          authType: AuthType.QWEN_OAUTH,
-        })),
-      ),
-      getModelsConfig: mockGetModelsConfig,
-      getActiveRuntimeModelSnapshot: mockGetActiveRuntimeModelSnapshot,
-    } as unknown as Config;
-
-    rerender(
-      <SettingsContext.Provider value={mockSettings}>
-        <ConfigContext.Provider value={newMockConfig}>
-          <ModelDialog onClose={vi.fn()} />
-        </ConfigContext.Provider>
-      </SettingsContext.Provider>,
-    );
-
-    // Should be called at least twice: initial render + re-render after context change
-    expect(mockedSelect).toHaveBeenCalledTimes(2);
-    // Calculate expected index for DEFAULT_QWEN_MODEL dynamically
-    const qwenModels = getFilteredQwenModels();
-    const expectedCoderIndex = qwenModels.findIndex(
-      (m) => m.id === DEFAULT_QWEN_MODEL,
-    );
-    expect(mockedSelect.mock.calls[1][0].initialIndex).toBe(expectedCoderIndex);
   });
 
   // These five mirror the policy already pinned one layer down in

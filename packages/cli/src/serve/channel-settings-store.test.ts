@@ -204,6 +204,84 @@ describe('WorkspaceChannelSettingsStore', () => {
       },
     });
     registerPlugin({
+      channelType: 'card-bot-test',
+      displayName: 'Card bot test',
+      requiredConfigFields: ['clientId', 'clientSecret'],
+      envResolvableConfigFields: ['cardTemplateId'],
+      supportsOutputMode: true,
+      management: {
+        fields: [
+          {
+            key: 'clientId',
+            label: 'Client ID',
+            kind: 'string',
+            required: true,
+            envResolvable: true,
+          },
+          {
+            key: 'clientSecret',
+            label: 'Client Secret',
+            kind: 'secret',
+            required: true,
+            envResolvable: true,
+          },
+          {
+            key: 'cardTemplateId',
+            label: 'Card Template ID',
+            kind: 'string',
+            envResolvable: true,
+          },
+          {
+            key: 'interactiveCards',
+            label: 'Interactive Cards',
+            kind: 'object',
+            properties: [
+              { key: 'enabled', label: 'Enabled', kind: 'boolean' },
+              {
+                key: 'statusCard',
+                label: 'Status Card',
+                kind: 'object',
+                properties: [
+                  { key: 'enabled', label: 'Enabled', kind: 'boolean' },
+                ],
+              },
+              {
+                key: 'questionCard',
+                label: 'Question Card',
+                kind: 'object',
+                properties: [
+                  { key: 'enabled', label: 'Enabled', kind: 'boolean' },
+                  {
+                    key: 'timeoutMs',
+                    label: 'Timeout (ms)',
+                    kind: 'number',
+                    exclusiveMinimum: 0,
+                  },
+                ],
+              },
+              {
+                key: 'permissionCard',
+                label: 'Permission Card',
+                kind: 'object',
+                properties: [
+                  { key: 'enabled', label: 'Enabled', kind: 'boolean' },
+                  {
+                    key: 'timeoutMs',
+                    label: 'Timeout (ms)',
+                    kind: 'number',
+                    exclusiveMinimum: 0,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      createChannel() {
+        throw new Error('not used');
+      },
+    });
+    registerPlugin({
       channelType: 'user-default-management-test',
       displayName: 'User default management test',
       management: { fields: [] },
@@ -978,14 +1056,14 @@ describe('WorkspaceChannelSettingsStore', () => {
     await expect(
       store.upsert('bot', {
         expectedRevision: revision,
-        config: { type: 'dingtalk', clientId: 'client-id' },
+        config: { type: 'card-bot-test', clientId: 'client-id' },
         secrets: { clientSecret: { operation: 'replace', value: '' } },
       }),
     ).rejects.toMatchObject({ code: 'channel_settings_invalid_secret' });
     await expect(
       store.upsert('bot', {
         expectedRevision: revision,
-        config: { type: 'dingtalk', clientId: 'client-id' },
+        config: { type: 'card-bot-test', clientId: 'client-id' },
         secrets: { secret: { operation: 'clear' } },
       }),
     ).rejects.toMatchObject({ code: 'channel_settings_invalid_secret' });
@@ -1012,7 +1090,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     for (const invalidMap of invalidMaps) {
       const options = {
         expectedRevision: revision,
-        config: { type: 'dingtalk', clientId: 'client-id' },
+        config: { type: 'card-bot-test', clientId: 'client-id' },
         secrets: invalidMap,
       };
       await expect(store.upsert('bot', options as never)).rejects.toMatchObject(
@@ -1035,20 +1113,20 @@ describe('WorkspaceChannelSettingsStore', () => {
 
   it.each([
     {
-      label: 'missing required DingTalk client ID',
-      config: { type: 'dingtalk' },
+      label: 'missing required card bot client ID',
+      config: { type: 'card-bot-test' },
       secrets: {
         clientSecret: { operation: 'replace', value: 'secret' } as const,
       },
     },
     {
-      label: 'missing required DingTalk client secret',
-      config: { type: 'dingtalk', clientId: 'client-id' },
+      label: 'missing required card bot client secret',
+      config: { type: 'card-bot-test', clientId: 'client-id' },
       secrets: { clientSecret: { operation: 'preserve' } as const },
     },
     {
-      label: 'cleared required DingTalk client secret',
-      config: { type: 'dingtalk', clientId: 'client-id' },
+      label: 'cleared required card bot client secret',
+      config: { type: 'card-bot-test', clientId: 'client-id' },
       secrets: { clientSecret: { operation: 'clear' } as const },
     },
     {
@@ -1363,14 +1441,14 @@ describe('WorkspaceChannelSettingsStore', () => {
   });
 
   it.each(['per_task', 'per_response', 'per_turn'])(
-    'persists and removes DingTalk shared outputMode %s',
+    'persists and removes card bot shared outputMode %s',
     async (outputMode) => {
       writeWorkspaceSettings(
         JSON.stringify({
           $version: 4,
           channels: {
             bot: {
-              type: 'dingtalk',
+              type: 'card-bot-test',
               clientId: 'client-id',
               clientSecret: 'secret',
             },
@@ -1380,7 +1458,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       const store = new WorkspaceChannelSettingsStore(workspace);
       const next = await store.upsert('bot', {
         expectedRevision: store.snapshot().revision,
-        config: { type: 'dingtalk', clientId: 'client-id', outputMode },
+        config: { type: 'card-bot-test', clientId: 'client-id', outputMode },
         secrets: { clientSecret: { operation: 'preserve' } },
       });
       expect(next.channels['bot']?.['outputMode']).toBe(outputMode);
@@ -1388,7 +1466,7 @@ describe('WorkspaceChannelSettingsStore', () => {
         store.upsert('bot', {
           expectedRevision: store.snapshot().revision,
           config: {
-            type: 'dingtalk',
+            type: 'card-bot-test',
             clientId: 'client-id',
             outputMode: 'all',
           },
@@ -1397,7 +1475,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       ).rejects.toThrow('outputMode');
       const cleared = await store.upsert('bot', {
         expectedRevision: store.snapshot().revision,
-        config: { type: 'dingtalk', clientId: 'client-id' },
+        config: { type: 'card-bot-test', clientId: 'client-id' },
         secrets: { clientSecret: { operation: 'preserve' } },
       });
       expect(cleared.channels['bot']).not.toHaveProperty('outputMode');
@@ -1417,7 +1495,7 @@ describe('WorkspaceChannelSettingsStore', () => {
           $version: 4,
           channels: {
             bot: {
-              type: 'dingtalk',
+              type: 'card-bot-test',
               clientId: 'client-id',
               clientSecret: 'secret',
               ...(stored ? { outputMode } : {}),
@@ -1430,7 +1508,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       await expect(
         store.upsert('bot', {
           expectedRevision: store.snapshot().revision,
-          config: { type: 'dingtalk', clientId: 'client-id', outputMode },
+          config: { type: 'card-bot-test', clientId: 'client-id', outputMode },
           secrets: { clientSecret: { operation: 'preserve' } },
         }),
       ).rejects.toMatchObject({
@@ -1485,11 +1563,11 @@ describe('WorkspaceChannelSettingsStore', () => {
     },
   );
 
-  it('persists DingTalk interactive card configuration through management metadata', async () => {
+  it('persists card bot interactive card configuration through management metadata', async () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret"
   } }
@@ -1499,7 +1577,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'client-id',
         interactiveCards: {
           enabled: true,
@@ -1521,7 +1599,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": {
@@ -1534,7 +1612,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'updated-id',
         interactiveCards: { questionCard: { enabled: true, timeoutMs: 0 } },
       },
@@ -1551,7 +1629,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       store.upsert('bot', {
         expectedRevision: next.revision,
         config: {
-          type: 'dingtalk',
+          type: 'card-bot-test',
           clientId: 'updated-id',
           interactiveCards: { questionCard: { enabled: true, timeoutMs: -1 } },
         },
@@ -2126,7 +2204,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": {
@@ -2140,7 +2218,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'client-id',
         interactiveCards: {
           enabled: true,
@@ -2160,7 +2238,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": null
@@ -2171,7 +2249,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'updated-id',
         interactiveCards: null,
       },
@@ -2188,7 +2266,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       store.upsert('bot', {
         expectedRevision: next.revision,
         config: {
-          type: 'dingtalk',
+          type: 'card-bot-test',
           clientId: 'updated-id',
           interactiveCards: [],
         },
@@ -2264,7 +2342,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": {
@@ -2278,7 +2356,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'updated-id',
         interactiveCards: {
           enabled: true,
@@ -2369,7 +2447,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret"
   } }
@@ -2380,7 +2458,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       store.upsert('bot', {
         expectedRevision: store.snapshot().revision,
         config: {
-          type: 'dingtalk',
+          type: 'card-bot-test',
           clientId: 'client-id',
           interactiveCards: { statusCard: { enabled: '$STATUS_CARD' } },
         },
@@ -2397,7 +2475,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": {
@@ -2414,7 +2492,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'updated-id',
         interactiveCards: {
           enabled: true,
@@ -2435,7 +2513,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       store.upsert('bot', {
         expectedRevision: next.revision,
         config: {
-          type: 'dingtalk',
+          type: 'card-bot-test',
           clientId: 'updated-id',
           interactiveCards: {
             enabled: true,
@@ -2452,11 +2530,11 @@ describe('WorkspaceChannelSettingsStore', () => {
     expect(fs.readFileSync(settingsPath, 'utf8')).toBe(beforeRejectedWrite);
   });
 
-  it('manages cardTemplateId on a dingtalk channel (H5e R1-7)', async () => {
+  it('manages cardTemplateId on a card bot channel (H5e R1-7)', async () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret"
   } }
@@ -2468,7 +2546,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const next = await store.upsert('bot', {
       expectedRevision: store.snapshot().revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'client-id',
         cardTemplateId: 'tpl.schema',
       },
@@ -2478,9 +2556,9 @@ describe('WorkspaceChannelSettingsStore', () => {
 
     // The descriptor is exposed to management UIs / settings-API clients.
     const catalog = await supportedChannelCatalog();
-    const dingtalk = catalog.find((entry) => entry.type === 'dingtalk');
+    const cardBot = catalog.find((entry) => entry.type === 'card-bot-test');
     expect(
-      dingtalk?.fields.some(
+      cardBot?.fields.some(
         (field) => field.key === 'cardTemplateId' && field.kind === 'string',
       ),
     ).toBe(true);
@@ -2489,7 +2567,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     const again = await store.upsert('bot', {
       expectedRevision: next.revision,
       config: {
-        type: 'dingtalk',
+        type: 'card-bot-test',
         clientId: 'client-id',
         cardTemplateId: 'tpl-2.schema',
       },
@@ -2501,36 +2579,33 @@ describe('WorkspaceChannelSettingsStore', () => {
     // reference upserts and is kept (R2-3). Without the flag this throws
     // "does not support environment references".
     expect(
-      dingtalk?.fields.find((field) => field.key === 'cardTemplateId')
+      cardBot?.fields.find((field) => field.key === 'cardTemplateId')
         ?.envResolvable,
     ).toBe(true);
-    await withEnv(
-      { DINGTALK_CARD_TEMPLATE_ID: 'tpl-resolved.schema' },
-      async () => {
-        const ref = await store.upsert('bot', {
-          expectedRevision: again.revision,
-          config: {
-            type: 'dingtalk',
-            clientId: 'client-id',
-            cardTemplateId: '$DINGTALK_CARD_TEMPLATE_ID',
-          },
-          secrets: { clientSecret: { operation: 'preserve' } },
-        });
-        // The reference is accepted (without envResolvable the upsert throws
-        // "does not support environment references") and resolves in the
-        // returned snapshot.
-        expect(ref.channels['bot']?.['cardTemplateId']).toBe(
-          'tpl-resolved.schema',
-        );
-      },
-    );
+    await withEnv({ CARD_BOT_TEMPLATE_ID: 'tpl-resolved.schema' }, async () => {
+      const ref = await store.upsert('bot', {
+        expectedRevision: again.revision,
+        config: {
+          type: 'card-bot-test',
+          clientId: 'client-id',
+          cardTemplateId: '$CARD_BOT_TEMPLATE_ID',
+        },
+        secrets: { clientSecret: { operation: 'preserve' } },
+      });
+      // The reference is accepted (without envResolvable the upsert throws
+      // "does not support environment references") and resolves in the
+      // returned snapshot.
+      expect(ref.channels['bot']?.['cardTemplateId']).toBe(
+        'tpl-resolved.schema',
+      );
+    });
   });
 
   it('rejects an unchanged reserved nested key instead of preserving it', async () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": {
@@ -2548,7 +2623,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       store.upsert('bot', {
         expectedRevision: store.snapshot().revision,
         config: {
-          type: 'dingtalk',
+          type: 'card-bot-test',
           clientId: 'client-id',
           interactiveCards: {
             questionCard: { enabled: true, constructor: { legacy: true } },
@@ -2611,7 +2686,7 @@ describe('WorkspaceChannelSettingsStore', () => {
       writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret",
     "interactiveCards": { "legacy": ${JSON.stringify(legacy)} }
@@ -2624,7 +2699,7 @@ describe('WorkspaceChannelSettingsStore', () => {
         store.upsert('bot', {
           expectedRevision: store.snapshot().revision,
           config: {
-            type: 'dingtalk',
+            type: 'card-bot-test',
             clientId: 'client-id',
             interactiveCards: { legacy },
           },
@@ -2815,12 +2890,12 @@ describe('WorkspaceChannelSettingsStore', () => {
         'Channel field "interactiveCards.unexpected" is not manageable.',
     },
   ])(
-    'rejects DingTalk interactive card configuration with $label',
+    'rejects card bot interactive card configuration with $label',
     async ({ interactiveCards, expectedMessage }) => {
       writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret"
   } }
@@ -2832,7 +2907,7 @@ describe('WorkspaceChannelSettingsStore', () => {
         store.upsert('bot', {
           expectedRevision: store.snapshot().revision,
           config: {
-            type: 'dingtalk',
+            type: 'card-bot-test',
             clientId: 'client-id',
             interactiveCards,
           },
@@ -2962,7 +3037,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     writeWorkspaceSettings(`{
   "$version": 4,
   "channels": { "bot": {
-    "type": "dingtalk",
+    "type": "card-bot-test",
     "clientId": "client-id",
     "clientSecret": "existing-secret"
   } }
@@ -2973,7 +3048,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     await expect(
       store.upsert('bot', {
         expectedRevision: store.snapshot().revision,
-        config: { type: 'dingtalk', clientId: 'client-id' },
+        config: { type: 'card-bot-test', clientId: 'client-id' },
         secrets: { clientSecret: { operation: 'clear' } },
       }),
     ).rejects.toMatchObject({ code: 'channel_settings_invalid_config' });
@@ -3687,7 +3762,7 @@ describe('WorkspaceChannelSettingsStore', () => {
     });
 
     it('tolerates re-sending a stored enum a narrowed option list excludes', async () => {
-      // A channel that narrows its own options (WeChat's group policy offers
+      // A channel that narrows its own options (e.g. a group policy offering
       // only `disabled`) must not strand an unrelated edit for an operator who
       // configured a wider value in settings.json before the narrowing.
       writeWorkspaceSettings(

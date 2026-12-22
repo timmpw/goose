@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -19,7 +18,6 @@ import {
   parseLinuxBootTimeSeconds,
   resolveWorkerStartedAt,
 } from './managed-local-diagnostics.js';
-import { readManagedLocalRuntimeMetadata } from './managed-local-runtime.js';
 import type { ManagedLocalWebOptions } from './managed-local-web.js';
 
 const SECRET_TOKEN = 'sk_secret_token_9876543210abcdef';
@@ -376,45 +374,6 @@ describe('managed-local diagnostics enrichment (Step 1)', () => {
       '2026-12-15T00:00:05.000Z',
     );
     expect(resolveWorkerStartedAt('', 1_766_000_000)).toBeNull();
-  });
-
-  it('reads runtime metadata from manifest.json and jre/release without failing on missing files', async () => {
-    const runtimeDir = path.join(rootDir, 'runtime-pkg');
-    await mkdir(path.join(runtimeDir, 'jre'), { recursive: true });
-    const jarBytes = Buffer.from('jar-payload');
-    const sha = createHash('sha256').update(jarBytes).digest('hex');
-    await writeFile(path.join(runtimeDir, 'server.jar'), jarBytes);
-    await writeFile(
-      path.join(runtimeDir, 'jre', 'release'),
-      'JAVA_VERSION="21.0.7"\n',
-    );
-    await writeFile(
-      path.join(runtimeDir, 'manifest.json'),
-      JSON.stringify({
-        schemaVersion: 1,
-        cliVersion: '0.30.6',
-        javaMajor: 21,
-        serverSha256: sha,
-      }),
-    );
-
-    expect(
-      await readManagedLocalRuntimeMetadata({
-        serverJar: path.join(runtimeDir, 'server.jar'),
-      }),
-    ).toEqual({
-      cliVersion: '0.30.6',
-      runtimeVersion: '0.30.6',
-      javaSource: 'bundled',
-      javaVersion: '21.0.7',
-      serverSha256Prefix: sha.slice(0, 12),
-    });
-
-    expect(
-      await readManagedLocalRuntimeMetadata({
-        serverJar: path.join(rootDir, 'missing', 'server.jar'),
-      }),
-    ).toEqual({});
   });
 
   it('falls back to key=value Actuator details for non-UP components while skipping sensitive keys, capping at 3 entries, and truncating at 200 chars', async () => {

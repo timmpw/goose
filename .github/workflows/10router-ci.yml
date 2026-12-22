@@ -1,0 +1,59 @@
+name: '10Router CI'
+
+on:
+  push:
+    branches:
+      - '10router-qwen'
+  pull_request:
+    branches:
+      - '10router-qwen'
+  workflow_dispatch:
+
+concurrency:
+  group: '10router-ci-${{ github.ref }}'
+  cancel-in-progress: true
+
+permissions:
+  contents: 'read'
+
+jobs:
+  check:
+    name: 'Build, typecheck, test, purge gate'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 90
+    steps:
+      - uses: 'actions/checkout@v4'
+
+      - uses: 'actions/setup-node@v4'
+        with:
+          node-version: '22'
+
+      - name: 'Install dependencies'
+        shell: 'bash'
+        env:
+          QWEN_SKIP_PREPARE: '1'
+        run: |
+          set -euo pipefail
+          corepack enable
+          for attempt in 1 2 3; do
+            if corepack pnpm install --frozen-lockfile --prefer-offline --reporter=append-only; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 20
+          done
+
+      - name: 'Purge gate (sources)'
+        run: 'node scripts/10r/purge-gate.mjs --source'
+
+      - name: 'Build'
+        run: 'npm run build && npm run bundle'
+
+      - name: 'Purge gate (bundle)'
+        run: 'node scripts/10r/purge-gate.mjs --bundle'
+
+      - name: 'Typecheck'
+        run: 'npm run typecheck'
+
+      - name: 'Test'
+        run: 'npm run test:ci'

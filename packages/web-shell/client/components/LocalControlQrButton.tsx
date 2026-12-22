@@ -44,7 +44,7 @@ export function LocalControlQrButton({
   menu,
   className,
 }: LocalControlQrButtonProps) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const availability = useDaemonAvailabilityController();
   const { baseUrl, token, client } = useWorkspace();
   const [open, setOpen] = useState(Boolean(menu));
@@ -341,18 +341,6 @@ export function LocalControlQrButton({
             </Button>
           </div>
         )}
-        <a
-          className="self-start py-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-          href={
-            language.startsWith('zh')
-              ? 'https://github.com/QwenLM/qwen-code/blob/main/docs/users/qwen-serve-mobile.zh-CN.md'
-              : 'https://github.com/QwenLM/qwen-code/blob/main/docs/users/qwen-serve-mobile.md'
-          }
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t('localControl.guide')}
-        </a>
       </PopoverContent>
     </Popover>
   );

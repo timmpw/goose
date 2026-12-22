@@ -25,9 +25,9 @@ import type {
   ChannelGroupOverrideDraft,
 } from './channel-editor-state';
 
-const DINGTALK: DaemonChannelTypeDescriptor = {
-  type: 'dingtalk',
-  displayName: 'DingTalk',
+const CHAT_BOT: DaemonChannelTypeDescriptor = {
+  type: 'chat-bot',
+  displayName: 'Chat Bot',
   manageable: true,
   fields: [
     {
@@ -66,10 +66,10 @@ const DINGTALK: DaemonChannelTypeDescriptor = {
   ],
 };
 
-describe.each(['dingtalk-webhook', 'feishu-webhook', 'wecom-webhook'])(
+describe.each(['signed-webhook', 'plain-webhook'])(
   '%s outbound-only channel editing',
   (type) => {
-    const signed = type !== 'wecom-webhook';
+    const signed = type !== 'plain-webhook';
     const descriptor: DaemonChannelTypeDescriptor = {
       type,
       displayName: type,
@@ -154,10 +154,10 @@ describe.each(['dingtalk-webhook', 'feishu-webhook', 'wecom-webhook'])(
   },
 );
 
-const DINGTALK_WITH_ACCESS: DaemonChannelTypeDescriptor = {
-  ...DINGTALK,
+const CHAT_BOT_WITH_ACCESS: DaemonChannelTypeDescriptor = {
+  ...CHAT_BOT,
   fields: [
-    ...DINGTALK.fields,
+    ...CHAT_BOT.fields,
     {
       key: 'privatePolicy',
       label: 'Private Policy',
@@ -192,10 +192,10 @@ const DINGTALK_WITH_ACCESS: DaemonChannelTypeDescriptor = {
   ],
 };
 
-const DINGTALK_WITH_OUTPUT: DaemonChannelTypeDescriptor = {
-  ...DINGTALK,
+const CHAT_BOT_WITH_OUTPUT: DaemonChannelTypeDescriptor = {
+  ...CHAT_BOT,
   fields: [
-    ...DINGTALK.fields,
+    ...CHAT_BOT.fields,
     {
       key: 'outputMode',
       label: 'Output Mode',
@@ -214,7 +214,7 @@ function configuredInstance(): DaemonChannelInstanceSnapshot {
   return {
     name: 'release-bot',
     config: {
-      type: 'dingtalk',
+      type: 'chat-bot',
       clientId: 'stored-id',
       privatePolicy: 'open',
       sessionScope: 'thread',
@@ -237,12 +237,12 @@ describe('Channel editor state', () => {
     'selects the per-turn default for an unconfigured output mode (editing=%s)',
     (editing) => {
       const instance = editing ? configuredInstance() : undefined;
-      const draft = createChannelEditorDraft(DINGTALK_WITH_OUTPUT, instance);
+      const draft = createChannelEditorDraft(CHAT_BOT_WITH_OUTPUT, instance);
 
       expect(draft.values.outputMode).toBe('per_turn');
       expect(
         buildChannelUpsertRequest(
-          DINGTALK_WITH_OUTPUT,
+          CHAT_BOT_WITH_OUTPUT,
           draft,
           'revision-output',
           instance,
@@ -256,12 +256,12 @@ describe('Channel editor state', () => {
     (outputMode) => {
       const instance = configuredInstance();
       instance.config.outputMode = outputMode;
-      const draft = createChannelEditorDraft(DINGTALK_WITH_OUTPUT, instance);
+      const draft = createChannelEditorDraft(CHAT_BOT_WITH_OUTPUT, instance);
 
       expect(draft.values.outputMode).toBe(outputMode);
       expect(
         buildChannelUpsertRequest(
-          DINGTALK_WITH_OUTPUT,
+          CHAT_BOT_WITH_OUTPUT,
           draft,
           'revision-output',
           instance,
@@ -272,20 +272,20 @@ describe('Channel editor state', () => {
 
   it('does not add output mode to descriptors that do not support it', () => {
     const instance = configuredInstance();
-    const draft = createChannelEditorDraft(DINGTALK, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT, instance);
 
     expect(draft.values).not.toHaveProperty('outputMode');
     expect(
-      buildChannelUpsertRequest(DINGTALK, draft, 'revision-output', instance)
+      buildChannelUpsertRequest(CHAT_BOT, draft, 'revision-output', instance)
         .config,
     ).not.toHaveProperty('outputMode');
   });
 
   it('keeps unrelated optional enums unset when editing', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK_WITH_OUTPUT,
+      ...CHAT_BOT_WITH_OUTPUT,
       fields: [
-        ...DINGTALK_WITH_OUTPUT.fields,
+        ...CHAT_BOT_WITH_OUTPUT.fields,
         {
           key: 'customMode',
           label: 'Custom Mode',
@@ -322,14 +322,14 @@ describe('Channel editor state', () => {
     'reads private access from %j and preserves deprecated keys on save',
     (legacy, expected) => {
       const instance = configuredInstance();
-      instance.config = { type: 'dingtalk', ...legacy };
-      const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+      instance.config = { type: 'chat-bot', ...legacy };
+      const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
       expect(draft.values.privatePolicy).toBe(expected);
-      expect(createChannelEditorDraft(DINGTALK, instance).privatePolicy).toBe(
+      expect(createChannelEditorDraft(CHAT_BOT, instance).privatePolicy).toBe(
         expected,
       );
       const request = buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-1',
         instance,
@@ -342,7 +342,7 @@ describe('Channel editor state', () => {
   );
 
   it('builds a new typed configuration with an explicit secret replacement', () => {
-    const draft = createChannelEditorDraft(DINGTALK);
+    const draft = createChannelEditorDraft(CHAT_BOT);
     draft.name = 'release-bot';
     draft.values.clientId = 'ding-client-id';
     draft.secrets.clientSecret = {
@@ -350,10 +350,10 @@ describe('Channel editor state', () => {
       value: 'ding-client-secret',
     };
 
-    expect(buildChannelUpsertRequest(DINGTALK, draft, 'revision-1')).toEqual({
+    expect(buildChannelUpsertRequest(CHAT_BOT, draft, 'revision-1')).toEqual({
       expectedRevision: 'revision-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'ding-client-id',
         sessionScope: 'user',
         privatePolicy: 'pairing',
@@ -369,15 +369,15 @@ describe('Channel editor state', () => {
 
   it('preserves hidden public settings and stored secrets when editing', () => {
     const instance = configuredInstance();
-    const draft = createChannelEditorDraft(DINGTALK, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT, instance);
     draft.values.clientId = 'updated-id';
 
     expect(
-      buildChannelUpsertRequest(DINGTALK, draft, 'revision-2', instance),
+      buildChannelUpsertRequest(CHAT_BOT, draft, 'revision-2', instance),
     ).toEqual({
       expectedRevision: 'revision-2',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'updated-id',
         privatePolicy: 'open',
         sessionScope: 'thread',
@@ -394,7 +394,7 @@ describe('Channel editor state', () => {
   });
 
   it('serializes sender and group allowlists in the runtime config shapes', () => {
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS) as ReturnType<
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS) as ReturnType<
       typeof createChannelEditorDraft
     > & { allowedGroupIds?: string };
     draft.name = 'release-bot';
@@ -410,10 +410,10 @@ describe('Channel editor state', () => {
     };
 
     expect(
-      buildChannelUpsertRequest(DINGTALK_WITH_ACCESS, draft, 'revision-access')
+      buildChannelUpsertRequest(CHAT_BOT_WITH_ACCESS, draft, 'revision-access')
         .config,
     ).toEqual({
-      type: 'dingtalk',
+      type: 'chat-bot',
       clientId: 'ding-client-id',
       privatePolicy: 'allowlist',
       allowedUsers: ['staff-a', 'staff-b'],
@@ -429,12 +429,12 @@ describe('Channel editor state', () => {
   it('preserves the deprecated thread scope when editing', () => {
     const instance = configuredInstance();
 
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
 
     expect(draft.values.sessionScope).toBe('thread');
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-session-scope',
         instance,
@@ -444,8 +444,8 @@ describe('Channel editor state', () => {
 
   it('uses chat_thread for a new Channel whose plugin default is legacy thread', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
-      fields: DINGTALK.fields.map((field) =>
+      ...CHAT_BOT,
+      fields: CHAT_BOT.fields.map((field) =>
         field.key === 'sessionScope' ? { ...field, default: 'thread' } : field,
       ),
     };
@@ -457,8 +457,8 @@ describe('Channel editor state', () => {
 
   it('uses a visible scope for a new Channel without chat_thread support', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
-      fields: DINGTALK.fields.map((field) =>
+      ...CHAT_BOT,
+      fields: CHAT_BOT.fields.map((field) =>
         field.key === 'sessionScope'
           ? {
               ...field,
@@ -478,8 +478,8 @@ describe('Channel editor state', () => {
 
   it('preserves an inherited legacy thread default when editing', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
-      fields: DINGTALK.fields.map((field) =>
+      ...CHAT_BOT,
+      fields: CHAT_BOT.fields.map((field) =>
         field.key === 'sessionScope' ? { ...field, default: 'thread' } : field,
       ),
     };
@@ -500,8 +500,8 @@ describe('Channel editor state', () => {
   });
 
   const chatThreadDefaultDescriptor = (): DaemonChannelTypeDescriptor => ({
-    ...DINGTALK,
-    fields: DINGTALK.fields.map((field) =>
+    ...CHAT_BOT,
+    fields: CHAT_BOT.fields.map((field) =>
       field.key === 'sessionScope'
         ? { ...field, default: 'chat_thread' }
         : field,
@@ -542,10 +542,10 @@ describe('Channel editor state', () => {
   it('pre-fills user for a multiSession instance whose plugin default is legacy thread', () => {
     // The legacy `field.default === 'thread'` branch below returns 'thread'
     // for an existing instance, which the store rejects for multiSession —
-    // this is the QQ plugin's own shape.
+    // this is a plugin-declared shape.
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
-      fields: DINGTALK.fields.map((field) =>
+      ...CHAT_BOT,
+      fields: CHAT_BOT.fields.map((field) =>
         field.key === 'sessionScope' ? { ...field, default: 'thread' } : field,
       ),
     };
@@ -568,8 +568,8 @@ describe('Channel editor state', () => {
 
   it('pre-fills user for a multiSession instance whose sessionScope field has no default', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK,
-      fields: DINGTALK.fields.map((field) =>
+      ...CHAT_BOT,
+      fields: CHAT_BOT.fields.map((field) =>
         field.key === 'sessionScope' ? { ...field, default: undefined } : field,
       ),
     };
@@ -599,11 +599,11 @@ describe('Channel editor state', () => {
     const instance = configuredInstance();
     delete instance.config.privatePolicy;
 
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
 
     expect(draft.values.privatePolicy).toBe('allowlist');
     expect(draft.values.groupPolicy).toBe('disabled');
-    expect(validateChannelEditorDraft(DINGTALK_WITH_ACCESS, draft, [])).toEqual(
+    expect(validateChannelEditorDraft(CHAT_BOT_WITH_ACCESS, draft, [])).toEqual(
       {},
     );
   });
@@ -624,7 +624,7 @@ describe('Channel editor state', () => {
       },
     };
     const draft = createChannelEditorDraft(
-      DINGTALK_WITH_ACCESS,
+      CHAT_BOT_WITH_ACCESS,
       instance,
     ) as ReturnType<typeof createChannelEditorDraft> & {
       allowedGroupIds?: string;
@@ -635,7 +635,7 @@ describe('Channel editor state', () => {
 
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-groups',
         instance,
@@ -656,12 +656,12 @@ describe('Channel editor state', () => {
         groups: { '*': { requireMention: false } },
       },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
 
     expect(draft.groupSenders).toBe('');
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-senders',
         instance,
@@ -681,13 +681,13 @@ describe('Channel editor state', () => {
         },
       },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
     draft.groupSenders = 'allowlist';
     draft.groupAllowedUsers = 'alice, bob, alice';
 
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-senders',
         instance,
@@ -711,13 +711,13 @@ describe('Channel editor state', () => {
         groups: { '*': { senders: 'allowlist', allowedUsers: ['alice'] } },
       },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
 
     expect(draft.groupSenders).toBe('allowlist');
     expect(draft.groupAllowedUsers).toBe('alice');
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-senders',
         instance,
@@ -727,9 +727,9 @@ describe('Channel editor state', () => {
 
   it('keeps an explicitly empty list instead of widening it to unset', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
-      ...DINGTALK_WITH_ACCESS,
+      ...CHAT_BOT_WITH_ACCESS,
       fields: [
-        ...DINGTALK_WITH_ACCESS.fields,
+        ...CHAT_BOT_WITH_ACCESS.fields,
         { key: 'operators', label: 'Session Operators', kind: 'string-list' },
       ],
     };
@@ -753,7 +753,7 @@ describe('Channel editor state', () => {
   });
 
   it('rejects unsafe group allowlist keys before building the request', () => {
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS);
     draft.name = 'release-bot';
     draft.values.clientId = 'ding-client-id';
     draft.values.privatePolicy = 'allowlist';
@@ -765,12 +765,12 @@ describe('Channel editor state', () => {
     };
 
     expect(
-      validateChannelEditorDraft(DINGTALK_WITH_ACCESS, draft, []),
+      validateChannelEditorDraft(CHAT_BOT_WITH_ACCESS, draft, []),
     ).toMatchObject({ allowedGroupIds: 'invalidGroupId' });
   });
 
   it('ignores a hidden group allowlist outside allowlist policy', () => {
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS);
     draft.name = 'release-bot';
     draft.values.clientId = 'ding-client-id';
     draft.values.privatePolicy = 'allowlist';
@@ -781,11 +781,11 @@ describe('Channel editor state', () => {
       value: 'ding-client-secret',
     };
 
-    expect(validateChannelEditorDraft(DINGTALK_WITH_ACCESS, draft, [])).toEqual(
+    expect(validateChannelEditorDraft(CHAT_BOT_WITH_ACCESS, draft, [])).toEqual(
       {},
     );
     expect(
-      buildChannelUpsertRequest(DINGTALK_WITH_ACCESS, draft, 'revision-open')
+      buildChannelUpsertRequest(CHAT_BOT_WITH_ACCESS, draft, 'revision-open')
         .config,
     ).not.toHaveProperty('groups');
   });
@@ -804,12 +804,12 @@ describe('Channel editor state', () => {
         },
       },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
     draft.values.groupPolicy = 'open';
 
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-open',
         instance,
@@ -834,12 +834,12 @@ describe('Channel editor state', () => {
         groups,
       },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
     draft.values.clientId = 'updated-id';
 
     expect(
       buildChannelUpsertRequest(
-        DINGTALK_WITH_ACCESS,
+        CHAT_BOT_WITH_ACCESS,
         draft,
         'revision-pairing',
         instance,
@@ -851,18 +851,18 @@ describe('Channel editor state', () => {
     const instance = configuredInstance();
     delete instance.config.sessionScope;
 
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
 
     expect(draft.values.sessionScope).toBe('user');
   });
 
   it('supports explicitly clearing a stored secret', () => {
     const instance = configuredInstance();
-    const draft = createChannelEditorDraft(DINGTALK, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT, instance);
     draft.secrets.clientSecret = { operation: 'clear' };
 
     expect(
-      buildChannelUpsertRequest(DINGTALK, draft, 'revision-3', instance)
+      buildChannelUpsertRequest(CHAT_BOT, draft, 'revision-3', instance)
         .secrets,
     ).toEqual({
       clientSecret: { operation: 'clear' },
@@ -870,7 +870,7 @@ describe('Channel editor state', () => {
   });
 
   it('does not change whitespace in a replacement secret', () => {
-    const draft = createChannelEditorDraft(DINGTALK);
+    const draft = createChannelEditorDraft(CHAT_BOT);
     draft.name = 'release-bot';
     draft.values.clientId = 'ding-client-id';
     draft.secrets.clientSecret = {
@@ -879,7 +879,7 @@ describe('Channel editor state', () => {
     };
 
     expect(
-      buildChannelUpsertRequest(DINGTALK, draft, 'revision-4').secrets,
+      buildChannelUpsertRequest(CHAT_BOT, draft, 'revision-4').secrets,
     ).toEqual({
       clientSecret: {
         operation: 'replace',
@@ -889,24 +889,24 @@ describe('Channel editor state', () => {
   });
 
   it('does not clear a required secret from a blank replacement', () => {
-    const draft = createChannelEditorDraft(DINGTALK);
+    const draft = createChannelEditorDraft(CHAT_BOT);
     draft.name = 'release-bot';
     draft.values.clientId = 'ding-client-id';
     draft.secrets.clientSecret = { operation: 'replace', value: ' ' };
 
     expect(
-      buildChannelUpsertRequest(DINGTALK, draft, 'revision-5').secrets,
+      buildChannelUpsertRequest(CHAT_BOT, draft, 'revision-5').secrets,
     ).toEqual({
       clientSecret: { operation: 'replace', value: ' ' },
     });
   });
 
   it('requires a unique name, required fields, a replacement secret, and an access policy', () => {
-    const draft = createChannelEditorDraft(DINGTALK);
+    const draft = createChannelEditorDraft(CHAT_BOT);
     draft.name = 'existing';
     draft.privatePolicy = '';
 
-    expect(validateChannelEditorDraft(DINGTALK, draft, ['existing'])).toEqual({
+    expect(validateChannelEditorDraft(CHAT_BOT, draft, ['existing'])).toEqual({
       name: 'duplicate',
       clientId: 'required',
       clientSecret: 'required',
@@ -915,7 +915,7 @@ describe('Channel editor state', () => {
   });
 
   it('keeps object fields out of the editor draft', () => {
-    const draft = createChannelEditorDraft(DINGTALK, configuredInstance());
+    const draft = createChannelEditorDraft(CHAT_BOT, configuredInstance());
     expect(draft.values).not.toHaveProperty('interactiveCards');
   });
 
@@ -1364,8 +1364,8 @@ describe('Descriptor-driven privatePolicy', () => {
   it('writes privatePolicy via descriptor fields, not the hardcoded path', () => {
     const descriptor: DaemonChannelTypeDescriptor = {
       ...GITHUB,
-      type: 'dws',
-      displayName: 'DWS',
+      type: 'chat-bot',
+      displayName: 'Chat Bot',
     };
     const draft = createChannelEditorDraft(descriptor);
     draft.name = 'my-bot';
@@ -1374,7 +1374,7 @@ describe('Descriptor-driven privatePolicy', () => {
 
     const request = buildChannelUpsertRequest(descriptor, draft, 'rev-1');
     expect(request.config).toEqual({
-      type: 'dws',
+      type: 'chat-bot',
       useLocalGh: false,
       groupPolicy: 'open',
       privatePolicy: 'allowlist',
@@ -2220,13 +2220,13 @@ describe('Private-only channel access config', () => {
   });
 
   it('still writes the group policy for a group-capable sibling', () => {
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS);
     draft.name = 'release-bot';
     draft.values.clientId = 'id';
     draft.secrets.clientSecret = { operation: 'replace', value: 'secret' };
 
     const request = buildChannelUpsertRequest(
-      DINGTALK_WITH_ACCESS,
+      CHAT_BOT_WITH_ACCESS,
       draft,
       'rev-6',
     );
@@ -2693,7 +2693,7 @@ describe('Per-repository overrides', () => {
     const instance: DaemonChannelInstanceSnapshot = {
       name: 'chat-bot',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'id',
         clientSecret: 'secret',
         groupPolicy: 'allowlist',
@@ -2706,12 +2706,12 @@ describe('Per-repository overrides', () => {
       startsWithServe: false,
       runtime: { state: 'stopped' },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
     draft.allowedGroupIds = 'Group-A';
 
     expect(draft.groupOverrides).toEqual({});
     expect(
-      buildChannelUpsertRequest(DINGTALK_WITH_ACCESS, draft, 'rev-2', instance)
+      buildChannelUpsertRequest(CHAT_BOT_WITH_ACCESS, draft, 'rev-2', instance)
         .config['groups'],
     ).toEqual({ 'Group-A': { requireMention: false } });
   });
@@ -3216,7 +3216,7 @@ describe('Repository settings under a non-Allowlist policy', () => {
     const instance: DaemonChannelInstanceSnapshot = {
       name: 'chat-bot',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot',
         clientId: 'id',
         clientSecret: 'secret',
         groupPolicy: 'open',
@@ -3229,11 +3229,11 @@ describe('Repository settings under a non-Allowlist policy', () => {
       startsWithServe: false,
       runtime: { state: 'stopped' },
     };
-    const draft = createChannelEditorDraft(DINGTALK_WITH_ACCESS, instance);
+    const draft = createChannelEditorDraft(CHAT_BOT_WITH_ACCESS, instance);
     draft.allowedGroupIds = 'Group-A, Group-B';
 
     expect(
-      buildChannelUpsertRequest(DINGTALK_WITH_ACCESS, draft, 'rev-2', instance)
+      buildChannelUpsertRequest(CHAT_BOT_WITH_ACCESS, draft, 'rev-2', instance)
         .config['groups'],
     ).toEqual({
       '*': { senders: 'open' },

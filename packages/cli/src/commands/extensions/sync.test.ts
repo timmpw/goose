@@ -41,11 +41,6 @@ vi.mock('@qwen-code/qwen-code-core/extension/extensionManager.js', () => ({
     mockIsExtensionCommittedWithWarningsError,
 }));
 
-vi.mock('@qwen-code/qwen-code-core/telemetry/config.js', () => ({
-  resolveExtensionTelemetryProxy: vi.fn(() => undefined),
-  resolveUsageStatisticsEnabled: vi.fn(() => false),
-}));
-
 vi.mock('@qwen-code/serve/support/i18n/index.js', () => ({
   getCurrentLanguage: () => 'en',
   t: (text: string, params?: Record<string, string>) =>

@@ -42,9 +42,9 @@ function harness() {
     },
     clearScheduledInterval: () => {},
   });
-  const start = (channelName = 'my-qq', initiatorClientId?: string) =>
+  const start = (channelName = 'my-qr', initiatorClientId?: string) =>
     registry.start({
-      channelType: 'qq',
+      channelType: 'qr-test',
       channelName,
       qrLogin,
       ...(initiatorClientId !== undefined ? { initiatorClientId } : {}),
@@ -73,18 +73,18 @@ describe('ChannelQrLoginRegistry', () => {
     const { view } = h.start();
     expect(view.status).toBe('pending');
 
-    h.emit().onQrCode('https://q.qq.com/connect?task_id=t1');
+    h.emit().onQrCode('https://qr.example.com/connect?task_id=t1');
     await flush();
     const pending = h.registry.get(view.loginId)!;
     expect(pending.qrCodeDataUrl).toBe(
-      'data:image/png;https://q.qq.com/connect?task_id=t1',
+      'data:image/png;https://qr.example.com/connect?task_id=t1',
     );
 
     h.emit().onSuccess({ appID: 'app-1', appSecret: 'super-secret' });
     await flush();
     const done = h.registry.get(view.loginId)!;
     expect(done.status).toBe('succeeded');
-    expect(h.persist).toHaveBeenCalledWith('my-qq', {
+    expect(h.persist).toHaveBeenCalledWith('my-qr', {
       appID: 'app-1',
       appSecret: 'super-secret',
     });
@@ -156,8 +156,8 @@ describe('ChannelQrLoginRegistry', () => {
 
   it('reattaches the same pending login instead of starting a second one', () => {
     const h = harness();
-    const first = h.start('my-qq', 'client-a');
-    const again = h.start('my-qq', 'client-a');
+    const first = h.start('my-qr', 'client-a');
+    const again = h.start('my-qr', 'client-a');
     expect(again.attached).toBe(true);
     expect(again.view.loginId).toBe(first.view.loginId);
     expect(first.attached).toBe(false);
@@ -165,7 +165,7 @@ describe('ChannelQrLoginRegistry', () => {
 
   it('caps concurrent pending logins per workspace', () => {
     const h = harness();
-    for (let i = 0; i < CHANNEL_QR_LOGIN_MAX_ACTIVE; i++) h.start(`qq-${i}`);
+    for (let i = 0; i < CHANNEL_QR_LOGIN_MAX_ACTIVE; i++) h.start(`qr-${i}`);
     expect(() => h.start('one-too-many')).toThrow(TooManyChannelQrLoginsError);
   });
 
@@ -173,7 +173,7 @@ describe('ChannelQrLoginRegistry', () => {
     const h = harness();
     const started = [];
     for (let i = 0; i < CHANNEL_QR_LOGIN_MAX_ACTIVE; i++) {
-      started.push(h.start(`qq-${i}`));
+      started.push(h.start(`qr-${i}`));
     }
     h.registry.cancel(started[0]!.view.loginId);
     expect(() => h.start('now-fits')).not.toThrow();
@@ -181,7 +181,7 @@ describe('ChannelQrLoginRegistry', () => {
 
   it('withholds the QR payload from a different client', async () => {
     const h = harness();
-    const { view } = h.start('my-qq', 'client-a');
+    const { view } = h.start('my-qr', 'client-a');
     h.emit().onQrCode('payload');
     await flush();
     expect(
@@ -203,7 +203,7 @@ describe('ChannelQrLoginRegistry', () => {
       },
     };
     const { view } = h.registry.start({
-      channelType: 'qq',
+      channelType: 'qr-test',
       channelName: 'broken',
       qrLogin: throwing,
     });
@@ -286,8 +286,8 @@ describe('ChannelQrLoginRegistry', () => {
 
   it('gives different clients separate logins for the same channel', () => {
     const h = harness();
-    const a = h.start('shared-qq', 'client-a');
-    const b = h.start('shared-qq', 'client-b');
+    const a = h.start('shared-qr', 'client-a');
+    const b = h.start('shared-qr', 'client-b');
     expect(b.attached).toBe(false);
     expect(b.view.loginId).not.toBe(a.view.loginId);
   });

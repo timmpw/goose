@@ -52,12 +52,10 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { setMemoryFilename as mockSetMemoryFilename } from '../utils/memory-constants.js';
-import { refreshModelCatalog } from '../models/model-catalog-refresh.js';
 import {
   DEFAULT_TELEMETRY_TARGET,
   DEFAULT_OTLP_ENDPOINT,
   SENSITIVE_SPAN_ATTRIBUTE_MAX_LENGTH_LIMIT,
-  QwenLogger,
   initializeTelemetry,
   isTelemetrySdkInitialized,
   shutdownTelemetry,
@@ -70,7 +68,6 @@ import type {
   ContentGeneratorConfig,
 } from '../core/contentGenerator.js';
 import { InputFormat } from '../output/types.js';
-import { DEFAULT_DASHSCOPE_BASE_URL } from '../core/openaiContentGenerator/constants.js';
 import {
   AuthType,
   createContentGenerator,
@@ -78,8 +75,7 @@ import {
   resetPreloadedContentGenerator,
   resolveContentGeneratorConfigWithSources,
 } from '../core/contentGenerator.js';
-import { DEFAULT_TOKEN_LIMIT, tokenLimit } from '../core/tokenLimits.js';
-import { buildAgentContentGeneratorConfig } from '../models/content-generator-config.js';
+import { DEFAULT_TOKEN_LIMIT } from '../core/tokenLimits.js';
 import { LlmClient } from '../core/client.js';
 import { runWithAgentContext } from '../agents/runtime/agent-context.js';
 import { buildSessionAgentToolConfig } from '../agents/workspace-agents/capability.js';
@@ -133,9 +129,6 @@ import { syncTeamMemory } from '../memory/team-memory-sync.js';
 import { getTeamMemoryShareabilityWarning } from '../memory/team-memory-git-status.js';
 import * as runtimeStatus from '../utils/runtimeStatus.js';
 import * as sessionRegistry from '../services/session-registry.js';
-import { QwenSubscriptionSession } from '../qwen/subscription-session.js';
-import { QWEN_SUBSCRIPTION_BASE_URL } from '../qwen/oauth-config.js';
-import { resolveModelConfig } from '../models/modelConfigResolver.js';
 
 /**
  * A settled registration for the shared record, the shape
@@ -526,9 +519,6 @@ function mockAutoMemoryIndexRead(content: string) {
 vi.mock('../core/baseLlmClient.js');
 vi.mock('../core/toolHookTriggers.js', () => ({
   fireNotificationHook: vi.fn().mockResolvedValue({}),
-}));
-vi.mock('../models/model-catalog-refresh.js', () => ({
-  refreshModelCatalog: vi.fn().mockResolvedValue(undefined),
 }));
 
 type MemoryLoad = Awaited<ReturnType<typeof loadServerHierarchicalMemory>>;
@@ -1210,9 +1200,6 @@ describe('Server Config (config.ts)', () => {
     (fs.unlinkSync as Mock).mockImplementation(() => undefined);
     (fs.readFileSync as Mock).mockImplementation(() => undefined);
     vi.mocked(isTelemetrySdkInitialized).mockReturnValue(false);
-    vi.spyOn(QwenLogger.prototype, 'logStartSessionEvent').mockImplementation(
-      async () => undefined,
-    );
 
     vi.mocked(resolveContentGeneratorConfigWithSources).mockImplementation(
       (_config, authType, generationConfig) => ({
@@ -1225,439 +1212,6 @@ describe('Server Config (config.ts)', () => {
         sources: {},
       }),
     );
-  });
-
-  describe('subscription model switching', () => {
-    beforeEach(() => {
-      vi.spyOn(
-        QwenSubscriptionSession.prototype,
-        'getIdentity',
-      ).mockReturnValue('account-a');
-      vi.spyOn(
-        QwenSubscriptionSession.prototype,
-        'getModels',
-      ).mockResolvedValue({
-        models: ['qwen3.8-max', 'qwen3.8-flash'],
-        cached: false,
-      });
-      stubContentGenerator();
-    });
-
-    afterEach(() => {
-      vi.mocked(QwenSubscriptionSession.prototype.getIdentity).mockRestore();
-      vi.mocked(QwenSubscriptionSession.prototype.getModels).mockRestore();
-    });
-
-    const subscriptionConfig = async () => {
-      const config = makeConfig({
-        cliVersion: '0.0.0-test',
-        model: 'qwen3.8-max',
-        generationConfig: { reasoning: { effort: 'high' } },
-        modelProvidersConfig: {
-          openai: [{ id: 'other-model' }],
-          'qwen-subscription': [
-            {
-              id: 'qwen3.8-max',
-              baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-              subscriptionChatModel: true,
-            },
-            {
-              id: 'qwen3.8-flash',
-              baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-              subscriptionChatModel: true,
-            },
-          ],
-        },
-      });
-      await config.refreshAuth(AuthType.QWEN_SUBSCRIPTION);
-      return config;
-    };
-
-    it.each([
-      ['old-project-model', 'qwen3.8-flash', 'qwen3.8-flash'],
-      ['qwen3.8-max', 'qwen3.8-flash', 'qwen3.8-max'],
-      ['old-project-model', 'removed-user-model', 'old-project-model'],
-    ])(
-      'resolves startup model %s with saved user fallback %s',
-      async (projectModel, fallback, expectedModel) => {
-        const config = makeConfig({
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          model: projectModel,
-          modelProvidersConfig: {
-            'qwen-subscription': [
-              {
-                id: 'qwen3.8-max',
-                baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-                subscriptionChatModel: true,
-              },
-              {
-                id: 'qwen3.8-flash',
-                baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-                subscriptionChatModel: true,
-              },
-            ],
-          },
-        });
-        const refresh = config.refreshAuth(
-          AuthType.QWEN_SUBSCRIPTION,
-          true,
-          fallback,
-        );
-        await refresh;
-        expect(config.getContentGeneratorConfig()?.model).toBe(expectedModel);
-        expect(config.getWarnings()).toEqual([]);
-        expect(
-          QwenSubscriptionSession.prototype.getModels,
-        ).not.toHaveBeenCalled();
-      },
-    );
-
-    it.each([
-      { fallback: undefined, expected: 'qwen4' },
-      { fallback: 'removed-user-model', expected: 'qwen4' },
-      { fallback: 'qwen3.8-flash', expected: 'qwen3.8-flash' },
-    ])(
-      'initializes subscription model $expected with startup fallback $fallback',
-      async ({ fallback, expected }) => {
-        const { config: generationConfig, sources } = resolveModelConfig({
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          settings: { model: 'qwen4' },
-          env: {},
-        });
-        const config = makeConfig({
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          model: 'qwen4',
-          generationConfig,
-          generationConfigSources: sources,
-          modelProvidersConfig: {
-            'qwen-subscription': [
-              {
-                id: 'qwen3.8-max',
-                baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-                subscriptionChatModel: true,
-              },
-              {
-                id: 'qwen3.8-flash',
-                baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-                subscriptionChatModel: true,
-              },
-            ],
-          },
-        });
-
-        await config.refreshAuth(
-          AuthType.QWEN_SUBSCRIPTION,
-          true,
-          fallback,
-          true,
-        );
-
-        expect(config.getContentGeneratorConfig()).toMatchObject({
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          model: expected,
-        });
-        expect(
-          config
-            .getAvailableModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-            .map(({ id }) => id),
-        ).toEqual(['qwen3.8-max', 'qwen3.8-flash']);
-        expect(config.getWarnings()).toEqual([]);
-        expect(
-          QwenSubscriptionSession.prototype.getModels,
-        ).not.toHaveBeenCalled();
-      },
-    );
-
-    it('copies the fresh primary directory in memory without changing scene or API routes', async () => {
-      const source = await subscriptionConfig();
-      vi.mocked(
-        QwenSubscriptionSession.prototype.getModels,
-      ).mockResolvedValueOnce({
-        models: ['qwen3.8-max'],
-        modelMetadata: [
-          {
-            id: 'qwen3.8-max',
-            contextWindowSize: 123456,
-            modalities: { image: true },
-            thinkingStrength: [{ level: 'high', budget_tokens: 3456 }],
-          },
-        ],
-        cached: false,
-      });
-      await source.refreshSubscriptionModels();
-      const target = await subscriptionConfig();
-      const sceneRefresh = vi
-        .spyOn(QwenSubscriptionSession.prototype, 'getScenes')
-        .mockResolvedValueOnce({
-          scenes: { image: [{ id: 'image-route' }] },
-          cached: false,
-        });
-      await target.refreshSubscriptionScenes();
-      target.copySubscriptionModelsFrom(source);
-      expect(target.getSubscriptionModelIds()).toEqual(['qwen3.8-max']);
-      expect(target.getSubscriptionModelIds('image')).toEqual(['image-route']);
-      expect(
-        target.getResolvedModelConfig(
-          AuthType.QWEN_SUBSCRIPTION,
-          'qwen3.8-max',
-        ),
-      ).toMatchObject({
-        generationConfig: {
-          contextWindowSize: 123456,
-          modalities: { image: true },
-        },
-        thinkingStrength: [{ level: 'high', budget_tokens: 3456 }],
-      });
-      expect(
-        target
-          .getAvailableModelsForAuthType(AuthType.USE_OPENAI)
-          .map((model) => model.id),
-      ).toContain('other-model');
-      expect(QwenSubscriptionSession.prototype.getModels).toHaveBeenCalledTimes(
-        1,
-      );
-      sceneRefresh.mockRestore();
-    });
-
-    it('initializes an API model when switching from a signed-out subscription', async () => {
-      const config = makeConfig({
-        authType: AuthType.QWEN_SUBSCRIPTION,
-        model: 'qwen3.8-max',
-        modelProvidersConfig: {
-          openai: [
-            {
-              id: 'api-model',
-              generationConfig: { contextWindowSize: 64000 },
-            },
-          ],
-        },
-      });
-      expect(
-        config.getContentGenerator({ allowUninitialized: true }),
-      ).toBeUndefined();
-
-      await config.switchModel(AuthType.USE_OPENAI, 'api-model', {
-        initializeIfNeeded: true,
-      });
-      expect(
-        config.getContentGenerator({ allowUninitialized: true }),
-      ).toBeDefined();
-      expect(config.getContentGeneratorConfig()).toMatchObject({
-        authType: AuthType.USE_OPENAI,
-        model: 'api-model',
-        contextWindowSize: 64000,
-      });
-    });
-
-    it('reuses the same account catalog while rebuilding model capabilities and reasoning', async () => {
-      vi.mocked(
-        QwenSubscriptionSession.prototype.getModels,
-      ).mockResolvedValueOnce({
-        models: ['qwen3.8-max', 'qwen3.8-flash'],
-        modelMetadata: [
-          { id: 'qwen3.8-flash', modalities: {}, contextWindowSize: 262144 },
-        ],
-        cached: false,
-      });
-      const config = await subscriptionConfig();
-      await config.refreshSubscriptionModels();
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-flash');
-      expect(
-        config.getAvailableModelsForAuthType(AuthType.QWEN_SUBSCRIPTION),
-      ).toContainEqual(
-        expect.objectContaining({
-          id: 'qwen3.8-flash',
-          modalities: {},
-          contextWindowSize: 262144,
-        }),
-      );
-      expect(config.getContentGeneratorConfig()).toMatchObject({
-        model: 'qwen3.8-flash',
-        contextWindowSize: 262144,
-        reasoning: { effort: 'high' },
-      });
-      expect(config.getContentGeneratorConfig()?.modalities).toEqual({});
-      expect(
-        buildAgentContentGeneratorConfig(config, 'qwen3.8-max', {
-          authType: AuthType.QWEN_SUBSCRIPTION,
-        }).contextWindowSize,
-      ).toBe(tokenLimit('qwen3.8-max'));
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-flash');
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-max');
-
-      expect(QwenSubscriptionSession.prototype.getModels).toHaveBeenCalledTimes(
-        1,
-      );
-      expect(QwenSubscriptionSession.prototype.getModels).toHaveBeenCalledWith(
-        undefined,
-        '0.0.0-test',
-      );
-      expect(createContentGenerator).toHaveBeenCalledTimes(4);
-      expect(config.getContentGeneratorConfig()).toMatchObject({
-        authType: AuthType.QWEN_SUBSCRIPTION,
-        model: 'qwen3.8-max',
-        modalities: { image: true, video: true },
-        contextWindowSize: config
-          .getAvailableModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-          .find((model) => model.id === 'qwen3.8-max')?.contextWindowSize,
-        reasoning: { effort: 'high' },
-      });
-    });
-
-    it.each(['models', 'scenes'] as const)(
-      'updates live reasoning capabilities when the %s catalog refreshes',
-      async (catalog) => {
-        const config = await subscriptionConfig();
-        const generation = config.getContentGeneratorConfig()!;
-        const originalSnapshot = config.getReasoningSnapshot();
-        expect(
-          config.stageReasoningOverrides({
-            openai: [
-              {
-                id: 'other-model',
-                capabilities: {
-                  reasoning: {
-                    thinking: true,
-                    disableField: 'enable_thinking',
-                    efforts: ['low', 'high'],
-                    defaultEffort: 'high',
-                  },
-                },
-              },
-            ],
-          }),
-        ).toBeUndefined();
-        const thinkingStrength = [
-          { level: 'high' as const, budget_tokens: 12345 },
-          { level: 'low' as const, budget_tokens: 2345 },
-        ];
-        const sceneSpy = vi
-          .spyOn(QwenSubscriptionSession.prototype, 'getScenes')
-          .mockResolvedValue({
-            scenes: {
-              fast: [
-                { id: 'qwen3.8-max', thinking_strength: thinkingStrength },
-              ],
-            },
-            cached: false,
-          });
-        vi.mocked(
-          QwenSubscriptionSession.prototype.getModels,
-        ).mockResolvedValue({
-          models: ['qwen3.8-max'],
-          modelMetadata: [{ id: 'qwen3.8-max', thinkingStrength }],
-          cached: false,
-        });
-        try {
-          if (catalog === 'models') await config.refreshSubscriptionModels();
-          else await config.refreshSubscriptionScenes();
-          expect(config.getContentGeneratorConfig()).toBe(generation);
-          expect(
-            generation.reasoningSnapshot?.find(
-              (row) =>
-                row.id === 'qwen3.8-max' &&
-                row.authType === AuthType.QWEN_SUBSCRIPTION,
-            )?.reasoning,
-          ).toMatchObject({
-            efforts: ['high', 'low'],
-            defaultEffort: 'high',
-          });
-          expect(config.getReasoningSnapshot()).toBe(
-            generation.reasoningSnapshot,
-          );
-          expect(
-            config
-              .getReasoningSnapshot()
-              .find((row) => row.id === 'other-model')?.reasoning,
-          ).toBeUndefined();
-          expect(
-            originalSnapshot.find(
-              (row) =>
-                row.id === 'qwen3.8-max' &&
-                row.authType === AuthType.QWEN_SUBSCRIPTION,
-            )?.reasoning,
-          ).toBeUndefined();
-          expect(config.applyReasoningOverrides()).toBe(true);
-          expect(
-            config
-              .getReasoningSnapshot()
-              .find((row) => row.id === 'other-model')?.reasoning,
-          ).toMatchObject({ defaultEffort: 'high' });
-        } finally {
-          sceneSpy.mockRestore();
-        }
-      },
-    );
-
-    it('does not discover models during auth refresh or provider switches', async () => {
-      const config = await subscriptionConfig();
-      await config.refreshAuth(AuthType.QWEN_SUBSCRIPTION);
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-flash');
-      await config.switchModel(AuthType.USE_OPENAI, 'other-model');
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-max');
-      expect(
-        QwenSubscriptionSession.prototype.getModels,
-      ).not.toHaveBeenCalled();
-      expect(config.getContentGeneratorConfig()?.model).toBe('qwen3.8-max');
-    });
-
-    it('refuses an unconfigured selection without discovering models', async () => {
-      const config = await subscriptionConfig();
-      await expect(
-        config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'unconfigured-model'),
-      ).rejects.toThrow(
-        "Model 'unconfigured-model' not found for authType 'qwen-subscription'",
-      );
-      expect(
-        QwenSubscriptionSession.prototype.getModels,
-      ).not.toHaveBeenCalled();
-      expect(config.getModel()).toBe('qwen3.8-max');
-    });
-
-    it('reports an explicit catalog failure without fetching again on model switch', async () => {
-      const config = await subscriptionConfig();
-      vi.mocked(
-        QwenSubscriptionSession.prototype.getModels,
-      ).mockRejectedValueOnce(new Error('catalog rejected'));
-      await expect(config.refreshSubscriptionModels()).rejects.toThrow(
-        'catalog rejected',
-      );
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-flash');
-      expect(QwenSubscriptionSession.prototype.getModels).toHaveBeenCalledTimes(
-        1,
-      );
-    });
-
-    it('does not bind a catalog to a login that changed during explicit refresh', async () => {
-      const config = await subscriptionConfig();
-      vi.mocked(
-        QwenSubscriptionSession.prototype.getModels,
-      ).mockImplementationOnce(async () => {
-        vi.mocked(
-          QwenSubscriptionSession.prototype.getIdentity,
-        ).mockReturnValue('account-b');
-        return { models: ['qwen3.8-max', 'old-account-only'], cached: false };
-      });
-      await expect(config.refreshSubscriptionModels()).rejects.toMatchObject({
-        code: 'session_changed',
-      });
-      expect(
-        config
-          .getAvailableModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-          .map(({ id }) => id),
-      ).not.toContain('old-account-only');
-      await config.refreshSubscriptionModels();
-      await config.switchModel(AuthType.QWEN_SUBSCRIPTION, 'qwen3.8-flash');
-      expect(config.getContentGeneratorConfig()?.model).toBe('qwen3.8-flash');
-      expect(
-        config
-          .getAvailableModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-          .map(({ id }) => id),
-      ).toEqual(['qwen3.8-max', 'qwen3.8-flash']);
-      expect(QwenSubscriptionSession.prototype.getModels).toHaveBeenCalledTimes(
-        2,
-      );
-    });
   });
 
   it('clears active authentication and generators without erasing other providers', async () => {
@@ -1673,7 +1227,6 @@ describe('Server Config (config.ts)', () => {
     const providers = config
       .getModelsConfig()
       .getAvailableModelsForAuthType(AuthType.USE_OPENAI);
-    config.setSubscriptionPlan('pro');
     const worker = backgroundTask('logout-worker', 'Active member worker');
     config.getBackgroundTaskRegistry().register(worker);
     const listener = vi.fn();
@@ -1683,7 +1236,6 @@ describe('Server Config (config.ts)', () => {
 
     expect(config.getAuthType()).toBeUndefined();
     expect(config.getCurrentAuthType()).toBeUndefined();
-    expect(config.getSubscriptionPlan()).toBeUndefined();
     expect(worker.abortController.signal.aborted).toBe(true);
     expect(() => config.getContentGenerator()).toThrow('Run /auth');
     expect(
@@ -1699,25 +1251,6 @@ describe('Server Config (config.ts)', () => {
     await config.refreshAuth(AuthType.USE_GEMINI);
     expect(config.getContentGenerator()).toBeDefined();
     expect(config.getAuthType()).toBe(AuthType.USE_GEMINI);
-  });
-
-  it('forwards usageStatisticsEnabled and proxy to the extension manager', () => {
-    // installProxyDispatcher: false keeps this test from pinning a
-    // process-global undici dispatcher; the wiring under test (the two
-    // constructor options reaching ExtensionManager) is unaffected.
-    const config = new Config({
-      ...baseParams,
-      usageStatisticsEnabled: false,
-      proxy: 'http://127.0.0.1:8080',
-      installProxyDispatcher: false,
-    });
-
-    const manager = config.getExtensionManager() as unknown as {
-      usageStatisticsEnabled?: boolean;
-      proxy?: string;
-    };
-    expect(manager.usageStatisticsEnabled).toBe(false);
-    expect(manager.proxy).toBe('http://127.0.0.1:8080');
   });
 
   it('installs the proxy dispatcher by default when a proxy resolves', async () => {
@@ -5397,40 +4930,6 @@ describe('Server Config (config.ts)', () => {
       expect(await permissionManager.evaluate(gitPush)).toBe('ask');
     });
 
-    // Subagents and every web_search call share the budget counter; a new
-    // session starts with the full budget.
-    it.each([
-      [
-        'resets the web search session budget at the session boundary',
-        () => 'replacement-session',
-        0,
-      ],
-      [
-        'keeps the web search session budget when the same session id restarts',
-        (config: Config) => config.getSessionId(),
-        7,
-      ],
-    ])('%s', async (_title, nextSessionId, expected) => {
-      const config = await initConfig({}, SKIP_ALL_INIT);
-      config.getWebSearchSessionUsage().calls = 7;
-
-      config.startNewSession(nextSessionId(config));
-
-      expect(config.getWebSearchSessionUsage().calls).toBe(expected);
-    });
-
-    it('shares the web search session budget with derived configs', () => {
-      // A derived Config is `Object.create(base)`: counting on it must reach
-      // the base counter instead of shadowing it with an own property.
-      const config = makeConfig();
-      const derived = deriveConfig(config);
-
-      derived.getWebSearchSessionUsage().calls++;
-
-      expect(config.getWebSearchSessionUsage().calls).toBe(1);
-      expect(Object.hasOwn(derived, 'webSearchSessionUsage')).toBe(false);
-    });
-
     it('records no lifecycle transition when resuming the current session id', async () => {
       const sessionId = 'same-session-id';
       const config = await initConfig({ sessionId }, SKIP_ALL_INIT);
@@ -6601,27 +6100,6 @@ describe('Server Config (config.ts)', () => {
       expect(refreshExtensions).toHaveBeenCalledTimes(1);
     });
 
-    it.each([
-      ['the default', { usageStatisticsEnabled: true }, true],
-      [
-        'the operator refresh switch',
-        { usageStatisticsEnabled: true, modelCatalogRefreshEnabled: false },
-        false,
-      ],
-      [
-        'the usage-statistics opt-out',
-        { usageStatisticsEnabled: false },
-        false,
-      ],
-    ])(
-      'gates the model catalog refresh on %s',
-      async (_name, params, expected) => {
-        await initConfig(params, SKIP_ALL_INIT);
-
-        expect(refreshModelCatalog).toHaveBeenCalledTimes(expected ? 1 : 0);
-      },
-    );
-
     it('accepts managed handoff only after certified takeover is configured', async () => {
       const standalone = makeConfig();
       await standalone.closeSessionWriter({ handoff: true });
@@ -7743,46 +7221,6 @@ describe('Server Config (config.ts)', () => {
     });
     const dualRole = { supportsImageGeneration: true };
 
-    it('resolves only the explicitly selected subscription image route without envKey', () => {
-      const config = new Config(baseParams);
-      vi.spyOn(config, 'getAllConfiguredModels').mockReturnValue([
-        {
-          id: 'shared-image',
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          label: 'Subscription',
-          imageOnly: true,
-          subscriptionScenes: ['image'],
-          subscriptionChatModel: false,
-        },
-        {
-          id: 'shared-image',
-          authType: AuthType.USE_OPENAI,
-          baseUrl: IMAGE_URL,
-          registryBaseUrl: IMAGE_URL,
-          label: 'API Key',
-          imageOnly: true,
-          envKey: IMAGE_KEY,
-        },
-      ]);
-      expect(
-        config.resolveImageGenerationModel('shared-image'),
-      ).toBeUndefined();
-      expect(
-        config.resolveImageGenerationModel('qwen-subscription:shared-image'),
-      ).toEqual({
-        model: 'shared-image',
-        baseUrl: new URL('/api/v1', QWEN_SUBSCRIPTION_BASE_URL).href,
-        authType: AuthType.QWEN_SUBSCRIPTION,
-      });
-      expect(config.resolveImageGenerationModel(undefined)).toBeUndefined();
-      expect(
-        config.resolveImageGenerationModel(
-          'qwen-subscription:shared-image\0https://other.example/v1',
-        ),
-      ).toBeUndefined();
-    });
-
     it('registers image_gen when a dual-role model is selected', async () => {
       const config = await initConfig({
         authType: AuthType.USE_OPENAI,
@@ -8592,178 +8030,6 @@ describe('Server Config (config.ts)', () => {
     });
   });
 
-  describe('reasoning effort override', () => {
-    it('reports static overrides for the resolved configured tiered route', () => {
-      const config = makeConfig();
-      const cfg: ContentGeneratorConfig = {
-        model: 'qwen3.7-plus',
-        authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-        reasoning: { effort: 'low' },
-        extra_body: { thinking_budget: 4096 },
-      };
-      vi.spyOn(config, 'getContentGeneratorConfig').mockReturnValue(cfg);
-      const resolve = vi
-        .spyOn(config, 'getResolvedModelConfig')
-        .mockReturnValue({
-          id: cfg.model,
-          name: cfg.model,
-          authType: AuthType.USE_OPENAI,
-          baseUrl: cfg.baseUrl!,
-          generationConfig: {},
-          capabilities: {
-            reasoning: {
-              thinking: true,
-              efforts: ['low', 'medium', 'xhigh'],
-              defaultEffort: 'xhigh',
-              disableField: 'reasoning_effort',
-            },
-          },
-        });
-      expect(config.getReasoningEffortOverride()).toEqual({
-        source: 'extra_body',
-        field: 'thinking_budget',
-      });
-      expect(resolve).toHaveBeenCalledWith(
-        cfg.authType,
-        cfg.model,
-        cfg.baseUrl,
-      );
-      resolve.mockReturnValue(undefined);
-      expect(config.getReasoningEffortOverride()).toBeUndefined();
-    });
-    /** A Config whose live generator is qwen3.8-max at effort max, plus `extra`. */
-    const maxEffortConfig = (extra: Partial<ContentGeneratorConfig> = {}) => {
-      const config = makeConfig();
-      internals(config).contentGeneratorConfig = {
-        model: 'qwen3.8-max',
-        authType: AuthType.QWEN_OAUTH,
-        reasoning: { effort: 'max' },
-        ...extra,
-      };
-      return config;
-    };
-
-    it('reports a higher-priority DashScope knob that shadows reasoning effort', () => {
-      const config = maxEffortConfig({
-        extra_body: { thinking_budget: 4096 },
-      });
-
-      expect(config.getReasoningEffortOverride()).toEqual({
-        source: 'extra_body',
-        field: 'thinking_budget',
-      });
-    });
-
-    it.each([
-      ['deepseek-v4.1-flash-1017', 'qwen3.8-max', true],
-      ['qwen3.8-max', 'deepseek-v4.1-flash-1017', false],
-    ] as const)(
-      'reports reasoning overrides for final %s -> %s',
-      (model, finalModel, tiered) => {
-        const config = maxEffortConfig({
-          model,
-          authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-          extra_body: { model: finalModel, thinking_budget: 4096 },
-        });
-        expect(config.getReasoningEffortOverride()).toEqual(
-          tiered
-            ? { source: 'extra_body', field: 'thinking_budget' }
-            : undefined,
-        );
-      },
-    );
-
-    it('does not report an identical static effort or a non-tiered model', () => {
-      const config = maxEffortConfig({
-        extra_body: { reasoning_effort: 'max' },
-      });
-      expect(config.getReasoningEffortOverride()).toBeUndefined();
-
-      config.getContentGeneratorConfig().model = 'qwen3.7-max';
-      config.getContentGeneratorConfig().extra_body = {
-        thinking_budget: 4096,
-      };
-      expect(config.getReasoningEffortOverride()).toBeUndefined();
-    });
-
-    it.each([
-      {
-        name: 'extra_body enable_thinking disable',
-        extra_body: { enable_thinking: false },
-        expected: { source: 'extra_body', field: 'enable_thinking' },
-      },
-      {
-        name: 'different extra_body effort',
-        extra_body: { reasoning_effort: 'high' },
-        expected: { source: 'extra_body', field: 'reasoning_effort' },
-      },
-      {
-        name: 'samplingParams enable_thinking disable',
-        samplingParams: { enable_thinking: false },
-        expected: { source: 'samplingParams', field: 'enable_thinking' },
-      },
-      {
-        name: 'samplingParams budget',
-        samplingParams: { thinking_budget: 2048 },
-        expected: { source: 'samplingParams', field: 'thinking_budget' },
-      },
-      {
-        name: 'different samplingParams effort',
-        samplingParams: { reasoning_effort: 'high' },
-        expected: { source: 'samplingParams', field: 'reasoning_effort' },
-      },
-      {
-        name: 'identical samplingParams effort',
-        samplingParams: { reasoning_effort: 'max' },
-        expected: undefined,
-      },
-      {
-        name: 'extra_body enable_thinking on-switch',
-        extra_body: { enable_thinking: true },
-        expected: undefined,
-      },
-      {
-        name: 'extra_body enable_thinking on-switch over a samplingParams disable',
-        extra_body: { enable_thinking: true },
-        samplingParams: { enable_thinking: false },
-        expected: undefined,
-      },
-      {
-        name: 'samplingParams enable_thinking on-switch',
-        samplingParams: { enable_thinking: true },
-        expected: undefined,
-      },
-      {
-        name: 'samplingParams effort under an extra_body enable_thinking on-switch',
-        extra_body: { enable_thinking: true },
-        samplingParams: { reasoning_effort: 'high' },
-        expected: { source: 'samplingParams', field: 'reasoning_effort' },
-      },
-      {
-        name: 'samplingParams budget under an extra_body enable_thinking on-switch',
-        extra_body: { enable_thinking: true },
-        samplingParams: { thinking_budget: 2048 },
-        expected: { source: 'samplingParams', field: 'thinking_budget' },
-      },
-    ])('resolves $name', ({ extra_body, samplingParams, expected }) => {
-      const config = maxEffortConfig({ extra_body, samplingParams });
-
-      expect(config.getReasoningEffortOverride()).toEqual(expected);
-    });
-
-    it('does not report an override for a non-DashScope endpoint', () => {
-      const config = maxEffortConfig({
-        authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://api.openai.com/v1',
-        samplingParams: { thinking_budget: 2048 },
-      });
-
-      expect(config.getReasoningEffortOverride()).toBeUndefined();
-    });
-  });
-
   describe('refreshAuth', () => {
     /** A USE_GEMINI generator config for `model`. */
     const geminiGenerator = (model = 'qwen3-coder-plus') => ({
@@ -8945,9 +8211,6 @@ describe('Server Config (config.ts)', () => {
       ['https://api.deepseek.com/v1', 'settings'],
       ['https://api.deepseek.com/v1', 'programmatic'],
       ['https://api.deepseek.com/v1', 'modelProviders'],
-      ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'settings'],
-      ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'programmatic'],
-      ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'modelProviders'],
     ] as const)(
       'preserves only explicit DeepSeek off on %s from %s across refresh and reload',
       async (baseUrl, kind) => {
@@ -9393,120 +8656,6 @@ describe('Server Config (config.ts)', () => {
     expect(config.getContentGeneratorConfig().reasoning).toBeUndefined();
   });
 
-  describe('model switching optimization (QWEN_OAUTH)', () => {
-    /** A Config whose initial qwen-oauth content generator is established. */
-    const qwenOauthConfig = async (params?: Partial<ConfigParameters>) => {
-      const config = makeConfig(params);
-      const mockContentConfig: ContentGeneratorConfig = {
-        authType: AuthType.QWEN_OAUTH,
-        model: 'coder-model',
-        apiKey: 'QWEN_OAUTH_DYNAMIC_TOKEN',
-        baseUrl: DEFAULT_DASHSCOPE_BASE_URL,
-        timeout: 60000,
-        maxRetries: 3,
-      } as ContentGeneratorConfig;
-
-      vi.mocked(resolveContentGeneratorConfigWithSources).mockImplementation(
-        (_config, authType, generationConfig) => ({
-          config: {
-            ...mockContentConfig,
-            authType,
-            model: generationConfig?.model ?? mockContentConfig.model,
-          } as ContentGeneratorConfig,
-          sources: {},
-        }),
-      );
-      stubContentGenerator();
-
-      await config.refreshAuth(AuthType.QWEN_OAUTH);
-      return config;
-    };
-
-    it('should switch qwen-oauth model in-place without refreshing auth when safe', async () => {
-      const config = await qwenOauthConfig();
-      // Spy after the initial refresh: the switch must not re-trigger it.
-      const refreshSpy = vi.spyOn(config, 'refreshAuth');
-      vi.mocked(resetPreloadedContentGenerator).mockClear();
-
-      await config.switchModel(AuthType.QWEN_OAUTH, 'coder-model');
-
-      expect(config.getModel()).toBe('coder-model');
-      expect(refreshSpy).not.toHaveBeenCalled();
-      // Once during the initial refreshAuth + once in handleModelChange diffing.
-      expect(
-        vi.mocked(resolveContentGeneratorConfigWithSources),
-      ).toHaveBeenCalledTimes(2);
-      expect(vi.mocked(createContentGenerator)).toHaveBeenCalledTimes(1);
-      expect(resetPreloadedContentGenerator).toHaveBeenCalledOnce();
-      expect(resetPreloadedContentGenerator).toHaveBeenCalledWith(
-        config.getContentGenerator(),
-      );
-    });
-
-    it('should preserve thoughts from history on model switch', async () => {
-      const config = await qwenOauthConfig();
-
-      await config.switchModel(AuthType.QWEN_OAUTH, 'coder-model');
-    });
-
-    it('updates preferences through the OAuth hot switch', async () => {
-      const config = await qwenOauthConfig({ modelPreferences: {} });
-      const key = config.getModelPreferenceKey()!;
-      config.setModelPreferences({
-        [key]: { reasoning: { effort: 'high' }, contextWindow: 128_000 },
-      });
-      await config.switchModel(AuthType.QWEN_OAUTH, 'coder-model');
-
-      expect(vi.mocked(createContentGenerator)).toHaveBeenCalledTimes(1);
-      expect(config.getReasoningEffort()).toBe('high');
-      expect(config.getContentGeneratorConfig().contextWindowSize).toBe(
-        128_000,
-      );
-    });
-
-    it('keeps preferences when setting the same OAuth model programmatically', async () => {
-      const authType = AuthType.QWEN_OAUTH;
-      const model = 'coder-model';
-      const actual = await vi.importActual<
-        typeof import('../core/contentGenerator.js')
-      >('../core/contentGenerator.js');
-      vi.mocked(resolveContentGeneratorConfigWithSources).mockImplementation(
-        actual.resolveContentGeneratorConfigWithSources,
-      );
-      stubContentGenerator();
-      const config = makeConfig({ authType, model, modelPreferences: {} });
-      await config.refreshAuth(authType);
-      expect(config.getCurrentModelRegistryBaseUrl()).toBeNull();
-      const { baseUrl } = config.getContentGeneratorConfig();
-      expect(baseUrl).toBeTruthy();
-      const key = config.getModelPreferenceKey()!;
-      config.setModelPreferences({
-        [key]: { reasoning: { effort: 'high' }, contextWindow: 128_000 },
-      });
-
-      await config.setModel(model);
-
-      expect(config.getCurrentModelRegistryBaseUrl()).toBeUndefined();
-      expect(config.getContentGeneratorConfig().baseUrl).toBe(baseUrl);
-      expect(config.getModelPreferenceKey()).toBe(key);
-      expect(config.getReasoningEffort()).toBe('high');
-      expect(config.getContentGeneratorConfig().contextWindowSize).toBe(
-        128_000,
-      );
-    });
-
-    it('should notify model change listeners after switchModel', async () => {
-      const config = await qwenOauthConfig();
-      const listener = vi.fn();
-      const unsubscribe = config.onModelChange(listener);
-
-      await config.switchModel(AuthType.QWEN_OAUTH, 'coder-model');
-
-      expect(listener).toHaveBeenCalledWith('coder-model');
-      unsubscribe();
-    });
-  });
-
   describe('getEffectiveInputModalities', () => {
     // Mirrors exactly what fileUtils uses to decide media support, so the file
     // reader's strip decision and the vision-bridge gate can never disagree.
@@ -9547,7 +8696,6 @@ describe('Server Config (config.ts)', () => {
       title                                                                                    | params                                                                                                                                                                                                                                            | refresh  | expected
       ${'returns undefined for bare Qwen OAuth fast models under active OpenAI auth'}          | ${modelParams(OPENAI, 'qwen3.7-max', { [OPENAI]: [dashscopeRoute('qwen3.7-max')] }, { fastModel: 'coder-model' })}                                                                                                                                | ${true}  | ${undefined}
       ${'returns an authType-qualified fast model selector'}                                   | ${modelParams(ANTHROPIC, 'shared-model', { [OPENAI]: [dashscopeRoute('shared-model', { name: 'OpenAI shared model' })], [ANTHROPIC]: [idealabRoute('shared-model', { name: 'Anthropic shared model' })] }, { fastModel: 'openai:shared-model' })} | ${false} | ${'openai:shared-model'}
-      ${'preserves authType-qualified fast model selectors across auth types'}                 | ${modelParams(OPENAI, 'qwen3.7-max', { [OPENAI]: [dashscopeRoute('qwen3.7-max')] }, { fastModel: 'qwen-oauth:coder-model' })}                                                                                                                     | ${false} | ${'qwen-oauth:coder-model'}
       ${'resolves a bare fast model under the current auth type'}                              | ${modelParams(OPENAI, 'qwen3.7-max', { [OPENAI]: [dashscopeRoute('qwen3.7-max'), dashscopeRoute('fast-model')] }, { fastModel: 'fast-model' })}                                                                                                   | ${true}  | ${'fast-model'}
       ${'keeps authType-qualified selectors when the auth type matches the current auth type'} | ${modelParams(OPENAI, 'gpt-4', { [OPENAI]: [dashscopeRoute('deepseek-v4-flash')] }, { fastModel: 'openai:deepseek-v4-flash' })}                                                                                                                   | ${false} | ${'openai:deepseek-v4-flash'}
       ${'returns undefined when no active auth type is available for a bare fast model'}       | ${modelParams(ANTHROPIC, 'claude-opus-4-7', { [ANTHROPIC]: [opus] }, { fastModel: 'missing-fast-model' })}                                                                                                                                        | ${false} | ${undefined}
@@ -11784,10 +10932,10 @@ describe('Server Config (config.ts)', () => {
   });
 
   describe('Usage Statistics', () => {
-    it('defaults usage statistics to enabled if not specified', () => {
+    it('defaults usage statistics to disabled if not specified', () => {
       const config = makeConfig({ usageStatisticsEnabled: undefined });
 
-      expect(config.getUsageStatisticsEnabled()).toBe(true);
+      expect(config.getUsageStatisticsEnabled()).toBe(false);
     });
 
     it.each([{ enabled: true }, { enabled: false }])(
@@ -11797,12 +10945,6 @@ describe('Server Config (config.ts)', () => {
         expect(config.getUsageStatisticsEnabled()).toBe(enabled);
       },
     );
-
-    it('logs the session start event', async () => {
-      await initConfig({ usageStatisticsEnabled: true });
-
-      expect(QwenLogger.prototype.logStartSessionEvent).toHaveBeenCalledOnce();
-    });
   });
 
   describe('GitCoAuthor Settings', () => {
@@ -12301,136 +11443,6 @@ describe('Server Config (config.ts)', () => {
       // The rest of the team surface still registers — only the leader-only
       // control tool is withheld.
       expect(subagentNames).toContain(ToolNames.SEND_MESSAGE);
-    });
-
-    const qwenPlusOnDashscope = {
-      id: 'qwen3.6-plus',
-      baseUrl: DASHSCOPE_URL,
-      envKey: 'DASHSCOPE_API_KEY',
-    };
-    const webSearchNotices = (config: Config) =>
-      config.getWarnings().filter((w) => w.includes('WebSearch'));
-
-    // The env-only DashScope row has no modelProviders entry: the endpoint
-    // comes from OPENAI_BASE_URL and the key variable is the auth type's
-    // default (what the CLI resolver builds from OPENAI_BASE_URL /
-    // OPENAI_API_KEY). The runtime model snapshot is captured only after the
-    // registry is built, so the gate must read the resolved generation config.
-    it.each`
-      title                                                                                                     | env                                        | params                                                                                                                                                                                                                                                                 | registered
-      ${'registers web_search when enabled with a usable env-declared backend'}                                 | ${{ WEB_SEARCH_GATE_TEST_KEY: 'sk-test' }} | ${{ webSearch: { enabled: true, model: 'qwen3.6-plus', baseUrl: DASHSCOPE_URL, apiKeyEnv: 'WEB_SEARCH_GATE_TEST_KEY' } }}                                                                                                                                              | ${true}
-      ${'does not register web_search or push a notice when nothing is configured and no provider can back it'} | ${{}}                                      | ${{}}                                                                                                                                                                                                                                                                  | ${false}
-      ${'registers web_search with no configuration when the primary model runs on a ModelStudio provider'}     | ${{ DASHSCOPE_API_KEY: 'sk-test' }}        | ${{ authType: AuthType.USE_OPENAI, model: 'qwen3.6-plus', modelProvidersConfig: { openai: [qwenPlusOnDashscope] } }}                                                                                                                                                   | ${true}
-      ${'registers web_search for an env-only configuration pointing at a DashScope host'}                      | ${{ OPENAI_API_KEY: 'sk-env-only' }}       | ${{ authType: AuthType.USE_OPENAI, model: 'qwen3.6-plus', generationConfig: { authType: AuthType.USE_OPENAI, model: 'qwen3.6-plus', baseUrl: DASHSCOPE_URL, apiKey: 'sk-env-only' }, generationConfigSources: { apiKey: { kind: 'env', envKey: 'OPENAI_API_KEY' } } }} | ${true}
-      ${'leaves web_search off for an env-only configuration on a non-DashScope host'}                          | ${{ OPENAI_API_KEY: 'sk-env-only' }}       | ${{ authType: AuthType.USE_OPENAI, model: 'gpt-5', generationConfig: { authType: AuthType.USE_OPENAI, model: 'gpt-5', baseUrl: OPENAI_URL } }}                                                                                                                         | ${false}
-      ${'leaves web_search off without a notice when the primary model runs on a provider that cannot back it'} | ${{ OPENROUTER_API_KEY: 'sk-or-test' }}    | ${{ authType: AuthType.USE_OPENAI, model: 'z-ai/glm-4.5-air:free', modelProvidersConfig: { openai: [{ id: 'z-ai/glm-4.5-air:free', baseUrl: 'https://openrouter.ai/api/v1', envKey: 'OPENROUTER_API_KEY' }] } }}                                                       | ${false}
-      ${'does not register web_search when it is turned off explicitly'}                                        | ${{ DASHSCOPE_API_KEY: 'sk-test' }}        | ${{ authType: AuthType.USE_OPENAI, model: 'qwen3.6-plus', modelProvidersConfig: { openai: [qwenPlusOnDashscope] }, webSearch: { enabled: false } }}                                                                                                                    | ${false}
-    `('%s', async ({ env, params, registered }) => {
-      for (const [key, value] of Object.entries(env)) {
-        vi.stubEnv(key, value as string);
-      }
-      try {
-        const config = await initConfig(params);
-
-        if (registered) {
-          expect(registeredToolNames()).toContain(ToolNames.WEB_SEARCH);
-        } else {
-          expect(registeredToolNames()).not.toContain(ToolNames.WEB_SEARCH);
-        }
-        expect(webSearchNotices(config)).toEqual([]);
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    });
-
-    it.each([
-      [{}, true],
-      [{ safeMode: true }, false],
-      [{ bareMode: true }, false],
-      [{ webSearch: { enabled: false } }, false],
-      [{ disabledTools: [ToolNames.WEB_SEARCH] }, false],
-    ] satisfies Array<[Partial<ConfigParameters>, boolean]>)(
-      'registers subscription search while respecting restrictions %j',
-      async (overrides, expected) => {
-        vi.stubEnv('DEV', true);
-        process.env['DEV'] = 'true';
-        try {
-          await initConfig({
-            authType: AuthType.QWEN_SUBSCRIPTION,
-            model: 'qwen3.8-max',
-            ...overrides,
-          });
-          expect(registeredToolNames().includes(ToolNames.WEB_SEARCH)).toBe(
-            expected,
-          );
-        } finally {
-          vi.unstubAllEnvs();
-        }
-      },
-    );
-
-    it('activates search immediately after login and removes it when switching away', async () => {
-      vi.stubEnv('DEV', true);
-      process.env['DEV'] = 'true';
-      try {
-        const config = await initConfig({
-          authType: AuthType.USE_GEMINI,
-          model: 'qwen3.8-max',
-          modelProvidersConfig: {
-            'qwen-subscription': [
-              {
-                id: 'qwen3.8-max',
-                baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-                subscriptionChatModel: true,
-              },
-            ],
-          },
-        });
-        expect(registeredToolNames()).not.toContain(ToolNames.WEB_SEARCH);
-        stubContentGenerator();
-        await config.refreshAuth(AuthType.QWEN_SUBSCRIPTION);
-        expect(registeredToolNames()).toContain(ToolNames.WEB_SEARCH);
-        expect(config.getGeminiClient().setTools).toHaveBeenCalled();
-
-        registerFactory().mockClear();
-        vi.mocked(ToolRegistry.prototype.unregisterTool).mockClear();
-        await config.refreshAuth(AuthType.USE_GEMINI);
-        expect(ToolRegistry.prototype.unregisterTool).toHaveBeenCalledWith(
-          ToolNames.WEB_SEARCH,
-        );
-        expect(registeredToolNames()).not.toContain(ToolNames.WEB_SEARCH);
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    });
-
-    it('does not activate a legacy model-only web search configuration', async () => {
-      vi.stubEnv('DASHSCOPE_API_KEY', 'sk-test');
-      try {
-        await initConfig({
-          authType: AuthType.USE_OPENAI,
-          model: 'qwen3.6-plus',
-          modelProvidersConfig: { openai: [qwenPlusOnDashscope] },
-          webSearch: { model: 'qwen3.6-plus' },
-        });
-        expect(registeredToolNames()).not.toContain(ToolNames.WEB_SEARCH);
-      } finally {
-        vi.unstubAllEnvs();
-      }
-    });
-
-    it('pushes a one-time notice when web_search is enabled but misconfigured', async () => {
-      // Enabled without a model: the tool must stay off with a diagnostic
-      // notice, pushed exactly once across registry rebuilds.
-      const config = await initConfig({ webSearch: { enabled: true } });
-      expect(registeredToolNames()).not.toContain(ToolNames.WEB_SEARCH);
-
-      expect(webSearchNotices(config)).toHaveLength(1);
-      expect(webSearchNotices(config)[0]).toContain('no search model');
-
-      // A registry rebuild must not duplicate the notice.
-      await config.createToolRegistry(undefined, { skipDiscovery: true });
-      expect(webSearchNotices(config)).toHaveLength(1);
     });
 
     // ── #9827 / #10075: tools.eager keeps unlisted schemas out of the eager

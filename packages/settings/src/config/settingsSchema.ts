@@ -45,7 +45,6 @@ import { REASONING_EFFORT_TIERS } from '@qwen-code/qwen-code-core/core/reasoning
 import { DEFAULT_STOP_HOOK_BLOCK_CAP } from '@qwen-code/qwen-code-core/hooks/stopHookCap.js';
 import { OutputFormat } from '@qwen-code/qwen-code-core/output/types.js';
 import * as telemetryLimits from '@qwen-code/qwen-code-core/telemetry/constants.js';
-import * as webSearchLimits from '@qwen-code/qwen-code-core/tools/web-search-constants.js';
 import { DEFAULT_QWEN_CUSTOM_IGNORE_FILE_NAMES } from '@qwen-code/qwen-code-core/utils/qwenIgnoreParser.js';
 import type { CustomTheme } from './custom-theme.js';
 import type { ModelPreferences } from '@qwen-code/qwen-code-core/models/model-preferences.js';
@@ -505,7 +504,7 @@ const SETTINGS_SCHEMA = {
     requiresRestart: true,
     default: {} as ProviderProtocolConfig,
     description:
-      'Maps a custom modelProviders provider id to the SDK protocol that routes its requests (e.g. {"idealab": "openai"}). Lets a custom provider id reuse a built-in protocol. Built-in provider ids (openai, gemini, anthropic, vertex-ai, qwen-oauth) are routed automatically and need no entry. New OpenAI configurations map to openai and select wireApi per model; released openai-responses mappings remain readable.',
+      'Maps a custom modelProviders provider id to the SDK protocol that routes its requests (e.g. {"idealab": "openai"}). Lets a custom provider id reuse a built-in protocol. Built-in provider ids (openai, gemini, anthropic, vertex-ai) are routed automatically and need no entry. New OpenAI configurations map to openai and select wireApi per model; released openai-responses mappings remain readable.',
     showInDialog: false,
   },
 
@@ -654,19 +653,9 @@ const SETTINGS_SCHEMA = {
         label: 'Enable Auto Update',
         category: 'General',
         requiresRestart: false,
-        default: true,
+        default: false,
         description:
-          'Enable automatic update checks and installations on startup.',
-        showInDialog: true,
-      },
-      batchAutoCollect: {
-        type: 'boolean',
-        label: 'Batch Auto Collect',
-        category: 'General',
-        requiresRestart: true,
-        default: true,
-        description:
-          "Collect this project's /batch-api tasks in interactive sessions when their batch finishes (also at startup) and write the results. Polls the provider over HTTP; never calls the model and never retries failed items.",
+          'Has no effect: updates are delivered with the 10Router desktop app.',
         showInDialog: false,
       },
       showSessionRecap: {
@@ -1732,9 +1721,8 @@ const SETTINGS_SCHEMA = {
         label: 'Enable Usage Statistics',
         category: 'Privacy',
         requiresRestart: true,
-        default: true,
-        description:
-          'Enable collection of usage statistics. Disabling this also stops the models.dev catalog refresh.',
+        default: false,
+        description: 'Enable local usage statistics. Nothing is uploaded.',
         showInDialog: true,
       },
     },
@@ -1833,49 +1821,6 @@ const SETTINGS_SCHEMA = {
     description:
       'Model used for generating prompt suggestions and speculative execution. Leave empty to use the main model. A smaller/faster model (e.g., qwen3-coder-flash) reduces latency and cost.',
     showInDialog: true,
-  },
-
-  batch: {
-    type: 'object',
-    label: 'Batch',
-    category: 'Model',
-    requiresRestart: true,
-    default: {},
-    description:
-      'Independent model selection for /batch-api and qwen batch. Unset to reuse the main model configuration.',
-    showInDialog: false,
-    properties: {
-      model: {
-        type: 'string',
-        label: 'Batch Model',
-        category: 'Model',
-        requiresRestart: true,
-        default: undefined as string | undefined,
-        description:
-          'Model ID in modelProviders. The selected entry supplies the endpoint, envKey and generationConfig.',
-        showInDialog: false,
-      },
-      authType: {
-        type: 'string',
-        label: 'Batch Auth Type',
-        category: 'Model',
-        requiresRestart: true,
-        default: undefined as string | undefined,
-        description:
-          'Batch protocol. Defaults to openai; only OpenAI-compatible chat-completions is supported.',
-        showInDialog: false,
-      },
-      baseUrl: {
-        type: 'string',
-        label: 'Batch Model Base URL',
-        category: 'Model',
-        requiresRestart: true,
-        default: undefined as string | undefined,
-        description:
-          'Optional exact modelProviders baseUrl to distinguish entries with the same model ID.',
-        showInDialog: false,
-      },
-    },
   },
 
   advisorMaxUses: {
@@ -2094,9 +2039,9 @@ const SETTINGS_SCHEMA = {
         label: 'Refresh Models.dev Catalog',
         category: 'Model',
         requiresRestart: true,
-        default: true,
+        default: false,
         description:
-          'Download the models.dev model catalog in the background at most once every 24 hours. Disable it in managed installations that must not contact models.dev; the bundled and previously downloaded catalog data remain available. Only honored from User, System, and SystemDefaults settings scopes; values set in Workspace settings are ignored. QWEN_CODE_MODELS_DEV_REFRESH=off in the process environment still wins, and disabling privacy.usageStatisticsEnabled also disables the refresh.',
+          'Has no effect: this build only uses the bundled model catalog and never downloads one. Only honored from User, System, and SystemDefaults settings scopes; values set in Workspace settings are ignored.',
         showInDialog: false,
       },
       maxSessionTurns: {
@@ -2734,7 +2679,6 @@ const SETTINGS_SCHEMA = {
                 'mem0-v2',
                 'mem0-v3',
                 'mem0-oss-2026-08',
-                'aliyun-polardb-mysql-2026-08',
                 'mem0-platform-v3',
                 'mem0-oss-rest-2026-08',
               ],
@@ -3278,81 +3222,6 @@ const SETTINGS_SCHEMA = {
         description:
           'Sandbox image URI used by Docker/Podman when --sandbox-image and QWEN_SANDBOX_IMAGE are not set.',
         showInDialog: false,
-      },
-      webSearch: {
-        type: 'object',
-        label: 'Web Search',
-        category: 'Tools',
-        requiresRestart: true,
-        default: {},
-        description:
-          'Settings for the built-in WebSearch tool (DashScope Responses API backend). On by default at startup for Alibaba ModelStudio Standard API Key / Token Plan and OpenAI-compatible entries on recognized DashScope Responses hosts with a direct key; set enabled=false to turn it off. Which providers can activate the tool is decided at startup; once active, the search backend follows the currently selected model on the next search. Fully env-configurable for environments without settings.json: ENABLE_WEB_SEARCH, WEB_SEARCH_MODEL, WEB_SEARCH_BASE_URL, WEB_SEARCH_API_KEY (falls back to DASHSCOPE_API_KEY), WEB_SEARCH_EXTRACTOR, WEB_SEARCH_TIMEOUT_MS, WEB_SEARCH_MAX_PER_SESSION, WEB_SEARCH_ALLOWED_HOSTS. Note: baseUrl and API key are env-only (WEB_SEARCH_BASE_URL / WEB_SEARCH_API_KEY) and cannot be set in settings.json.',
-        showInDialog: false,
-        properties: {
-          enabled: {
-            type: 'boolean',
-            label: 'Enable WebSearch',
-            category: 'Tools',
-            requiresRestart: true,
-            default: undefined as boolean | undefined,
-            description:
-              'Set false to disable the built-in web_search tool. Automatic startup activation requires leaving enabled, model, and the env-only backend unset. Setting true permits automatic derivation only when the env-only backend is also unset; otherwise a model is required. Env override: ENABLE_WEB_SEARCH.',
-            showInDialog: true,
-          },
-          model: {
-            type: 'string',
-            label: 'Search Model',
-            category: 'Tools',
-            requiresRestart: true,
-            default: undefined as string | undefined,
-            description:
-              'Model selector for the explicit search path ("modelId" or "authType:modelId"). With WEB_SEARCH_BASE_URL it is the plain model id for that endpoint; otherwise it must match a DashScope-compatible modelProviders entry with an envKey. The automatic path uses qwen3.8-flash. Env override: WEB_SEARCH_MODEL.',
-            showInDialog: true,
-          },
-          webExtractor: {
-            type: 'boolean',
-            label: 'Open Result Pages',
-            category: 'Tools',
-            requiresRestart: true,
-            default: true,
-            description:
-              'Let the search agent open and read result pages (DashScope web_extractor) for better-grounded answers. Billed separately by DashScope. Env override: WEB_SEARCH_EXTRACTOR.',
-            showInDialog: true,
-          },
-          timeoutMs: {
-            type: 'integer',
-            label: 'Search Timeout (ms)',
-            category: 'Tools',
-            requiresRestart: true,
-            default: undefined as number | undefined,
-            minimum: 1,
-            maximum: webSearchLimits.MAX_WEB_SEARCH_TIMEOUT_MS,
-            description: `Total time budget for one web_search call, in milliseconds (default ${webSearchLimits.DEFAULT_WEB_SEARCH_TIMEOUT_MS}, max ${webSearchLimits.MAX_WEB_SEARCH_TIMEOUT_MS}; other values fall back to the default). The search agent runs several queries and may open result pages; a search that exceeds the budget returns whatever arrived as a partial result once at least one search call has completed — if the budget expires before the first search call finishes, the tool reports a timeout error instead, because narration with no executed search is not auditable evidence. A per-tool execution cap (QWEN_CODE_TOOL_EXECUTION_TIMEOUT_MS) below this budget fires first and discards the partial result; keep it above timeoutMs. Env override: WEB_SEARCH_TIMEOUT_MS.`,
-            showInDialog: true,
-          },
-          maxPerSession: {
-            type: 'integer',
-            label: 'Max Searches per Session',
-            category: 'Tools',
-            requiresRestart: true,
-            default: undefined as number | undefined,
-            minimum: 1,
-            maximum: webSearchLimits.MAX_WEB_SEARCH_MAX_PER_SESSION,
-            description: `Maximum web_search calls in one session (default ${webSearchLimits.DEFAULT_WEB_SEARCH_MAX_PER_SESSION}, max ${webSearchLimits.MAX_WEB_SEARCH_MAX_PER_SESSION}; other values fall back to the default). The count is shared with subagents and resets when the session changes (/clear, /resume, branching). Once it is reached, further searches are skipped and the model is told to continue with what it has gathered. Env override: WEB_SEARCH_MAX_PER_SESSION.`,
-            showInDialog: true,
-          },
-          allowedHosts: {
-            type: 'array',
-            label: 'Extra Search Hosts',
-            category: 'Tools',
-            requiresRestart: true,
-            default: undefined as string[] | undefined,
-            items: { type: 'string' },
-            description:
-              'Extra host suffixes trusted for an explicitly configured search backend, for gateways that serve the DashScope Responses API under their own domain (exact host, or any subdomain of a listed suffix). Empty by default, so behaviour is unchanged unless set. Automatic derivation never uses this list, so a custom host is only used when WEB_SEARCH_BASE_URL or a modelProviders entry names it. The configured host receives the API key. Env override: WEB_SEARCH_ALLOWED_HOSTS (comma-separated).',
-            showInDialog: false,
-          },
-        },
       },
       toolSearch: {
         type: 'object',
@@ -4665,12 +4534,11 @@ const SETTINGS_SCHEMA = {
           },
           apiKey: {
             type: 'string',
-            label: 'DashScope Realtime API Key',
+            label: 'Live Voice API Key',
             category: 'Experimental',
             requiresRestart: false,
             default: '' as string,
-            description:
-              'Dedicated DashScope API key for qwen3.5-omni-plus-realtime.',
+            description: 'API key for the Live Voice realtime endpoint.',
             showInDialog: false,
           },
           model: {
@@ -4688,10 +4556,9 @@ const SETTINGS_SCHEMA = {
             label: 'Live Voice Endpoint',
             category: 'Experimental',
             requiresRestart: false,
-            default:
-              'wss://dashscope.aliyuncs.com/api-ws/v1/realtime' as string,
+            default: '' as string,
             description:
-              'Base URL of the DashScope Realtime service, such as https://dashscope.aliyuncs.com/compatible-mode/v1; a Realtime WebSocket URL is also accepted.',
+              'Base URL of the realtime service (an HTTPS base URL or a Realtime WebSocket URL). Required unless the model names a modelProviders entry.',
             showInDialog: false,
           },
           voice: {
@@ -4875,12 +4742,11 @@ const SETTINGS_SCHEMA = {
         requiresRestart: true,
         default: 'local',
         description:
-          "Where artifacts are published: 'local' (a file:// page on disk, the default), 'host' (upload via artifact.host.uploadCommand and return a shareable link), or 'oss' (native Aliyun OSS upload).",
+          "Where artifacts are published: 'local' (a file:// page on disk, the default) or 'host' (upload via artifact.host.uploadCommand and return a shareable link).",
         showInDialog: false,
         options: [
           { value: 'local', label: 'Local (file://)' },
           { value: 'host', label: 'Host (shareable link)' },
-          { value: 'oss', label: 'Aliyun OSS' },
         ],
       },
       host: {
@@ -4921,67 +4787,6 @@ const SETTINGS_SCHEMA = {
             default: 'artifacts',
             description:
               'Remote key prefix; the object key is "{prefix}/{id}/index.html".',
-            showInDialog: false,
-          },
-        },
-      },
-      oss: {
-        type: 'object',
-        label: 'Artifact OSS',
-        category: 'Experimental',
-        requiresRestart: true,
-        default: {},
-        description:
-          'Native Aliyun OSS backend, used when artifact.publisher is "oss". Credentials are read from OSS_ACCESS_KEY_ID / OSS_ACCESS_KEY_SECRET (or ALIBABA_CLOUD_*), never from settings.',
-        showInDialog: false,
-        properties: {
-          bucket: {
-            type: 'string',
-            label: 'OSS Bucket',
-            category: 'Experimental',
-            requiresRestart: true,
-            default: '',
-            description: 'OSS bucket name.',
-            showInDialog: false,
-          },
-          endpoint: {
-            type: 'string',
-            label: 'OSS Endpoint',
-            category: 'Experimental',
-            requiresRestart: true,
-            default: '',
-            description:
-              'OSS endpoint host, e.g. "oss-cn-hangzhou.aliyuncs.com".',
-            showInDialog: false,
-          },
-          keyPrefix: {
-            type: 'string',
-            label: 'Key Prefix',
-            category: 'Experimental',
-            requiresRestart: true,
-            default: 'artifacts',
-            description:
-              'Remote key prefix; the object key is "{prefix}/{id}/index.html".',
-            showInDialog: false,
-          },
-          acl: {
-            type: 'string',
-            label: 'Object ACL',
-            category: 'Experimental',
-            requiresRestart: true,
-            default: 'public-read',
-            description:
-              'Object ACL applied on upload. "public-read" (default) makes the link shareable.',
-            showInDialog: false,
-          },
-          publicBaseUrl: {
-            type: 'string',
-            label: 'Public Base URL',
-            category: 'Experimental',
-            requiresRestart: true,
-            default: '',
-            description:
-              'Optional CDN / custom-domain base for the returned URL. Upload still goes through endpoint. e.g. "https://cdn.example.com".',
             showInDialog: false,
           },
         },
@@ -5095,9 +4900,8 @@ const SETTINGS_SCHEMA = {
     requiresRestart: true,
     default: {},
     description:
-      'Omni multimodal experiment (omni-experiment branch): upload-based ' +
-      'media delivery via the DashScope temporary upload channel. Requires ' +
-      'ffmpeg/ffprobe on PATH when enabled.',
+      'Omni multimodal experiment: media recognition and policy ' +
+      'processing. Requires ffmpeg/ffprobe on PATH when enabled.',
     showInDialog: false,
     properties: {
       enabled: {
@@ -5107,13 +4911,9 @@ const SETTINGS_SCHEMA = {
         requiresRestart: true,
         default: false,
         description:
-          'Enable the omni media pipeline. Media files (video, image, ' +
-          'audio) referenced with @ — and media served from @https:// ' +
-          'URLs — are recognized (ffprobe), stored content-addressed ' +
-          'under .qwen/omni/objects/, uploaded through the DashScope ' +
-          'temporary upload channel, and delivered as oss:// URLs instead ' +
-          'of inline base64. Only active for DashScope-compatible ' +
-          'endpoints. Can also be enabled via QWEN_CODE_ENABLE_OMNI=1.',
+          'Enable the omni media pipeline. Upload-based media delivery ' +
+          'is not available in this build, so media files are still sent ' +
+          'inline. Can also be enabled via QWEN_CODE_ENABLE_OMNI=1.',
         showInDialog: true,
       },
       processing: {
@@ -5272,7 +5072,7 @@ const SETTINGS_SCHEMA = {
                 default: 1073741824,
                 description:
                   'Per-file byte ceiling for omni media uploads. Defaults ' +
-                  'to 1 GiB, the DashScope temporary-upload per-file cap ' +
+                  'to 1 GiB, the temporary-upload per-file cap ' +
                   '(values above it are a startup configuration error). ' +
                   'Media still above the limit after guard policies fail ' +
                   'closed with an explanatory error.',
@@ -5354,81 +5154,6 @@ const SETTINGS_SCHEMA = {
               'parameterSchema, output).',
             showInDialog: false,
             mergeStrategy: MergeStrategy.SHALLOW_MERGE,
-          },
-        },
-      },
-      delivery: {
-        type: 'object',
-        label: 'Omni Delivery',
-        category: 'Experimental',
-        requiresRestart: true,
-        default: {},
-        description: 'Model-delivery settings for omni media.',
-        showInDialog: false,
-        properties: {
-          upload: {
-            type: 'object',
-            label: 'Omni Delivery Upload',
-            category: 'Experimental',
-            requiresRestart: true,
-            default: {},
-            description: 'Upload-channel delivery settings.',
-            showInDialog: false,
-            properties: {
-              baseUrl: {
-                type: 'string',
-                label: 'Upload Base URL',
-                category: 'Experimental',
-                requiresRestart: true,
-                default: '',
-                description:
-                  'DashScope-compatible endpoint used only for temporary ' +
-                  'media uploads. Set together with apiKeyEnv and model to ' +
-                  'separate uploads from inference.',
-                showInDialog: false,
-              },
-              apiKeyEnv: {
-                type: 'string',
-                label: 'Upload API Key Environment Variable',
-                category: 'Experimental',
-                requiresRestart: true,
-                default: '',
-                description:
-                  'Name of the environment variable containing the ' +
-                  'DashScope upload API key. The key itself is not stored ' +
-                  'in settings.',
-                showInDialog: false,
-              },
-              model: {
-                type: 'string',
-                label: 'Upload Model',
-                category: 'Experimental',
-                requiresRestart: true,
-                default: '',
-                description:
-                  'DashScope model identifier sent to the temporary-upload ' +
-                  'policy endpoint.',
-                showInDialog: false,
-              },
-              urlTtlHours: {
-                type: 'number',
-                label: 'Upload URL TTL (hours)',
-                category: 'Experimental',
-                requiresRestart: true,
-                default: 47,
-                description:
-                  'Validity horizon for cached oss:// upload URLs. ' +
-                  'DashScope temporary uploads live 48h; the default keeps ' +
-                  'a 1h margin. 0 disables the upload cache (every ' +
-                  'delivery re-uploads).',
-                showInDialog: false,
-                jsonSchemaOverride: {
-                  type: 'number',
-                  minimum: 0,
-                  default: 47,
-                },
-              },
-            },
           },
         },
       },

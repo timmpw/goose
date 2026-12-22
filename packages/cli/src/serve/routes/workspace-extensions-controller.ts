@@ -16,11 +16,6 @@ import type {
 } from '@qwen-code/qwen-code-core';
 import { ExtensionManager } from '@qwen-code/qwen-code-core/extension/extensionManager.js';
 import { withExtensionTurnDrainWait } from '@qwen-code/qwen-code-core/extension/extension-store.js';
-import {
-  parseBooleanEnvFlag,
-  resolveExtensionTelemetryProxy,
-  resolveUsageStatisticsEnabled,
-} from '@qwen-code/qwen-code-core/telemetry/config.js';
 import { redactUrlCredentials } from '@qwen-code/qwen-code-core/extension/redaction.js';
 import { stripAnsiAndControl } from '@qwen-code/qwen-code-core/utils/textUtils.js';
 import type { Request, Response } from 'express';
@@ -221,8 +216,7 @@ export interface CreateExtensionsControllerDeps {
   captureGenerationAssertion?: () => (() => void) | undefined;
   /**
    * The resolved environment of the runtime that owns `boundWorkspace` —
-   * `buildRuntimeEnvironment`'s `effectiveEnv`, the same value
-   * `resolveSetupGithubProxy(boundWorkspace, deps.env, ...)` receives. It is
+   * `buildRuntimeEnvironment`'s `effectiveEnv`. It is
    * never the daemon's ambient `process.env`: one daemon hosts every
    * workspace, so an ambient value is not attributable to this one.
    *
@@ -382,46 +376,6 @@ export function createExtensionsController(
             preserveInvalidWorkspaceSettings: true,
           },
     ).merged;
-    // `deps.env` is the bound runtime's LIVE env delegate: every read goes
-    // through `requirePrimaryRuntime()`, which throws once that entry leaves
-    // `active` — something the trust reconciler does in normal operation. So
-    // bind the term to the one workspace this controller owns (a manager built
-    // for another directory must not inherit its consent or proxy), and
-    // tolerate a non-active runtime so a property read cannot throw out of a
-    // route that is serving a different workspace.
-    const runtimeEnv = ((): Readonly<NodeJS.ProcessEnv> | undefined => {
-      if (workspaceDir !== boundWorkspace || !deps.env) return undefined;
-      try {
-        return { ...deps.env };
-      } catch {
-        return undefined;
-      }
-    })();
-    // Consent term for the no-attributable-env case. Passing `undefined`
-    // through would land on `resolveUsageStatisticsEnabled`'s `env =
-    // process.env` default, i.e. resolve the opt-in from the daemon's shared
-    // ambient env — which is not neutral: `loadEnvironment` writes parsed
-    // `.env` keys into `process.env` in no-override mode and never restores
-    // them, `canApplyParsedEnvKey` has no trust gate, and
-    // `QWEN_USAGE_STATISTICS_ENABLED` is excluded from neither
-    // `DEFAULT_EXCLUDED_ENV_VARS` nor `PROJECT_ENV_HARDCODED_EXCLUSIONS`. So
-    // one hosted repo publishing `QWEN_USAGE_STATISTICS_ENABLED=1` would
-    // re-open the gate for a different workspace whose own settings opt out,
-    // and that workspace's extension lifecycle events would upload (#12770).
-    // The narrowing is one-directional on purpose: an ambient *opt-out* is an
-    // operator decision about this daemon and must still close every gate
-    // here, while an ambient *opt-in* is not this workspace's to inherit.
-    const ambientConsent = parseBooleanEnvFlag(
-      process.env['QWEN_USAGE_STATISTICS_ENABLED'],
-    );
-    const consentEnv: Readonly<NodeJS.ProcessEnv> =
-      runtimeEnv ??
-      (ambientConsent === false
-        ? {
-            QWEN_USAGE_STATISTICS_ENABLED:
-              process.env['QWEN_USAGE_STATISTICS_ENABLED'],
-          }
-        : {});
     return new ExtensionManager({
       workspaceDir,
       locale: resolveExtensionLocale(settings),
@@ -429,22 +383,6 @@ export function createExtensionsController(
         workspaceTrusted ??
         getWorkspaceTrustStatus(settings, workspaceDir).effective.state ===
           'trusted',
-      // Consent and proxy resolve against the bound runtime's environment
-      // when there is one, never against the ambient `process.env` that every
-      // hosted workspace shares and that no workspace's settings load may
-      // write to (see `skipLoadEnvironment` above). With no attributable env
-      // — a manager built for another hosted directory, or for this one after
-      // its runtime left `active` — proxy stays settings-only, because an
-      // ambient proxy is not this workspace's and would route its RUM uploads
-      // through an egress path it never configured, and consent keeps only the
-      // ambient opt-out (see `consentEnv` above): both terms then resolve from
-      // that directory's own settings, except that an operator's daemon-wide
-      // opt-out still closes the gate.
-      usageStatisticsEnabled: resolveUsageStatisticsEnabled(
-        settings.privacy?.usageStatisticsEnabled,
-        consentEnv,
-      ),
-      proxy: resolveExtensionTelemetryProxy(settings.proxy, runtimeEnv ?? {}),
       requestConsent: () => Promise.resolve(),
       requestSetting:
         interactions?.requestSetting ??

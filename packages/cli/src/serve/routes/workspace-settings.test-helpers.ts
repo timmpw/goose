@@ -180,7 +180,6 @@ export function makeApp(
     parseAndValidateClientId: () => overrides.clientId,
     captureGenerationAssertion: overrides.captureGenerationAssertion,
     generatedUiRuntimes: overrides.generatedUiRuntimes,
-    includeLiveVoice: true,
   });
 
   return {

@@ -401,7 +401,6 @@ const ALL_QWEN_VENDOR_METHODS: readonly string[] = [
   `${QWEN_METHOD_NS}workspace/permissions/set`,
   `${QWEN_METHOD_NS}workspace/voice`,
   `${QWEN_METHOD_NS}workspace/voice/set`,
-  `${QWEN_METHOD_NS}workspace/setup-github`,
   `${QWEN_METHOD_NS}workspace/set_tool_enabled`,
   `${QWEN_METHOD_NS}workspace/restart_mcp_server`,
   // Wave 1: session extensions
@@ -472,7 +471,6 @@ const TRUSTED_WORKSPACE_METHODS = new Set<string>([
   `${QWEN_METHOD_NS}workspace/permissions/set`,
   `${QWEN_METHOD_NS}workspace/voice`,
   `${QWEN_METHOD_NS}workspace/voice/set`,
-  `${QWEN_METHOD_NS}workspace/setup-github`,
   `${QWEN_METHOD_NS}workspace/set_tool_enabled`,
   `${QWEN_METHOD_NS}workspace/restart_mcp_server`,
   `${QWEN_METHOD_NS}workspace/memory`,
@@ -514,7 +512,6 @@ const WORKSPACE_GENERATION_MUTATION_METHODS = new Set<string>([
   `${QWEN_METHOD_NS}workspace/trust/grant`,
   `${QWEN_METHOD_NS}workspace/permissions/set`,
   `${QWEN_METHOD_NS}workspace/voice/set`,
-  `${QWEN_METHOD_NS}workspace/setup-github`,
   `${QWEN_METHOD_NS}workspace/set_tool_enabled`,
   `${QWEN_METHOD_NS}workspace/restart_mcp_server`,
   `${QWEN_METHOD_NS}workspace/memory/write`,
@@ -4110,90 +4107,6 @@ export class AcpDispatcher {
           );
           assertGenerationOpen?.();
           this.replyConn(conn, id, result as unknown);
-          return;
-        }
-
-        case `${QWEN_METHOD_NS}workspace/setup-github`: {
-          if (params['consent'] !== true) {
-            if (id !== undefined) {
-              conn.sendConn(
-                error(id, RPC.INVALID_PARAMS, '`consent` must be true', {
-                  errorKind: 'github_setup_consent_required',
-                }),
-              );
-            }
-            return;
-          }
-          if (!this.fsFactory) {
-            if (id !== undefined) {
-              conn.sendConn(
-                error(id, RPC.INTERNAL_ERROR, 'File system not configured', {
-                  errorKind: 'internal_error',
-                }),
-              );
-            }
-            return;
-          }
-          const [githubSvc, githubRoute] = await Promise.all([
-            import('@qwen-code/serve/support/services/setup-github.js'),
-            import('../routes/workspace-setup-github.js'),
-          ]);
-          try {
-            const fileOps = githubRoute.createSetupGithubFileOps(
-              this.fsFactory,
-              `ACP ${method}`,
-              conn.clientId,
-              assertGenerationOpen,
-            );
-            fileOps.assertCanWrite();
-            const result = await githubSvc.setupGithub({
-              cwd: this.boundWorkspace,
-              workspaceRoot: this.boundWorkspace,
-              proxy: githubRoute.resolveSetupGithubProxy(
-                this.boundWorkspace,
-                this.getEnv(),
-                true,
-              ),
-              abortSignal: conn.abortSignal,
-              fileOps,
-            });
-            assertGenerationOpen?.();
-            this.bridge.publishWorkspaceEvent({
-              type: 'github_setup_completed',
-              data: githubRoute.setupGithubEventData(result),
-              ...(conn.clientId ? { originatorClientId: conn.clientId } : {}),
-            } as BridgeEvent);
-            this.replyConn(conn, id, result as unknown);
-          } catch (err) {
-            if (err instanceof githubSvc.SetupGithubError && id !== undefined) {
-              conn.sendConn(
-                error(
-                  id,
-                  err.status >= 500 ? RPC.INTERNAL_ERROR : RPC.INVALID_PARAMS,
-                  githubRoute.sanitizeSetupGithubMessage(
-                    err.message,
-                    this.boundWorkspace,
-                  ),
-                  {
-                    errorKind: err.code,
-                    ...(err.partial
-                      ? {
-                          partial: true,
-                          result: err.partialResult
-                            ? githubRoute.sanitizeSetupGithubResult(
-                                err.partialResult,
-                                this.boundWorkspace,
-                              )
-                            : null,
-                        }
-                      : {}),
-                  },
-                ),
-              );
-              return;
-            }
-            throw err;
-          }
           return;
         }
 

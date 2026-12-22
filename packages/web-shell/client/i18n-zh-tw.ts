@@ -3455,8 +3455,9 @@ export const ZH_TW: Record<string, MessageValue> = {
   'command.hidden': '該命令不可用。',
   'help.shortcut.approvals': '切換審批模式',
   'help.shortcut.cancel': '關閉彈窗或取消操作',
+  'bug.noReportUrl': (v) =>
+    `未設定 Bug 報告地址。請將以下報告傳送給管理員：\n\n${v?.['report'] ?? ''}`,
   'bug.failed': '載入系統資訊失敗，無法提交 Bug 報告。',
-  'bug.popupBlocked': '彈窗被攔截，請允許彈窗後重試。',
   'bug.submitted': 'Bug 報告已在新標籤頁中開啟。',
   'clear.blocked': '流式輸出中無法清屏 — 先按 Esc 取消。',
   'error.unknown': '未知錯誤',
@@ -4289,7 +4290,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'auth.purpose.imageHint':
     '支援 DashScope 或 MiniMax 相容生圖介面，請使用不含查詢參數或片段的 HTTPS 地址。新增後保留當前對話模型。',
   'auth.purpose.voiceHint':
-    '請選擇 OpenAI Chat Completions API，使用 qwen3-asr-flash、qwen3-asr-flash-realtime、fun-asr-realtime 或 paraformer-realtime 等受支援的轉寫模型。新增後保留當前對話模型。',
+    '請選擇 OpenAI Chat Completions API，使用 qwen3-asr-flash 或 qwen3-asr-flash-realtime 等受支援的轉寫模型。新增後保留當前對話模型。',
   'model.setAdvisor': '設定顧問模型',
   'model.setImage': '設定生圖模型',
   'model.useMain': '使用主模型',
@@ -4351,7 +4352,6 @@ export const ZH_TW: Record<string, MessageValue> = {
     `已安裝，但執行時啟用失敗：${v?.detail ?? ''}`,
   'skills.install.error.authentication': '上傳技能需要身份認證。',
   'skills.install.error.folderRequired': '請輸入資料夾路徑。',
-  'skills.install.error.githubRequired': '請輸入 GitHub SKILL.md 地址。',
   'skills.install.error.invalidName':
     '請輸入僅含英文字母、數字、點、下劃線或連字元的名稱，例如 my-skill。',
   'skills.install.error.manifestMissing':
@@ -4371,8 +4371,6 @@ export const ZH_TW: Record<string, MessageValue> = {
   'skills.install.error.tooManyFiles': '技能包檔案過多（最多 2000 個）。',
   'skills.install.error.zipTooLarge': 'ZIP 檔案不能超過 7,864,071 位元組。',
   'skills.install.error.invalidFolder': '請輸入有效的本地技能資料夾路徑。',
-  'skills.install.error.githubFailed':
-    '無法從 GitHub 下載技能，請檢查地址或認證資訊後重試。',
   'skills.install.error.invalidScope': '請選擇工作區或全域性安裝位置。',
   'skills.install.error.invalidSource':
     '當前 daemon 無法識別這種上傳來源，請重啟已更新的 daemon 後重試。',
@@ -4382,7 +4380,6 @@ export const ZH_TW: Record<string, MessageValue> = {
   'skills.install.failed': '上傳技能失敗。',
   'skills.install.folder': '本地資料夾',
   'skills.install.folderPath': '資料夾路徑',
-  'skills.install.githubUrl': 'SKILL.md 地址',
   'skills.install.name': '技能名稱',
   'skills.install.scope': '安裝位置',
   'skills.install.scope.global': '全域性',
@@ -5509,21 +5506,6 @@ export const ZH_TW: Record<string, MessageValue> = {
   'channels.platform.available': '已開放',
   'channels.platform.configure': '配置',
   'channels.platform.add': '新增連線',
-  'channels.platform.name.dingtalk': '釘釘',
-  'channels.platform.name.feishu': '飛書',
-  'channels.platform.name.wecom': '企業微信',
-  'channels.method.title': (v) => `選擇${v?.platform ?? '此頻道'}的連線方式`,
-  'channels.method.description': (v) =>
-    `選擇此頻道連線${v?.platform ?? '平臺'}的方式。`,
-  'channels.method.applicationBot': '應用機器人',
-  'channels.method.applicationBot.description':
-    '透過應用機器人接收訊息並回復。',
-  'channels.method.intelligentBot': '智慧機器人',
-  'channels.method.intelligentBot.description':
-    '透過智慧機器人接收訊息並回復。',
-  'channels.method.webhook': 'Webhook（僅傳送）',
-  'channels.method.webhook.description':
-    '透過自定義機器人 Webhook，向配置的群傳送通知。',
   'channels.status.readyToSend': '可傳送',
   'channels.statusDescription.readyToSend':
     '本地已就緒，遠端憑證會在傳送時驗證。',
@@ -5550,7 +5532,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'channels.loadError.title': '無法載入頻道',
   'channels.empty.title': '尚未配置支援的頻道',
   'channels.empty.description':
-    '配置微信、釘釘、企業微信、飛書、GitHub、GitLab 或 Email，讓當前工作區接收訊息。',
+    '配置 GitHub、GitLab 或 Email，讓當前工作區接收訊息。',
   'channels.runtimeError': '頻道執行時錯誤',
   'channels.action.back': '返回',
   'channels.action.refresh': '重新整理',
@@ -5607,63 +5589,17 @@ export const ZH_TW: Record<string, MessageValue> = {
   'channels.editor.field.sessionScope.option.single': '整個頻道共享',
   'channels.qrLogin.title': '掃碼繫結',
   'channels.qrLogin.description':
-    '用手機 QQ 掃碼繫結機器人。金鑰只保留在本機。',
+    '用平台手機應用程式掃碼繫結機器人。金鑰只保留在本機。',
   'channels.qrLogin.start': '掃碼繫結',
   'channels.qrLogin.refresh': '換一張碼',
   'channels.qrLogin.waiting': '正在生成二維碼…',
-  'channels.qrLogin.scanHint': '在手機上開啟 QQ 掃描此二維碼。',
-  'channels.qrLogin.imageAlt': 'QQ 機器人繫結二維碼',
+  'channels.qrLogin.scanHint': '在手機上開啟平台應用程式掃描此二維碼。',
+  'channels.qrLogin.imageAlt': '機器人繫結二維碼',
   'channels.qrLogin.bound': '已繫結機器人,頻道將使用新憑證。',
   'channels.qrLogin.failed': '繫結失敗',
   'channels.qrLogin.expired': '二維碼已過期,請重新獲取。',
   'channels.qrLogin.cancelled': '已取消繫結。',
   'channels.qrLogin.error': '無法完成掃碼繫結。',
-  'channels.editor.field.dingtalk.clientId': 'Client ID（原 AppKey）',
-  'channels.editor.field.webhook.webhookUrl': 'Webhook 地址',
-  'channels.editor.field.webhook.webhookUrl.description':
-    '自定義機器人的私密 Webhook 地址。',
-  'channels.editor.field.webhook.signingSecret': '加簽金鑰',
-  'channels.editor.field.webhook.signingSecret.description':
-    '自定義機器人啟用加簽驗證時需填寫。',
-  'channels.editor.field.dingtalk.clientSecret':
-    'Client Secret（原 AppSecret）',
-  'channels.editor.field.weixin.groupPolicy': '群聊策略',
-  'channels.editor.field.weixin.groupPolicy.description':
-    '微信 iLink Bot 只支援私聊，因此群聊始終禁用。',
-  'channels.editor.field.weixin.groupPolicy.option.disabled': '禁用',
-  'channels.editor.field.weixin.allowedUsers': '預先放行的使用者（可留空）',
-  'channels.editor.field.weixin.allowedUsers.description':
-    '建議留空，改在下方「待處理的配對請求」裡批准使用者——批准一次就會記住。只有在你已經拿到對方的平臺使用者 ID（形如 oAbCd…@im.wechat）時才填這裡。填微訊號或暱稱不會生效，且不會有任何報錯。',
-  'channels.weixin.title': '微信帳號',
-  'channels.weixin.description':
-    '使用微信掃碼登入。該帳號由此 daemon 上的所有微信 channel 共享。',
-  'channels.weixin.loggedIn': '已登入',
-  'channels.weixin.loggedOut': '未登入',
-  'channels.weixin.login': '掃碼登入',
-  'channels.weixin.relogin': '重新登入',
-  'channels.weixin.logout': '退出登入',
-  'channels.weixin.refresh': '重新整理二維碼',
-  'channels.weixin.waiting': '請用微信掃描二維碼。',
-  'channels.weixin.preparing': '正在生成新的二維碼…',
-  'channels.weixin.scanned': '已掃描，請在手機上確認。',
-  'channels.weixin.ready': '微信已連線。',
-  'channels.weixin.expired': '二維碼已過期，請重新整理重試。',
-  'channels.weixin.error': '微信登入失敗，請重試。',
-  'channels.weixin.credentialsError':
-    '微信已連線，但 daemon 無法儲存憑證。請確認其 home 目錄可寫後重試。',
-  'channels.weixin.unsupported':
-    '當前 daemon 不支援微信登入。請升級 daemon，或在主機上執行「qwen channel configure-weixin」。',
-  'channels.weixin.restartHint':
-    '已在執行的 channel 仍使用舊帳號，需重啟後才會切換到新帳號。',
-  'channels.weixin.userId': (v) => `使用者 ID：${v?.id ?? ''}`,
-  'channels.weixin.savedAt': (v) => `登入時間：${v?.time ?? ''}`,
-  'channels.weixin.qrAlt': '微信登入二維碼',
-  'channels.weixin.openUrl': '開啟登入連結',
-  'channels.editor.field.wecom.botId': 'Bot ID',
-  'channels.editor.field.wecom.secret': 'Bot Secret',
-  'channels.editor.field.wecom.wsUrl': 'WebSocket URL',
-  'channels.editor.field.feishu.clientId': 'App ID',
-  'channels.editor.field.feishu.clientSecret': 'App Secret',
   'channels.editor.field.github.token': '個人訪問令牌',
   'channels.editor.field.github.token.description':
     '可選。填寫具有 "notifications" 權限的經典 PAT；優先於本地 gh 認證',
@@ -6051,9 +5987,6 @@ export const ZH_TW: Record<string, MessageValue> = {
   'channels.editor.field.shared.outputMode.option.per_response': '按回復',
   'channels.editor.field.shared.outputMode.option.per_turn': '按輪（預設）',
   'channels.editor.field.shared.privatePolicy': '私聊策略',
-  'channels.editor.field.dws.privatePolicy': '私聊策略',
-  'channels.editor.field.dws.privatePolicy.description':
-    '控制哪些使用者可以透過私聊、文件通知和原生待辦啟動任務。',
   'channels.editor.field.shared.privatePolicy.description':
     '選擇哪些使用者可以透過私聊使用此頻道。',
   'channels.editor.field.shared.privatePolicy.option.disabled': '禁用',
@@ -7153,21 +7086,6 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.label.tools.toolSearch.threshold': '延遲工具預載閾值（%）',
   'settings.description.tools.toolSearch.threshold':
     '會話啟動時為預載延遲工具（內建打包工具和 MCP 工具）劃出的上下文視窗百分比預算。當所有延遲工具的 schema 都在預算內時，會在會話開始時全部宣告而非按需載入，省去首次使用前的一次 tool_search 橋接往返。設為 0 表示不做基於閾值的預載，延遲工具按需經 ToolSearch + ToolCall 橋載入。',
-  'settings.label.tools.webSearch.enabled': '啟用 WebSearch',
-  'settings.description.tools.webSearch.enabled':
-    '設為 false 可禁用內建 web_search 工具。啟動時自動啟用要求 enabled、model 以及僅限環境變數配置的後端均保持未設定；設為 true 時，只有在僅限環境變數配置的後端也未設定時才允許自動推導，否則必須配置模型。環境變數覆蓋：ENABLE_WEB_SEARCH。',
-  'settings.label.tools.webSearch.model': '搜尋模型',
-  'settings.description.tools.webSearch.model':
-    '顯式搜尋路徑的模型選擇器（“modelId”或“authType:modelId”）。設定了 WEB_SEARCH_BASE_URL 時，它是該端點的純模型 ID；否則必須匹配帶 envKey 的 DashScope 相容 modelProviders 條目。自動路徑使用 qwen3.8-flash。環境變數覆蓋：WEB_SEARCH_MODEL。',
-  'settings.label.tools.webSearch.webExtractor': '開啟搜尋結果頁',
-  'settings.description.tools.webSearch.webExtractor':
-    '允許搜尋 agent 開啟並閱讀搜尋結果頁（DashScope web_extractor），讓回答更有依據。DashScope 對此單獨計費。環境變數覆蓋：WEB_SEARCH_EXTRACTOR。',
-  'settings.label.tools.webSearch.timeoutMs': '搜尋超時（毫秒）',
-  'settings.description.tools.webSearch.timeoutMs':
-    '一次 web_search 呼叫的總時間預算，單位毫秒（預設 120000，上限 600000；其他取值回落到預設值）。搜尋 agent 會執行多個查詢並可能開啟結果頁；超出預算時，只要已有至少一次搜尋呼叫完成，就返回已到達的部分結果——如果預算在第一個搜尋呼叫完成前耗盡，工具改為報告超時錯誤，因為沒有任何已執行搜尋的敘述不是可審計的證據。低於此預算的單工具執行上限（QWEN_CODE_TOOL_EXECUTION_TIMEOUT_MS）會先觸發並丟棄部分結果；請讓該上限高於此處的預算。環境變數覆蓋：WEB_SEARCH_TIMEOUT_MS。',
-  'settings.label.tools.webSearch.maxPerSession': '每會話最大搜尋次數',
-  'settings.description.tools.webSearch.maxPerSession':
-    '單個會話中 web_search 呼叫的最大次數（預設 200，上限 10000；其他取值回落到預設值）。計數與子代理共享，會話切換時重置（/clear、/resume、分支）。達到上限後跳過後續搜尋，並告知模型用已收集的內容繼續。環境變數覆蓋：WEB_SEARCH_MAX_PER_SESSION。',
   'settings.label.tools.listDirectory.enabled': '啟用 ListDirectory',
   'settings.description.tools.listDirectory.enabled':
     '啟用內建 list_directory 工具。預設關閉；當它被顯式列入 coreTools 白名單（--core-tools / tools.core）時會自動啟用。',
@@ -7251,7 +7169,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.option.goals.modelProposed.disabled': '禁用',
   'settings.label.omni.enabled': '啟用 Omni 媒體投遞',
   'settings.description.omni.enabled':
-    '啟用 omni 媒體管線。用 @ 引用的媒體檔案（影片、圖片、音訊）以及 @https:// URL 提供的媒體會被識別（ffprobe）、以內容定址儲存在 .qwen/omni/objects/ 下，經 DashScope 臨時上傳通道上傳，並以 oss:// URL 投遞，而不是內聯 base64。僅對 DashScope 相容端點生效。也可透過 QWEN_CODE_ENABLE_OMNI=1 啟用。',
+    '啟用 omni 媒體管線。此版本不提供基於上傳的媒體投遞，媒體檔案仍以內嵌方式傳送。也可透過 QWEN_CODE_ENABLE_OMNI=1 啟用。',
   'settings.label.worktree.defaultForNewSessions': '新會話預設使用 Worktree',
   'settings.description.worktree.defaultForNewSessions':
     '在受信任的 Git 工作區中，Web Shell 預設會在傳送第一則訊息時建立隔離的工作樹。關閉後預設使用目前的分支。不影響手動選取的模式或背景服務 API。',

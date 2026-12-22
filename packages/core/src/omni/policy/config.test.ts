@@ -708,24 +708,13 @@ describe('normalizeOmniProcessingConfig', () => {
     });
   });
 
-  describe('channel caps (§13 #18/#19)', () => {
+  describe('channel caps (§13 #18)', () => {
     it('rejects maxUploadFileBytes above the 1 GiB channel cap', () => {
       expect(() => normalize({ maxUploadFileBytes: 1073741824 + 1 })).toThrow(
         'omni.processing.transportGuard.maxUploadFileBytes: 1073741825 ' +
-          'exceeds the DashScope per-file upload cap (1073741824)',
+          'exceeds the per-file upload cap (1073741824)',
       );
       expect(() => normalize({ maxUploadFileBytes: 1073741824 })).not.toThrow();
-    });
-
-    it('rejects urlTtlHours outside 0..48', () => {
-      expect(() => normalize({ urlTtlHours: 49 })).toThrow(
-        'omni.delivery.upload.urlTtlHours: must be a number between 0 and 48 (got 49)',
-      );
-      expect(() => normalize({ urlTtlHours: -1 })).toThrow(
-        OmniPolicyConfigError,
-      );
-      expect(() => normalize({ urlTtlHours: 48 })).not.toThrow();
-      expect(() => normalize({ urlTtlHours: 0 })).not.toThrow();
     });
 
     it('rejects a non-numeric or negative maxEstimatedTokens (fail-open guard)', () => {

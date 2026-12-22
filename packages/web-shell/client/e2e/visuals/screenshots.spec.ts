@@ -369,9 +369,9 @@ function createSettingsPanelScenario(
       values: { effective: false },
     },
     {
-      key: 'tools.webSearch.enabled',
+      key: 'tools.toolSearch.enabled',
       type: 'boolean',
-      label: 'Web Search',
+      label: 'Tool Search',
       category: 'Tools',
       requiresRestart: false,
       default: true,
@@ -1433,41 +1433,22 @@ for (const theme of THEMES) {
         },
         channelTypes: [
           {
-            type: 'dingtalk',
-            displayName: 'DingTalk',
+            type: 'gitlab',
+            displayName: 'GitLab',
             manageable: true,
             fields: [
               {
-                key: 'clientId',
-                label: 'Client ID',
-                kind: 'string',
-                required: true,
-                envResolvable: true,
-              },
-              {
-                key: 'clientSecret',
-                label: 'Client Secret',
+                key: 'token',
+                label: 'Token',
                 kind: 'secret',
                 required: true,
                 envResolvable: true,
               },
               {
-                key: 'privatePolicy',
-                label: 'Private Policy',
-                kind: 'enum',
+                key: 'baseUrl',
+                label: 'Base URL',
+                kind: 'string',
                 required: true,
-                default: 'allowlist',
-                options: [
-                  { value: 'disabled', label: 'Disabled' },
-                  { value: 'pairing', label: 'Pairing' },
-                  { value: 'allowlist', label: 'Allowlist' },
-                  { value: 'open', label: 'Open' },
-                ],
-              },
-              {
-                key: 'allowedUsers',
-                label: 'Allowed Users',
-                kind: 'string-list',
               },
               {
                 key: 'groupPolicy',
@@ -1482,67 +1463,13 @@ for (const theme of THEMES) {
                   { value: 'open', label: 'Open' },
                 ],
               },
-              {
-                key: 'sessionScope',
-                label: 'Session Scope',
-                kind: 'enum',
-                required: true,
-                default: 'user',
-                options: [
-                  { value: 'user', label: 'Per user and chat' },
-                  {
-                    value: 'chat_thread',
-                    label: 'Per chat and thread',
-                  },
-                  { value: 'single', label: 'One shared session' },
-                ],
-              },
             ],
           },
           {
-            type: 'wecom',
-            displayName: 'WeCom',
+            type: 'email',
+            displayName: 'Email',
             manageable: true,
-            fields: [
-              {
-                key: 'botId',
-                label: 'Bot ID',
-                kind: 'string',
-                required: true,
-              },
-              {
-                key: 'secret',
-                label: 'Bot Secret',
-                kind: 'secret',
-                required: true,
-              },
-              {
-                key: 'wsUrl',
-                label: 'WebSocket URL',
-                kind: 'string',
-                required: false,
-                envResolvable: true,
-              },
-            ],
-          },
-          {
-            type: 'feishu',
-            displayName: 'Feishu',
-            manageable: true,
-            fields: [
-              {
-                key: 'clientId',
-                label: 'App ID',
-                kind: 'string',
-                required: true,
-              },
-              {
-                key: 'clientSecret',
-                label: 'App Secret',
-                kind: 'secret',
-                required: true,
-              },
-            ],
+            fields: [],
           },
           {
             type: 'telegram',
@@ -1554,31 +1481,27 @@ for (const theme of THEMES) {
         channels: {
           revision: '1',
           instances: {
-            dingtalk: {
-              name: 'dingtalk',
+            gitlab: {
+              name: 'gitlab',
               config: {
-                type: 'dingtalk',
-                clientId: 'ding-visual-app',
-                privatePolicy: 'pairing',
-                groupPolicy: 'disabled',
-                sessionScope: 'user',
+                type: 'gitlab',
+                baseUrl: 'https://gitlab.example.com',
+                groupPolicy: 'pairing',
               },
               secrets: {
-                clientSecret: { present: true, source: 'literal' },
+                token: { present: true, source: 'literal' },
               },
               startsWithServe: true,
               runtime: { state: 'connected' },
             },
-            feishu: {
+            email: {
               name: 'release-notifier',
-              config: { type: 'feishu' },
-              secrets: {
-                clientSecret: { present: true, source: 'environment' },
-              },
+              config: { type: 'email' },
+              secrets: {},
               startsWithServe: false,
               runtime: {
                 state: 'error',
-                lastError: 'The app credentials were rejected.',
+                lastError: 'The mailbox credentials were rejected.',
               },
             },
             hidden: {
@@ -1591,7 +1514,7 @@ for (const theme of THEMES) {
           },
         },
         pairingRequests: {
-          dingtalk: [
+          gitlab: [
             {
               senderId: 'user-42',
               senderName: 'Ada',
@@ -1607,7 +1530,7 @@ for (const theme of THEMES) {
           ],
         },
         pairingApprovals: {
-          dingtalk: ['user-18', 'release-manager'],
+          gitlab: ['user-18', 'release-manager'],
         },
       });
       await page.addInitScript(() => {
@@ -1626,22 +1549,22 @@ for (const theme of THEMES) {
       ).toBeVisible();
       const configuredChannels = page.getByLabel('Configured channels');
       await expect(
-        configuredChannels.getByText('dingtalk', { exact: true }),
+        configuredChannels.getByText('gitlab', { exact: true }),
       ).toBeVisible();
       await expect(
         configuredChannels.getByText('release-notifier', { exact: true }),
       ).toBeVisible();
       await expect(page.getByText('hidden-telegram')).toHaveCount(0);
       await captureScreenshot(page, `channel-manager-${theme}`);
-      await page.getByRole('button', { name: 'Configure DingTalk' }).click();
+      await page.getByRole('button', { name: 'Configure GitLab' }).click();
       await expect(
-        page.getByRole('heading', { name: 'Configure DingTalk' }),
+        page.getByRole('heading', { name: 'Configure GitLab' }),
       ).toBeVisible();
       await captureScreenshot(page, `channel-editor-${theme}`);
       await page.keyboard.press('Escape');
-      await page.getByRole('button', { name: 'Edit dingtalk' }).click();
+      await page.getByRole('button', { name: 'Edit gitlab' }).click();
       const editHeading = page.getByRole('heading', {
-        name: 'Edit DingTalk',
+        name: 'Edit GitLab',
       });
       await expect(editHeading).toBeVisible();
       await expect(page.getByText('ABCD1234', { exact: true })).toBeVisible();
@@ -1830,9 +1753,9 @@ for (const theme of THEMES) {
               startsWithServe: true,
               runtime: { state: 'connected' },
             },
-            dingtalk: {
-              name: 'dingtalk',
-              config: { type: 'dingtalk' },
+            mailbox: {
+              name: 'mailbox',
+              config: { type: 'email' },
               secrets: {},
               startsWithServe: false,
               runtime: { state: 'stopped' },
@@ -1921,7 +1844,7 @@ for (const theme of THEMES) {
               },
               {
                 at: '2026-11-02T02:02:00.000Z',
-                channel: 'dingtalk',
+                channel: 'mailbox',
                 type: 'inbound',
                 outcome: 'accepted',
                 thread: 'group-42',
@@ -3064,7 +2987,7 @@ for (const theme of THEMES) {
         'builtin:model-management',
         'setting:fast-model',
         'setting:timestamps',
-        'setting:web-search',
+        'setting:tool-search',
       ]);
       await openSettingsPanel(page);
 

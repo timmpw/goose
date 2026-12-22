@@ -42,9 +42,7 @@ const ghViewMock = vi.hoisted(() => vi.fn((..._args: string[]) => ''));
 // The thread lifecycle matches threads by the reviewing account; pin who
 // that is — the real currentUser() would spawn `gh api user` under vitest.
 const currentUserMock = vi.hoisted(() => vi.fn(() => 'qwen-bot'));
-// The Aone write seam — an Aone-routed post must reach THIS, never a real
-// `a1` (a platform write is never a test fixture), and never gh.
-const aoneSubmitMock = vi.hoisted(() => vi.fn());
+const setGhHostMock = vi.hoisted(() => vi.fn());
 vi.mock('./lib/gh.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./lib/gh.js')>();
   return {
@@ -52,23 +50,11 @@ vi.mock('./lib/gh.js', async (importOriginal) => {
     ghWithInput: ghMock,
     gh: ghViewMock,
     currentUser: currentUserMock,
-    setGhHost: vi.fn(),
-  };
-});
-vi.mock('./lib/platform/aone.js', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('./lib/platform/aone.js')>();
-  return {
-    ...actual,
-    submitAoneReview: aoneSubmitMock,
+    setGhHost: setGhHostMock,
   };
 });
 
-// The Aone detection probes the platform (cwd origin via
-// node:child_process) when no host is passed; pin it to GitHub so these
-// GitHub tests neither spawn a real `git` in the vitest cwd nor couple to the
-// machine's actual clone origin. importOriginal keeps the real exports
-// (isAoneHost, now imported by parse-args) available.
+// Pin the platform reader so these tests never consult a real one.
 vi.mock('./lib/platform/registry.js', async (importOriginal) => {
   const actual =
     await importOriginal<typeof import('./lib/platform/registry.js')>();
@@ -79,9 +65,7 @@ vi.mock('./lib/platform/registry.js', async (importOriginal) => {
 // from ./lib/git.js — the registry reader above is NOT consulted by
 // submit. Pin the probe to "no origin" so these tests spawn no real
 // `git` in the vitest cwd and never couple to the machine's actual clone
-// origin (on a checkout whose origin is a canonical Aone host the
-// unpinned probe would flip `aoneWrite` under tests whose code under
-// test is correct). Cells that need a live probe steer this mock.
+// origin. Cells that need a live probe steer this mock.
 const gitOptMock = vi.hoisted(() => vi.fn(() => null));
 vi.mock(
   '@qwen-code/serve/support/commands/review/lib/git.js',
@@ -165,35 +149,6 @@ const REVIEW = {
   state: { suggestionsDiscarded: 1, modelId: 'qwen3.7-max' },
 };
 
-/**
- * The Aone anchor gate refuses an Aone post whose captured diff is absent
- * (the platform validates nothing, so the write path must hold the diff —
- * docs/design/2026-08-21-review-aone-removed-line-anchoring.md). Routing
- * tests below post through the gate, so each supplies the convention file
- * for its target number. The content is minimal — these payloads carry no
- * comments — but real, so the gate parses it.
- */
-const CAPTURED_DIFF_FIXTURE = [
-  'diff --git a/src/route.ts b/src/route.ts',
-  'index 1111111..2222222 100644',
-  '--- a/src/route.ts',
-  '+++ b/src/route.ts',
-  '@@ -1,3 +1,3 @@',
-  ' a',
-  '-b',
-  '+c',
-  ' d',
-  '',
-].join('\n');
-
-function writeCapturedDiff(pr: number): string {
-  const dirPath = join('.qwen', 'tmp');
-  mkdirSync(dirPath, { recursive: true });
-  const p = join(dirPath, `qwen-review-pr-${pr}-diff.txt`);
-  writeFileSync(p, CAPTURED_DIFF_FIXTURE, 'utf8');
-  return p;
-}
-
 /** Write a file under the fixture dir and return its path. */
 function file(name: string, content: unknown): string {
   const p = join(dir, name);
@@ -262,29 +217,14 @@ beforeEach(() => {
   process.chdir(dir);
   ghMock.mockClear();
   ghViewMock.mockClear();
-  aoneSubmitMock.mockClear();
-  aoneSubmitMock.mockReturnValue({
-    inlineCommentIds: [],
-    postedInline: 0,
-    summaryPosted: true,
-    approved: false,
-    // Verified stable — the ordinary success shape (undefined would mean
-    // "re-read failed" and trip the could-not-re-verify disclosure).
-    headMovedDuringPost: false,
-    webUrl: '',
-  });
+  setGhHostMock.mockClear();
   writeStdoutSpy.mockClear();
   writeStderrSpy.mockClear();
   reviewSettingsMock.mockReturnValue({ attribution: true });
   process.exitCode = undefined;
   savedSessionId = process.env['QWEN_CODE_SESSION_ID'];
   delete process.env['QWEN_CODE_SESSION_ID'];
-  // Belt and braces: the write routing never consults the ambient GH_HOST
-  // (submit's platform gate documents this, and the registry reader above
-  // is pinned to github) — but the platform gate's ambient-env arm still
-  // reads it (refusing a flagless gh post when it names a canonical Aone
-  // host), so keep the org's standard Aone-family intranet export out of
-  // these tests anyway.
+  // Keep an operator-exported GH_HOST out of these tests.
   savedGhHost = process.env['GH_HOST'];
   delete process.env['GH_HOST'];
 });
@@ -462,21 +402,10 @@ describe('authorization — URL-shaped host and repo binding at the submit call 
         { callerRepo: 'o/r', callerHost: 'ghe.corp.example' },
       ),
     ).toEqual({ floor: 'critical', source: 'explicit' });
-    // …and it recovers an Aone record across the web/git host ALIAS: the
-    // CR-URL record carries the web host (code.) while the submission
-    // carries the git host (gitlab.). Raw equality silently discarded the
-    // operator's floor exactly on this shape (the --comment gate above
-    // binds through the same hostsEquivalent).
-    expect(
-      recoverFloor(
-        'https://code.alibaba-inc.com/o/r/codereview/123 --severity-floor critical',
-        { callerRepo: 'o/r', callerHost: 'gitlab.alibaba-inc.com' },
-      ),
-    ).toEqual({ floor: 'critical', source: 'explicit' });
     // A genuinely different host still recovers nothing.
     expect(
       recoverFloor(
-        'https://code.alibaba-inc.com/o/r/codereview/123 --severity-floor critical',
+        'https://ghe.corp.example/o/r/pull/123 --severity-floor critical',
         { callerRepo: 'o/r', callerHost: 'github.com' },
       ),
     ).toBeUndefined();
@@ -779,21 +708,21 @@ describe('authorization — URL-shaped host and repo binding at the submit call 
 
   it('surfaces the recorded host on the --user-authorized fast path too', () => {
     // The fast path publishes because the user asked, but it must not drop
-    // the recorded target's host: submit's platform binding keys on it, and
-    // a fast path that binds none re-opens the leak — a recorded Aone
-    // codereview review, user-authorised from a non-Aone cwd with no
-    // --host/GH_HOST, would post at github.com's same-named repo. The
+    // the recorded target's host: submit's host binding keys on it, and
+    // a fast path that binds none re-opens the leak — a recorded GHE
+    // review, user-authorised from another cwd with no --host/GH_HOST,
+    // would post at github.com's same-named repo. The
     // binding carries the repo check: only a recording naming the SAME
     // repo supplies the host (round-12 hardening).
-    const auth = authFor(
-      'https://code.alibaba-inc.com/g/p/codereview/123 --comment',
-      { userAuthorized: true, repo: 'g/p' },
-    );
+    const auth = authFor('https://ghe.example.com/g/p/pull/123 --comment', {
+      userAuthorized: true,
+      repo: 'g/p',
+    });
     expect(auth.ok).toBe(true);
-    expect(auth.recordedHost).toBe('code.alibaba-inc.com');
+    expect(auth.recordedHost).toBe('ghe.example.com');
     // A different-repo recording of the same number binds nothing.
     expect(
-      authFor('https://code.alibaba-inc.com/g/p/codereview/123 --comment', {
+      authFor('https://ghe.example.com/g/p/pull/123 --comment', {
         userAuthorized: true,
       }).recordedHost,
     ).toBeUndefined();
@@ -801,14 +730,11 @@ describe('authorization — URL-shaped host and repo binding at the submit call 
     // nothing without it (the unbound fail-closed then rides the write
     // gate).
     expect(
-      authFor('123 --host code.alibaba-inc.com --comment', {
+      authFor('123 --host ghe.example.com --comment', {
         userAuthorized: true,
       }).recordedHost,
-    ).toBe('code.alibaba-inc.com');
-    // The NON-Aone recorded host pins too — a gate regression keeping only
-    // Aone-family hosts would drop this binding and leave the cwd probe to
-    // select the platform (a github-recorded review, published from an
-    // Aone-origin clone, posts at Aone's same-named repo).
+    ).toBe('ghe.example.com');
+    // github.com as a recorded host pins too.
     expect(
       authFor('123 --host github.com --comment', { userAuthorized: true })
         .recordedHost,
@@ -819,17 +745,17 @@ describe('authorization — URL-shaped host and repo binding at the submit call 
     // out of platform selection (the slow path and the floor recovery both
     // lowercase both sides).
     expect(
-      authFor('https://code.alibaba-inc.com/O/R/codereview/123 --comment', {
+      authFor('https://ghe.example.com/O/R/pull/123 --comment', {
         userAuthorized: true,
         repo: 'o/r',
       }).recordedHost,
-    ).toBe('code.alibaba-inc.com');
+    ).toBe('ghe.example.com');
     expect(
-      authFor('https://code.alibaba-inc.com/o/r/codereview/123 --comment', {
+      authFor('https://ghe.example.com/o/r/pull/123 --comment', {
         userAuthorized: true,
         repo: 'O/R',
       }).recordedHost,
-    ).toBe('code.alibaba-inc.com');
+    ).toBe('ghe.example.com');
     const bare = authFor('123 --comment', { userAuthorized: true });
     expect(bare.recordedHost).toBeUndefined();
     expect(bare.recordedUnbound).toBe(true);
@@ -899,114 +825,14 @@ describe('authorization — URL-shaped host and repo binding at the submit call 
   });
 });
 
-describe('the user-authorized fast path binds a recorded Aone target (round-6 witness)', () => {
-  // End to end through the REAL gate: a review recorded against an Aone
-  // codereview URL, then `submit --user-authorized` with no --host and no
-  // GH_HOST from a cwd whose probe reads GitHub (the registry mock). Before
-  // the fast path surfaced recordedHost, the environment fallback saw
-  // nothing Aone and the review POSTed at github.com's same-named repo.
-  // Now that Aone is a posting target, the same binding routes the write
-  // at the a1 seam — the wrong-host leak class is unchanged, only the
-  // platform the correct post lands on moved.
-  let savedGhHost: string | undefined;
-  let capturedDiff: string | undefined;
-  beforeEach(() => {
-    savedGhHost = process.env['GH_HOST'];
-    delete process.env['GH_HOST'];
-    capturedDiff = writeCapturedDiff(123);
-  });
-  afterEach(() => {
-    if (savedGhHost === undefined) delete process.env['GH_HOST'];
-    else process.env['GH_HOST'] = savedGhHost;
-    if (capturedDiff) rmSync(capturedDiff, { force: true });
-  });
-
-  it('posts a recorded Aone target through a1, never gh', () => {
-    const skillArgs = file(
-      'fast-path-aone.txt',
-      'https://code.alibaba-inc.com/g/p/codereview/123 --comment\n',
-    );
-    expect(() =>
-      runSubmit(
-        args({ skillArgs, userAuthorized: true, pr: 123, repo: 'g/p' }),
-        'unknown',
-        { defaultComment: false },
-      ),
-    ).not.toThrow();
-    expect(process.exitCode).toBeUndefined();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
-    expect(aoneSubmitMock.mock.calls[0][0]).toMatchObject({
-      prNumber: 123,
-      ownerRepo: 'g/p',
-    });
-    expect(ghMock).not.toHaveBeenCalled();
-  });
-});
-
-describe('an unanchorable Aone blocker relocates without its forged footer', () => {
-  let savedGhHost: string | undefined;
-  let capturedDiff: string | undefined;
-  beforeEach(() => {
-    savedGhHost = process.env['GH_HOST'];
-    delete process.env['GH_HOST'];
-    capturedDiff = writeCapturedDiff(456);
-  });
-  afterEach(() => {
-    if (savedGhHost === undefined) delete process.env['GH_HOST'];
-    else process.env['GH_HOST'] = savedGhHost;
-    if (capturedDiff) rmSync(capturedDiff, { force: true });
-  });
-
-  it('the relocated claim strips the one-line shape that posts', () => {
-    // The claim extraction strips the SHAPE THAT POSTS — the one-line
-    // claim. Stripping only the whole multi-line body keeps a footer
-    // quoted in code, and with an empty claim the separator strip eats
-    // the newline+colon and the footer's first line becomes the "claim"
-    // — a forged attribution posted inside the blocker line.
-    const skillArgs = file(
-      'fast-path-aone-relocate.txt',
-      'https://code.alibaba-inc.com/g/p/codereview/456 --comment\n',
-    );
-    const review = file('aone-relocate.json', {
-      ...REVIEW,
-      comments: [
-        {
-          path: 'a.ts',
-          line: 12,
-          body: '**[Critical]**\n\n    _— m via Qwen Code /review_',
-        },
-      ],
-    });
-    expect(() =>
-      runSubmit(
-        args({
-          skillArgs,
-          userAuthorized: true,
-          pr: 456,
-          repo: 'g/p',
-          review,
-        }),
-        'unknown',
-        { defaultComment: false },
-      ),
-    ).not.toThrow();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
-    const body = aoneSubmitMock.mock.calls[0][0].body as string;
-    expect(body).toContain('finding — a.ts:12');
-    expect((body.match(/via Qwen Code \/review/g) ?? []).length).toBe(1);
-  });
-});
-
 describe('the user-authorized fast path binds the recorded host cross-session', () => {
   // The characteristic `--user-authorized` shape runs in a DIFFERENT
   // session than the /review that recorded the target ("post the review we
   // saved") — the session-scoped args file is absent there. The fast path
   // must scan the sibling session recordings for the host, or the recorded
-  // Aone target posts at github.com's same-named repo (round-11 witness:
-  // exit 0, COMMENT review filed at repos/maxcompute/odps_src/pulls/42).
+  // GHE target posts at github.com's same-named repo (round-11 witness).
   const siblingDir = join('.qwen', 'tmp', 's-r11-cross-session');
   const siblingFile = join(siblingDir, 'qwen-skill-args-review.txt');
-  let capturedDiff: string | undefined;
   let savedCwd: string;
   beforeEach(() => {
     // Isolate the recording store: it is cwd-relative, and the scan
@@ -1023,20 +849,16 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     mkdirSync(siblingDir, { recursive: true });
     writeFileSync(
       siblingFile,
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/42 --comment\n',
+      'https://ghe.example.com/maxcompute/odps_src/pull/42 --comment\n',
       'utf8',
     );
-    capturedDiff = writeCapturedDiff(42);
   });
   afterEach(() => {
     rmSync(siblingDir, { recursive: true, force: true });
-    // The captured-diff path is cwd-relative — remove it before restoring
-    // the cwd.
-    if (capturedDiff) rmSync(capturedDiff, { force: true });
     process.chdir(savedCwd);
   });
 
-  it('routes at a1 when a SIBLING session recorded the same PR on Aone', () => {
+  it('routes at the recorded host when a SIBLING session recorded the same PR', () => {
     expect(() =>
       runSubmit(
         args({ userAuthorized: true, pr: 42, repo: 'maxcompute/odps_src' }),
@@ -1045,20 +867,16 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
       ),
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
-    expect(aoneSubmitMock.mock.calls[0][0]).toMatchObject({
-      prNumber: 42,
-      ownerRepo: 'maxcompute/odps_src',
-    });
-    expect(ghMock).not.toHaveBeenCalled();
+    expect(ghMock).toHaveBeenCalled();
+    expect(setGhHostMock).toHaveBeenLastCalledWith('ghe.example.com');
   });
 
   it('does not bind a sibling recording of a DIFFERENT PR', () => {
     // A stale recording of another PR must not supply a host. Under the
     // fail-closed gate, a write whose number no recording names is refused
     // as unbound — which is itself the proof the stale host was NOT used:
-    // if it had been, the recorded Aone host would bind and the review
-    // would post at Aone instead of refusing.
+    // if it had been, the recorded host would bind and the review would
+    // post instead of refusing.
     expect(() =>
       runSubmit(
         args({ userAuthorized: true, pr: 999, repo: 'maxcompute/odps_src' }),
@@ -1070,7 +888,6 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     expect(
       JSON.parse(writeStdoutSpy.mock.calls.map((c) => String(c[0])).join('')),
     ).toEqual({ posted: false, reason: 'target-platform-unbound' });
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
     expect(ghMock).not.toHaveBeenCalled();
   });
 
@@ -1078,10 +895,10 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // The recording names PR 42 of ANOTHER repo; the write targets
     // maxcompute/odps_src — the host must not cross the repo boundary. The
     // unbound refusal is the proof: had the other repo's host bound, this
-    // would post at Aone instead of refusing.
+    // would post instead of refusing.
     writeFileSync(
       siblingFile,
-      'https://code.alibaba-inc.com/other/repo/codereview/42 --comment\n',
+      'https://ghe.example.com/other/repo/pull/42 --comment\n',
       'utf8',
     );
     expect(() =>
@@ -1095,18 +912,14 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     expect(
       JSON.parse(writeStdoutSpy.mock.calls.map((c) => String(c[0])).join('')),
     ).toEqual({ posted: false, reason: 'target-platform-unbound' });
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
     expect(ghMock).not.toHaveBeenCalled();
   });
 
   it('FAILS CLOSED on a bare-number recording with no host evidence', () => {
-    // The canonical Aone invocation shape (`/review <global-MR-id>`)
-    // records a bare number — no URL, no host. A cross-session publish of
-    // it cannot prove WHERE the target lives, and the runtime environment
-    // (cwd pinned non-Aone here, no --host, no GH_HOST) cannot either.
-    // Both platforms are writable now, so the guess would land the review
-    // on the wrong one's same-named repo — the write refuses and names
-    // the remedy (the round-12 witness: this once exited 0 and POSTed).
+    // A bare-number recording (`/review <n>`) carries no URL and no host.
+    // A cross-session publish of it cannot prove WHERE the target lives,
+    // and the runtime environment (no origin, no --host, no GH_HOST)
+    // cannot either — the write refuses and names the remedy.
     writeFileSync(siblingFile, '42 --comment\n', 'utf8');
     expect(() =>
       runSubmit(
@@ -1121,7 +934,6 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     ) as { posted?: boolean; reason?: string };
     expect(out).toEqual({ posted: false, reason: 'target-platform-unbound' });
     expect(ghMock).not.toHaveBeenCalled();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
   });
 
   it('FAILS CLOSED when NO recording exists at all (fast path, no host evidence)', () => {
@@ -1151,14 +963,11 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     ) as { posted?: boolean; reason?: string };
     expect(out).toEqual({ posted: false, reason: 'target-platform-unbound' });
     expect(ghMock).not.toHaveBeenCalled();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
   });
 
-  it('a bare-number recording WITH a recorded --host binds the platform', () => {
+  it('a bare-number recording WITH a recorded --host binds the host', () => {
     // The remedy the refusal names: the host flag recorded beside the
-    // bare number is the platform evidence, and it now SELECTS the
-    // platform the write lands on — a github-recorded host posts via gh,
-    // an Aone-recorded host via the a1 seam.
+    // bare number is the host evidence the write routes at.
     writeFileSync(siblingFile, '42 --host github.com --comment\n', 'utf8');
     expect(() =>
       runSubmit(
@@ -1169,16 +978,11 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
     expect(ghMock).toHaveBeenCalled();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
+    expect(setGhHostMock).toHaveBeenLastCalledWith('github.com');
 
     ghMock.mockClear();
-    aoneSubmitMock.mockClear();
     writeStdoutSpy.mockClear();
-    writeFileSync(
-      siblingFile,
-      '42 --host gitlab.alibaba-inc.com --comment\n',
-      'utf8',
-    );
+    writeFileSync(siblingFile, '42 --host ghe.example.com --comment\n', 'utf8');
     expect(() =>
       runSubmit(
         args({ userAuthorized: true, pr: 42, repo: 'maxcompute/odps_src' }),
@@ -1187,13 +991,13 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
       ),
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
-    expect(ghMock).not.toHaveBeenCalled();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
+    expect(ghMock).toHaveBeenCalled();
+    expect(setGhHostMock).toHaveBeenLastCalledWith('ghe.example.com');
   });
 
   it('the --host remedy LIFTS the unbound refusal — the re-run posts', () => {
     // The refusal names `--host` as the remedy; an explicit flag on the
-    // re-run is platform proof, so it must post, not refuse again (the
+    // re-run is host proof, so it must post, not refuse again (the
     // futile retry loop the refusal wording exists to prevent).
     writeFileSync(siblingFile, '42 --comment\n', 'utf8');
     expect(() =>
@@ -1202,17 +1006,16 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
           userAuthorized: true,
           pr: 42,
           repo: 'maxcompute/odps_src',
-          host: 'gitlab.alibaba-inc.com',
+          host: 'ghe.example.com',
         }),
         'unknown',
         { defaultComment: false },
       ),
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
-    expect(ghMock).not.toHaveBeenCalled();
+    expect(ghMock).toHaveBeenCalled();
+    expect(setGhHostMock).toHaveBeenLastCalledWith('ghe.example.com');
 
-    aoneSubmitMock.mockClear();
     ghMock.mockClear();
     writeStdoutSpy.mockClear();
     expect(() =>
@@ -1228,68 +1031,18 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
       ),
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
     expect(ghMock).toHaveBeenCalled();
-  });
-
-  it('a codereview-URL recording posts with the ALIASED git host (web vs git name of one platform)', () => {
-    // parse-args records the CR URL's WEB host (code.alibaba-inc.com);
-    // the skill's own --host rule for Aone targets carries the GIT host
-    // (gitlab.alibaba-inc.com). The SLOW path binds hosts through
-    // hostsEquivalent — raw equality refused this after the whole review
-    // already ran. (userAuthorized stays OFF: the fast path never runs
-    // the host binding this test pins.)
-    const rec = file(
-      'aone-url-slow.txt',
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/42 --comment',
-    );
-    expect(() =>
-      runSubmit(
-        args({
-          skillArgs: rec,
-          userAuthorized: false,
-          pr: 42,
-          repo: 'maxcompute/odps_src',
-          host: 'gitlab.alibaba-inc.com',
-        }),
-        'unknown',
-        { defaultComment: false },
-      ),
-    ).not.toThrow();
-    expect(process.exitCode).toBeUndefined();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
-    expect(ghMock).not.toHaveBeenCalled();
-
-    // A genuinely DIFFERENT host still refuses — the alias is not a
-    // blanket exemption.
-    aoneSubmitMock.mockClear();
-    writeStdoutSpy.mockClear();
-    expect(() =>
-      runSubmit(
-        args({
-          skillArgs: rec,
-          userAuthorized: false,
-          pr: 42,
-          repo: 'maxcompute/odps_src',
-          host: 'github.com',
-        }),
-        'unknown',
-        { defaultComment: false },
-      ),
-    ).not.toThrow();
-    expect(process.exitCode).toBe(3);
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
-    expect(ghMock).not.toHaveBeenCalled();
+    expect(setGhHostMock).toHaveBeenLastCalledWith('github.com');
   });
 
   it('a contradicting --host beside a recorded host refuses — the flag does not retarget the recorded review', () => {
     // The explicit flag FILLS a gap in the recorded evidence; it does
     // not override the recording's answer. A bare-number recording with
-    // a recorded Aone host, submitted with an explicit github.com,
+    // a recorded GHE host, submitted with an explicit github.com,
     // would retarget the irreversible write at github.com's same-named
     // repo — the fast path performs no gate host comparison of its own,
     // so the platform gate must refuse the contradiction itself.
-    writeFileSync(siblingFile, '42 --host code.alibaba-inc.com --comment\n');
+    writeFileSync(siblingFile, '42 --host ghe.example.com --comment\n');
     expect(() =>
       runSubmit(
         args({
@@ -1306,27 +1059,6 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     expect(
       JSON.parse(writeStdoutSpy.mock.calls.map((c) => String(c[0])).join('')),
     ).toEqual({ posted: false, reason: 'target-platform-conflict' });
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
-    expect(ghMock).not.toHaveBeenCalled();
-
-    // The ALIASED spelling is one platform, not a contradiction: the
-    // canonical Aone post shape (CR-URL record + git-host flag) passes.
-    process.exitCode = undefined;
-    writeStdoutSpy.mockClear();
-    expect(() =>
-      runSubmit(
-        args({
-          userAuthorized: true,
-          pr: 42,
-          repo: 'maxcompute/odps_src',
-          host: 'gitlab.alibaba-inc.com',
-        }),
-        'unknown',
-        { defaultComment: false },
-      ),
-    ).not.toThrow();
-    expect(process.exitCode).toBeUndefined();
-    expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
     expect(ghMock).not.toHaveBeenCalled();
   });
 
@@ -1334,9 +1066,8 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // Session ids are arbitrary strings, so name order is a coin flip. The
     // record itself is last-writer-wins; the scan must read it the same
     // way, or an OLDER session's same-number recording supplies a stale
-    // host that masks the newest recording's hostlessness. Aone's small
-    // global MR ids collide with GitHub PR numbers easily, so the stale
-    // host routes an irreversible write at the wrong platform.
+    // host that masks the newest recording's hostlessness, routing an
+    // irreversible write at the wrong host.
     //
     // The sort key is the recording FILE's mtime — writeSkillArgs
     // rewrites the file in place (O_WRONLY|O_CREAT|O_TRUNC, no
@@ -1350,19 +1081,17 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     const newFile = join(newDir, 'qwen-skill-args-review.txt');
     mkdirSync(oldDir, { recursive: true });
     mkdirSync(newDir, { recursive: true });
-    // The reversed arm posts this target through the anchor gate.
-    const capturedDiff = writeCapturedDiff(7);
     try {
       const now = Math.floor(Date.now() / 1000);
       // OLDER session carried a host; NEWER session recorded a bare number.
-      writeFileSync(oldFile, '7 --host gitlab.alibaba-inc.com --comment\n');
+      writeFileSync(oldFile, '7 --host ghe.example.com --comment\n');
       writeFileSync(newFile, '7 --comment\n');
       utimesSync(oldFile, now - 3600, now - 3600);
       utimesSync(newFile, now, now);
       utimesSync(oldDir, now, now);
       utimesSync(newDir, now - 3600, now - 3600);
       // The newest same-PR recording (hostless) decides → unbound refusal,
-      // NOT a post at the stale session's Aone host — even though the
+      // NOT a post at the stale session's host — even though the
       // stale session's DIRECTORY is the newer one.
       expect(() =>
         runSubmit(
@@ -1375,14 +1104,13 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
       expect(
         JSON.parse(writeStdoutSpy.mock.calls.map((c) => String(c[0])).join('')),
       ).toEqual({ posted: false, reason: 'target-platform-unbound' });
-      expect(aoneSubmitMock).not.toHaveBeenCalled();
       expect(ghMock).not.toHaveBeenCalled();
 
       // Reverse the FILE mtimes: the host-carrying recording is now the
-      // newest, so it binds and the write posts at its Aone host — even
+      // newest, so it binds and the write posts at its host — even
       // though its directory is now the older one.
       process.exitCode = undefined;
-      aoneSubmitMock.mockClear();
+      ghMock.mockClear();
       writeStdoutSpy.mockClear();
       utimesSync(oldFile, now, now);
       utimesSync(newFile, now - 3600, now - 3600);
@@ -1394,11 +1122,11 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
         ),
       ).not.toThrow();
       expect(process.exitCode).toBeUndefined();
-      expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
+      expect(ghMock).toHaveBeenCalled();
+      expect(setGhHostMock).toHaveBeenLastCalledWith('ghe.example.com');
     } finally {
       rmSync(oldDir, { recursive: true, force: true });
       rmSync(newDir, { recursive: true, force: true });
-      rmSync(capturedDiff, { force: true });
     }
   });
 
@@ -1422,7 +1150,7 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
       // Older sibling carries a host; NEWER root recording is hostless.
       writeFileSync(
         siblingFile,
-        'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/42 --comment\n',
+        'https://ghe.example.com/maxcompute/odps_src/pull/42 --comment\n',
       );
       writeFileSync(rootFile, '42 --comment\n');
       utimesSync(siblingFile, now - 3600, now - 3600);
@@ -1438,13 +1166,12 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
       expect(
         JSON.parse(writeStdoutSpy.mock.calls.map((c) => String(c[0])).join('')),
       ).toEqual({ posted: false, reason: 'target-platform-unbound' });
-      expect(aoneSubmitMock).not.toHaveBeenCalled();
       expect(ghMock).not.toHaveBeenCalled();
 
       // Reverse: the hosted recording is newest, the hostless root
       // record must not veto it from a pinned-first position.
       process.exitCode = undefined;
-      aoneSubmitMock.mockClear();
+      ghMock.mockClear();
       writeStdoutSpy.mockClear();
       utimesSync(siblingFile, now + 3600, now + 3600);
       utimesSync(rootFile, now - 3600, now - 3600);
@@ -1456,7 +1183,8 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
         ),
       ).not.toThrow();
       expect(process.exitCode).toBeUndefined();
-      expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
+      expect(ghMock).toHaveBeenCalled();
+      expect(setGhHostMock).toHaveBeenLastCalledWith('ghe.example.com');
     } finally {
       rmSync(rootFile, { force: true });
       rmSync(siblingDir, { recursive: true, force: true });
@@ -1469,16 +1197,16 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // root-pinned-last scan loses the other way. Newest-wins is the
     // only ordering that reads the record the way writeSkillArgs
     // writes it (last-writer-wins), or a stale host routes an
-    // irreversible write at the wrong platform's same-named repo.
+    // irreversible write at the wrong host's same-named repo.
     const rootFile = join('.qwen', 'tmp', 'qwen-skill-args-review.txt');
     const now = Math.floor(Date.now() / 1000);
     writeFileSync(rootFile, '42 --host github.com --comment\n');
     writeFileSync(
       siblingFile,
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/42 --comment\n',
+      'https://ghe.example.com/maxcompute/odps_src/pull/42 --comment\n',
     );
     try {
-      // Root (github) OLDER, sibling (Aone) NEWER → the Aone recording
+      // Root (github) OLDER, sibling (GHE) NEWER → the GHE recording
       // decides; the stale github host must not bind.
       utimesSync(rootFile, now - 3600, now - 3600);
       utimesSync(siblingFile, now, now);
@@ -1490,13 +1218,12 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
         ),
       ).not.toThrow();
       expect(process.exitCode).toBeUndefined();
-      expect(aoneSubmitMock).toHaveBeenCalledTimes(1);
-      expect(ghMock).not.toHaveBeenCalled();
+      expect(ghMock).toHaveBeenCalled();
+      expect(setGhHostMock).toHaveBeenLastCalledWith('ghe.example.com');
 
       // Reverse: the github recording is newest, so it decides — the
       // root record must not veto from a pinned position.
       process.exitCode = undefined;
-      aoneSubmitMock.mockClear();
       ghMock.mockClear();
       utimesSync(rootFile, now, now);
       utimesSync(siblingFile, now - 3600, now - 3600);
@@ -1508,8 +1235,8 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
         ),
       ).not.toThrow();
       expect(process.exitCode).toBeUndefined();
-      expect(aoneSubmitMock).not.toHaveBeenCalled();
       expect(ghMock).toHaveBeenCalled();
+      expect(setGhHostMock).toHaveBeenLastCalledWith('github.com');
     } finally {
       rmSync(rootFile, { force: true });
     }
@@ -1533,7 +1260,6 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
     expect(ghMock).toHaveBeenCalled();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
 
     // A CONTRADICTING explicit flag still refuses — the exemption is
     // for ABSENCE, not a blanket waiver of the host binding.
@@ -1549,15 +1275,14 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     ).not.toThrow();
     expect(process.exitCode).toBe(3);
     expect(ghMock).not.toHaveBeenCalled();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
   });
 
   it('a HOSTLESS recording read via the --skill-args seam refuses — the cwd probe must not stand in for the record of another cwd', () => {
     // Under vitest there is no session id, so the slow path reads the
     // caller-supplied seam file — the cross-cwd shape: the recording
     // belongs to another cwd, and the submission cwd's origin probe is
-    // not platform evidence for it. A bare-number hostless recording
-    // fails closed (the platform is unprovable); the --host remedy
+    // not host evidence for it. A bare-number hostless recording
+    // fails closed (the host is unprovable); the --host remedy
     // lifts the refusal.
     const rec = file('override-hostless.txt', '7 --comment');
     expect(() =>
@@ -1576,10 +1301,9 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
         String(c[0]).includes('--skill-args'),
       ),
     ).toBe(true);
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
     expect(ghMock).not.toHaveBeenCalled();
 
-    // The remedy works: the explicit flag is platform proof.
+    // The remedy works: the explicit flag is host proof.
     process.exitCode = undefined;
     writeStdoutSpy.mockClear();
     ghMock.mockClear();
@@ -1597,7 +1321,6 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     ).not.toThrow();
     expect(process.exitCode).toBeUndefined();
     expect(ghMock).toHaveBeenCalled();
-    expect(aoneSubmitMock).not.toHaveBeenCalled();
   });
 
   it('never reads recordings planted OUTSIDE session dirs (worktree vector)', () => {
@@ -1608,12 +1331,12 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // binding. With the legit session recording removed, NO recording
     // names #42 — the write gate fails closed (the planted host must not
     // be the evidence that saves it): if the planted file were scanned,
-    // its Aone host would bind and the review would post at Aone.
+    // its host would bind and the review would post.
     const plantedDir = join('.qwen', 'tmp', 'review-pr-42');
     mkdirSync(plantedDir, { recursive: true });
     writeFileSync(
       join(plantedDir, 'qwen-skill-args-review.txt'),
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/42 --comment\n',
+      'https://ghe.example.com/maxcompute/odps_src/pull/42 --comment\n',
       'utf8',
     );
     // Remove the legit session recording so only the planted one names 42.
@@ -1631,12 +1354,11 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
         ),
       ).not.toThrow();
       // Refused as unbound — and, the proof the planted host never
-      // reached the binding: no Aone post happened.
+      // reached the binding: no post happened.
       expect(process.exitCode).toBe(3);
       expect(
         JSON.parse(writeStdoutSpy.mock.calls.map((c) => String(c[0])).join('')),
       ).toEqual({ posted: false, reason: 'target-platform-unbound' });
-      expect(aoneSubmitMock).not.toHaveBeenCalled();
       expect(ghMock).not.toHaveBeenCalled();
     } finally {
       rmSync(plantedDir, { recursive: true, force: true });
@@ -3164,8 +2886,8 @@ describe('payload consistency — refuse before GitHub sees it', () => {
       authorized({
         review,
         // The recorded host rides along: a bare-number recording carries no
-        // platform evidence, and the user-authorized fast path now refuses
-        // one outright (it cannot prove the target is not Aone). The floor
+        // host evidence, and the user-authorized fast path now refuses
+        // one outright (it cannot prove where the target lives). The floor
         // recovery under test is unchanged by it — the record still names
         // this PR and carries the operator's explicit floor.
         skillArgs: file(
@@ -4301,23 +4023,6 @@ describe('submit receipt (producer half of the audit contract)', () => {
     runSubmit(authorizedPost());
     const receipt = JSON.parse(readFileSync(receiptPath(), 'utf8'));
     expect(receipt.reviewIds).toEqual([7, 8]);
-  });
-
-  it('preserves the comment-id axis an Aone submit vouched for the same PR number', () => {
-    // The receipt file is keyed by PR number alone but carries an axis per
-    // platform; a gh rewrite that kept only its own axis would un-vouch a
-    // same-numbered Aone submit's own comments — the audit would then flag
-    // submit's sanctioned writes as bypasses.
-    mkdirSync(join(dir, '.qwen', 'tmp'), { recursive: true });
-    writeFileSync(
-      receiptPath(),
-      JSON.stringify({ commentIds: [31], event: 'COMMENT', postedAt: 'x' }),
-    );
-    ghMock.mockImplementationOnce(() => JSON.stringify({ id: 44 }));
-    runSubmit(authorizedPost());
-    const receipt = JSON.parse(readFileSync(receiptPath(), 'utf8'));
-    expect(receipt.reviewIds).toEqual([44]);
-    expect(receipt.commentIds).toEqual([31]);
   });
 
   it('writes atomically, leaving no .tmp sibling behind', () => {

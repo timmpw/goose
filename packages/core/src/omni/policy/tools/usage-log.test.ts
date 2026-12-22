@@ -96,7 +96,7 @@ describe('appendOmniUsageLog', () => {
     expect(line.cachedInputTokens).toBe(3500);
   });
 
-  it('records cached_tokens from the top level (DashScope variant)', () => {
+  it('records cached_tokens from the top level (provider variant)', () => {
     const p = logPath();
     process.env['OMNI_USAGE_LOG'] = p;
     appendOmniUsageLog('qwen3.5-omni-plus', {

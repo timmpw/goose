@@ -243,7 +243,7 @@ export const RU_PART5: Record<
   'auth.purpose.imageHint':
     'Используйте HTTPS-эндпоинт генерации изображений, совместимый с DashScope или MiniMax, без query и fragment. Добавление этой модели сохраняет модель диалога.',
   'auth.purpose.voiceHint':
-    'Используйте OpenAI Chat Completions с qwen3-asr-flash, qwen3-asr-flash-realtime, fun-asr-realtime или paraformer-realtime. Добавление этой модели сохраняет модель диалога.',
+    'Используйте OpenAI Chat Completions с qwen3-asr-flash или qwen3-asr-flash-realtime. Добавление этой модели сохраняет модель диалога.',
   'model.setAdvisor': 'Задать модель-советника',
   'model.setImage': 'Задать модель изображений',
   'model.useMain': 'Использовать основную модель',
@@ -308,7 +308,6 @@ export const RU_PART5: Record<
   'skills.install.error.authentication':
     'Для загрузки навыков требуется аутентификация.',
   'skills.install.error.folderRequired': 'Введите путь к папке.',
-  'skills.install.error.githubRequired': 'Введите URL GitHub SKILL.md.',
   'skills.install.error.invalidName':
     'Введите имя вроде my-skill только из ASCII-букв, цифр, точек, подчёркиваний или дефисов.',
   'skills.install.error.manifestMissing':
@@ -331,8 +330,6 @@ export const RU_PART5: Record<
     'ZIP-файл не должен превышать 7,864,071 байт.',
   'skills.install.error.invalidFolder':
     'Введите допустимую локальную папку навыка.',
-  'skills.install.error.githubFailed':
-    'Не удалось скачать навык с GitHub. Проверьте URL или аутентификацию и повторите.',
   'skills.install.error.invalidScope':
     'Выберите установку в рабочую область или глобально.',
   'skills.install.error.invalidSource':
@@ -344,7 +341,6 @@ export const RU_PART5: Record<
   'skills.install.failed': 'Не удалось загрузить навык.',
   'skills.install.folder': 'Локальная папка',
   'skills.install.folderPath': 'Путь к папке',
-  'skills.install.githubUrl': 'URL SKILL.md',
   'skills.install.name': 'Имя навыка',
   'skills.install.scope': 'Куда установить',
   'skills.install.scope.global': 'Глобально',

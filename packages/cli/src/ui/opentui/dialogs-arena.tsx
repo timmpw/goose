@@ -31,7 +31,6 @@ import type {
   InProcessBackend,
 } from '@qwen-code/qwen-code-core';
 import { ArenaSessionStatus } from '@qwen-code/qwen-code-core/agents/arena/types.js';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { DISPLAY_MODE } from '@qwen-code/qwen-code-core/agents/backends/types.js';
 import {
   isSettledStatus,
@@ -71,8 +70,8 @@ export interface OpenTuiArenaDialogProps {
   availableTerminalHeight?: number;
 }
 
-const MODEL_PROVIDERS_DOCUMENTATION_URL =
-  'https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/#modelproviders';
+const MODEL_PROVIDERS_SETTINGS_HINT =
+  'To add more models, list them under modelProviders in ~/.qwen/settings.json or .qwen/settings.json.';
 const ARENA_NO_MODELS = 'No models available. Please configure models first.';
 const ARENA_OAUTH_NOTE = 'Note: qwen-oauth models are not supported in Arena.';
 const ARENA_NEED_MORE = 'Arena requires at least 2 models. To add more:';
@@ -185,7 +184,7 @@ function ArenaStart({
         return {
           key: token,
           label: `[${m.authType}] ${m.label}`,
-          disabled: m.authType === AuthType.QWEN_OAUTH,
+          disabled: false,
         };
       });
   }, [config]);
@@ -249,7 +248,7 @@ function ArenaStart({
   const moreModelsBlockRows = showMoreModelsHint
     ? 1 +
       wrappedRows(ARENA_MORE_MODELS_GUIDE, frameContentWidth) +
-      wrappedRows(MODEL_PROVIDERS_DOCUMENTATION_URL, frameContentWidth)
+      wrappedRows(MODEL_PROVIDERS_SETTINGS_HINT, frameContentWidth)
     : 0;
   const showGuidance =
     (hasDisabledQwenOauth || needsMoreModels) &&
@@ -367,7 +366,7 @@ function ArenaStart({
       {showMoreModelsGuide && (
         <box marginTop={1} flexDirection="column">
           <text fg={C.dim}>{ARENA_MORE_MODELS_GUIDE}</text>
-          <text fg={C.dim}>{MODEL_PROVIDERS_DOCUMENTATION_URL}</text>
+          <text fg={C.dim}>{MODEL_PROVIDERS_SETTINGS_HINT}</text>
         </box>
       )}
     </ArenaFrame>

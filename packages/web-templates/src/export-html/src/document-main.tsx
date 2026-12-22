@@ -5,8 +5,7 @@ import { createRoot } from 'react-dom/client';
 import type { DaemonTranscriptBlock } from '@qwen-code/sdk/daemon';
 // Transcript-only subpath: the package root also pulls in the interactive
 // shell (App, daemon providers, editor chrome), which a read-only export
-// never uses. Keep this import narrow so the inlined runtime stays small
-// (see https://github.com/QwenLM/qwen-code/issues/11031).
+// never uses. Keep this import narrow so the inlined runtime stays small.
 import { WebShellTranscript } from '@qwen-code/web-shell/transcript';
 
 declare const __EXPORT_TRANSCRIPT_RENDERER_VERSION__: string;

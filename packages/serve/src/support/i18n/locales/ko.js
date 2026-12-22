@@ -914,8 +914,7 @@ export default {
   'Manage installed extensions': '설치된 확장 기능 관리',
   'Disable an extension': '확장 기능 비활성화',
   'Enable an extension': '확장 기능 활성화',
-  'Install an extension from a git repo or local path':
-    'git 저장소 또는 로컬 경로에서 확장 기능 설치',
+  'Install an extension from a local path': '로컬 경로에서 확장 기능 설치',
   'Uninstall an extension': '확장 기능 제거',
   'No extensions installed.': '설치된 확장 기능이 없습니다.',
   'Extension "{{name}}" not found.':
@@ -977,27 +976,10 @@ export default {
   'Installation cancelled for "{{name}}".': '"{{name}}" 설치를 취소했습니다.',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     '{{originSource}}에서 확장 기능을 설치합니다. 일부 기능은 Qwen Code에서 완전히 동작하지 않을 수 있습니다.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref와 --auto-update는 마켓플레이스 확장 기능에 적용되지 않습니다.',
   'Extension "{{name}}" installed successfully and enabled.':
     '확장 기능 "{{name}}"을(를) 설치하고 활성화했습니다.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    '설치할 확장 기능의 GitHub URL, 로컬 경로 또는 마켓플레이스 소스(marketplace-url:plugin-name)입니다.',
-  'The git ref to install from.': '설치할 git ref입니다.',
-  '--registry is only applicable for npm extensions.':
-    '--registry는 npm 확장 기능에만 적용됩니다.',
-  'Custom npm registry URL (only for npm extensions).':
-    '사용자 지정 npm 레지스트리 URL(npm 확장 기능만 해당).',
-  '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).':
-    '--ref는 npm 확장 기능에 적용되지 않습니다. 대신 @version 접미사를 사용하세요(예: @scope/package@1.2.0).',
-  'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).':
-    'git 저장소 URL, 로컬 경로, 범위가 지정된 npm 패키지(@scope/name) 또는 Claude 마켓플레이스(marketplace-url:plugin-name)에서 확장 기능을 설치합니다.',
   Description: '설명',
   'Delete Session': '세션 삭제',
-  'Enable auto-update for this extension.':
-    '이 확장 기능의 자동 업데이트를 활성화합니다.',
-  'Enable pre-release versions for this extension.':
-    '이 확장 기능의 사전 릴리스 버전을 활성화합니다.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     '확장 기능 설치의 보안 위험을 확인하고 확인 프롬프트를 건너뜁니다.',
   'The source argument must be provided.': 'source 인수를 제공해야 합니다.',
@@ -1788,13 +1770,9 @@ export default {
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     '개인 개발자용 · 모델 호출당 과금 · 5시간/주간 할당량',
   Subscribe: '구독',
-  'Paid subscription plans from Alibaba Cloud ModelStudio':
-    'Alibaba Cloud ModelStudio의 유료 구독 요금제',
   'Select Subscription Plan': '구독 요금제 선택',
   'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
   'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'Pay-as-you-go tokens · Configure ModelStudio standard API key':
-    '종량제 토큰 · ModelStudio 표준 API 키 구성',
   'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
     '개인용 · 종량제 토큰 · 전용 Token Plan 엔드포인트',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':
@@ -1807,10 +1785,6 @@ export default {
     '인증이 {{enforcedType}}(으)로 강제되어 있지만 현재 {{currentType}}을(를) 사용 중입니다.',
   'Qwen Subscription': 'Qwen Subscription',
   'Qwen Account with Subscription': '구독이 있는 Qwen 계정',
-  'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai':
-    'chat.qwen.ai에서 Plus/Pro 요금제로 Qwen Code + Agent를 잠금 해제하세요',
-  'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.':
-    '브라우저에서 chat.qwen.ai를 여는 중… Qwen Code를 연결하려면 그곳에서 로그인하세요.',
   "If the browser didn't open, visit:":
     '브라우저가 열리지 않았다면 다음으로 이동하세요:',
   'Waiting for sign-in…': '로그인 대기 중…',
@@ -2231,18 +2205,6 @@ export default {
   'Preserve all command functionality': '모든 명령 기능 유지',
   'TOML format will continue to work for now, but migration is recommended.':
     'TOML 형식은 당분간 계속 작동하지만 마이그레이션을 권장합니다.',
-  'Open extensions page in your browser':
-    '브라우저에서 확장 프로그램 페이지 열기',
-  'Unknown extensions source: {{source}}.':
-    '알 수 없는 확장 프로그램 소스: {{source}}.',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    '브라우저에서 확장 프로그램 페이지를 열 예정이었습니다: {{url}} (테스트 환경에서 건너뜀)',
-  'View available extensions at {{url}}':
-    '{{url}}에서 사용 가능한 확장 프로그램 보기',
-  'Opening extensions page in your browser: {{url}}':
-    '브라우저에서 확장 프로그램 페이지를 여는 중: {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    '브라우저를 열지 못했습니다. {{url}}에서 확장 프로그램 갤러리를 확인하세요',
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     '{{seconds}}초 후 재시도합니다… (시도 {{attempt}}/{{maxRetries}})',
   'Press Ctrl+Y to retry': '재시도하려면 Ctrl+Y를 누르세요',
@@ -2408,7 +2370,6 @@ export default {
     '보안상의 이유로 /config에서 tools.approvalMode를 "yolo"로 설정할 수 없습니다. 위험을 이해했다면 settings.json을 직접 편집하세요.',
   '(empty)': '(비어 있음)',
   Global: '글로벌',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Coding Plan 지역 선택:',
   'Enter your Coding Plan API key: ': 'Coding Plan API 키를 입력하세요: ',
   'Select authentication method:': '인증 방법 선택:',

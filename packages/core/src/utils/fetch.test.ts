@@ -772,13 +772,16 @@ describe('fetchWithPolicy same-host redirects', () => {
 
   it('follows same-host redirects to completion', async () => {
     globalThis.fetch = vi.fn(async (input: RequestInfo | URL) =>
-      input.toString().endsWith('/QwenLM/old')
-        ? redirect(302, '/QwenLM/new')
+      input.toString().endsWith('/example-org/old')
+        ? redirect(302, '/example-org/new')
         : new Response('landed', { status: 200 }),
     ) as typeof fetch;
 
-    const result = await fetchResponse('https://github.com/QwenLM/old', opts);
-    expect(result.finalUrl).toBe('https://github.com/QwenLM/new');
+    const result = await fetchResponse(
+      'https://github.com/example-org/old',
+      opts,
+    );
+    expect(result.finalUrl).toBe('https://github.com/example-org/new');
     expect(result.body.toString()).toBe('landed');
   });
 });

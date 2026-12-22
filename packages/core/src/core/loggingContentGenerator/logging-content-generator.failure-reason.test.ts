@@ -25,7 +25,6 @@ import {
 } from '../../telemetry/constants.js';
 import { LogToSpanProcessor } from '../../telemetry/log-to-span-processor.js';
 import { logApiRetry } from '../../telemetry/loggers.js';
-import { QwenLogger } from '../../telemetry/qwen-logger/qwen-logger.js';
 import * as sdk from '../../telemetry/sdk.js';
 import { clearSessionTracingForTesting } from '../../telemetry/session-tracing.js';
 import { ApiRetryEvent } from '../../telemetry/types.js';
@@ -167,7 +166,6 @@ describe('LoggingContentGenerator model failure_reason end-to-end (default redac
     logs.setGlobalLoggerProvider(loggerProvider);
 
     vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(true);
-    vi.spyOn(QwenLogger, 'getInstance').mockReturnValue(undefined);
   });
 
   afterEach(async () => {

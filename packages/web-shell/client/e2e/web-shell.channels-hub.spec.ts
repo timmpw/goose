@@ -38,8 +38,8 @@ async function installChannelsMock(
             fields: [],
           },
           {
-            type: 'dingtalk',
-            displayName: 'DingTalk',
+            type: 'email',
+            displayName: 'Email',
             manageable: true,
             fields: [],
           },
@@ -67,7 +67,7 @@ async function installChannelsMock(
       },
       {
         at: '2026-12-17T08:12:00.000Z',
-        channel: 'dingtalk-ops',
+        channel: 'mail-ops',
         type: 'poll',
         outcome: 'ok',
         durationMs: 42,
@@ -102,9 +102,9 @@ async function installChannelsMock(
             startsWithServe: true,
             runtime: { state: 'connected' },
           },
-          'dingtalk-ops': {
-            name: 'dingtalk-ops',
-            config: { type: 'dingtalk' },
+          'mail-ops': {
+            name: 'mail-ops',
+            config: { type: 'email' },
             secrets: {},
             startsWithServe: false,
             runtime: { state: 'stopped' },

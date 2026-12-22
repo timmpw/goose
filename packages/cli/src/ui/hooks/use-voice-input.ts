@@ -6,8 +6,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { t } from '../../i18n/index.js';
 import type { TextBuffer } from '../components/shared/text-buffer.js';
 import { Command, keyMatchers } from '../keyMatchers.js';
 import type { HistoryItemWithoutId } from '../types.js';
@@ -233,11 +231,7 @@ export function useVoiceInput({
       addItem?.(
         {
           type: 'error',
-          text:
-            error instanceof SubscriptionOAuthError &&
-            error.code === 'no_voice_detected'
-              ? t('No voice detected. Please start speaking')
-              : `Voice transcription failed: ${formatError(error)}`,
+          text: `Voice transcription failed: ${formatError(error)}`,
         },
         Date.now(),
       );

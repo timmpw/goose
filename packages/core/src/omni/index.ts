@@ -33,7 +33,6 @@ import {
   type RecognizedMedia,
 } from './recognition.js';
 import { OmniObjectStore } from './storage.js';
-import { DashScopeUploader } from './upload.js';
 import { requireEffectiveOmniUploadConfig } from './upload-config.js';
 import {
   OmniUploadCache,
@@ -72,7 +71,6 @@ export {
   resetFfmpegCachesForTests,
 } from './ffmpeg.js';
 export { OmniObjectStore } from './storage.js';
-export { DashScopeUploader, OSS_URL_PREFIX } from './upload.js';
 export {
   recognizeMediaFile,
   sniffMediaType,
@@ -108,7 +106,6 @@ export {
   runStartupRecoveryOnce,
   resetRecoveryLatchForTests,
 } from './recovery.js';
-export { resetCredentialCacheForTests } from './upload.js';
 export {
   OMNI_DISCLOSURE_TEXT_PREFIX,
   OMNI_OMISSION_TEXT_PREFIX,
@@ -365,9 +362,9 @@ function evaluateTransportLimits(
 
 /**
  * Omni pipeline: recognize → fixed policies (degradation) → transport
- * guard → hash → promote into the content-addressed store → upload via the
- * DashScope temporary channel → return the oss:// URL plus the token
- * estimate.
+ * guard → hash → upload-cache lookup. No upload channel exists in this
+ * build, so a cache miss fails with OmniDeliveryError; the delivery gate
+ * keeps this path inactive.
  *
  * The default pipeline never SILENTLY alters content: any degradation is
  * performed by configured fixed policies through real media-policy tools,
@@ -460,12 +457,9 @@ export async function processMediaForOmniDelivery(
     .update(`${uploadConfig.baseUrl}|${uploadConfig.apiKey}`)
     .digest('hex')
     .slice(0, 16);
-  const configuredTtl = config.getOmniUploadUrlTtlHours?.();
   const uploadCache = new OmniUploadCache(
     store.getOmniRootDir(),
-    configuredTtl === undefined
-      ? DEFAULT_UPLOAD_CACHE_TTL_HOURS
-      : configuredTtl,
+    DEFAULT_UPLOAD_CACHE_TTL_HOURS,
     cacheScope,
   );
   // Lazy one-time hygiene scan (expired .part files, promotion orphans,
@@ -751,7 +745,7 @@ export async function processMediaForOmniDelivery(
   const uploadModel = uploadConfig.model;
   const uploadResource = async (
     item: PolicyDeliveryResource,
-    estimate: OmniTokenEstimate,
+    _estimate: OmniTokenEstimate,
   ): Promise<{
     fileUri: string;
     sha256: string;
@@ -788,53 +782,9 @@ export async function processMediaForOmniDelivery(
       };
     }
 
-    const extension = extensionForMime(item.recognized.detectedMimeType);
-    let objectPath: string;
-    let deduped: boolean;
-    try {
-      const put = await store.putFile(item.filePath, sha256, extension, signal);
-      objectPath = put.objectPath;
-      deduped = put.deduped;
-    } catch (err) {
-      if (signal?.aborted) throw err;
-      throw new OmniDeliveryError(
-        `Failed to store media in the omni object store: ` +
-          `${sanitizeErrorMessage(err, [item.filePath, store.getOmniRootDir()])}`,
-        { cause: err },
-      );
-    }
-
-    const uploader = new DashScopeUploader({
-      apiKey: uploadConfig.apiKey,
-      baseUrl: uploadConfig.baseUrl,
-    });
-    let fileUri: string;
-    try {
-      fileUri = await uploader.uploadFile({
-        filePath: objectPath,
-        model: uploadModel,
-        mimeType: item.recognized.detectedMimeType,
-        signal,
-      });
-    } catch (err) {
-      if (signal?.aborted) throw err;
-      // Upload errors can embed the object-store path (spawn/fs failures) —
-      // sanitize with the concrete path AND the store root, since a path with
-      // a space in a segment defeats the pattern pass (segment classes break
-      // at whitespace) and only exact replacement is immune.
-      throw new OmniDeliveryError(
-        sanitizeErrorMessage(err, [objectPath, store.getOmniRootDir()]),
-        { cause: err },
-      );
-    }
-
-    debugLogger.debug(
-      `omni ${item.recognized.modality} delivered: sha256=${sha256.slice(0, 12)}… ` +
-        `size=${item.recognized.sizeBytes} est=${estimate.estimatedTokenCount}(${estimate.status}) ` +
-        `deduped=${deduped} degraded=${item.degraded === true} uri=${fileUri}`,
+    throw new OmniDeliveryError(
+      `No omni upload channel is available for ${path.basename(item.filePath)}.`,
     );
-    await uploadCache.put(sha256, uploadModel, fileUri);
-    return { fileUri, sha256, deduped, uploadCacheHit: false };
   };
 
   // Additional media deliverables (multi-output fixed policies, #8187

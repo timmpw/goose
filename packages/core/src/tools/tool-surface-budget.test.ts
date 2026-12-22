@@ -67,7 +67,6 @@ import { TodoWriteTool } from './todoWrite.js';
 import { ToolCallTool } from './tool-call.js';
 import { ToolSearchTool } from './tool-search.js';
 import { WebFetchTool } from './web-fetch.js';
-import { WebSearchTool } from './web-search.js';
 import { WriteFileTool } from './write-file.js';
 import { ZoomImageTool } from './zoom-image.js';
 import {
@@ -217,7 +216,6 @@ const DEFERRED: ReadonlyArray<[name: string, build: Build]> = [
   ['send_message', (c) => new SendMessageTool(c)],
   ['task_stop', (c) => new TaskStopTool(c)],
   ['web_fetch', (c) => new WebFetchTool(c)],
-  ['web_search', (c) => new WebSearchTool(c)],
   ['zoom_image', (c) => new ZoomImageTool(c)],
 ];
 

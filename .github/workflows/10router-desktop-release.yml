@@ -1,0 +1,432 @@
+name: '10Router Desktop Release'
+
+on:
+  push:
+    tags:
+      - '10router-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (semver, without the 10router-v prefix)'
+        required: true
+        type: 'string'
+      publish:
+        description: 'Publish a GitHub release and update the updater feed'
+        required: true
+        default: false
+        type: 'boolean'
+
+concurrency:
+  group: '10router-desktop-release-${{ github.ref }}'
+  cancel-in-progress: false
+
+permissions:
+  contents: 'read'
+
+env:
+  NODE_VERSION: '22'
+  FEED_TAG: '10router-desktop-latest'
+
+jobs:
+  prepare:
+    name: 'Resolve version'
+    runs-on: 'ubuntu-latest'
+    outputs:
+      version: '${{ steps.version.outputs.version }}'
+      tag: '${{ steps.version.outputs.tag }}'
+      publish: '${{ steps.version.outputs.publish }}'
+    steps:
+      - id: 'version'
+        shell: 'bash'
+        env:
+          INPUT_VERSION: '${{ inputs.version }}'
+          INPUT_PUBLISH: '${{ inputs.publish }}'
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = 'push' ]; then
+            version="${GITHUB_REF_NAME#10router-v}"
+            publish='true'
+          else
+            version="${INPUT_VERSION#v}"
+            publish="$INPUT_PUBLISH"
+          fi
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version: $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=10router-v$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: 'Build ${{ matrix.name }}'
+    needs: 'prepare'
+    runs-on: '${{ matrix.os }}'
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 'macOS arm64'
+            os: 'macos-15'
+            artifact_suffix: 'macos-arm64'
+            arch: 'arm64'
+            rust_target: 'aarch64-apple-darwin'
+            tauri_args: '--target aarch64-apple-darwin --bundles app,dmg'
+          - name: 'macOS x64'
+            os: 'macos-15-intel'
+            artifact_suffix: 'macos-x64'
+            arch: 'x64'
+            rust_target: 'x86_64-apple-darwin'
+            tauri_args: '--target x86_64-apple-darwin --bundles app,dmg'
+          - name: 'Windows x64'
+            os: 'windows-latest'
+            artifact_suffix: 'windows-x64'
+            arch: 'x64'
+            rust_target: 'x86_64-pc-windows-msvc'
+            tauri_args: '--target x86_64-pc-windows-msvc --bundles nsis'
+    env:
+      QWEN_DESKTOP_TARGET: '${{ matrix.rust_target }}'
+      SIGN: '${{ needs.prepare.outputs.publish }}'
+    steps:
+      - uses: 'actions/checkout@v4'
+
+      - uses: 'actions/setup-node@v4'
+        with:
+          node-version: '${{ env.NODE_VERSION }}'
+
+      - name: 'Configure bundled Node.js cache'
+        id: 'node-cache-path'
+        shell: 'bash'
+        run: |
+          cache_path="$RUNNER_TEMP/10router-desktop-node-cache"
+          echo "QWEN_DESKTOP_NODE_CACHE_DIR=$cache_path" >> "$GITHUB_ENV"
+          echo "path=$cache_path" >> "$GITHUB_OUTPUT"
+
+      - uses: 'actions/cache@v4'
+        with:
+          path: '${{ steps.node-cache-path.outputs.path }}'
+          key: 'desktop-node-${{ matrix.artifact_suffix }}-${{ env.NODE_VERSION }}'
+
+      - uses: 'dtolnay/rust-toolchain@stable'
+        with:
+          targets: '${{ matrix.rust_target }}'
+
+      - uses: 'Swatinem/rust-cache@v2'
+        with:
+          workspaces: 'packages/desktop/src-tauri -> target'
+          key: '${{ matrix.artifact_suffix }}'
+
+      - name: 'Install dependencies'
+        shell: 'bash'
+        env:
+          QWEN_SKIP_PREPARE: '1'
+        run: |
+          set -euo pipefail
+          corepack enable
+          for attempt in 1 2 3; do
+            if corepack pnpm install --frozen-lockfile --prefer-offline --reporter=append-only; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            echo "::warning::pnpm install failed (attempt $attempt), retrying"
+            sleep 20
+          done
+
+      - name: 'Install desktop dependencies'
+        working-directory: 'packages/desktop'
+        run: 'npm ci'
+
+      - name: 'Set desktop version'
+        working-directory: 'packages/desktop'
+        run: 'node scripts/version.js "${{ needs.prepare.outputs.version }}"'
+
+      - name: 'Require signing secrets'
+        if: "env.SIGN == 'true'"
+        shell: 'bash'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: '${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}'
+          APPLE_CERTIFICATE: '${{ secrets.APPLE_CERTIFICATE_BASE64 }}'
+          APPLE_ID: '${{ secrets.APPLE_ID }}'
+          APPLE_PASSWORD: '${{ secrets.APPLE_ID_PASSWORD }}'
+          APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}'
+        run: |
+          set -euo pipefail
+          required=(TAURI_SIGNING_PRIVATE_KEY)
+          if [ "$RUNNER_OS" = 'macOS' ]; then
+            required+=(APPLE_CERTIFICATE APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID)
+          fi
+          for var in "${required[@]}"; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Secret for $var is not configured."
+              exit 1
+            fi
+          done
+
+      - name: 'Import macOS certificate'
+        if: "runner.os == 'macOS' && env.SIGN == 'true'"
+        shell: 'bash'
+        env:
+          APPLE_CERTIFICATE: '${{ secrets.APPLE_CERTIFICATE_BASE64 }}'
+          APPLE_CERTIFICATE_PASSWORD: '${{ secrets.APPLE_CERTIFICATE_PASSWORD }}'
+          APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}'
+        run: |
+          set -euo pipefail
+          keychain_password="$(openssl rand -hex 32)"
+          certificate="$RUNNER_TEMP/10router.p12"
+          keychain="$RUNNER_TEMP/10router.keychain-db"
+          printf '%s' "${APPLE_CERTIFICATE#*base64,}" | base64 --decode > "$certificate"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          rm -f "$certificate"
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" >/dev/null
+          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application:.*\)"/\1/p' | head -n 1)"
+          if [ -z "$identity" ]; then
+            echo '::error::Developer ID Application identity was not found in APPLE_CERTIFICATE_BASE64.'
+            exit 1
+          fi
+          case "$identity" in
+            *"($APPLE_TEAM_ID)"*) ;;
+            *) echo "::error::The certificate does not belong to team $APPLE_TEAM_ID."; exit 1 ;;
+          esac
+          echo "::add-mask::$identity"
+          echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
+
+      - name: 'Prepare bundled runtime'
+        working-directory: 'packages/desktop'
+        run: 'npm run build:runtime'
+
+      - name: 'Run desktop tests'
+        working-directory: 'packages/desktop'
+        run: 'npm test'
+
+      - name: 'Sign bundled native binaries (macOS)'
+        if: "runner.os == 'macOS' && env.SIGN == 'true'"
+        working-directory: 'packages/desktop'
+        shell: 'bash'
+        run: |
+          set -euo pipefail
+          # Tauri signs only the app binary; the bundled runtime is embedded
+          # verbatim, so every Mach-O inside it must be signed for notarization.
+          runtime_dir="runtime/qwen-code"
+          mach_o=()
+          while IFS= read -r -d '' file; do
+            if [ "$(file -b --mime-type "$file")" = 'application/x-mach-binary' ]; then
+              mach_o+=("$file")
+            fi
+          done < <(find "$runtime_dir" -type f -print0)
+          if [ "${#mach_o[@]}" -eq 0 ]; then
+            echo "::error::No Mach-O binary found under $runtime_dir."
+            exit 1
+          fi
+          node_bin="$runtime_dir/node/bin/node"
+          for file in "${mach_o[@]}"; do
+            if [ "$file" = "$node_bin" ]; then
+              codesign --force --sign "$APPLE_SIGNING_IDENTITY" --options runtime --timestamp \
+                --entitlements src-tauri/NodeEntitlements.plist "$file"
+            else
+              codesign --force --sign "$APPLE_SIGNING_IDENTITY" --options runtime --timestamp "$file"
+            fi
+          done
+          for file in "${mach_o[@]}"; do
+            codesign --verify --strict "$file"
+          done
+          echo "Signed ${#mach_o[@]} Mach-O binaries under $runtime_dir."
+
+      - name: 'Refresh bundled runtime checksums after signing (macOS)'
+        if: "runner.os == 'macOS' && env.SIGN == 'true'"
+        working-directory: 'packages/desktop'
+        run: 'node scripts/prepare-runtime.js --refresh-checksums'
+
+      - name: 'Verify bundled runtime'
+        working-directory: 'packages/desktop'
+        run: 'npm run smoke:runtime'
+
+      - name: 'Build desktop installers'
+        working-directory: 'packages/desktop'
+        shell: 'bash'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: "${{ env.SIGN == 'true' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}"
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "${{ env.SIGN == 'true' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}"
+          APPLE_ID: "${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_ID || '' }}"
+          APPLE_PASSWORD: "${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_ID_PASSWORD || '' }}"
+          APPLE_TEAM_ID: "${{ runner.os == 'macOS' && env.SIGN == 'true' && secrets.APPLE_TEAM_ID || '' }}"
+        run: |
+          set -euo pipefail
+          args=( ${{ matrix.tauri_args }} )
+          if [ "$SIGN" != 'true' ]; then
+            args+=(--no-sign)
+          fi
+          npm run tauri -- build "${args[@]}"
+
+      - name: 'Verify macOS signature'
+        if: "runner.os == 'macOS' && env.SIGN == 'true'"
+        shell: 'bash'
+        env:
+          APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}'
+        run: |
+          set -euo pipefail
+          app="$(find packages/desktop/src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          # Newer codesign no longer prints Authority= lines; the team
+          # identifier is the stable signal that this is our Developer ID.
+          team="$(codesign -dv "$app" 2>&1 | sed -n 's/^TeamIdentifier=//p')"
+          if [ "$team" != "$APPLE_TEAM_ID" ]; then
+            echo "::error::App is signed by team '$team', expected '$APPLE_TEAM_ID'."
+            exit 1
+          fi
+          spctl --assess --type execute --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          bundled_node="$app/Contents/Resources/runtime/qwen-code/node/bin/node"
+          codesign --verify --strict --verbose=2 "$bundled_node"
+
+      - name: 'Notarize, staple, and verify macOS DMG'
+        if: "runner.os == 'macOS' && env.SIGN == 'true'"
+        shell: 'bash'
+        env:
+          APPLE_ID: '${{ secrets.APPLE_ID }}'
+          APPLE_PASSWORD: '${{ secrets.APPLE_ID_PASSWORD }}'
+          APPLE_TEAM_ID: '${{ secrets.APPLE_TEAM_ID }}'
+        run: 'bash .github/scripts/notarize-macos-dmg.sh "packages/desktop/src-tauri/target/${{ matrix.rust_target }}/release/bundle/dmg"'
+
+      - name: 'Smoke packaged application (macOS)'
+        if: "runner.os == 'macOS'"
+        working-directory: 'packages/desktop'
+        shell: 'bash'
+        run: |
+          set -euo pipefail
+          executable="$(find src-tauri/target/${{ matrix.rust_target }}/release/bundle/macos -path '*.app/Contents/MacOS/*' -type f -perm -111 -print -quit)"
+          npm run smoke:packaged -- "$executable"
+
+      - name: 'Smoke packaged application (Windows)'
+        if: "runner.os == 'Windows'"
+        working-directory: 'packages/desktop'
+        shell: 'pwsh'
+        run: |
+          $executable = Get-ChildItem src-tauri/target/${{ matrix.rust_target }}/release/qwen-code-desktop.exe | Select-Object -First 1
+          npm run smoke:packaged -- $executable.FullName
+
+      - name: 'Collect artifacts'
+        shell: 'bash'
+        env:
+          ARCH: '${{ matrix.arch }}'
+          VERSION: '${{ needs.prepare.outputs.version }}'
+        run: |
+          set -euo pipefail
+          destination="$RUNNER_TEMP/desktop-artifacts"
+          mkdir -p "$destination"
+          bundle_root="packages/desktop/src-tauri/target/${{ matrix.rust_target }}/release/bundle"
+          while IFS= read -r -d '' artifact; do
+            name="$(basename "$artifact")"
+            if [ "$RUNNER_OS" = 'macOS' ]; then
+              case "$name" in
+                *.app.tar.gz.sig) name="${name%.app.tar.gz.sig}-${{ matrix.rust_target }}.app.tar.gz.sig" ;;
+                *.app.tar.gz) name="${name%.app.tar.gz}-${{ matrix.rust_target }}.app.tar.gz" ;;
+                *.dmg) name="10Router-$VERSION-macos-$ARCH.dmg" ;;
+                *) continue ;;
+              esac
+            else
+              case "$name" in
+                *-setup.exe|*-setup.exe.sig) ;;
+                *) continue ;;
+              esac
+            fi
+            name="${name// /-}"
+            cp "$artifact" "$destination/$name"
+          done < <(find "$bundle_root" -mindepth 2 -maxdepth 2 -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.app.tar.gz' -o -name '*.sig' \) -print0)
+          if [ -z "$(find "$destination" -type f -print -quit)" ]; then
+            echo '::error::No desktop artifacts were produced.'
+            exit 1
+          fi
+          ls -la "$destination"
+
+      - uses: 'actions/upload-artifact@v4'
+        with:
+          name: 'desktop-${{ matrix.artifact_suffix }}'
+          path: '${{ runner.temp }}/desktop-artifacts/*'
+          if-no-files-found: 'error'
+          retention-days: 14
+
+  publish:
+    name: 'Publish GitHub release'
+    needs:
+      - 'prepare'
+      - 'build'
+    if: "needs.prepare.outputs.publish == 'true'"
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 20
+    permissions:
+      contents: 'write'
+    steps:
+      - uses: 'actions/checkout@v4'
+
+      - uses: 'actions/download-artifact@v4'
+        with:
+          path: 'release-assets'
+          merge-multiple: true
+
+      - name: 'Generate checksums and updater manifest'
+        shell: 'bash'
+        env:
+          RELEASE_TAG: '${{ needs.prepare.outputs.tag }}'
+          RELEASE_VERSION: '${{ needs.prepare.outputs.version }}'
+        run: |
+          set -euo pipefail
+          cd release-assets
+          node ../.github/scripts/create-desktop-update-manifest.mjs \
+            --assets . \
+            --repository "$GITHUB_REPOSITORY" \
+            --tag "$RELEASE_TAG" \
+            --version "$RELEASE_VERSION" \
+            --output desktop-latest.json
+          test "$(jq '.platforms | length' desktop-latest.json)" = 3
+          sha256sum -- * > SHA256SUMS.txt
+
+      - name: 'Create GitHub release'
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          RELEASE_TAG: '${{ needs.prepare.outputs.tag }}'
+          RELEASE_VERSION: '${{ needs.prepare.outputs.version }}'
+        run: |
+          set -euo pipefail
+          # --latest=false keeps the repository's "latest release" pointer,
+          # which other products in this repository use, untouched.
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-assets/* --clobber
+          else
+            gh release create "$RELEASE_TAG" release-assets/* \
+              --target "$GITHUB_SHA" \
+              --title "10Router v$RELEASE_VERSION" \
+              --notes "10Router desktop v$RELEASE_VERSION for macOS (Apple Silicon and Intel) and Windows." \
+              --latest=false
+          fi
+
+      - name: 'Update updater feed'
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          RELEASE_TAG: '${{ needs.prepare.outputs.tag }}'
+          RELEASE_VERSION: '${{ needs.prepare.outputs.version }}'
+        run: |
+          set -euo pipefail
+          title="10Router desktop updater feed (v$RELEASE_VERSION)"
+          notes="Auto-update feed for 10Router desktop. Download installers from https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
+          if gh release view "$FEED_TAG" >/dev/null 2>&1; then
+            directory="$(mktemp -d)"
+            gh release download "$FEED_TAG" --dir "$directory" --pattern 'desktop-latest.json' || true
+            if [ -f "$directory/desktop-latest.json" ]; then
+              current="$(jq -r '.version' "$directory/desktop-latest.json")"
+              newest="$(printf '%s\n%s\n' "$RELEASE_VERSION" "$current" | sort -V | tail -n 1)"
+              if [ "$current" != "$RELEASE_VERSION" ] && [ "$newest" = "$current" ]; then
+                echo "::notice::$RELEASE_VERSION does not replace newer feed version $current."
+                exit 0
+              fi
+            fi
+            gh release upload "$FEED_TAG" release-assets/desktop-latest.json --clobber
+            gh release edit "$FEED_TAG" --title "$title" --notes "$notes" --latest=false
+          else
+            gh release create "$FEED_TAG" release-assets/desktop-latest.json \
+              --target "$GITHUB_SHA" --title "$title" --notes "$notes" --latest=false
+          fi

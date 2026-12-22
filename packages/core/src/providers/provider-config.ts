@@ -4,6 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {
+  pickDefaultModel,
+  TENROUTER_BASE_URL,
+  TENROUTER_PROVIDER_ID,
+} from './tenrouter.js';
 import { createHash } from 'node:crypto';
 import { AuthType } from '../core/contentGenerator.js';
 import {
@@ -320,6 +325,9 @@ export function buildInstallPlan(
   existingModels: readonly ProviderModelConfig[] = [],
   selection?: { authType?: string; id?: string; baseUrl?: string },
 ): ProviderInstallPlan {
+  if (config.id === TENROUTER_PROVIDER_ID) {
+    inputs = { ...inputs, baseUrl: TENROUTER_BASE_URL };
+  }
   const inputProtocol = inputs.protocol ?? config.protocol;
   const protocol = resolveModelProtocol(inputProtocol, inputs)!;
   const isOpenAI =
@@ -377,24 +385,6 @@ export function buildInstallPlan(
     });
   }
   const providerState = resolveProviderState(config, inputs.baseUrl, models);
-  if (
-    config.id === 'custom-openai-compatible' &&
-    existingModels?.some(
-      (entry) =>
-        providerOwns?.(entry) &&
-        (entry.imageOnly || entry.voiceOnly || entry.realtimeOnly) &&
-        models.some((model) => model.id === entry.id) &&
-        typeof entry.baseUrl === 'string' &&
-        entry.baseUrl !== inputs.baseUrl &&
-        resolveEnvKey(config, { ...inputs, baseUrl: entry.baseUrl }) === envKey,
-    )
-  ) {
-    throw new ProviderInstallError(
-      'A service model already uses this credential endpoint. Reconnect using its exact saved base URL.',
-      'modelPurpose',
-      protocol,
-    );
-  }
   if (existingModels?.length && !inputs.advancedConfig?.purpose) {
     models = models.map((model) => {
       const existing = existingModels.find(
@@ -529,15 +519,19 @@ export function buildInstallPlan(
             (!selection.baseUrl || model.baseUrl === selection.baseUrl),
         )
       : [];
+  const primaryModels = models.filter(
+    (model) => !model.imageOnly && !model.voiceOnly && !model.realtimeOnly,
+  );
+  const defaultModelId = pickDefaultModel(
+    primaryModels.map((model) => model.id),
+  );
   const firstModel =
     selectedModels.find(
       (model) =>
         resolveModelProtocol(savedProtocol, model) === selection?.authType,
     ) ??
     selectedModels[0] ??
-    models.find(
-      (model) => !model.imageOnly && !model.voiceOnly && !model.realtimeOnly,
-    );
+    primaryModels.find((model) => model.id === defaultModelId);
   if (models.length === 0) {
     throw new Error(
       `No models configured for provider "${config.id}". Check model list or provider configuration.`,
@@ -590,25 +584,11 @@ export function computeModelListVersion(models: ProviderModelConfig[]): string {
   return createHash('sha256').update(JSON.stringify(models)).digest('hex');
 }
 
-/**
- * Default base URLs per protocol, used as placeholder/fallback when the user
- * doesn't supply one for a custom provider. Kept in core so the CLI flow
- * (useProviderSetupFlow) and the VS Code flow (AuthMessageHandler) agree on
- * the same value — if Anthropic ships a new endpoint we only update it here.
- */
-const DEFAULT_BASE_URLS: Partial<Record<AuthType, string>> = {
-  [AuthType.USE_OPENAI]: 'https://api.openai.com/v1',
-  [AuthType.USE_OPENAI_RESPONSES]: 'https://api.openai.com',
-  [AuthType.USE_ANTHROPIC]: 'https://api.anthropic.com/v1',
-  [AuthType.USE_GEMINI]: 'https://generativelanguage.googleapis.com',
-};
-
 /** Resolve the placeholder/default base URL for a chosen protocol. */
 export function getDefaultBaseUrlForProtocol(
   protocol: AuthType | undefined,
 ): string {
-  if (protocol === undefined) return '';
-  return DEFAULT_BASE_URLS[protocol] ?? '';
+  return protocol === AuthType.USE_ANTHROPIC ? TENROUTER_BASE_URL : '';
 }
 
 // ---------------------------------------------------------------------------

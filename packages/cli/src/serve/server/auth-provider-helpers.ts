@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { resolveVoiceTransport } from '@qwen-code/serve/support/services/voice-model.js';
-
 import * as net from 'node:net';
 import { ALL_PROVIDERS } from '@qwen-code/qwen-code-core/providers/all-providers.js';
 import { shouldShowStep } from '@qwen-code/qwen-code-core/providers/provider-config.js';
@@ -77,41 +75,16 @@ export function buildAuthProviderCatalog(
   workspaceCwd: string,
 ): ServeAuthProviderCatalog {
   const providers = ALL_PROVIDERS.map(buildAuthProviderDescriptor);
-  const providerIdsByGroup = (group: string) =>
-    providers
-      .filter((provider) => provider.uiGroup === group)
-      .map((provider) => provider.id);
   return {
     v: 1,
     workspaceCwd,
     providers,
     groups: [
       {
-        id: 'qwencloud',
-        label: 'QwenCloud',
-        description:
-          'Official recommended setup: Token Plan or Standard API Key',
-        providerIds: providerIdsByGroup('qwencloud'),
-      },
-      {
-        id: 'alibaba',
-        label: 'Alibaba ModelStudio',
-        description:
-          'Official recommended setup: Coding Plan, Token Plan, or Standard API Key',
-        providerIds: providerIdsByGroup('alibaba'),
-      },
-      {
-        id: 'third-party',
-        label: 'Third-party Providers',
-        description: 'Choose a built-in provider and connect with an API key',
-        providerIds: providerIdsByGroup('third-party'),
-      },
-      {
-        id: 'custom',
-        label: 'Custom Provider',
-        description:
-          'Manually connect a local server, proxy, or unsupported provider',
-        providerIds: providerIdsByGroup('custom'),
+        id: 'tenrouter',
+        label: '10Router',
+        description: 'Sign in with your 10Router API key',
+        providerIds: providers.map((provider) => provider.id),
       },
     ],
   };
@@ -342,40 +315,11 @@ export function parseAuthProviderInstallRequest(
       error: 'Invalid model purpose',
     };
   }
-  if (purpose && providerId.trim() !== 'custom-openai-compatible') {
+  if (purpose) {
     return {
       ok: false,
       code: 'invalid_model_purpose',
       error: 'Model purpose requires a custom provider',
-    };
-  }
-  if (
-    purpose === 'voice' &&
-    ((protocol ?? 'openai') !== 'openai' ||
-      wireApi === 'responses' ||
-      !baseUrl ||
-      !modelIds?.length ||
-      modelIds.some((id) => resolveVoiceTransport(id) === 'unsupported'))
-  ) {
-    return {
-      ok: false,
-      code: 'invalid_voice_model',
-      error:
-        'Voice transcription requires OpenAI Chat Completions and a supported ASR model ID',
-    };
-  }
-  if (
-    purpose === 'image' &&
-    (!modelIds?.length ||
-      !baseUrl?.startsWith('https://') ||
-      new URL(baseUrl).search ||
-      new URL(baseUrl).hash)
-  ) {
-    return {
-      ok: false,
-      code: 'invalid_image_model',
-      error:
-        'Image generation requires an HTTPS endpoint without query or fragment',
     };
   }
   const rawMultimodal =
@@ -396,7 +340,6 @@ export function parseAuthProviderInstallRequest(
           ...(rawAdvanced['replaceExisting'] === true
             ? { replaceExisting: true }
             : {}),
-          ...(purpose ? { purpose } : {}),
           ...(typeof rawAdvanced['enableThinking'] === 'boolean'
             ? { enableThinking: rawAdvanced['enableThinking'] }
             : {}),

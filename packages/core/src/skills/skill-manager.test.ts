@@ -685,7 +685,7 @@ describe('SkillManager', () => {
 
     it('uses the canonical extension name for extension-owned skills', async () => {
       vi.spyOn(mockConfig, 'getActiveExtensions').mockReturnValue([
-        fakeExt('alibabacloud-database-suite', {
+        fakeExt('vendor-database-suite', {
           id: 'database-suite',
           displayName: 'Alibaba Cloud Database Suite',
           path: '/extension',
@@ -704,7 +704,7 @@ describe('SkillManager', () => {
         force: true,
       });
 
-      expect(skills[0]?.extensionName).toBe('alibabacloud-database-suite');
+      expect(skills[0]?.extensionName).toBe('vendor-database-suite');
       expect(skills[0]?.extensionDisplayName).toBe(
         'Alibaba Cloud Database Suite',
       );

@@ -50,7 +50,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { writeStdoutLine, writeStderrLine } from '../../utils/stdioHelpers.js';
 import { gh, setGhHost } from './lib/gh.js';
-import { getPlatformReader } from './lib/platform/registry.js';
 import { isGitIgnored } from '@qwen-code/qwen-code-core/utils/git-ignore.js';
 import { isContainedRelative } from '@qwen-code/settings/utils/path-containment.js';
 import { GIT_TIMEOUT_MS } from './lib/git.js';
@@ -847,43 +846,6 @@ export function fetchPrBody(ownerRepo: string, prNumber: string): string {
   );
 }
 
-/**
- * The body fetcher the target's platform backs: on Aone, the MR description
- * from the platform reader's fetch metadata — the same `a1 repo mr view`
- * fetch the read path already relies on, so routing the Test Plan through
- * it adds no new API surface; on GitHub, the `gh pr view` above. Detection
- * is the registry's (`--host` hint, else the cwd clone's origin).
- */
-export function platformBodyFetcher(
-  host?: string,
-): (ownerRepo: string, prNumber: string) => string {
-  const platform = getPlatformReader({ host });
-  if (platform.kind !== 'aone') return fetchPrBody;
-  // The auth gate every other a1-backed flow runs BEFORE its platform call
-  // — presence, the version floor, and the login check. Without it a
-  // standalone invocation on a missing/stale/logged-out a1 exits 0 with the
-  // generic "could not be fetched" note and no remedy; with it, the three
-  // states fail with the actionable install/upgrade/login messages the user
-  // docs promise ("at authentication time"). The GitHub arm keeps its
-  // historical degrade (a failed `gh pr view` reads as the unchecked note).
-  platform.ensureAuthenticated();
-  return (ownerRepo: string, prNumber: string): string => {
-    // The a1 seam is addressed by number; classify a malformed id before
-    // the fetch so the degraded note names the invocation, not a platform
-    // error. Decimal shape first — a bare `Number()` admits '0x10'/'1e3'/
-    // ' 7 ' and would silently fetch a DIFFERENT MR; isSafeInteger (the
-    // pipeline's isDiffLine gate) rejects a digit run past 2^53 that would
-    // double-round the same way.
-    const n = Number(prNumber);
-    if (!/^\d+$/.test(prNumber) || !Number.isSafeInteger(n) || n <= 0) {
-      throw new TypeError(
-        `expected a positive MR id, got ${JSON.stringify(prNumber)}`,
-      );
-    }
-    return platform.getFetchMeta(n, ownerRepo).body ?? '';
-  };
-}
-
 export function runTestPlan(
   args: TestPlanArgs,
   fetchBody: (ownerRepo: string, pr: string) => string = fetchPrBody,
@@ -1010,13 +972,13 @@ export const testPlanCommand: CommandModule = {
       .option('host', {
         type: 'string',
         describe:
-          "The host the target lives on. The canonical Aone hosts (code.alibaba-inc.com / gitlab.alibaba-inc.com) select the a1 backend (the body is the MR description) — a non-canonical *.alibaba-inc.com host is a GitHub Enterprise instance and stays on gh; omitted: detected from the clone's origin, else GitHub (GH_HOST, then github.com).",
+          'The host the target lives on (e.g. a GitHub Enterprise host); omitted: GH_HOST, then github.com.',
       }),
   handler: (argv) => {
     const args = argv as unknown as TestPlanArgs;
     setGhHost(args.host);
     try {
-      const report = runTestPlan(args, platformBodyFetcher(args.host));
+      const report = runTestPlan(args);
       if (args.out) {
         mkdirSync(dirname(resolve(args.out)), { recursive: true });
         writeFileSync(resolve(args.out), JSON.stringify(report, null, 2));

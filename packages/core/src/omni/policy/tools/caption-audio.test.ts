@@ -15,6 +15,11 @@ import {
   OmniCaptionAudioTool,
 } from './caption-audio.js';
 
+const TEST_ENDPOINT = {
+  baseUrl: 'https://omni.example/v1',
+  apiKeyEnv: 'OMNI_TEST_API_KEY',
+};
+
 const mocks = vi.hoisted(() => ({
   probeMediaMetadata: vi.fn(),
   runFfmpeg: vi.fn(),
@@ -62,7 +67,12 @@ describe('OmniCaptionAudioTool', () => {
   const run = async (
     params: Record<string, unknown> = {},
   ): Promise<ToolResult> => {
-    const invocation = tool.build({ inputPath, outputDir, ...params } as never);
+    const invocation = tool.build({
+      inputPath,
+      outputDir,
+      ...TEST_ENDPOINT,
+      ...params,
+    } as never);
     return invocation.execute(new AbortController().signal);
   };
 
@@ -87,8 +97,8 @@ describe('OmniCaptionAudioTool', () => {
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     fetchReturnsSse('一段轻松的钢琴曲，背景有雨声。');
-    savedKey = process.env[CAPTION_AUDIO_DEFAULTS.apiKeyEnv];
-    process.env[CAPTION_AUDIO_DEFAULTS.apiKeyEnv] = 'test-key';
+    savedKey = process.env[TEST_ENDPOINT.apiKeyEnv];
+    process.env[TEST_ENDPOINT.apiKeyEnv] = 'test-key';
 
     root = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-cap-aud-'));
     inputPath = path.join(root, 'clip.wav');
@@ -100,9 +110,9 @@ describe('OmniCaptionAudioTool', () => {
   afterEach(async () => {
     vi.unstubAllGlobals();
     if (savedKey === undefined) {
-      delete process.env[CAPTION_AUDIO_DEFAULTS.apiKeyEnv];
+      delete process.env[TEST_ENDPOINT.apiKeyEnv];
     } else {
-      process.env[CAPTION_AUDIO_DEFAULTS.apiKeyEnv] = savedKey;
+      process.env[TEST_ENDPOINT.apiKeyEnv] = savedKey;
     }
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -163,9 +173,9 @@ describe('OmniCaptionAudioTool', () => {
   });
 
   it('errors when the API key env var is unset', async () => {
-    delete process.env[CAPTION_AUDIO_DEFAULTS.apiKeyEnv];
+    delete process.env[TEST_ENDPOINT.apiKeyEnv];
     const result = await run();
-    expect(result.error?.message).toMatch(/DASHSCOPE_API_KEY is not set/);
+    expect(result.error?.message).toMatch(/OMNI_TEST_API_KEY is not set/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

@@ -5,79 +5,24 @@ import {
 } from './auth-provider-helpers.js';
 
 const request = {
-  providerId: 'custom-openai-compatible',
-  protocol: 'openai',
+  providerId: 'tenrouter',
+  protocol: 'anthropic',
   baseUrl: 'https://media.example/v1',
   apiKey: 'test-only',
-  modelIds: ['qwen3-asr-flash'],
+  modelIds: ['claude-sonnet-4-5'],
 };
-describe('custom service model purpose', () => {
-  it('rejects Responses voice before installation', () => {
-    expect(
-      parseAuthProviderInstallRequest({
-        ...request,
-        wireApi: 'responses',
-        advancedConfig: { purpose: 'voice' },
-      }),
-    ).toMatchObject({
-      ok: false,
-      code: 'invalid_voice_model',
-      error: expect.stringContaining('Chat Completions'),
-    });
-    expect(
-      parseAuthProviderInstallRequest({
-        ...request,
-        wireApi: 'chat-completions',
-        advancedConfig: { purpose: 'voice' },
-      }),
-    ).toMatchObject({ ok: true });
-  });
-
-  it('defaults an omitted voice protocol to OpenAI', () => {
-    expect(
-      parseAuthProviderInstallRequest({
-        ...request,
-        protocol: undefined,
-        advancedConfig: { purpose: 'voice' },
-      }),
-    ).toMatchObject({ ok: true });
-  });
-  it.each(['voice', 'image'])(
-    'accepts %s and preserves it in the setup inputs',
+describe('model purpose', () => {
+  it.each(['voice', 'image', 'unknown'])(
+    'rejects advancedConfig.purpose %s',
     (purpose) => {
       expect(
         parseAuthProviderInstallRequest({
           ...request,
           advancedConfig: { purpose },
         }),
-      ).toMatchObject({ ok: true, value: { advancedConfig: { purpose } } });
+      ).toMatchObject({ ok: false, code: 'invalid_model_purpose' });
     },
   );
-  it.each([
-    { modelIds: [], advancedConfig: { purpose: 'image' } },
-    { modelIds: undefined, advancedConfig: { purpose: 'image' } },
-    { advancedConfig: { purpose: 'unknown' } },
-    { providerId: 'minimax', advancedConfig: { purpose: 'image' } },
-    { protocol: 'anthropic', advancedConfig: { purpose: 'voice' } },
-    { modelIds: ['chat-model'], advancedConfig: { purpose: 'voice' } },
-    { baseUrl: undefined, advancedConfig: { purpose: 'voice' } },
-    {
-      baseUrl: 'https://media.example/v1?key=secret',
-      advancedConfig: { purpose: 'image' },
-    },
-    {
-      baseUrl: 'https://media.example/v1#secret',
-      advancedConfig: { purpose: 'image' },
-    },
-    {
-      baseUrl: 'http://media.example/v1',
-      advancedConfig: { purpose: 'image' },
-    },
-  ])('rejects unsupported purpose configuration: %j', (override) => {
-    expect(
-      parseAuthProviderInstallRequest({ ...request, ...override }),
-    ).toMatchObject({ ok: false });
-  });
 });
 
 describe('advanced form replacement', () => {
@@ -99,52 +44,18 @@ describe('advanced form replacement', () => {
 });
 
 describe('buildAuthProviderCatalog', () => {
-  it('lists QwenCloud first and pins every group membership', () => {
+  it('lists only the 10Router provider', () => {
     const catalog = buildAuthProviderCatalog('/tmp/workspace');
     expect(catalog.workspaceCwd).toBe('/tmp/workspace');
-    expect(catalog.groups[0]).toMatchObject({
-      id: 'qwencloud',
-      label: 'QwenCloud',
-      providerIds: ['qwencloud-token-plan', 'qwencloud-standard'],
-    });
-    expect(catalog.groups.map((group) => group.id)).toEqual([
-      'qwencloud',
-      'alibaba',
-      'third-party',
-      'custom',
+    expect(catalog.providers.map((provider) => provider.id)).toEqual([
+      'tenrouter',
     ]);
-    expect(catalog.groups[1]).toMatchObject({
-      id: 'alibaba',
-      providerIds: ['coding-plan', 'token-plan', 'alibabaStandard'],
-    });
-    expect(catalog.groups[2]).toMatchObject({
-      id: 'third-party',
-      providerIds: [
-        'deepseek',
-        'grok',
-        'minimax',
-        'zai',
-        'moonshot',
-        'idealab',
-        'modelscope',
-        'openrouter',
-        'requesty',
-      ],
-    });
-    expect(catalog.groups[3]).toMatchObject({
-      id: 'custom',
-      providerIds: ['custom-openai-compatible'],
-    });
-  });
-
-  it('advertises the model providers documentation on the custom descriptor', () => {
-    const catalog = buildAuthProviderCatalog('/tmp/workspace');
-    expect(
-      catalog.providers.find(
-        (provider) => provider.id === 'custom-openai-compatible',
-      )?.documentationUrl,
-    ).toBe(
-      'https://qwenlm.github.io/qwen-code-docs/en/users/configuration/model-providers/',
-    );
+    expect(catalog.groups).toEqual([
+      expect.objectContaining({
+        id: 'tenrouter',
+        label: '10Router',
+        providerIds: ['tenrouter'],
+      }),
+    ]);
   });
 });

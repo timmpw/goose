@@ -7,36 +7,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   getAvailableModelsForAuthType,
-  getFilteredQwenModels,
   getOpenAIAvailableModelFromEnv,
 } from './availableModels.js';
 import type { Config } from '@qwen-code/qwen-code-core';
 import { AuthType } from '@qwen-code/qwen-code-core/core/contentGenerator.js';
 
 describe('availableModels', () => {
-  describe('Qwen models', () => {
-    const qwenModels = getFilteredQwenModels();
-
-    it('should include only coder-model', () => {
-      expect(qwenModels.length).toBe(1);
-      expect(qwenModels[0].id).toBe('coder-model');
-    });
-
-    it('should have coder-model with vision capability', () => {
-      const coderModel = qwenModels[0];
-      expect(coderModel.isVision).toBe(true);
-    });
-  });
-
-  describe('getFilteredQwenModels', () => {
-    it('should return coder-model with vision capability', () => {
-      const models = getFilteredQwenModels();
-      expect(models.length).toBe(1);
-      expect(models[0].id).toBe('coder-model');
-      expect(models[0].isVision).toBe(true);
-    });
-  });
-
   describe('getOpenAIAvailableModelFromEnv', () => {
     const originalEnv = process.env;
 
@@ -76,13 +52,6 @@ describe('availableModels', () => {
 
     afterEach(() => {
       process.env = originalEnv;
-    });
-
-    it('should return hard-coded qwen models for qwen-oauth', () => {
-      const models = getAvailableModelsForAuthType(AuthType.QWEN_OAUTH);
-      expect(models.length).toBe(1);
-      expect(models[0].id).toBe('coder-model');
-      expect(models[0].isVision).toBe(true);
     });
 
     it('should use config models for qwen-oauth when config is provided', () => {

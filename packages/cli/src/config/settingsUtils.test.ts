@@ -677,21 +677,21 @@ describe('SettingsUtils', () => {
         const setValue = vi.fn();
         const loadedSettings = {
           forScope: () => ({
-            settings: { tools: { webSearch: { enabled: true } } },
+            settings: { tools: { shell: { enableInteractiveShell: true } } },
           }),
           setValue,
         } as unknown as LoadedSettings;
 
         saveModifiedSettings(
-          new Set(['tools.webSearch.enabled']),
-          { tools: { webSearch: { enabled: undefined } } },
+          new Set(['tools.shell.enableInteractiveShell']),
+          { tools: { shell: { enableInteractiveShell: undefined } } },
           loadedSettings,
           SettingScope.User,
         );
 
         expect(setValue).toHaveBeenCalledWith(
           SettingScope.User,
-          'tools.webSearch.enabled',
+          'tools.shell.enableInteractiveShell',
           undefined,
         );
       });

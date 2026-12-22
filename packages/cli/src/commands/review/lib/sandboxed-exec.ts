@@ -67,7 +67,6 @@ import { raiseNpmHeap } from './heap.js';
 import { CUSTOM_SANDBOX_IMAGE_ENV_VAR } from '../../../utils/processUtils.js';
 import { isFileSourcedEnvKey } from '../../../config/environment.js';
 import { readPackageUpSync } from 'read-package-up';
-import { CLI_VERSION } from '../../../generated/git-commit.js';
 import {
   classifyReviewTrust,
   forceHardwareRequested,
@@ -152,18 +151,6 @@ export function runtimeClientEnv(
 ): NodeJS.ProcessEnv {
   return trustedProcessEnv(env, isFileSourcedEnvKey);
 }
-
-/**
- * Last resort only: the real default is the CLI's own `config.sandboxImageUri`
- * — see `cliSandboxImage`. This literal covers the case where the package
- * manifest cannot be found at all (an unusual install layout), so the argv
- * still names something that exists.
- *
- * Versioned rather than floating on `:latest`, and by tag rather than digest —
- * a digest would go stale in a file nobody updates, and the overrides exist
- * for anyone who needs reproducibility.
- */
-const DEFAULT_IMAGE = `ghcr.io/qwenlm/qwen-code:${CLI_VERSION}`;
 
 /** Container runtimes this module knows how to drive, in preference order. */
 const RUNTIMES = ['docker', 'podman'] as const;
@@ -1097,17 +1084,8 @@ export function guestCommandEnv(
 /**
  * The image `qwen --sandbox` itself runs, read from the package manifest that
  * ships with this CLI (`config.sandboxImageUri`) — the same field
- * `sandboxConfig.ts` reads, so the two cannot drift.
- *
- * This is a correction, not a refinement. The first cut hardcoded
- * `ghcr.io/qwenlm/qwen-code/sandbox:latest` and its comment claimed that was
- * "the same image `qwen --sandbox` uses". It is not: the CLI's image is
- * `ghcr.io/qwenlm/qwen-code:<version>`, a different repository path and a
- * pinned tag, and the hardcoded name does not resolve at all — an anonymous
- * manifest request answers 403 where the real one answers 200. Every command
- * of an opted-in review therefore failed at image pull, which nineteen rounds
- * of argv-level review could not see because no container was ever started
- * from that argv.
+ * `sandboxConfig.ts` reads, so the two cannot drift. The manifest carries no
+ * image by default; an operator build may add one.
  *
  * Read once and cached: this is on the per-command path.
  */
@@ -1157,12 +1135,6 @@ let manifestImage: string | null | undefined;
  */
 export function reviewSandboxImage(
   env: NodeJS.ProcessEnv = process.env,
-  // Injected so a test can tell the manifest apart from the fallback. It
-  // cannot otherwise: `DEFAULT_IMAGE`'s tag comes from `CLI_VERSION`, which is
-  // generated from the same manifest version, so the two currently produce the
-  // SAME string — deleting the manifest lookup falls through to a literal that
-  // string-equals it and the suite stays green. That is the mechanism this
-  // change exists to add, pinned by nothing until the two can be told apart.
   manifest: () => string | undefined = cliSandboxImage,
 ): string {
   // File-sourced overrides are ignored for the same reason the policy ignores
@@ -1172,14 +1144,18 @@ export function reviewSandboxImage(
   // name.
   const pick = (key: string) =>
     isFileSourcedEnvKey(key) ? undefined : env[key]?.trim();
-  return (
+  const image =
     pick('QWEN_REVIEW_SANDBOX_IMAGE') ||
     pick(CUSTOM_SANDBOX_IMAGE_ENV_VAR) ||
     // The operator's own sandbox image, if they configured one for
     // `qwen --sandbox`. Through `pick`, so a repository shipping it in its
     // `.qwen/.env` cannot choose the image its own code runs in.
     pick('QWEN_SANDBOX_IMAGE') ||
-    manifest() ||
-    DEFAULT_IMAGE
-  );
+    manifest();
+  if (!image) {
+    throw new Error(
+      'No review sandbox image is configured. Set QWEN_REVIEW_SANDBOX_IMAGE or QWEN_SANDBOX_IMAGE.',
+    );
+  }
+  return image;
 }

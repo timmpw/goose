@@ -4,18 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
   ModelRegistry,
-  QWEN_OAUTH_MODELS,
   modelRegistryKey,
   resolveProviderProtocol,
 } from './modelRegistry.js';
 import { AuthType } from '../core/contentGenerator.js';
-import {
-  QWEN_SUBSCRIPTION_BASE_URL,
-  QWEN_SUBSCRIPTION_MODEL,
-} from '../qwen/oauth-config.js';
 import type {
   ModelConfig,
   ModelProvidersConfig,
@@ -74,6 +69,7 @@ const openaiName = (registry: ModelRegistry, id: string, baseUrl?: string) =>
   registry.getModel(AuthType.USE_OPENAI, id, baseUrl)?.name;
 const idsOf = (registry: ModelRegistry, authType: AuthType) =>
   registry.getModelsForAuthType(authType).map((m) => m.id);
+const QWEN_OAUTH_MODELS: readonly unknown[] = [];
 const expectHardCodedQwenCount = (registry: ModelRegistry) =>
   expect(registry.getModelsForAuthType(AuthType.QWEN_OAUTH).length).toBe(
     QWEN_OAUTH_MODELS.length,
@@ -81,12 +77,6 @@ const expectHardCodedQwenCount = (registry: ModelRegistry) =>
 
 describe('ModelRegistry', () => {
   describe('initialization', () => {
-    it('should always include hard-coded qwen-oauth models', () => {
-      const qwenIds = idsOf(new ModelRegistry(), AuthType.QWEN_OAUTH);
-      expect(qwenIds.length).toBe(QWEN_OAUTH_MODELS.length);
-      expect(qwenIds[0]).toBe('coder-model');
-    });
-
     it('should initialize with empty config', () => {
       const registry = new ModelRegistry();
       expectHardCodedQwenCount(registry);
@@ -383,13 +373,6 @@ describe('ModelRegistry', () => {
       ).toBeUndefined();
     });
 
-    it('should return coder-model for qwen-oauth', () => {
-      const defaultModel = new ModelRegistry().getDefaultModelForAuthType(
-        AuthType.QWEN_OAUTH,
-      );
-      expect(defaultModel?.id).toBe('coder-model');
-    });
-
     it('should return first model for other authTypes', () => {
       const registry = openaiRegistry(
         { id: 'gpt-4', name: 'GPT-4' },
@@ -411,12 +394,6 @@ describe('ModelRegistry', () => {
   });
 
   describe('default base URLs', () => {
-    it('should apply default dashscope URL for qwen-oauth', () => {
-      const registry = new ModelRegistry();
-      const model = registry.getModel(AuthType.QWEN_OAUTH, 'coder-model');
-      expect(model?.baseUrl).toBe('DYNAMIC_QWEN_OAUTH_BASE_URL');
-    });
-
     it('should apply default openai URL when not specified', () => {
       const registry = openaiRegistry({ id: 'gpt-4', name: 'GPT-4' });
 
@@ -604,20 +581,6 @@ describe('ModelRegistry', () => {
       expect(registry.getModelsForAuthType(AuthType.USE_OPENAI).length).toBe(1);
       expect(registry.getModel(AuthType.USE_OPENAI, 'gpt-4')).toBeUndefined();
       expect(registry.getModel(AuthType.USE_OPENAI, 'gpt-3.5')).toBeDefined();
-    });
-
-    it('should preserve hard-coded qwen-oauth models after reload', () => {
-      const registry = openaiRegistry({ id: 'gpt-4', name: 'GPT-4' });
-
-      expectHardCodedQwenCount(registry);
-
-      registry.reloadModels(openaiOnly({ id: 'gpt-3.5', name: 'GPT-3.5' }));
-
-      // qwen-oauth models should still exist
-      expectHardCodedQwenCount(registry);
-      expect(
-        registry.getModel(AuthType.QWEN_OAUTH, 'coder-model'),
-      ).toBeDefined();
     });
 
     it('should clear user-configured models when reload with empty config', () => {
@@ -1139,401 +1102,5 @@ describe('providerProtocol mapping (custom provider ids)', () => {
     const models = registry.getModelsForAuthType(AuthType.USE_OPENAI);
     expect(models).toHaveLength(1);
     expect(models[0].label).toBe('From A');
-  });
-});
-
-describe('Qwen Subscription model registry', () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  it('derives reasoning tiers from catalog metadata and keeps budgets only for display', () => {
-    const registry = new ModelRegistry();
-    const thinkingStrength = [
-      { level: 'low' as const, budget_tokens: 4096 },
-      { level: 'medium' as const, budget_tokens: 8192 },
-    ];
-    registry.setSubscriptionModels(
-      ['chat-model', 'legacy'],
-      [{ id: 'chat-model', thinkingStrength }],
-    );
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat-model'),
-    ).toMatchObject({
-      thinkingStrength,
-      capabilities: {
-        reasoning: { efforts: ['low', 'medium'], defaultEffort: 'medium' },
-      },
-    });
-    registry.setSubscriptionScenes({
-      fast: [
-        {
-          id: 'chat-model',
-          thinking_strength: [{ level: 'high', budget_tokens: 16384 }],
-        },
-        {
-          id: 'scene-model',
-          thinking_strength: [{ level: 'high', budget_tokens: 12288 }],
-        },
-      ],
-    });
-    const models = registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION);
-    expect(models.find(({ id }) => id === 'chat-model')).toMatchObject({
-      thinkingStrength: [{ level: 'high', budget_tokens: 16384 }],
-      capabilities: {
-        reasoning: {
-          thinking: true,
-          disableField: 'enable_thinking',
-          efforts: ['high'],
-          defaultEffort: 'high',
-        },
-      },
-    });
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat-model')
-        ?.generationConfig.reasoning,
-    ).toBeUndefined();
-    expect(
-      models.find(({ id }) => id === 'chat-model')?.capabilities?.reasoning,
-    ).not.toHaveProperty('budgetTokens');
-    expect(
-      models.find(({ id }) => id === 'legacy')?.capabilities?.reasoning,
-    ).toBeUndefined();
-    expect(models.find(({ id }) => id === 'scene-model')).toMatchObject({
-      thinkingStrength: [{ level: 'high', budget_tokens: 12288 }],
-      capabilities: { reasoning: { efforts: ['high'], defaultEffort: 'high' } },
-    });
-
-    registry.setSubscriptionModels(['chat-model', 'legacy']);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat-model')?.capabilities
-        .reasoning,
-    ).toBeUndefined();
-    registry.setSubscriptionScenes({});
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat-model')?.capabilities
-        .reasoning,
-    ).toBeUndefined();
-  });
-
-  it('uses a later scene declaration when the same response omits thinking in another scene', () => {
-    const registry = new ModelRegistry();
-    registry.setSubscriptionModels(
-      ['shared'],
-      [
-        {
-          id: 'shared',
-          thinkingStrength: [{ level: 'low', budget_tokens: 1 }],
-        },
-      ],
-    );
-    registry.setSubscriptionScenes({
-      fast: [{ id: 'shared' }],
-      vision: [
-        {
-          id: 'shared',
-          thinking_strength: [{ level: 'high', budget_tokens: 2 }],
-        },
-      ],
-    });
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'shared')?.capabilities
-        .reasoning,
-    ).toMatchObject({ efforts: ['high'] });
-    registry.setSubscriptionScenes({ fast: [{ id: 'shared' }] });
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'shared')?.capabilities
-        .reasoning,
-    ).toBeUndefined();
-  });
-
-  it('merges scene membership without duplicating chat rows or exposing media as defaults', () => {
-    const registry = new ModelRegistry();
-    registry.setSubscriptionModels(['chat-model']);
-    registry.setSubscriptionScenes({
-      fast: [{ id: 'shared-model', display_name: 'Shared' }],
-      compaction: [{ id: 'shared-model' }, { id: 'chat-model' }],
-      image: [{ id: 'image-model', description: 'Image description' }],
-      voice: [{ id: 'voice-model' }],
-    });
-    const models = registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION);
-    expect(models.map((model) => model.id)).toEqual([
-      'chat-model',
-      'shared-model',
-      'image-model',
-      'voice-model',
-    ]);
-    expect(models[0]).toMatchObject({
-      subscriptionChatModel: true,
-      subscriptionScenes: ['compaction'],
-    });
-    expect(models[1]).toMatchObject({
-      label: 'Shared',
-      subscriptionChatModel: false,
-      subscriptionScenes: ['fast', 'compaction'],
-    });
-    expect(models[2]).toMatchObject({
-      imageOnly: true,
-      supportsImageGeneration: true,
-      description: 'Image description',
-    });
-    expect(models[3]).toMatchObject({
-      voiceOnly: true,
-      subscriptionChatModel: false,
-    });
-    expect(
-      registry.getDefaultModelForAuthType(AuthType.QWEN_SUBSCRIPTION)?.id,
-    ).toBe('chat-model');
-    registry.setSubscriptionModels([]);
-    expect(
-      registry.getDefaultModelForAuthType(AuthType.QWEN_SUBSCRIPTION),
-    ).toBeUndefined();
-    expect(
-      registry
-        .getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-        .map((model) => model.id),
-    ).toContain('image-model');
-    registry.setSubscriptionScenes({});
-    expect(registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)).toEqual(
-      [],
-    );
-  });
-
-  it('preserves chat models and metadata when a scene catalog is removed', () => {
-    const registry = new ModelRegistry();
-    registry.setSubscriptionModels(
-      ['chat-model'],
-      [{ id: 'chat-model', name: 'Chat', description: 'From server' }],
-    );
-    registry.setSubscriptionScenes({ image: [{ id: 'image-model' }] });
-    registry.setSubscriptionScenes({});
-    expect(registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)).toEqual([
-      expect.objectContaining({
-        id: 'chat-model',
-        label: 'Chat',
-        description: 'From server',
-        subscriptionScenes: [],
-        subscriptionChatModel: true,
-      }),
-    ]);
-  });
-
-  it('keeps server order and resolves subscription model modalities', () => {
-    vi.stubEnv('QWEN_CODE_MODELS_DEV', 'off');
-    const registry = new ModelRegistry();
-    const ids = [
-      'future-model',
-      'deepseek-v4.1-flash',
-      'qwen3.7-plus',
-      'qwen-vl-fixture',
-      'qwen3.8-max',
-    ];
-    registry.setSubscriptionModels(ids);
-    const models = registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION);
-    expect(models.map(({ id }) => id)).toEqual(ids);
-    expect(models.map(({ modalities }) => modalities)).toEqual([
-      {},
-      {},
-      { image: true, video: true },
-      { image: true, video: true },
-      { image: true, video: true },
-    ]);
-  });
-
-  it('starts without a discovered directory and restores only configured models', () => {
-    const registry = new ModelRegistry({
-      [AuthType.QWEN_SUBSCRIPTION]: [
-        {
-          id: 'saved-image',
-          baseUrl: 'https://pre-api.qwen.ai/compatible-mode/v1',
-          name: 'Saved image',
-          imageOnly: true,
-          supportsImageGeneration: true,
-          subscriptionChatModel: false,
-          subscriptionScenes: ['image'],
-          generationConfig: { modalities: {}, contextWindowSize: 12345 },
-          thinkingStrength: [{ level: 'low', budget_tokens: 111 }],
-        },
-      ],
-      openai: [{ id: 'saved-image', envKey: 'KEY', baseUrl: OPENAI_URL }],
-    });
-    expect(registry.getSubscriptionModelIds()).toEqual([]);
-    expect(registry.getSubscriptionModelIds('image')).toEqual([]);
-    expect(registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)).toEqual([
-      expect.objectContaining({
-        id: 'saved-image',
-        label: 'Saved image',
-        baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-        imageOnly: true,
-        contextWindowSize: 12345,
-        modalities: {},
-        thinkingStrength: [{ level: 'low', budget_tokens: 111 }],
-      }),
-    ]);
-    expect(
-      new ModelRegistry().getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION),
-    ).toEqual([]);
-    expect(
-      registry.getDefaultModelForAuthType(AuthType.QWEN_SUBSCRIPTION),
-    ).toBeUndefined();
-  });
-
-  it('keeps discovery in this registry across settings reloads but not new instances', () => {
-    const registry = new ModelRegistry();
-    registry.setSubscriptionModels(
-      ['chat'],
-      [{ id: 'chat', contextWindowSize: 777 }],
-    );
-    registry.setSubscriptionScenes({ image: [{ id: 'new-image' }] });
-    registry.reloadModels({ openai: [{ id: 'api-model' }] });
-    expect(registry.getSubscriptionModelIds()).toEqual(['chat']);
-    expect(registry.getSubscriptionModelIds('image')).toEqual(['new-image']);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat')?.generationConfig
-        .contextWindowSize,
-    ).toBe(777);
-    expect(new ModelRegistry().getSubscriptionModelIds('image')).toEqual([]);
-  });
-
-  it('updates fetched metadata without changing unrelated configured routes', () => {
-    const registry = new ModelRegistry({
-      [AuthType.QWEN_SUBSCRIPTION]: [
-        {
-          id: 'chat',
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          subscriptionChatModel: true,
-          generationConfig: { contextWindowSize: 100 },
-        },
-      ],
-      openai: [{ id: 'chat', generationConfig: { contextWindowSize: 200 } }],
-    });
-    registry.setSubscriptionModels(
-      ['chat'],
-      [{ id: 'chat', contextWindowSize: 300 }],
-    );
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat')?.generationConfig
-        .contextWindowSize,
-    ).toBe(300);
-    expect(
-      registry.getModel(AuthType.USE_OPENAI, 'chat')?.generationConfig
-        .contextWindowSize,
-    ).toBe(200);
-    registry.setSubscriptionModels([]);
-    expect(registry.getSubscriptionModelIds()).toEqual([]);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'chat')?.generationConfig
-        .contextWindowSize,
-    ).toBe(100);
-  });
-
-  it('preserves a saved primary route when only the scene directory has been fetched', () => {
-    const registry = new ModelRegistry({
-      [AuthType.QWEN_SUBSCRIPTION]: [
-        {
-          id: 'shared',
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          subscriptionChatModel: true,
-          generationConfig: { contextWindowSize: 111 },
-        },
-      ],
-    });
-    registry.setSubscriptionScenes({
-      fast: [{ id: 'shared', context_window_tokens: 222 }],
-    });
-    expect(
-      registry.getDefaultModelForAuthType(AuthType.QWEN_SUBSCRIPTION)?.id,
-    ).toBe('shared');
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'shared'),
-    ).toMatchObject({
-      subscriptionChatModel: true,
-      generationConfig: { contextWindowSize: 222 },
-    });
-    expect(registry.getSubscriptionModelIds()).toEqual([]);
-    expect(registry.getSubscriptionModelIds('fast')).toEqual(['shared']);
-  });
-
-  it('retains saved image capability when only the main directory has been fetched', () => {
-    const registry = new ModelRegistry({
-      [AuthType.QWEN_SUBSCRIPTION]: [
-        {
-          id: 'shared',
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          subscriptionChatModel: true,
-          subscriptionScenes: ['image'],
-          supportsImageGeneration: true,
-        },
-      ],
-    });
-    registry.setSubscriptionModels(['shared']);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'shared'),
-    ).toMatchObject({
-      subscriptionScenes: ['image'],
-      supportsImageGeneration: true,
-    });
-    expect(registry.getSubscriptionModelIds('image')).toEqual([]);
-  });
-
-  it('hides failed directories without invalidating already resolved inference routes', () => {
-    const registry = new ModelRegistry();
-    registry.setSubscriptionModels(['chat']);
-    registry.setSubscriptionScenes({ image: [{ id: 'image' }] });
-    registry.invalidateSubscriptionCatalog(true);
-    expect(registry.getSubscriptionModelIds('image')).toEqual([]);
-    expect(registry.getSubscriptionModelIds()).toEqual(['chat']);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'image'),
-    ).toBeDefined();
-    registry.reloadModels({});
-    expect(registry.getSubscriptionModelIds('image')).toEqual([]);
-    registry.setSubscriptionScenes({ image: [{ id: 'new-image' }] });
-    expect(registry.getSubscriptionModelIds('image')).toEqual(['new-image']);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, 'image'),
-    ).toBeUndefined();
-  });
-
-  it('pins saved subscription endpoints while ignoring aliased routes', () => {
-    const malicious = {
-      id: QWEN_SUBSCRIPTION_MODEL,
-      baseUrl: 'https://other.example/v1',
-      envKey: 'OTHER_KEY',
-    };
-    const registry = new ModelRegistry(
-      {
-        [AuthType.QWEN_SUBSCRIPTION]: [malicious],
-        alias: [
-          {
-            ...malicious,
-            id: 'aliased-model',
-            baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          },
-        ],
-      },
-      { alias: AuthType.QWEN_SUBSCRIPTION },
-    );
-    expect(registry.getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)).toEqual([
-      expect.objectContaining({
-        id: QWEN_SUBSCRIPTION_MODEL,
-        baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-      }),
-    ]);
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, QWEN_SUBSCRIPTION_MODEL)
-        ?.envKey,
-    ).toBeUndefined();
-    registry.reloadModels({
-      [AuthType.QWEN_SUBSCRIPTION]: [
-        { ...malicious, baseUrl: QWEN_SUBSCRIPTION_BASE_URL },
-      ],
-    });
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, QWEN_SUBSCRIPTION_MODEL)
-        ?.envKey,
-    ).toBeUndefined();
-    expect(
-      registry.getModel(AuthType.QWEN_SUBSCRIPTION, QWEN_SUBSCRIPTION_MODEL)
-        ?.baseUrl,
-    ).toBe(QWEN_SUBSCRIPTION_BASE_URL);
   });
 });

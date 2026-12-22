@@ -15,7 +15,7 @@ import {
   managedPackageRelativePath,
   resolveManagedSubagentApprovalMode,
 } from './managed-package.js';
-import { findReleaseAsset } from './github.js';
+import { RemoteExtensionSourcesDisabledError } from './remote-sources.js';
 
 const target = { platform: 'linux', arch: 'x64' } as const;
 let temporary: string;
@@ -495,22 +495,17 @@ describe('Managed raw package compiler', () => {
       expect(() => managedPackageRelativePath(unsafe)).toThrow();
   });
 
-  it('chooses the target release asset when publication happens on another OS', () => {
-    const asset = (name: string) => ({
-      name,
-      browser_download_url: `https://example.test/${name}`,
-    });
-    const assets = [
-      asset('darwin.arm64.package.tar.gz'),
-      asset('linux.x64.package.tar.gz'),
-    ];
-    expect(findReleaseAsset(assets, target)?.name).toBe(
-      'linux.x64.package.tar.gz',
-    );
-    expect(
-      findReleaseAsset(assets, { platform: 'linux', arch: 'arm64' }),
-    ).toBeUndefined();
-  });
+  it.each(['git', 'npm', 'github-release', 'archive-url'] as const)(
+    'rejects %s package sources as disabled remote sources',
+    async (type) => {
+      await expect(
+        prepareManagedExtensionPackage(
+          { type, source: 'https://example.test/package.tar.gz' },
+          { target, destination: path.join(temporary, 'out') },
+        ),
+      ).rejects.toBeInstanceOf(RemoteExtensionSourcesDisabledError);
+    },
+  );
 
   it('rejects extension packages declaring more than 64 agents at compile time', async () => {
     for (let i = 0; i < 65; i++) {

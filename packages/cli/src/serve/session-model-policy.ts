@@ -17,7 +17,6 @@ import {
 } from '@qwen-code/serve/support/utils/acpModelUtils.js';
 import { filterModelEntriesForDisplay } from '@qwen-code/serve/support/utils/model-display-order.js';
 import { readSettingsSnapshot } from '@qwen-code/settings/config/settings.js';
-import { getAuthTypeFromEnv } from '@qwen-code/serve/support/utils/modelConfigUtils.js';
 
 type Snapshot = ReturnType<typeof readSettingsSnapshot>;
 type PolicyKey = 'serve.newSessionModel' | 'serve.subSessionModel';
@@ -42,16 +41,6 @@ function sameOrCompatibleAuthType(
   return (
     (selected === 'openai' || selected === 'openai-responses') &&
     (authType === 'openai' || authType === 'openai-responses')
-  );
-}
-
-function currentAuthType(
-  loaded: Snapshot,
-  environment: Readonly<NodeJS.ProcessEnv>,
-) {
-  return (
-    loaded.merged.security?.auth?.selectedType ??
-    getAuthTypeFromEnv({ ...environment })
   );
 }
 
@@ -144,9 +133,7 @@ function catalog(
     modelProvidersConfig: merged.modelProviders,
     providerProtocolConfig: merged.providerProtocol,
   });
-  const currentAuth = currentAuthType(loaded, environment);
   const enforcedType = merged.security?.auth?.enforcedType;
-  const discovered = config.getSubscriptionModelIds();
   return filterModelEntriesForDisplay(
     buildAcpModelOptions(config.getAllConfiguredModels()),
   )
@@ -154,11 +141,7 @@ function catalog(
       ({ model }) =>
         !model.isRuntimeModel &&
         !model.visionOnly &&
-        (!enforcedType || model.authType === enforcedType) &&
-        (model.authType !== AuthType.QWEN_OAUTH ||
-          currentAuth === AuthType.QWEN_OAUTH) &&
-        (model.authType !== AuthType.QWEN_SUBSCRIPTION ||
-          discovered.includes(model.id)),
+        (!enforcedType || model.authType === enforcedType),
     )
     .map(({ model, modelId }) => {
       const value = channel(

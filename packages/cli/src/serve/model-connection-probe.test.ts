@@ -266,7 +266,7 @@ describe('probeModelConfigurationConnection', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('sends protocol-appropriate endpoints and auth headers for OpenAI, Anthropic, and Gemini', async () => {
+  it('sends protocol-appropriate endpoints and auth headers for OpenAI and Anthropic', async () => {
     writeUser({
       modelProviders: {
         openai: [
@@ -289,19 +289,11 @@ describe('probeModelConfigurationConnection', () => {
             envKey: 'ANT_KEY',
           },
         ],
-        gemini: [
-          {
-            id: 'gemini-2.5',
-            baseUrl: 'https://gemini.example.com',
-            envKey: 'GEM_KEY',
-          },
-        ],
       },
     });
     const env = {
       OAI_KEY: 'sk-oai-secret',
       ANT_KEY: 'sk-ant-secret',
-      GEM_KEY: 'sk-gem-secret',
     };
     const loaded = loadSnapshot(env);
     const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
@@ -317,9 +309,7 @@ describe('probeModelConfigurationConnection', () => {
       });
       expect(res).toMatchObject({ ok: true, code: 'ok', httpStatus: 200 });
       expect(res?.latencyMs).toBeGreaterThanOrEqual(0);
-      expect(JSON.stringify(res)).not.toMatch(
-        /sk-oai-secret|sk-ant-secret|sk-gem-secret/,
-      );
+      expect(JSON.stringify(res)).not.toMatch(/sk-oai-secret|sk-ant-secret/);
     }
 
     expect(calls[0]).toMatchObject({
@@ -337,20 +327,11 @@ describe('probeModelConfigurationConnection', () => {
       url: 'https://anthropic.example.com/v1/models',
       init: expect.objectContaining({
         headers: expect.objectContaining({
-          'x-api-key': 'sk-ant-secret',
+          Authorization: 'Bearer sk-ant-secret',
           'anthropic-version': '2023-06-01',
         }),
       }),
     });
-    expect(calls[3]).toMatchObject({
-      url: 'https://gemini.example.com/v1beta/models',
-      init: expect.objectContaining({
-        headers: expect.objectContaining({
-          'x-goog-api-key': 'sk-gem-secret',
-        }),
-      }),
-    });
-    expect(calls[3]?.url).not.toContain('sk-gem-secret');
   });
 
   it.each([

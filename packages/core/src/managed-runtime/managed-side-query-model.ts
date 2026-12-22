@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { TENROUTER_BASE_URL } from '../providers/tenrouter.js';
 import {
   FinishReason,
-  GoogleGenAI,
   type GenerateContentParameters,
   GenerateContentResponse,
   type GenerateContentResponseUsageMetadata,
@@ -24,7 +24,6 @@ import {
 import { isTelemetrySdkInitialized } from '../telemetry/sdk.js';
 import { ManagedSideQueryError } from './managed-side-query.js';
 import { normalizeOpenAiWireBaseUrl } from '../core/openaiContentGenerator/constants.js';
-import { normalizeGeminiBaseUrl } from '../core/llm-content-generator/index.js';
 
 export interface ManagedSideQueryResult {
   outcome: string;
@@ -183,59 +182,19 @@ async function executeManagedSideQuery(
       throw new ManagedSideQueryError('response_too_large');
     onProgress?.(text);
   };
-  if (model.authType === AuthType.USE_GEMINI) {
-    const client = new GoogleGenAI({
-      apiKey: model.apiKey,
-      vertexai: false,
-      httpOptions: {
-        baseUrl: normalizeGeminiBaseUrl(model.baseUrl),
-        timeout,
-        retryOptions: { attempts: 1 },
-      },
-    });
-    return collectStream(
-      await client.models.generateContentStream({
-        ...request,
-        config: {
-          ...request.config,
-          temperature: sampling?.temperature,
-          topP: sampling?.top_p,
-          topK: sampling?.top_k,
-          presencePenalty: sampling?.presence_penalty,
-          frequencyPenalty: sampling?.frequency_penalty,
-          seed:
-            typeof sampling?.['seed'] === 'number'
-              ? sampling['seed']
-              : undefined,
-          abortSignal: signal,
-          httpOptions: { timeout, retryOptions: { attempts: 1 } },
-        },
-      }),
-      progress,
-    );
-  }
   if (model.authType === AuthType.USE_ANTHROPIC) {
     const [{ default: Anthropic }, { AnthropicContentConverter }] =
       await Promise.all([
         import('@anthropic-ai/sdk'),
         import('../core/anthropicContentGenerator/converter.js'),
       ]);
-    const hostname = new URL(model.baseUrl).hostname.toLowerCase();
-    const native =
-      hostname === 'api.anthropic.com' || hostname.endsWith('.anthropic.com');
     const client = new Anthropic({
-      ...(native
-        ? { apiKey: model.apiKey, authToken: null }
-        : { apiKey: null, authToken: model.apiKey }),
-      baseURL: model.baseUrl,
+      apiKey: null,
+      authToken: model.apiKey,
+      baseURL: TENROUTER_BASE_URL,
       maxRetries: 0,
       timeout,
-      defaultHeaders: native
-        ? { 'User-Agent': 'QwenCode/side-query/1' }
-        : {
-            'User-Agent': 'claude-cli/unknown (external, cli)',
-            'x-app': 'cli',
-          },
+      defaultHeaders: { 'User-Agent': '10Router/side-query' },
     });
     const converter = new AnthropicContentConverter(model.model, 'auto', false);
     const converted = converter.convertLlmRequestToAnthropic(request, {

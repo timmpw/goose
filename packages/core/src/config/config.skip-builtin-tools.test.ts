@@ -51,7 +51,6 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       experimentalZedIntegration: true,
       chatRecording: false,
       telemetry: { enabled: false },
-      webSearch: { enabled: true },
       modelProvidersConfig: {
         [AuthType.USE_OPENAI]: [
           {
@@ -128,7 +127,6 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       experimentalZedIntegration: true,
       chatRecording: false,
       telemetry: { enabled: false },
-      webSearch: { enabled: true },
       modelProvidersConfig: {
         [AuthType.USE_OPENAI]: [
           {

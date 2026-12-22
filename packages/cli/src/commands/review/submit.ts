@@ -66,11 +66,7 @@ import {
   setGhHost,
 } from './lib/gh.js';
 import { ensureReviewTmpDir, tmpFile } from './lib/paths.js';
-import {
-  parseReceiptCommentIds,
-  parseReceiptIds,
-  parseReceiptObject,
-} from './lib/receipt.js';
+import { parseReceiptIds, parseReceiptObject } from './lib/receipt.js';
 import {
   ENTRY_FENCE_DELIMITER_RE,
   collapseToLine,
@@ -109,17 +105,8 @@ import {
   reviewWriteAuthorization,
   type ReviewWriteRefusalClass,
 } from './lib/authorization.js';
-import {
-  hostsEquivalent,
-  isAoneCanonicalHost,
-  parseRemoteUrl,
-} from './lib/remote-match.js';
+import { hostsEquivalent, parseRemoteUrl } from './lib/remote-match.js';
 import { gitOpt } from './lib/git.js';
-import {
-  AonePartialPostError,
-  submitAoneReview,
-  type AoneSubmitResult,
-} from './lib/platform/aone.js';
 import { githubReader } from './lib/platform/github.js';
 import {
   CRITICAL_PREFIX,
@@ -132,7 +119,6 @@ import {
 } from './lib/inline-counts.js';
 import {
   validateGitHubAnchors,
-  validateNewSideAnchors,
   type GitHubAnchorCounts,
   type GitHubAnchorStatus,
 } from './lib/anchors.js';
@@ -172,57 +158,15 @@ function readReceiptIds(
 }
 
 /**
- * The whole prior receipt object — the merge source for a rewrite. The
- * receipt file is keyed by PR number alone but carries an axis per
- * platform (review ids on GitHub, comment ids on Aone), so a writer that
- * rebuilt it from only its own axis would un-vouch the other platform's
- * sanctioned writes for a same-numbered target. Absent or unreadable is
- * an empty object, never a throw — best-effort like every receipt read.
+ * The whole prior receipt object — the merge source for a rewrite, so
+ * fields a writer does not own survive it. Absent or unreadable is an
+ * empty object, never a throw — best-effort like every receipt read.
  */
 function readReceiptObject(receiptPath: string): Record<string, unknown> {
   try {
     return parseReceiptObject(readFileSync(receiptPath, 'utf8')) ?? {};
   } catch {
     return {};
-  }
-}
-
-/**
- * Receipt for cleanup's Aone bypass audit: EVERY comment this session was
- * authorised to post, by id — the Aone twin of the gh receipt below. There
- * submit posts a *review* and the audit flags issue comments it never
- * posts; on Aone submit POSTS COMMENTS (inline findings + summary), so
- * sanctioned-vs-bypass keys on comment ids instead. Accumulates prior ids
- * for the same reason the gh half does (the window spans drift restarts).
- * Best-effort: a receipt failure must never fail a review that DID post,
- * and zero landed ids write nothing (nothing to vouch for).
- */
-function recordAoneReceipt(pr: number, newIds: number[], event: string): void {
-  if (newIds.length === 0) return;
-  try {
-    const receiptPath = tmpFile(`pr-${pr}`, 'submit-receipt.json');
-    const priorIds = readReceiptIds(receiptPath, parseReceiptCommentIds);
-    const commentIds = [...new Set([...priorIds, ...newIds])];
-    ensureReviewTmpDir('submit');
-    atomicWriteFileSync(
-      receiptPath,
-      `${JSON.stringify({
-        ...readReceiptObject(receiptPath),
-        commentIds,
-        event,
-        postedAt: new Date().toISOString(),
-      })}\n`,
-    );
-  } catch (err) {
-    // Audit metadata only — the post itself succeeded — but never silent:
-    // cleanup's bypass audit reads this receipt, and a missing one earns the
-    // operator a bypass warning for their own sanctioned review. The SAFE
-    // writer: this catch's contract is that a review which DID post never
-    // fails here, and `writeStderrLine` throws on EPIPE.
-    writeStderrLineSafe(
-      `submit: could not record the receipt (${(err as Error).message}); ` +
-        `cleanup's bypass audit will not see this review's ids.`,
-    );
   }
 }
 
@@ -274,21 +218,14 @@ function withoutFencedBlocks(text: string): string {
  * one, and the recovery prose is folded), so compose-review's one-line
  * entry ingestion carries it as-is.
  *
- * Two channels, which posting.md separates. An Aone target performs no
- * server-side anchor validation, so `submit` validates the anchors itself
- * and rebuilds the entry from the claim line alone — a channel structurally
- * too narrow for the finding's fix-side sentences. The 422 recovery
- * (`recovered422`) re-composes a GitHub post whose inline anchor GitHub
+ * The 422 recovery re-composes a GitHub post whose inline anchor GitHub
  * refused, and there this entry is the finding's SOLE published copy, so it
- * carries the whole marker-stripped prose instead: the description
+ * carries the whole marker-stripped prose: the description
  * continuation and the fix-constraint and fix-witness sentences survive.
  * bodyCriticals is the one entry channel compose quotes as-is and leaves
  * unbounded, so the length needs no cap of its own.
  */
-function relocatedCriticalEntry(
-  c: ReviewComment,
-  recovered422 = false,
-): string {
+function relocatedCriticalEntry(c: ReviewComment): string {
   // The body arrives footer-appended — strip the canonical footer FIRST,
   // or an empty claim line lets the extraction fall THROUGH into the
   // footer text and post it as the claim (the separator strip eats the
@@ -318,7 +255,7 @@ function relocatedCriticalEntry(
   // AFTER the fold: the folded line is the shape that posts, and a fold can
   // expose a trailing footer the multi-line strip kept.
   const prose =
-    body === null || !recovered422 || claim === ''
+    body === null || claim === ''
       ? ''
       : stripReviewFooterLine(
           collapseToLine(withoutFencedBlocks(markerStrippedBody(body) ?? '')),
@@ -343,13 +280,11 @@ function relocatedCriticalEntry(
   // a `path:line — ` prefix there would silently strip the id and
   // renumber a carried finding as new. The attribution rides behind the
   // claim instead.
-  const location = recovered422
-    ? `${path}:${
-        c.start_line !== undefined && c.start_line !== c.line
-          ? `${c.start_line}-${c.line}`
-          : c.line
-      }${c.side === 'LEFT' ? ' (old side)' : ''}`
-    : `${path}:${c.line}`;
+  const location = `${path}:${
+    c.start_line !== undefined && c.start_line !== c.line
+      ? `${c.start_line}-${c.line}`
+      : c.line
+  }${c.side === 'LEFT' ? ' (old side)' : ''}`;
   let entry = `${prose || visible || 'finding'} — ${location}`;
   // The guards above enumerate the hostile shapes this builder knows, but
   // the entrance space is unbounded model text. Compose's own ingestion
@@ -760,15 +695,10 @@ function compose(
               : {}),
           }
         : {}),
-      // The state's own claim stands on BOTH platforms and is handed
-      // through RAW: compose-review's boundary deliberately refuses a
-      // malformed non-boolean here, and coercing the claim to a boolean
-      // first would silently drop the context-unavailable cap a
-      // stringified "true" was asking for. The Aone write path forced this
-      // true while its context reads were unbacked; pr-context is backed
-      // now, so an Aone run's claim carries the same meaning as GitHub's —
-      // "I did (or did not) read the target's existing discussion" — and
-      // the same forgery posture GitHub accepts.
+      // The state's own claim is handed through RAW: compose-review's
+      // boundary deliberately refuses a malformed non-boolean here, and
+      // coercing the claim to a boolean first would silently drop the
+      // context-unavailable cap a stringified "true" was asking for.
       criticalsInline,
       suggestionsInline,
       draftedComments: comments,
@@ -884,13 +814,8 @@ function carriedInEitherProjection(
 }
 
 /**
- * The per-comment shape checks the consistency gate refuses. One statement,
- * two readers: `inconsistencies` reports them as the loud refusal, and the
- * Aone anchor gate consults them to decide a comment is too malformed to
- * anchor and must be LEFT to that refusal instead of relocated/discarded.
- * Both boundaries must agree on what is too malformed to anchor, or a shape
- * the gate disposes is a refusal the operator never hears — so the list is
- * written once here and any future shape rule lands in both places at once.
+ * The per-comment shape checks the consistency gate refuses —
+ * `inconsistencies` reports them as the loud refusal.
  */
 function commentShapeProblems(
   c: ReviewComment,
@@ -999,8 +924,7 @@ function inconsistencies(
    * AS THE MODEL AUTHORED IT. A ruling retires a finding; a re-report under
    * the same id re-asserts it as standing; one payload doing both has ruled
    * one finding two ways. Posted, the pair would reply "fixed" into the
-   * very thread its re-report just revived (an Aone-relocated Critical
-   * would carry the id into the ledger beside the closed thread); left
+   * very thread its re-report just revived; left
    * unposted by a reroute or a discard, it is still the model's own state
    * contradicting itself, and the re-compose loop is told which comment to
    * settle. The gate refuses exactly the RE-REPORTS: the channels
@@ -1011,8 +935,8 @@ function inconsistencies(
    * Critical's title, which the relocation leg carries into the body
    * renumbered — plus a ruling naming an id this same pass MINTS,
    * the round-off-by-one. It reads the comments the
-   * model authored rather than the posting set, so a comment the Aone
-   * anchor gate degraded or the floor enforcement rerouted still counts
+   * model authored rather than the posting set, so a comment the floor
+   * enforcement rerouted still counts
    * as the assertion it is, and the refusal cites the index in the model's
    * own payload JSON — the one the re-compose loop fixes against.
    *
@@ -1316,18 +1240,9 @@ function submit(
     );
   }
 
-  // Which PLATFORM this write lands on. Evidence precedence mirrors the
-  // registry's documented detection order — an EXPLICIT host flag, else
-  // the recorded binding, else the cwd probe — with four write-specific
-  // disciplines:
-  //  - The predicate is the CANONICAL Aone pair, not the family wildcard:
-  //    `*.alibaba-inc.com` also names GitHub Enterprise instances (an
-  //    org's `ghe.alibaba-inc.com`), and an irreversible write must not
-  //    take the a1 path on a family resemblance.
-  //  - The ambient GH_HOST export is NEVER consulted here. It is a
-  //    GitHub-ROUTING variable; a read would never detect Aone from it
-  //    (detectPlatformKind does not read it), and a write that did could
-  //    READ from one platform and WRITE to another.
+  // Which HOST this write lands on. Evidence precedence: an EXPLICIT host
+  // flag, else the recorded binding, else the cwd probe — with these
+  // write-specific disciplines:
   //  - The FAST path with no host evidence at all — a recording that
   //    names no host (a bare-MR-number recording without `--host`), or NO
   //    recording found (writeSkillArgs never throws, recordings are
@@ -1346,15 +1261,13 @@ function submit(
   //    about where the reviewed target lives: the flag FILLS the gap
   //    when the recording names no host (the remedy above), it does not
   //    override the recording's answer. Two hosts that are not the same
-  //    platform (through hostsEquivalent, so the Aone web/git alias
-  //    passes) name a contradiction — the review ran on one, and the
+  //    (through hostsEquivalent) name a contradiction — the review ran on one, and the
   //    write would land on the other's same-named repo — so the gate
   //    refuses instead of choosing. The recorded host is the user's own
   //    keystrokes; a caller-typed flag is not entitled to retarget it.
   // The recorded host is the operator's VERBATIM keystrokes, but every
   // discriminating read below assumes the trimmed spelling — trim ONCE
-  // here so a padded canonical host is still recognised as Aone and a
-  // trim-equivalent flag cannot conflict with its own recording. An
+  // here so a trim-equivalent flag cannot conflict with its own recording. An
   // all-whitespace host stays intact so it reaches the HOSTNAME_RE check
   // and refuses as invalid-host instead of collapsing to an absent host.
   const rawRecordedHost = auth.recordedHost;
@@ -1418,96 +1331,58 @@ function submit(
               `override — another cwd's record that names no host — and ` +
               `the submission cwd's platform must not stand in for it`
             : `no recorded review names this target at all`) +
-        ` — and a public write must not guess between GitHub and Aone ` +
-        `Code. Re-run with \`--host <host>\` naming the host the target ` +
+        ` — and a public write must not guess the host. Re-run with \`--host <host>\` naming the host the target ` +
         `lives on. The findings are in the terminal output and the saved ` +
         `report.`,
       'target-platform-unbound',
     );
   }
-  // The cwd arm probes the origin's host through the SAME canonical
-  // predicate — it must not delegate to the registry's detection, which
-  // matches the `*.alibaba-inc.com` FAMILY wildcard: safe for reads, not
-  // for writes — an origin on an org GHE family host (ghe.alibaba-inc.com)
-  // would take the a1 path with nothing proving a canonical Aone target.
-  // A family-only resemblance falls through to the gh path.
   const cwdOriginUrl = gitOpt('remote', 'get-url', 'origin');
   const cwdOriginHost = cwdOriginUrl
     ? parseRemoteUrl(cwdOriginUrl)?.host
     : undefined;
-  const aoneWrite =
-    isAoneCanonicalHost(explicitHost ?? recordedHost) ||
-    (auth.viaSkillArgsOverride !== true &&
-      explicitHost === undefined &&
-      recordedHost === undefined &&
-      isAoneCanonicalHost(cwdOriginHost));
-  // The gh write binds its routing host to the SAME evidence that selected
-  // it: an explicit flag, else the recorded binding, else the cwd origin
-  // the selection arm ran on. Without the rebind a recorded non-Aone host
-  // (e.g. a GHE instance) posted wherever the ambient env pointed —
-  // github.com's same-named repo — instead of where the review actually
-  // ran; and a cwd-selected post restored ambient env inheritance, routing
-  // the write past the very clone that chose the platform. a1 writes never
-  // touch the gh host state.
-  if (!aoneWrite) {
-    const boundHost = explicitHost ?? recordedHost ?? cwdOriginHost;
-    // Validate BEFORE setGhHost: a recorded host is recorded VERBATIM
-    // (parse-args does not validate --host), and an invalid one — scheme,
-    // underscore — used to throw setGhHost's TypeError straight out of
-    // runSubmit: a failed command with a stack trace instead of the
-    // exit-3 refusal shape Step 7 treats as a complete, correct outcome.
-    // Same answer, structured shape, naming the offender and its origin.
-    // Test the TRIMMED value: setGhHost trims internally before its own
-    // check, and a padded host is a known-good input class that must
-    // post, not refuse.
-    if (boundHost !== undefined && !HOSTNAME_RE.test(boundHost.trim())) {
-      // A recorded offender gets NO flag remedy: any valid flag
-      // contradicts the recorded host (hostsEquivalent cannot match a
-      // value that fails HOSTNAME_RE), and a flag equivalent to it
-      // fails HOSTNAME_RE itself — the contradiction refusal's remedy
-      // points back here, so re-recording is the only escape. The
-      // flag and origin arms ARE fixable by a re-run with a valid
-      // flag.
-      const remedy =
-        recordedHost !== undefined
-          ? `An explicit \`--host\` cannot override the recorded one ` +
-            `— re-record the review with a valid \`--host\`.`
-          : `Re-run with a valid \`--host\`.`;
-      refuse(
-        `REFUSED to post to ${args.repo}#${args.pr}: the host this ` +
-          `write would route at (${JSON.stringify(boundHost)}, from ` +
-          (explicitHost !== undefined
-            ? `the \`--host\` flag`
-            : recordedHost !== undefined
-              ? `the recorded review's \`--host\``
-              : `this clone's origin remote`) +
-          `) is not a hostname (optionally :port). ${remedy} The ` +
-          `findings are in the terminal output and the saved report.`,
-        'invalid-host',
-      );
-    }
-    setGhHost(boundHost);
-    // Nothing bound means the gh child INHERITS the ambient env — and an
-    // operator-exported GH_HOST pointing at a canonical Aone host (the
-    // org intranet export pattern) then routes the write at a host gh
-    // cannot post to, failing opaquely after validation and compose ran.
-    // Pre-PR this shape refused actionably; refuse actionably again.
-    if (
-      boundHost === undefined &&
-      isAoneCanonicalHost(resolveGhHost(args.host))
-    ) {
-      refuse(
-        `REFUSED to post to ${args.repo}#${args.pr}: nothing names the ` +
-          `host this write should route at, and the ambient \`GH_HOST\` ` +
-          `environment variable points at Aone Code ` +
-          `(${resolveGhHost(args.host)}) — gh cannot post there. Unset ` +
-          `GH_HOST for this command (posts at github.com), or re-run ` +
-          `with \`--host <host>\` naming the host the target lives on. ` +
-          `The findings are in the terminal output and the saved report.`,
-        'ambient-gh-host-aone',
-      );
-    }
+  // The gh write binds its routing host to the evidence: an explicit flag,
+  // else the recorded binding, else the cwd origin. Without the rebind a
+  // recorded host (e.g. a GHE instance) posted wherever the ambient env
+  // pointed — github.com's same-named repo — instead of where the review
+  // actually ran.
+  const boundHost = explicitHost ?? recordedHost ?? cwdOriginHost;
+  // Validate BEFORE setGhHost: a recorded host is recorded VERBATIM
+  // (parse-args does not validate --host), and an invalid one — scheme,
+  // underscore — used to throw setGhHost's TypeError straight out of
+  // runSubmit: a failed command with a stack trace instead of the
+  // exit-3 refusal shape Step 7 treats as a complete, correct outcome.
+  // Same answer, structured shape, naming the offender and its origin.
+  // Test the TRIMMED value: setGhHost trims internally before its own
+  // check, and a padded host is a known-good input class that must
+  // post, not refuse.
+  if (boundHost !== undefined && !HOSTNAME_RE.test(boundHost.trim())) {
+    // A recorded offender gets NO flag remedy: any valid flag
+    // contradicts the recorded host (hostsEquivalent cannot match a
+    // value that fails HOSTNAME_RE), and a flag equivalent to it
+    // fails HOSTNAME_RE itself — the contradiction refusal's remedy
+    // points back here, so re-recording is the only escape. The
+    // flag and origin arms ARE fixable by a re-run with a valid
+    // flag.
+    const remedy =
+      recordedHost !== undefined
+        ? `An explicit \`--host\` cannot override the recorded one ` +
+          `— re-record the review with a valid \`--host\`.`
+        : `Re-run with a valid \`--host\`.`;
+    refuse(
+      `REFUSED to post to ${args.repo}#${args.pr}: the host this ` +
+        `write would route at (${JSON.stringify(boundHost)}, from ` +
+        (explicitHost !== undefined
+          ? `the \`--host\` flag`
+          : recordedHost !== undefined
+            ? `the recorded review's \`--host\``
+            : `this clone's origin remote`) +
+        `) is not a hostname (optionally :port). ${remedy} The ` +
+        `findings are in the terminal output and the saved report.`,
+      'invalid-host',
+    );
   }
+  setGhHost(boundHost);
 
   // What the caller may not bring, checked before anything is computed from it: a
   // verdict of its own, or no state to compute one from. "Your state does not
@@ -1531,8 +1406,7 @@ function submit(
     ),
   };
   // The payload as the model authored it — normalized like everything the
-  // gates read, captured BEFORE the Aone anchor gate and the floor
-  // enforcement rewrite the posting set. The fixed-vs-re-post gate reads
+  // gates read, captured BEFORE the floor enforcement rewrite the posting set. The fixed-vs-re-post gate reads
   // this: a degraded or rerouted comment is still the assertion the model
   // made, and a refusal must cite the index of the model's own JSON, which
   // no reduced array carries (#9940 review).
@@ -1541,196 +1415,14 @@ function submit(
     bodyCriticals: payload.state?.bodyCriticals,
   };
 
-  // The Aone anchor gate. GitHub validates every anchor server-side and
-  // 422s the whole review — the skill's recovery loop then relocates the
-  // failing Criticals into the body and discards the failing Suggestions.
-  // Aone Code performs NO anchor validation (probed 2026-08-21 on a
-  // scratch CR: any positive integer posts; an old-side number silently
-  // becomes the same-numbered new-side line — the silent-wrong-line class
-  // GitHub refuses), so the check and the relocate run HERE, in code,
-  // before anything posts: every MARKED comment's anchor must sit inside
-  // a new-side hunk of the captured diff, exactly the rule the GitHub
-  // recovery re-derives by hand. Unmarked comments are left alone — the
-  // consistency gate below refuses them, unchanged. The verdict is then
-  // composed over the corrected set, so `C`/`S`, the event and the body
-  // stay one computation. (docs/design/2026-08-21-review-aone-removed-line-anchoring.md)
   let anchorsRelocated = 0;
   let anchorsDiscarded = 0;
-  // True only on a dry run whose gate could not run (the captured diff is
-  // missing): the preview composes but reports it would NOT post.
-  let anchorsUnchecked = false;
   // The model-authored indices of payload.comments, kept once a removal
   // ahead of the consistency gate renumbers the array — the refusal text
   // cites these, so the re-compose loop fixes the comment the index names
   // in the model's own payload JSON. Undefined while no removal has run
   // (the identity).
   let authoredIndices: number[] | undefined;
-  if (aoneWrite) {
-    // The captured diff is the ONLY view of the MR this boundary can
-    // validate against — the platform's own read-back cannot tell a
-    // misanchored comment from an anchored one (`outdated` stays false
-    // for every in-EOF line). Its absence therefore refuses the WHOLE
-    // post: an irreversible write the boundary cannot vouch for is the
-    // one thing it must not perform. (GitHub needs no such condition —
-    // its server holds the diff.) A dry run is the exception: it writes
-    // nothing, so the rationale cannot apply — it skips the gate with a
-    // disclosure and reports that the real post would refuse.
-    const diffRel = tmpFile(`pr-${args.pr}`, 'diff.txt');
-    let diffText: string | undefined;
-    try {
-      diffText = readFileSync(diffRel, 'utf8');
-    } catch {
-      if (!args.dryRun) {
-        writeStderrLine(
-          `REFUSED to post the review to ${args.repo}#${args.pr} on ` +
-            `Aone Code: the Aone platform validates no inline anchor, so ` +
-            `this write path validates every one against the review's ` +
-            `captured diff — and ${diffRel} does not exist or cannot be ` +
-            `read. Re-run the review so the diff is captured. Nothing was ` +
-            `written; the findings are in the terminal output and the ` +
-            `saved report.`,
-        );
-        writeStdoutLine(
-          JSON.stringify(
-            { posted: false, reason: 'aone-post-refused' },
-            null,
-            2,
-          ),
-        );
-        process.exitCode = 3;
-        return;
-      }
-      anchorsUnchecked = true;
-      writeStderrLine(
-        `Aone anchor check: SKIPPED — ${diffRel} does not exist or ` +
-          `cannot be read, and the gate validates anchors against that ` +
-          `captured diff. --dry-run writes nothing, so the preview ` +
-          `composes the payload AS AUTHORED (anchors unchecked); the ` +
-          `real post refuses until the review is re-run and the diff ` +
-          `is captured.`,
-      );
-    }
-    if (diffText !== undefined) {
-      // A diff that parses to no files (corrupt capture) validates nothing:
-      // every anchor then fails as "file is not in the diff" and the degrade
-      // below discloses each one — safe, and visibly anomalous, without a
-      // second refusal shape.
-      const comments = payload.comments ?? [];
-      const verdicts = validateNewSideAnchors(
-        diffText,
-        comments.map((c) => ({
-          path: c.path ?? '',
-          line: c.line ?? 0,
-          startLine: c.start_line,
-          side: c.side,
-          startSide: c.start_side,
-        })),
-      );
-      const kept: ReviewComment[] = [];
-      const keptIndices: number[] = [];
-      const relocated: string[] = [];
-      const disclosures: string[] = [];
-      comments.forEach((c, i) => {
-        const sev = severityOf(c);
-        // Comments too malformed to anchor are not the gate's to dispose — the
-        // consistency gate below owns those refusals, unchanged, and the gate
-        // reads the SAME shape list (commentShapeProblems) that gate reports,
-        // so the two cannot drift: whatever the consistency gate would loudly
-        // refuse, the gate leaves to it. The gate rules only WELL-FORMED
-        // anchors. A single-line comment on a declared non-RIGHT side is
-        // well-formed but unanchorable on Aone — relocating it is the point.
-        if (
-          commentShapeProblems(c, i, attribution).length > 0 ||
-          verdicts[i]?.valid === true
-        ) {
-          kept.push(c);
-          keptIndices.push(i);
-          return;
-        }
-        const at = `${c.path}:${c.line}`;
-        if (sev === 'critical') {
-          relocated.push(relocatedCriticalEntry(c));
-          disclosures.push(
-            `  relocated into the summary body: ${at} — ` +
-              `${verdicts[i]?.reason ?? 'unanchorable'}`,
-          );
-        } else {
-          anchorsDiscarded++;
-          disclosures.push(
-            `  discarded: ${at} — ${verdicts[i]?.reason ?? 'unanchorable'}`,
-          );
-        }
-      });
-      anchorsRelocated = relocated.length;
-      const state = payload.state ?? ({} as ComposeReviewInput);
-      const bc = state.bodyCriticals;
-      // The stand-down: ANY degrade that touches the payload must not run
-      // over a field compose owns when compose would REFUSE that field.
-      // Relocating into a refused `bodyCriticals` shatters a string into
-      // per-character junk entries — each counted toward `C` and posted —
-      // or pollutes compose's pinned refusal with the gate's own entry;
-      // discarding ahead of an uncountable `suggestionsDiscarded`
-      // announces a degrade that compose's refusal then unpublishes.
-      // Either way the terminal would name a degrade that did not
-      // survive, over a payload compose never saw unchanged. Stand the
-      // WHOLE gate down instead: the payload reaches compose unchanged
-      // and dies the pinned death; nothing posts either way, and the
-      // findings stay in the saved report. "Refused" reads compose's OWN
-      // total acceptance, not a mirror: for `bodyCriticals` the CONTENT
-      // gates too (the fence refusal, the renders-nothing refusal), a
-      // string array passing shape while compose refuses its entries;
-      // tryIngestBodyCriticals and tryToCount ARE those tables, so the
-      // two reads of each field can never drift.
-      const bcAccepted = tryIngestBodyCriticals(bc);
-      const sdCount = tryToCount(state.suggestionsDiscarded);
-      const standDown =
-        (anchorsRelocated > 0 || anchorsDiscarded > 0) &&
-        (bcAccepted === undefined || sdCount === undefined);
-      if (standDown) {
-        anchorsRelocated = 0;
-        anchorsDiscarded = 0;
-      } else if (anchorsRelocated > 0 || anchorsDiscarded > 0) {
-        // The discard count merges into the state's own — the model may
-        // have discarded unanchorable findings upstream (resolve-anchors'
-        // unmatched dispose) and the body's sentence names the TOTAL.
-        // Absence and `null` both count zero for compose, so both merge
-        // from zero here.
-        const mergedDiscarded =
-          anchorsDiscarded === 0
-            ? undefined
-            : (sdCount ?? 0) + anchorsDiscarded;
-        payload = {
-          ...payload,
-          comments: kept,
-          state: {
-            ...state,
-            ...(anchorsRelocated > 0
-              ? {
-                  bodyCriticals: [
-                    ...(Array.isArray(bc) ? bc : []),
-                    ...relocated,
-                  ],
-                }
-              : {}),
-            ...(mergedDiscarded !== undefined
-              ? { suggestionsDiscarded: mergedDiscarded }
-              : {}),
-          },
-        };
-        // The removal renumbers the array the consistency gate below
-        // reports on; keep the authored indices so the refusal names the
-        // comment the re-compose loop must fix.
-        authoredIndices = keptIndices;
-        writeStderrLine(
-          `Aone anchor check: ${anchorsRelocated + anchorsDiscarded} inline ` +
-            `comment(s) cannot be anchored to the MR's new side (Aone Code ` +
-            `performs no server-side anchor validation):\n` +
-            disclosures.join('\n'),
-        );
-      }
-    }
-  }
-
   // The operator's floor, from the CLI's verbatim record — never only the
   // state's transcription of it. The state field is a model-written copy of
   // the operator's policy, and a copy that can drift must not decide
@@ -1760,10 +1452,7 @@ function submit(
     // The host axis binds to the host the WRITE actually routes at — the
     // SAME evidence chain the routing bind uses: explicit flag, else the
     // recorded binding, else the cwd origin the selection arm ran on,
-    // else the gh fallback. resolveGhHost alone never yields a recorded
-    // Aone host, so a flagless Aone post (routed via the recorded
-    // binding) would bind the floor to github.com/ambient and silently
-    // drop the operator's recorded floor.
+    // else the gh fallback.
     callerHost:
       explicitHost ?? recordedHost ?? cwdOriginHost ?? resolveGhHost(args.host),
     defaultSeverityFloor: opts.defaultSeverityFloor,
@@ -1809,7 +1498,7 @@ function submit(
   const preComposePayload = payload;
   let floorKeptIndices = (preComposePayload.comments ?? []).map((_, i) => i);
   const trustedLedger =
-    !aoneWrite && commentOnly && typeof payload.state?.planPath !== 'string'
+    commentOnly && typeof payload.state?.planPath !== 'string'
       ? {
           prNumber: args.pr,
           prevLedger: readPrevLedgerFromReviews(args.prevReviews),
@@ -1922,8 +1611,7 @@ function submit(
   // with the id the marker records for it (the claim-line shape Step 6
   // writes on carried re-reports), so a thread is reachable from the round
   // it is born: a later `still stands` replies into it, a `fixed` ruling
-  // resolves it (#9940 review). GitHub only — the Aone write path has no
-  // review-thread graph to reach into. The insertion preserves every
+  // resolves it (#9940 review). The insertion preserves every
   // property the gate above validated — the severity marker, visibility
   // and fence / HTML-block state all sit behind it, untouched — because
   // a body whose code fence, HTML block, blockquote, heading, list item,
@@ -1934,7 +1622,7 @@ function submit(
   // validated (#9940 review).
   const stampedFresh = new Set<number>();
   let stampSkippedFence = 0;
-  if (!aoneWrite && draftedIds !== undefined) {
+  if (draftedIds !== undefined) {
     const comments = payload.comments ?? [];
     payload = {
       ...payload,
@@ -1997,7 +1685,7 @@ function submit(
   );
 
   if (commentOnly) {
-    if (!args.userAuthorized || aoneWrite) {
+    if (!args.userAuthorized) {
       refuse(
         'COMMENT-only publication requires GitHub and its trusted publisher.',
         'comment-only-requires-github',
@@ -2015,12 +1703,9 @@ function submit(
   // the thread read, in the one refusal shape Step 7 treats as a complete
   // outcome. Failed thread replies are named in the landed submit's output
   // and re-ruled next round by design — a re-submit is not how they finish.
-  // The Aone path keeps its own partial-post contract (references/aone.md:
-  // `partial: true` is already the do-not-retry signal there).
   const submitReceiptPath = tmpFile(`pr-${args.pr}`, 'submit-receipt.json');
-  const priorReceipt = aoneWrite ? {} : readReceiptObject(submitReceiptPath);
+  const priorReceipt = readReceiptObject(submitReceiptPath);
   const alreadyPostedThisCommit =
-    !aoneWrite &&
     typeof priorReceipt['lastCommitId'] === 'string' &&
     priorReceipt['lastCommitId'] === payload.commit_id;
   if (alreadyPostedThisCommit && !args.dryRun) {
@@ -2117,24 +1802,17 @@ function submit(
         return true;
       },
     );
-  if (aoneWrite || commentOnly) {
+  if (commentOnly) {
     if (fixedFindings.length > 0) {
       writeStderrLine(
-        aoneWrite
-          ? `Note: ${fixedFindings.length} fixed ruling(s) name threads to ` +
-              `resolve, but the thread lifecycle is GitHub-only — Aone's MR ` +
-              `discussions stay as posted.`
-          : `COMMENT-only publication leaves ${fixedFindings.length} ` +
-              `historical thread(s) unchanged; resolve them separately.`,
+        `COMMENT-only publication leaves ${fixedFindings.length} ` +
+          `historical thread(s) unchanged; resolve them separately.`,
       );
     }
     if (carried.length > 0) {
       writeStderrLine(
-        aoneWrite
-          ? `Note: ${carried.length} carried finding(s) re-post as new ` +
-              `discussion(s); Aone's thread lifecycle stays as posted.`
-          : `COMMENT-only publication re-posts ${carried.length} carried ` +
-              `finding(s) as new threads; the earlier threads stay open.`,
+        `COMMENT-only publication re-posts ${carried.length} carried ` +
+          `finding(s) as new threads; the earlier threads stay open.`,
       );
     }
   } else {
@@ -2306,12 +1984,7 @@ function submit(
     }
   }
 
-  const target = aoneWrite
-    ? `a1 repo mr comment create --mr ${args.pr} --repo ${args.repo}` +
-      ` (${finalComments.length} inline + summary` +
-      (event === 'APPROVE' ? ' + a1 repo mr approve' : '') +
-      `)`
-    : `repos/${args.repo}/pulls/${args.pr}/reviews`;
+  const target = `repos/${args.repo}/pulls/${args.pr}/reviews`;
   if (args.dryRun) {
     writeStderrLine(
       `Authorised (${auth.why}) and the payload is consistent. ` +
@@ -2321,17 +1994,13 @@ function submit(
       JSON.stringify(
         {
           posted: false,
-          // A dry run whose gate could not run (missing capture) composes
-          // the preview but reports the real post would refuse — the
-          // reason distinguishes it from both a would-post and the
-          // real write's exit-3 refusal shape. The same-commit tripwire
-          // previews its refusal the same way.
-          wouldPost: !anchorsUnchecked && !alreadyPostedThisCommit,
+          // The same-commit tripwire previews its refusal: the reason
+          // distinguishes it from both a would-post and the real write's
+          // exit-3 refusal shape.
+          wouldPost: !alreadyPostedThisCommit,
           ...(alreadyPostedThisCommit
             ? { reason: 'already-posted-this-commit' }
-            : anchorsUnchecked
-              ? { reason: 'aone-diff-missing' }
-              : {}),
+            : {}),
           target,
           event,
           cappedBy,
@@ -2342,248 +2011,6 @@ function submit(
           ...(fixedResolves.length > 0
             ? { threadsResolvedPlanned: fixedResolves.length }
             : {}),
-          // Aone-only gate counts — the GitHub server performs this
-          // validation itself; the fields exist only where the gate ran.
-          ...(aoneWrite && !anchorsUnchecked
-            ? { anchorsRelocated, anchorsDiscarded }
-            : {}),
-        },
-        null,
-        2,
-      ),
-    );
-    return;
-  }
-
-  if (aoneWrite) {
-    // The Aone posting path — one `a1 repo mr comment create` per inline
-    // finding, the summary last, `a1 repo mr approve` on an APPROVE.
-    // GitHub's Create Review is atomic; this is N+1 calls, so the failure
-    // shapes differ: the provider throws AonePartialPostError when a write
-    // fails mid-batch, and the report below names exactly what landed.
-    let result: AoneSubmitResult;
-    try {
-      result = submitAoneReview({
-        prNumber: args.pr,
-        ownerRepo: args.repo,
-        // The structural gate above refused a payload without one.
-        commitId: payload.commit_id as string,
-        event: event as 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT',
-        body,
-        // The consistency gate above refused every comment lacking these;
-        // the `??` defaults exist only for the type.
-        comments: finalComments.map((c) => ({
-          path: c.path ?? '',
-          line: c.line ?? 0,
-          body: c.body ?? '',
-        })),
-      });
-    } catch (err) {
-      const partial = err instanceof AonePartialPostError ? err : undefined;
-      if (partial === undefined) {
-        // Two shapes here. The DELIBERATE pre-write refusals (head drift,
-        // oversized message) keep the exit-3 refusal shape: deterministic,
-        // nothing landed, named in the skill's refusal-shape list.
-        // EVERYTHING else — auth expiry, a DNS blip in the mr view read,
-        // the 120 s deadline — is an ordinary command failure with
-        // provably nothing landed: RETHROW it, the same shape the gh path
-        // gives, so a recoverable blip is retryable instead of reading as
-        // "a complete, correct outcome" and losing the authorised review.
-        if (!((err as Error)?.message ?? '').startsWith('refusing to post:')) {
-          throw err;
-        }
-        refuse(
-          `REFUSED to post to ${args.repo}#${args.pr} on Aone Code: ` +
-            `${(err as Error).message} Nothing was written; ` +
-            `the findings are in the terminal output and the saved report.`,
-          'aone-post-refused',
-        );
-      }
-      // A mid-batch failure: part of the review IS on the MR. The JSON
-      // carries the structured counts AonePartialPostError exists for —
-      // `posted: false` alone would let a wrapper that retries on
-      // "not posted" double-post everything that landed. `partial: true`
-      // is the do-not-retry signal; the ids make "inspect the MR"
-      // concrete. `ambiguous` counts as landed: the FAILED write may have
-      // reached the server (accepted, then the transport died), so the MR
-      // can carry a comment the count never saw — and it rides the stdout
-      // JSON too: all-zero counts with a silent ambiguous flag read as a
-      // clean total failure, and a user hand-posting the "remainder"
-      // double-posts the comment the count never saw.
-      // Vouch for the writes that DID land: cleanup still runs after this
-      // failure (Step 9), and without the ids the tripwire would flag
-      // submit's own partial post as a bypass. The ambiguous write has no
-      // id to vouch with — it stays unvouched, and any flag it draws is
-      // the "inspect the MR" this report asks for.
-      recordAoneReceipt(args.pr, partial.inlineCommentIds, event);
-      const landed =
-        partial.postedInline > 0 || partial.summaryPosted || partial.ambiguous;
-      writeStderrLine(
-        `FAILED to post the review to ${args.repo}#${args.pr} on Aone ` +
-          `Code: ${partial.message}` +
-          (landed
-            ? ` Part of the review may already be on the MR — do NOT ` +
-              `re-run submit (it would post twice); inspect the MR. ` +
-              `Posting any remainder is the USER's call to make by hand ` +
-              `— it is never an agent action.`
-            : ''),
-      );
-      if (partial.headMovedDuringPost) {
-        // The same disclosure the success path prints — adding a write
-        // failure must not silently remove it: the landed pins may
-        // reference code the author already replaced, and the user
-        // hand-posting the remainder must know.
-        writeStderrLine(
-          `WARNING: the MR head MOVED during posting — the comments ` +
-            `that landed may reference code the author already replaced.`,
-        );
-      } else if (partial.headMovedDuringPost === undefined) {
-        // The same unknown state the success path discloses — the
-        // re-read dies in the same outage that killed the batch, so
-        // this is the ordinary partial shape: the user hand-posting
-        // the remainder must not read silence as "the landed pins
-        // were verified against the live head".
-        writeStderrLine(
-          `WARNING: could not re-verify the MR head after the failed ` +
-            `post — confirm the landed pins still anchor the live head ` +
-            `before hand-posting the remainder.`,
-        );
-      }
-      writeStdoutLine(
-        JSON.stringify(
-          {
-            posted: false,
-            reason: 'aone-post-failed',
-            partial: true,
-            postedInline: partial.postedInline,
-            postedCommentIds: partial.inlineCommentIds,
-            summaryPosted: partial.summaryPosted,
-            ambiguous: partial.ambiguous,
-          },
-          null,
-          2,
-        ),
-      );
-      process.exitCode = 3;
-      return;
-    }
-    // URL for the Posted line: the receipt's webUrl is the MR's own
-    // detailUrl, captured by submitAoneReview's pre-write drift-gate read.
-    // detailUrl is a stable attribute of the MR, so a re-query through the
-    // reader's composeUrl cannot return a link that read lacked — it would
-    // only pay a blocking a1 call (120 s deadline, transient retries) on
-    // exactly the flaky-platform state that lost the field. '' stays '':
-    // the skill relays the target's coordinates (and never assembles a
-    // link — the nested-group owner/repo collapse could name a different
-    // repo).
-    const postedUrl = result.webUrl;
-    writeStderrLine(
-      `Posted ${event} to ${args.repo}#${args.pr} — ${auth.why}` +
-        (cappedBy.length ? ` (capped by ${cappedBy.join(', ')})` : '') +
-        '.' +
-        (postedUrl ? ` ${postedUrl}` : ''),
-    );
-    if (event === 'REQUEST_CHANGES') {
-      // D6: no native reject exists on Aone — the blocking header and any
-      // unresolved inline Critical discussions carry the semantics a GitHub
-      // REQUEST_CHANGES event carries natively. But a REQUEST_CHANGES can
-      // post with ZERO inline Criticals (they were all body-level), and
-      // then nothing mechanically blocks the merge — say which shape this
-      // was, counted off the same comments the consistency gate marked.
-      // The blocking GATE is named too: a1 cannot mark a comment as an AI
-      // comment (probed 2026-08-21 on a scratch CR — no auto-flag for the
-      // posting identity, no explicit flag; issue #9614), so the posted
-      // comments sit in the generic discussion gate only, and a repo's
-      // dedicated ai_comment merge gate never sees them. Until a1 ships a
-      // flag, this note is the disclosure.
-      const criticalsPosted = (payload.comments ?? []).filter(
-        (c) => severityOf(c) === 'critical',
-      ).length;
-      writeStderrLine(
-        criticalsPosted > 0
-          ? `Note: Aone Code has no native request-changes state — the ` +
-              `summary comment carries the blocking header, and the ` +
-              `${criticalsPosted} inline Critical(s) block the merge ` +
-              `while their discussions stay unresolved. They are NOT ` +
-              `marked as AI comments — \`a1 repo mr comment create\` ` +
-              `cannot set the flag — so they join the generic ` +
-              `discussion gate only; a repo's dedicated ai_comment ` +
-              `merge gate does not track them.`
-          : `Note: Aone Code has no native request-changes state — the ` +
-              `summary comment carries the blocking header, but this ` +
-              `review posted NO inline Critical discussions, so nothing ` +
-              `mechanically blocks the merge; the header is advisory.`,
-      );
-    }
-    if (event === 'APPROVE' && !result.approved) {
-      // Inline + summary are posted; only the native approval is missing.
-      // The post stands — name the one command that completes it, and name
-      // the USER as its actor: Step 7 forbids the agent every `a1` write,
-      // and "run it by hand" without an actor would hand the agent the
-      // exact call the rule exists to prevent.
-      writeStderrLine(
-        `WARNING: the review is posted but \`a1 repo mr approve ` +
-          `${args.pr} --repo ${args.repo}\` failed` +
-          (result.approveError ? ` (${result.approveError})` : '') +
-          ` — ask the USER to run that command to complete the approval; ` +
-          `it is never an agent action.`,
-      );
-    }
-    if (result.headMovedDuringPost) {
-      // The drift gate is check-then-post; an AGit-Flow amend pushed
-      // DURING the (minutes-long) batch orphans every inline comment. The
-      // post stands — disclose that the pins may not.
-      writeStderrLine(
-        `WARNING: the MR head MOVED during posting — the inline comments ` +
-          `may reference code the author already replaced. Re-review the ` +
-          `new head before relying on the posted pins.`,
-      );
-    } else if (result.headMovedDuringPost === undefined) {
-      // The post-batch re-read FAILED — "could not verify" is not
-      // "verified stable", and the success report must not claim the
-      // pins held.
-      writeStderrLine(
-        `WARNING: could not re-verify the MR head after posting — ` +
-          `confirm the pins still anchor the live head before relying ` +
-          `on them.`,
-      );
-    }
-    // Receipt for cleanup's Aone bypass audit — see recordAoneReceipt. An
-    // accepted-but-unreadable comment carries no id (inlineCommentIds holds
-    // only the ids a1 reported); it cannot be vouched for and may draw a
-    // flag — the same trade-off the gh half makes on an unreadable review
-    // id, fail-safe toward over-flagging.
-    recordAoneReceipt(
-      args.pr,
-      [
-        ...result.inlineCommentIds,
-        ...(typeof result.summaryCommentId === 'number'
-          ? [result.summaryCommentId]
-          : []),
-      ],
-      event,
-    );
-    writeStdoutLine(
-      JSON.stringify(
-        {
-          posted: true,
-          event,
-          cappedBy,
-          inlineComments: result.postedInline,
-          // The ids the success path reads back — the same audit the
-          // partial shape surfaces and the gh path's receipt records.
-          // Without them a successful run leaves nothing to reconcile
-          // "what did this post" against the MR.
-          postedCommentIds: result.inlineCommentIds,
-          ...(result.summaryCommentId !== undefined
-            ? { summaryCommentId: result.summaryCommentId }
-            : {}),
-          floorEnforced: floorEnforced.length,
-          anchorsRelocated,
-          anchorsDiscarded,
-          summaryPosted: result.summaryPosted,
-          ...(event === 'APPROVE' ? { approved: result.approved } : {}),
-          ...(postedUrl ? { url: postedUrl } : {}),
         },
         null,
         2,
@@ -2650,7 +2077,7 @@ function submit(
       }
       invalidPreIndices.add(preIndex);
       if (severityOf(comment) === 'critical') {
-        relocatedCriticals.push(relocatedCriticalEntry(comment, true));
+        relocatedCriticals.push(relocatedCriticalEntry(comment));
       } else {
         discardedSuggestions++;
       }
@@ -2809,7 +2236,8 @@ function submit(
     }
   } catch (err) {
     // Audit metadata only — the post itself succeeded — but never silent,
-    // and never through the throwing writer (see recordAoneReceipt).
+    // and never through the throwing writer: a review which DID post must
+    // never fail here, and `writeStderrLine` throws on EPIPE.
     writeStderrLineSafe(
       `submit: could not record the receipt (${(err as Error).message}); ` +
         `cleanup's bypass audit will not see this review's id.`,
@@ -2882,7 +2310,6 @@ function submit(
       cappedBy,
       scopeUnproven,
       dimensionGapsAreDepthOnly,
-      aoneWrite,
       commentOnly,
     })
   ) {
@@ -2976,7 +2403,7 @@ function submit(
 export const submitCommand: CommandModule = {
   command: 'submit',
   describe:
-    'Post the review to the pull request — GitHub via gh, Aone Code via a1 — the ONLY write in this skill. Refuses unless the run is authorised to publish.',
+    'Post the review to the pull request via gh — the ONLY write in this skill. Refuses unless the run is authorised to publish.',
   builder: (yargs) =>
     yargs
       .option('pr', {
@@ -3020,7 +2447,7 @@ export const submitCommand: CommandModule = {
       .option('host', {
         type: 'string',
         describe:
-          'The host the target lives on. SELECTS the platform the write lands on: a canonical Aone host (code.alibaba-inc.com or gitlab.alibaba-inc.com) routes the post at a1, anything else at gh (a GitHub Enterprise host routes gh via GH_HOST). It is also the remedy the target-platform-unbound refusal names.',
+          'The host the target lives on (a GitHub Enterprise host routes gh via GH_HOST). It is also the remedy the target-platform-unbound refusal names.',
       })
       .option('dry-run', {
         type: 'boolean',

@@ -26,7 +26,7 @@ import {
 } from './daemon-managed.js';
 import type { ManagedLocalOpsStatusResponse } from '@qwen-code/sdk/daemon';
 import { readTailText, tailLines } from './daemon.js';
-import { MANAGED_CHILD_STOP_GRACE_MS } from '../serve/managed-local-serve.js';
+const MANAGED_CHILD_STOP_GRACE_MS = 35_000;
 import type {
   DaemonDiscoveryEntry,
   DaemonDiscoveryRecord,

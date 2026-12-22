@@ -8,8 +8,6 @@
 
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { AuthType } from '@qwen-code/qwen-code-core/core/contentGenerator.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { SUBSCRIPTION_SIGN_IN_REQUIRED_MESSAGE } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
 import { createVoiceWsConnectionHandler, encodeWav } from './voice-ws.js';
 import { WorkspaceVoiceCoordinator } from './workspace-voice-coordinator.js';
 import type { DaemonVoiceContext } from './resolve-voice-config.js';
@@ -146,7 +144,7 @@ function streamingCtx(): DaemonVoiceContext {
   return {
     settings: {} as DaemonVoiceContext['settings'],
     models: { getAllConfiguredModels: () => [] },
-    voiceModel: 'paraformer-realtime-v2',
+    voiceModel: 'qwen3-asr-flash-realtime',
     streaming: true,
   };
 }
@@ -376,7 +374,7 @@ describe('createVoiceWsConnectionHandler', () => {
     const ws = new FakeWs();
     const handler = createVoiceWsConnectionHandler('/ws', {
       loadContext: () => {
-        throw new Error('DASHSCOPE_API_KEY from /private/config is invalid');
+        throw new Error('VOICE_API_KEY from /private/config is invalid');
       },
     });
     handler(ws as never, {} as never);
@@ -386,23 +384,6 @@ describe('createVoiceWsConnectionHandler', () => {
     expect(ws.frames().at(-1)).toMatchObject({
       type: 'error',
       message: 'Voice transcription failed. Please try again.',
-    });
-    expect(ws.closeCode).toBe(1011);
-  });
-
-  it('preserves the sign-in action after subscription logout', async () => {
-    const ws = new FakeWs();
-    const handler = createVoiceWsConnectionHandler('/ws', {
-      loadContext: () => {
-        throw new SubscriptionOAuthError('session_changed', 401);
-      },
-    });
-    handler(ws as never, {} as never);
-    ws.text({ type: 'start' });
-    await tick();
-    expect(ws.frames().at(-1)).toMatchObject({
-      type: 'error',
-      message: SUBSCRIPTION_SIGN_IN_REQUIRED_MESSAGE,
     });
     expect(ws.closeCode).toBe(1011);
   });
@@ -924,13 +905,10 @@ describe('daemon default guard wiring', () => {
     expect(ws.frames().some((f) => f['type'] === 'error')).toBe(false);
   });
 
-  it('forwards the pinned DNS lookup into upstream sockets for both default streaming transports', async () => {
+  it('forwards the pinned DNS lookup into upstream sockets for the default streaming transport', async () => {
     dnsLookupPromiseMock.mockReset();
     dnsLookupPromiseMock.mockResolvedValue([{ address: '93.184.216.34' }]);
-    for (const voiceModel of [
-      'qwen3-asr-flash-realtime',
-      'paraformer-realtime-v2',
-    ]) {
+    for (const voiceModel of ['qwen3-asr-flash-realtime']) {
       FakeUpstreamSocket.instances.length = 0;
       const ws = new FakeWs();
       const handler = createVoiceWsConnectionHandler('/ws', {
@@ -1162,7 +1140,7 @@ describe('WAV encoding and structured timing summaries', () => {
       );
       expect(batchSummary).not.toContain('streamOpenMs=');
       expect(streamSummary).toMatch(
-        /ts=\d{4}-\d{2}-\d{2}T.* outcome=finalized streaming=true model=paraformer-realtime-v2 audioMs=200 audioBytes=6400 contextMs=7 streamOpenMs=12 finalizeMs=30 totalMs=64/,
+        /ts=\d{4}-\d{2}-\d{2}T.* outcome=finalized streaming=true model=qwen3-asr-flash-realtime audioMs=200 audioBytes=6400 contextMs=7 streamOpenMs=12 finalizeMs=30 totalMs=64/,
       );
     } finally {
       cap.restore();
@@ -1253,14 +1231,14 @@ describe('WAV encoding and structured timing summaries', () => {
         /outcome=failed streaming=false model=qwen3-asr-flash audioMs=50 audioBytes=1600 contextMs=\d+ finalizeMs=\d+ totalMs=\d+/,
       );
       expect(streamFailSum).toMatch(
-        /outcome=failed streaming=true model=paraformer-realtime-v2 audioMs=100 audioBytes=3200 contextMs=\d+ streamOpenMs=\d+ finalizeMs=\d+ totalMs=\d+/,
+        /outcome=failed streaming=true model=qwen3-asr-flash-realtime audioMs=100 audioBytes=3200 contextMs=\d+ streamOpenMs=\d+ finalizeMs=\d+ totalMs=\d+/,
       );
       expect(abortSum).toMatch(
-        /outcome=aborted streaming=true model=paraformer-realtime-v2 audioMs=50 audioBytes=1600 contextMs=\d+ streamOpenMs=\d+ totalMs=\d+/,
+        /outcome=aborted streaming=true model=qwen3-asr-flash-realtime audioMs=50 audioBytes=1600 contextMs=\d+ streamOpenMs=\d+ totalMs=\d+/,
       );
       expect(abortSum).not.toContain('finalizeMs=');
       expect(abortFinSum).toMatch(
-        /outcome=aborted streaming=true model=paraformer-realtime-v2 audioMs=100 audioBytes=3200 contextMs=\d+ streamOpenMs=\d+ finalizeMs=\d+ totalMs=\d+/,
+        /outcome=aborted streaming=true model=qwen3-asr-flash-realtime audioMs=100 audioBytes=3200 contextMs=\d+ streamOpenMs=\d+ finalizeMs=\d+ totalMs=\d+/,
       );
       expect(closeSum).toMatch(
         /outcome=closed audioMs=0 audioBytes=0 totalMs=\d+/,

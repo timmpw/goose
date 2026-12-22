@@ -387,8 +387,6 @@ if (-not (Test-Path -LiteralPath $releaseBinary -PathType Leaf)) {
     Write-Host "  Existing MCP clients configured for 'cua-driver' will not use this local build." -ForegroundColor Yellow
     Write-Host "  To configure Codex for the local build, run:"
     Write-Host "    $installedBinary mcp-config --client codex"
-    Write-Host "  To restore the published product instead, run:"
-    Write-Host "    irm https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/install.ps1 | iex"
 }
 
 # Windows-specific autostart hint (kept inline; per-shell natural location).

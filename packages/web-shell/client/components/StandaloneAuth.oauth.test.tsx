@@ -309,7 +309,7 @@ describe('StandaloneAuth OAuth login integration', () => {
     expect(container.textContent).toContain('改用 Bearer token 连接');
   });
 
-  it('renders DingTalk and future slug OAuth providers from /auth/oauth/config and starts DingTalk navigation on click', async () => {
+  it('renders future slug OAuth providers from /auth/oauth/config and starts navigation on click', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
@@ -319,8 +319,8 @@ describe('StandaloneAuth OAuth login integration', () => {
             enabled: true,
             allowBearer: false,
             providers: [
-              { id: 'dingtalk', type: 'dingtalk', label: 'DingTalk' },
-              { id: 'wecom', type: 'wecom', label: 'WeCom' },
+              { id: 'corp-sso', type: 'corp-sso', label: 'Corp SSO' },
+              { id: 'partner', type: 'partner', label: 'Partner' },
             ],
           });
         }
@@ -344,18 +344,18 @@ describe('StandaloneAuth OAuth login integration', () => {
       await new Promise((r) => setTimeout(r, 20));
     });
 
-    expect(container.textContent).toContain('使用 DingTalk 登录');
-    expect(container.textContent).toContain('使用 WeCom 登录');
+    expect(container.textContent).toContain('使用 Corp SSO 登录');
+    expect(container.textContent).toContain('使用 Partner 登录');
 
-    const dingtalkBtn = Array.from(container.querySelectorAll('button')).find(
-      (btn) => btn.textContent?.includes('使用 DingTalk 登录'),
+    const corpButton = Array.from(container.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.includes('使用 Corp SSO 登录'),
     );
-    expect(dingtalkBtn).toBeTruthy();
+    expect(corpButton).toBeTruthy();
     await act(async () => {
-      dingtalkBtn!.click();
+      corpButton!.click();
     });
     expect(onStartOAuth).toHaveBeenCalledWith(
-      `${window.location.origin}/auth/oauth/login/dingtalk?returnTo=%2F`,
+      `${window.location.origin}/auth/oauth/login/corp-sso?returnTo=%2F`,
     );
   });
 });

@@ -322,7 +322,7 @@ describe('buildThreadStatuses — signals', () => {
 
 describe('buildThreadStatuses — own pathless summary', () => {
   it('does not promote a pathless own-account summary to a blocker', () => {
-    // Aone posts the review body as a pathless global comment, and compose
+    // The review body can arrive as a pathless global comment, and compose
     // renders body-listed Criticals with the literal **[Critical]** prefix.
     // carriesBlockerSignal's ungated channel would promote it — but a
     // pathless thread never goes outdated and gives Step 6 no location to

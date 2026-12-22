@@ -22,7 +22,6 @@ export const workspacePackageNames = new Set([
   '@qwen-code/chrome-bridge',
   '@qwen-code/cua-sdk',
   '@qwen-code/external-context',
-  '@qwen-code/external-context-mem0',
   '@qwen-code/test-failure-explorer',
   '@qwen-code/generated-ui',
   '@qwen-code/network-policy',

@@ -28,10 +28,7 @@ import {
 } from '../models/modelConfigErrors.js';
 import { PROVIDER_SOURCED_FIELDS } from '../models/constants.js';
 import { preloadRuntimeFetchModule } from '../utils/runtimeFetchOptions.js';
-import {
-  getModuleNotFoundError,
-  wrapLazyModuleLoadError,
-} from '../utils/errors.js';
+import { wrapLazyModuleLoadError } from '../utils/errors.js';
 import type { ReasoningEffort } from './reasoning-effort.js';
 
 /**
@@ -110,23 +107,14 @@ export type ContentGeneratorConfig = {
   // arrival: a drip-fed stream resets the idle watchdog forever while never
   // completing the message (issue #8597), so that shape needs a bound the
   // chunks cannot reset. `<= 0` disables it. Honored by the OpenAI-compatible
-  // pipeline, the Anthropic generator, and the Gemini/Vertex generator via
-  // shared `withStreamGuards`.
+  // pipeline and the Anthropic generator via shared `withStreamGuards`.
   streamMaxLifetimeMs?: number;
   maxRetries?: number; // Maximum retries for rate-limit errors
   retryInitialDelayMs?: number; // Initial delay for stream rate-limit retries
   retryMaxDelayMs?: number; // Maximum delay for stream rate-limit retries
   retryErrorCodes?: number[]; // Additional error codes that trigger rate-limit retry
   enableCacheControl?: boolean; // Enable provider prompt-cache controls
-  /**
-   * Whether to send DashScope's request-body `metadata` object (sessionId /
-   * promptId / channel). Undefined means auto: sent for qwen-family wire models
-   * only, because DashScope's endpoint is an aggregating gateway and a
-   * third-party vendor backend types `metadata` as a string and rejects the
-   * object with a flat 400 (issue #11590). Set `true` to send it regardless,
-   * for a non-qwen model that DashScope serves first-party and whose tracing
-   * you still want; `false` to never send it.
-   */
+  /** Retained settings field; no wire currently sends request metadata. */
   enableRequestMetadata?: boolean;
   // Opt in to `scope: 'global'` on Anthropic cache_control entries. Off by
   // default for every base URL, `api.anthropic.com` included: the API only
@@ -139,8 +127,7 @@ export type ContentGeneratorConfig = {
   /**
    * Default `cache_control` retention for every cache anchor. On Anthropic
    * (system text, last tool, trailing user message) it is overridden
-   * per-anchor by {@link cacheRetentionByBlock}; on DashScope it stamps the
-   * qwen4 cache breakpoints. `'ephemeral'` (default) omits `ttl` on the wire
+   * per-anchor by {@link cacheRetentionByBlock}. `'ephemeral'` (default) omits `ttl` on the wire
    * (spec default is 5m); `'1h'` requests the extended cache tier
    * (`ttl: '1h'`).
    */
@@ -176,9 +163,8 @@ export type ContentGeneratorConfig = {
         //   - 'xhigh'/'max' are extra-strong tiers (DeepSeek `reasoning_effort`,
         //     Anthropic `output_config.effort` on Opus 4.7+, OpenAI `xhigh`).
         //   - Generic OpenAI-compatible endpoints cap at 'xhigh' ('max' is a
-        //     vendor extension, not part of the generic ladder); DashScope
-        //     qwen3.8 models accept the tiers their preset declares (up to
-        //     'max'); Gemini caps at 'high'.
+        //     vendor extension, not part of the generic ladder); Gemini caps
+        //     at 'high'.
         //   - Real Anthropic clamps each tier to the active model's supported
         //     set (Opus 4.7+/5.x accept 'xhigh'/'max'; Opus/Sonnet 4.6 accept
         //     'max'; older models cap at 'high'), logged once per generator via
@@ -330,40 +316,6 @@ export interface ModelConfigValidationResult {
   errors: Error[];
 }
 
-export const VERTEX_PROJECT_ENV_VAR = 'GOOGLE_CLOUD_PROJECT';
-
-/**
- * Single definition of "a Vertex project is configured", shared by every gate
- * that decides whether Application Default Credentials are usable. Callers that
- * read from somewhere other than the process environment pass their own lookup
- * so all gates agree on whitespace handling.
- */
-export function hasVertexProjectConfigured(
-  lookup: (key: string) => string | undefined = (key) => process.env[key],
-): boolean {
-  return !!lookup(VERTEX_PROJECT_ENV_VAR)?.trim();
-}
-
-/**
- * Vertex AI accepts Application Default Credentials in place of an API key:
- * with a project configured and no key passed, the @google/genai client
- * resolves ADC itself. Passing any key value instead switches the client to
- * Vertex Express mode and disables ADC, so the key must stay absent.
- *
- * An entry that declares its own key variable is excluded: falling back to ADC
- * there would authenticate as a different principal than the one configured,
- * silently, whenever that variable failed to be injected.
- */
-function usesVertexApplicationDefaultCredentials(
-  config: ContentGeneratorConfig,
-): boolean {
-  return (
-    config.authType === AuthType.USE_VERTEX_AI &&
-    !config.apiKeyEnvKey &&
-    hasVertexProjectConfigured()
-  );
-}
-
 /**
  * Validate a resolved model configuration.
  * This is the single validation entry point used across Core.
@@ -374,16 +326,8 @@ export function validateModelConfig(
 ): ModelConfigValidationResult {
   const errors: Error[] = [];
 
-  // Qwen OAuth doesn't need validation - it uses dynamic tokens
-  if (
-    config.authType === AuthType.QWEN_OAUTH ||
-    config.authType === AuthType.QWEN_SUBSCRIPTION
-  ) {
-    return { valid: true, errors: [] };
-  }
-
   // API key is required for all other auth types
-  if (!config.apiKey && !usesVertexApplicationDefaultCredentials(config)) {
+  if (!config.apiKey) {
     if (isStrictModelProvider) {
       errors.push(
         new StrictMissingCredentialsError(
@@ -527,16 +471,21 @@ export function resetPreloadedContentGenerator(
 export async function createContentGenerator(
   generatorConfig: ContentGeneratorConfig,
   config: Config,
-  isInitialAuth?: boolean,
+  _isInitialAuth?: boolean,
 ): Promise<ContentGenerator> {
-  const validation = validateModelConfig(generatorConfig, false);
-  if (!validation.valid) {
-    throw new Error(validation.errors.map((e) => e.message).join('\n'));
-  }
-
   const authType = generatorConfig.authType;
   if (!authType) {
     throw new Error('ContentGeneratorConfig must have an authType');
+  }
+  if (authType !== AuthType.USE_ANTHROPIC) {
+    throw new Error(
+      `Auth type '${authType}' is not supported in 10Router. Set TENROUTER_API_KEY and use the 10Router provider.`,
+    );
+  }
+
+  const validation = validateModelConfig(generatorConfig, false);
+  if (!validation.valid) {
+    throw new Error(validation.errors.map((e) => e.message).join('\n'));
   }
 
   // Provider constructors below synchronously build undici-backed fetch
@@ -544,77 +493,12 @@ export async function createContentGenerator(
   // (issue #7264).
   await preloadRuntimeFetchModule();
 
-  let loadBaseGenerator: () => Promise<ContentGenerator>;
-
-  try {
-    if (authType === AuthType.USE_OPENAI) {
-      loadBaseGenerator = async () => {
-        const { createOpenAIContentGenerator } = await import(
-          './openaiContentGenerator/index.js'
-        );
-        return createOpenAIContentGenerator(generatorConfig, config);
-      };
-    } else if (authType === AuthType.USE_OPENAI_RESPONSES) {
-      loadBaseGenerator = async () => {
-        const { createOpenAIResponsesContentGenerator } = await import(
-          './openaiResponsesContentGenerator/index.js'
-        );
-        return createOpenAIResponsesContentGenerator(generatorConfig, config);
-      };
-    } else if (authType === AuthType.QWEN_SUBSCRIPTION) {
-      loadBaseGenerator = async () => {
-        const { createSubscriptionContentGenerator } = await import(
-          '../qwen/subscription-content-generator.js'
-        );
-        return createSubscriptionContentGenerator(generatorConfig, config);
-      };
-    } else if (authType === AuthType.QWEN_OAUTH) {
-      const { getQwenOAuthClient: getQwenOauthClient } = await import(
-        '../qwen/qwenOAuth2.js'
-      );
-
-      try {
-        const qwenClient = await getQwenOauthClient(
-          config,
-          isInitialAuth ? { requireCachedCredentials: true } : undefined,
-        );
-        loadBaseGenerator = async () => {
-          const { QwenContentGenerator } = await import(
-            '../qwen/qwenContentGenerator.js'
-          );
-          return new QwenContentGenerator(qwenClient, generatorConfig, config);
-        };
-      } catch (error) {
-        if (getModuleNotFoundError(error)) {
-          throw error;
-        }
-        throw new Error(error instanceof Error ? error.message : String(error));
-      }
-    } else if (authType === AuthType.USE_ANTHROPIC) {
-      loadBaseGenerator = async () => {
-        const { createAnthropicContentGenerator } = await import(
-          './anthropicContentGenerator/index.js'
-        );
-        return createAnthropicContentGenerator(generatorConfig, config);
-      };
-    } else if (
-      authType === AuthType.USE_GEMINI ||
-      authType === AuthType.USE_VERTEX_AI
-    ) {
-      loadBaseGenerator = async () => {
-        const { createLlmContentGenerator } = await import(
-          './llm-content-generator/index.js'
-        );
-        return createLlmContentGenerator(generatorConfig, config);
-      };
-    } else {
-      throw new Error(
-        `Error creating contentGenerator: Unsupported authType: ${authType}`,
-      );
-    }
-  } catch (error) {
-    throw wrapProviderLoadError(error, authType);
-  }
+  const loadBaseGenerator = async (): Promise<ContentGenerator> => {
+    const { createAnthropicContentGenerator } = await import(
+      './anthropicContentGenerator/index.js'
+    );
+    return createAnthropicContentGenerator(generatorConfig, config);
+  };
 
   return new LazyContentGenerator(async () => {
     try {

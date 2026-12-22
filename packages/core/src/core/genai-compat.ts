@@ -105,7 +105,7 @@ export function createModelContent(value: PartListUnion): Content {
 
 // Adapted from @google/genai 2.6.0's `GenerateContentResponse`
 // (Copyright 2025 Google LLC, Apache-2.0) so OpenAI/logging paths construct
-// normalized responses without eagerly importing @google/genai + google-auth-library.
+// normalized responses without eagerly importing @google/genai.
 export class GenerateContentResponse implements GenAiGenerateContentResponse {
   sdkHttpResponse?: HttpResponse;
   candidates?: Candidate[];

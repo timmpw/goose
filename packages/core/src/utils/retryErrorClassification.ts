@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { AuthType } from './auth-type.js';
+import type { AuthType } from './auth-type.js';
 import { isAbortError } from './errors.js';
-import { isQwenQuotaExceededError } from './quotaErrorDetection.js';
 import { getRateLimitErrorDetails, isRateLimitError } from './rateLimit.js';
 import { ResponsesHttpError } from './responses-http-error.js';
 
@@ -169,18 +168,6 @@ export function classifyRetryError(
     ...(providerMessage !== undefined ? { providerMessage } : {}),
     ...(requestId !== undefined ? { requestId } : {}),
   };
-
-  if (
-    context.authType === AuthType.QWEN_OAUTH &&
-    isQwenQuotaExceededError(error)
-  ) {
-    return {
-      kind: 'provider-business',
-      diagnosis: 'fail-fast',
-      reason: 'qwen-oauth-free-tier-quota',
-      ...common,
-    };
-  }
 
   if (isAllocatedQuotaExceeded(providerCode)) {
     return {
@@ -652,7 +639,7 @@ export function isFallbackEligible(
  * term matches already classifies `'retryable'` without it — deleting the term
  * left the retry, classification and send-loop suites green apart from the one
  * case below. Its only measurable effect is on an error a branch above the
- * rate-limit one already owns: DashScope's allocated-quota exhaustion, which
+ * rate-limit one already owns: allocated-quota exhaustion, which
  * surfaces as HTTP 429 and classifies `fail-fast`. There the term keeps this
  * verdict retryable, so `retryWithBackoff`'s persistent loop bounds the attempt
  * count with its own fail-fast check (3 attempts) rather than stopping at the

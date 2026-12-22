@@ -36,7 +36,7 @@ export const OMNI_TRANSCRIBE_AUDIO_TOOL_NAME = ToolNames.OMNI_TRANSCRIBE_AUDIO;
 
 /**
  * Backend defaults (mapping doc §6.1): the qwen3.5-omni ASR backend over
- * the DashScope OpenAI-compatible endpoint. Every value is overridable —
+ * an operator-configured OpenAI-compatible endpoint. Every value is overridable —
  * per call via tool arguments, per deployment via
  * `policyTools.omni_transcribe_audio.settings` (the orchestrator merges
  * settings underneath fixed-policy arguments; model-origin calls fall
@@ -44,8 +44,8 @@ export const OMNI_TRANSCRIBE_AUDIO_TOOL_NAME = ToolNames.OMNI_TRANSCRIBE_AUDIO;
  */
 export const TRANSCRIBE_AUDIO_DEFAULTS = {
   model: 'qwen3.5-omni-plus',
-  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-  apiKeyEnv: 'DASHSCOPE_API_KEY',
+  baseUrl: '',
+  apiKeyEnv: '',
   maxInputBytes: 10 * 1024 * 1024,
   chunkSeconds: 180,
 } as const;
@@ -76,7 +76,7 @@ const CHUNK_AUDIO_ARGS = [
   '1',
 ] as const;
 
-/** Detected MIME → the `input_audio.format` token DashScope expects. */
+/** Detected MIME → the `input_audio.format` token the endpoint expects. */
 const INPUT_AUDIO_FORMATS: Record<string, string> = {
   'audio/wav': 'wav',
   'audio/mpeg': 'mp3',
@@ -114,12 +114,12 @@ const TUNABLE_SCHEMA_PROPERTIES = {
   baseUrl: {
     type: 'string',
     description:
-      'OpenAI-compatible endpoint base URL the transcription request is sent to. Defaults to the DashScope compatible-mode endpoint.',
+      'OpenAI-compatible endpoint base URL the transcription request is sent to. Required; there is no default endpoint.',
   },
   apiKeyEnv: {
     type: 'string',
     description:
-      "Environment variable holding the API key for the endpoint. Default 'DASHSCOPE_API_KEY'.",
+      'Environment variable holding the API key for the endpoint. Required.',
   },
   maxInputBytes: {
     type: 'number',
@@ -355,6 +355,12 @@ class TranscribeAudioInvocation extends BaseMediaPolicyToolInvocation<Transcribe
       if (inputSizeBytes > maxInputBytes) {
         return mediaPolicyToolError(
           `input audio is ${inputSizeBytes} bytes, over the ${maxInputBytes}-byte transcription limit`,
+        );
+      }
+
+      if (!baseUrl || !apiKeyEnv) {
+        return mediaPolicyToolError(
+          'no endpoint is configured (set baseUrl and apiKeyEnv in the policy tool settings)',
         );
       }
 
@@ -643,8 +649,8 @@ class TranscribeAudioInvocation extends BaseMediaPolicyToolInvocation<Transcribe
     }
   }
 
-  /** One streaming chat.completions ASR request. DashScope
-   * compatible-mode omni models only support streaming — stream:true and
+  /** One streaming chat.completions ASR request. Omni
+   * models only support streaming — stream:true and
    * SSE assembly of delta.content (mapping doc §6.1). Non-2xx statuses
    * come back as `HTTP <status>` only: raw upstream bodies must not
    * reach model-visible content. */

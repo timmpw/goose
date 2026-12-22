@@ -27,8 +27,6 @@ import {
   MCPServerConfig,
   type Config,
 } from '../config/config.js';
-import { GoogleCredentialProvider } from '../mcp/google-auth-provider.js';
-import { ServiceAccountImpersonationProvider } from '../mcp/sa-impersonation-provider.js';
 import { MCPOAuthProvider } from '../mcp/oauth-provider.js';
 import { MCPOAuthTokenStorage } from '../mcp/oauth-token-storage.js';
 import { OAuthUtils } from '../mcp/oauth-utils.js';
@@ -3183,85 +3181,17 @@ lOTTGqPpwFUbw2EMOOpFYuIyzGMIpUNMBjE2gvJiqFQ=
       );
     });
 
-    describe('useGoogleCredentialProvider', () => {
-      const googleAuth = () => ({
-        authProviderType: AuthProviderType.GOOGLE_CREDENTIALS,
-        oauth: { scopes: ['scope1'] },
-      });
-
-      it('should use GoogleCredentialProvider when specified', async () => {
-        const transport = await transportFor({
-          httpUrl: 'http://test.googleapis.com',
-          ...googleAuth(),
-        });
-
-        expect(transport).toBeInstanceOf(StreamableHTTPClientTransport);
-        expect(transport._oauthProvider).toBeInstanceOf(
-          GoogleCredentialProvider,
-        );
-        expect(transport._fetch).toEqual(expect.any(Function));
-      });
-
-      it('should use GoogleCredentialProvider with SSE transport', async () => {
-        const transport = await transportFor({
-          url: 'http://test.googleapis.com',
-          ...googleAuth(),
-        });
-
-        expect(transport).toBeInstanceOf(SSEClientTransport);
-        expect(transport._oauthProvider).toBeInstanceOf(
-          GoogleCredentialProvider,
-        );
-      });
-
-      it('should throw an error if no URL is provided with GoogleCredentialProvider', async () => {
-        await expect(
-          createTransport('test-server', googleAuth(), false),
-        ).rejects.toThrow(
-          'URL must be provided in the config for Google Credentials provider',
-        );
-      });
-    });
-
-    describe('useServiceAccountImpersonationProvider', () => {
-      const impersonation = () => ({
-        authProviderType: AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION,
-        targetAudience: 'test-audience',
-        targetServiceAccount: 'mcp@test-project.iam.gserviceaccount.com',
-      });
-
-      it('should use ServiceAccountImpersonationProvider when specified', async () => {
-        const transport = await transportFor({
-          httpUrl: 'http://test.googleapis.com',
-          ...impersonation(),
-        });
-
-        expect(transport).toBeInstanceOf(StreamableHTTPClientTransport);
-        expect(transport._oauthProvider).toBeInstanceOf(
-          ServiceAccountImpersonationProvider,
-        );
-        expect(transport._fetch).toEqual(expect.any(Function));
-      });
-
-      it('should use ServiceAccountImpersonationProvider with SSE transport', async () => {
-        const transport = await transportFor({
-          url: 'http://test.googleapis.com',
-          ...impersonation(),
-        });
-
-        expect(transport).toBeInstanceOf(SSEClientTransport);
-        expect(transport._oauthProvider).toBeInstanceOf(
-          ServiceAccountImpersonationProvider,
-        );
-      });
-
-      it('should throw an error if no URL is provided with ServiceAccountImpersonationProvider', async () => {
-        await expect(
-          createTransport('test-server', impersonation(), false),
-        ).rejects.toThrow(
-          'A url or httpUrl must be provided for the Service Account Impersonation provider',
-        );
-      });
+    it.each([
+      AuthProviderType.GOOGLE_CREDENTIALS,
+      AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION,
+    ])('rejects the %s auth provider', async (authProviderType) => {
+      await expect(
+        createTransport(
+          'test-server',
+          { httpUrl: 'http://test-server', authProviderType },
+          false,
+        ),
+      ).rejects.toThrow('not supported in 10Router');
     });
 
     describe('authenticated Streamable HTTP compatibility fetch', () => {
@@ -3336,22 +3266,6 @@ lOTTGqPpwFUbw2EMOOpFYuIyzGMIpUNMBjE2gvJiqFQ=
           enabled: true,
           clientId: 'client-id',
         });
-        expect(transport._fetch).toEqual(expect.any(Function));
-      });
-
-      it('wires the compatibility fetch for service account httpUrl transports', async () => {
-        const transport = await transportFor(
-          {
-            httpUrl: 'http://test-server',
-            authProviderType: AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION,
-            targetAudience: 'client.apps.googleusercontent.com',
-            targetServiceAccount:
-              'service-account@example-project.iam.gserviceaccount.com',
-          },
-          'service-account-test-server',
-        );
-
-        expect(transport).toBeInstanceOf(StreamableHTTPClientTransport);
         expect(transport._fetch).toEqual(expect.any(Function));
       });
     });

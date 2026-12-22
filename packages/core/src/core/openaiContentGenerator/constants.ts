@@ -73,21 +73,9 @@ export const QWEN_STREAM_MAX_LIFETIME_MS_ENV = 'QWEN_STREAM_MAX_LIFETIME_MS';
 export const DEFAULT_MAX_RETRIES = 3;
 
 export const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1';
-export const DEFAULT_DASHSCOPE_BASE_URL =
-  'https://dashscope.aliyuncs.com/compatible-mode/v1';
-export const DEFAULT_DEEPSEEK_BASE_URL = 'https://api.deepseek.com/v1';
-export const DEFAULT_OPEN_ROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
-/**
- * Read at call time, not at module load: `.env` files and `settings.env` are
- * applied after this module is imported, and the CLI keeps running in the same
- * process when those files only hold values that are read per request.
- */
-export function getDashscopeProxyBaseUrl(): string | undefined {
-  return process.env['DASHSCOPE_PROXY_BASE_URL'];
-}
 
 export function resolveResponsesBaseUrl(baseUrl?: string): string | undefined {
-  return baseUrl || getDashscopeProxyBaseUrl();
+  return baseUrl || undefined;
 }
 
 /**

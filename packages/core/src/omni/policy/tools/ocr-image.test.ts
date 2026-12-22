@@ -9,11 +9,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ToolResult } from '../../../tools/tools.js';
-import {
-  OMNI_OCR_IMAGE_TOOL_NAME,
-  OCR_IMAGE_DEFAULTS,
-  OmniOcrImageTool,
-} from './ocr-image.js';
+import { OMNI_OCR_IMAGE_TOOL_NAME, OmniOcrImageTool } from './ocr-image.js';
+
+const TEST_ENDPOINT = {
+  baseUrl: 'https://omni.example/v1',
+  apiKeyEnv: 'OMNI_TEST_API_KEY',
+};
 
 const mocks = vi.hoisted(() => ({
   probeMediaMetadata: vi.fn(),
@@ -58,7 +59,12 @@ describe('OmniOcrImageTool', () => {
   const run = async (
     params: Record<string, unknown> = {},
   ): Promise<ToolResult> => {
-    const invocation = tool.build({ inputPath, outputDir, ...params } as never);
+    const invocation = tool.build({
+      inputPath,
+      outputDir,
+      ...TEST_ENDPOINT,
+      ...params,
+    } as never);
     return invocation.execute(new AbortController().signal);
   };
 
@@ -77,8 +83,8 @@ describe('OmniOcrImageTool', () => {
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     fetchReturnsSse('发票编号：INV-2026-0817');
-    savedKey = process.env[OCR_IMAGE_DEFAULTS.apiKeyEnv];
-    process.env[OCR_IMAGE_DEFAULTS.apiKeyEnv] = 'test-key';
+    savedKey = process.env[TEST_ENDPOINT.apiKeyEnv];
+    process.env[TEST_ENDPOINT.apiKeyEnv] = 'test-key';
 
     root = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-ocr-'));
     inputPath = path.join(root, 'scan.png');
@@ -90,9 +96,9 @@ describe('OmniOcrImageTool', () => {
   afterEach(async () => {
     vi.unstubAllGlobals();
     if (savedKey === undefined) {
-      delete process.env[OCR_IMAGE_DEFAULTS.apiKeyEnv];
+      delete process.env[TEST_ENDPOINT.apiKeyEnv];
     } else {
-      process.env[OCR_IMAGE_DEFAULTS.apiKeyEnv] = savedKey;
+      process.env[TEST_ENDPOINT.apiKeyEnv] = savedKey;
     }
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -155,9 +161,9 @@ describe('OmniOcrImageTool', () => {
   });
 
   it('errors when the API key env var is unset', async () => {
-    delete process.env[OCR_IMAGE_DEFAULTS.apiKeyEnv];
+    delete process.env[TEST_ENDPOINT.apiKeyEnv];
     const result = await run();
-    expect(result.error?.message).toMatch(/DASHSCOPE_API_KEY is not set/);
+    expect(result.error?.message).toMatch(/OMNI_TEST_API_KEY is not set/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

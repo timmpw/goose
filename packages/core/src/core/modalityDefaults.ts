@@ -148,7 +148,7 @@ const MODALITY_PATTERNS: Array<[RegExp, InputModalities]> = [
  * Return the default input modalities for a model based on its name.
  *
  * Uses the same normalize-then-regex pattern as {@link tokenLimit}, merged
- * with the models.dev catalog entry. PDF stays explicit because it selects a
+ * with the bundled model catalog entry. PDF stays explicit because it selects a
  * different file-reading path; other catalog modalities can extend a known
  * family. A model neither source knows stays text-only (empty object) to avoid
  * sending unsupported media types that would cause unrecoverable API errors.

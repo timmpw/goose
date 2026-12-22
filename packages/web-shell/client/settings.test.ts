@@ -238,7 +238,6 @@ describe('settings presentation aliases', () => {
     // SETTING_KEYS is module-private, so this mirror pins the published
     // alias-to-key contract; the completeness assertion keeps it in sync.
     const aliasedKeys = {
-      'setting:auto-update': 'general.enableAutoUpdate',
       'setting:session-recap': 'general.showSessionRecap',
       'setting:session-recap-away-threshold':
         'general.sessionRecapAwayThresholdMinutes',
@@ -293,11 +292,6 @@ describe('settings presentation aliases', () => {
       'setting:fuzzy-file-search': 'context.fileFiltering.enableFuzzySearch',
       'setting:auto-compact-threshold': 'context.autoCompactThreshold',
       'setting:code-mode-only': 'tools.mode',
-      'setting:web-search': 'tools.webSearch.enabled',
-      'setting:web-search-model': 'tools.webSearch.model',
-      'setting:web-extractor': 'tools.webSearch.webExtractor',
-      'setting:web-search-timeout': 'tools.webSearch.timeoutMs',
-      'setting:web-search-limit': 'tools.webSearch.maxPerSession',
       'setting:tool-search': 'tools.toolSearch.enabled',
       'setting:tool-search-threshold': 'tools.toolSearch.threshold',
       'setting:list-directory': 'tools.listDirectory.enabled',

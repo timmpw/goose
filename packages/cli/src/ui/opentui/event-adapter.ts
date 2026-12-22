@@ -41,7 +41,6 @@ import type { TodoItem } from '../components/TodoDisplay.js';
 import type {
   ArenaAgentCardData,
   CompressionProps,
-  HistoryItemInfo,
   HistoryItemBase,
   HistoryItem,
 } from '../types.js';
@@ -146,7 +145,6 @@ type OpenTuiStreamEventData =
       type: 'info';
       text: string;
       historyIsSynthetic?: false;
-      presentation?: HistoryItemInfo['presentation'];
     }
   /** Error notice row (ink `type: 'error'` → ErrorMessage): `✕` prefix +
    * error-colored text with an optional inline hint. */

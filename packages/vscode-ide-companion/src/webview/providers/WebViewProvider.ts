@@ -5,8 +5,6 @@
  */
 
 import * as vscode from 'vscode';
-import { DaemonClient } from '@qwen-code/sdk/daemon';
-import { runNativeSubscriptionAction } from '../handlers/native-subscription-auth.js';
 import { execFile } from 'child_process';
 import { existsSync, realpathSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -29,8 +27,6 @@ import {
   snapshotSettingsForRollback,
   resolveProviderSettings,
   restoreSettingsSnapshot,
-  writeCodingPlanConfig,
-  readQwenSettingsForVSCode,
   clearPersistedAuth,
 } from '../../services/settingsWriter.js';
 import {
@@ -84,12 +80,6 @@ const DOT_ICON: Record<DotColor | 'default', string> = {
   default: 'icon.png',
 };
 
-const AUTH_RELATED_QWEN_SETTINGS = [
-  'qwen-code.provider',
-  'qwen-code.apiKey',
-  'qwen-code.codingPlanRegion',
-] as const;
-
 export function resolveQwenCliEntryPath(
   extensionUri: vscode.Uri,
   extensionMode: vscode.ExtensionMode | undefined,
@@ -140,22 +130,6 @@ export class WebViewProvider {
   private agentManager: QwenAgentManager;
   private conversationStore: ConversationStore;
   private daemonProcess: QwenDaemonProcess;
-  private subscriptionRuntime?: {
-    client: DaemonClient;
-    workspaceCwd: string;
-    sessionId?: string;
-  };
-  private subscriptionAuth?: AbortController;
-  private subscriptionModelKey?: string;
-  private sidebarSubscription?: {
-    id: string;
-    owner: NonNullable<WebViewProvider['subscriptionRuntime']>;
-    controller: AbortController;
-    activating?: boolean;
-  };
-  private readonly subscriptionRuntimeWaiters = new Set<
-    (error?: Error) => void
-  >();
   /** Daemon subscriptions held by the most recent successful bootstrap. */
   private daemonListenerHandles: QwenDaemonListenerHandle[] = [];
   /**
@@ -166,7 +140,6 @@ export class WebViewProvider {
   private readonly daemonClientId = `vscode-${randomUUID()}`;
   private disposables: vscode.Disposable[] = [];
   private agentInitialized = false; // Track if agent has been initialized
-  private isSyncingToVSCode = false; // Guard to prevent config change loop
   private readonly webShellPermissionOwners = new Map<vscode.Webview, string>();
   private readonly daemonProxy = new WebviewDaemonProxy();
   // Track current ACP mode id to influence permission/diff behavior
@@ -218,9 +191,6 @@ export class WebViewProvider {
         }
       }
       this.daemonProxy.unbindExcept(this.attachedWebview);
-      this.subscriptionAuth?.abort();
-      this.subscriptionRuntime = undefined;
-      this.settleSubscriptionRuntime(new Error('Qwen Code view closed.'));
       // Disconnect the ACP agent process to prevent orphan processes
       this.agentManager.disconnect();
       this.disposables.forEach((d) => d.dispose());
@@ -232,10 +202,6 @@ export class WebViewProvider {
       (message) => this.sendMessageToWebView(message),
     );
 
-    this.messageHandler.setSubscriptionAuthHandler((action) =>
-      this.handleSubscriptionAuth(action),
-    );
-
     // Set auth interactive handler — interactive auth flow (QuickPick → InputBox → write settings → reconnect)
     this.messageHandler.setAuthInteractiveHandler(
       async (providerConfig, inputs) => {
@@ -243,61 +209,30 @@ export class WebViewProvider {
       },
     );
 
-    // Watch for auth-related VSCode settings changes — auto-sync and reconnect.
-    // The isSyncingToVSCode guard prevents a loop when we programmatically populate VSCode settings.
+    // Clearing qwen-code.apiKey in VS Code Settings signs the extension out.
     const configChangeDisposable = vscode.workspace.onDidChangeConfiguration(
-      async (e) => {
-        const authSettingsChanged = AUTH_RELATED_QWEN_SETTINGS.some((setting) =>
-          e.affectsConfiguration(setting),
-        );
-
-        if (authSettingsChanged && !this.isSyncingToVSCode) {
-          logger.log(
-            '[WebViewProvider] Auth-related qwen-code settings changed by user, syncing...',
-          );
-          const synced = await this.syncVSCodeSettingsToQwenConfig();
-          if (synced && this.agentInitialized) {
-            // Settings changed and we have an active connection — reconnect
-            try {
-              this.agentManager.disconnect();
-              this.agentInitialized = false;
-              await new Promise((resolve) => setTimeout(resolve, 300));
-              await this.doInitializeAgentConnection({
-                autoAuthenticate: false,
-              });
-            } catch (e) {
-              logger.error(
-                '[WebViewProvider] Reconnect after settings change failed:',
-                e,
-              );
-            }
-          } else if (
-            !synced &&
-            this.agentInitialized &&
-            e.affectsConfiguration('qwen-code.apiKey')
-          ) {
-            // Only de-auth when qwen-code.apiKey itself was cleared.
-            // Other auth-related settings (provider, codingPlanRegion) returning
-            // synced=false is normal for api-key providers — those are managed by
-            // the interactive auth flow, not VS Code Settings sync.
-            const apiKey = vscode.workspace
-              .getConfiguration('qwen-code')
-              .get<string>('apiKey', '');
-            if (!apiKey) {
-              logger.log(
-                '[WebViewProvider] apiKey cleared — de-authenticating and clearing persisted credentials',
-              );
-              clearPersistedAuth();
-              this.agentManager.disconnect();
-              this.agentInitialized = false;
-              this.authState = false;
-              this.sendMessageToWebView({
-                type: 'authState',
-                data: { authenticated: false },
-              });
-            }
-          }
+      (e) => {
+        if (
+          !e.affectsConfiguration('qwen-code.apiKey') ||
+          !this.agentInitialized
+        ) {
+          return;
         }
+        const apiKey = vscode.workspace
+          .getConfiguration('qwen-code')
+          .get<string>('apiKey', '');
+        if (apiKey) return;
+        logger.log(
+          '[WebViewProvider] apiKey cleared — de-authenticating and clearing persisted credentials',
+        );
+        clearPersistedAuth();
+        this.agentManager.disconnect();
+        this.agentInitialized = false;
+        this.authState = false;
+        this.sendMessageToWebView({
+          type: 'authState',
+          data: { authenticated: false },
+        });
       },
     );
     this.disposables.push(configChangeDisposable);
@@ -730,9 +665,6 @@ export class WebViewProvider {
 
     // Clean up when the view is disposed
     webviewView.onDidDispose(() => {
-      this.subscriptionAuth?.abort();
-      this.subscriptionRuntime = undefined;
-      this.settleSubscriptionRuntime(new Error('Qwen Code view closed.'));
       this.webShellPermissionOwners.delete(webview);
       this.daemonProxy.unbind(webview);
       this.attachedWebview = null;
@@ -926,7 +858,6 @@ export class WebViewProvider {
    * doInitializeAgentConnection's deferred timeout, it is cancelled first.
    */
   async startInteractiveAuth(): Promise<void> {
-    this.sidebarSubscription?.controller.abort();
     // Cancel any pending auto-auth from doInitializeAgentConnection so we
     // don't end up with two overlapping auth flows.
     if (this.autoAuthTimer) {
@@ -940,123 +871,9 @@ export class WebViewProvider {
     try {
       await this.messageHandler.route({
         type: 'auth',
-        data: {
-          subscriptionEnabled: true,
-        },
       });
     } finally {
       this.authFlowActive = false;
-    }
-  }
-
-  private settleSubscriptionRuntime(error?: Error): void {
-    for (const complete of [...this.subscriptionRuntimeWaiters])
-      complete(error);
-  }
-
-  async startSubscriptionAction(action: 'logout' | 'upgrade'): Promise<void> {
-    if (this.autoAuthTimer) {
-      clearTimeout(this.autoAuthTimer);
-      this.autoAuthTimer = null;
-    }
-    if (!this.subscriptionRuntime) {
-      await new Promise<void>((resolve, reject) => {
-        const complete = (error?: Error) => {
-          clearTimeout(timeout);
-          this.subscriptionRuntimeWaiters.delete(complete);
-          if (error) reject(error);
-          else resolve();
-        };
-        const timeout = setTimeout(
-          () =>
-            complete(
-              new Error(
-                'Qwen Code did not finish starting. Reload the window and retry.',
-              ),
-            ),
-          30000,
-        );
-        this.subscriptionRuntimeWaiters.add(complete);
-      });
-    }
-    await this.handleSubscriptionAuth(action);
-  }
-
-  private async handleSubscriptionAuth(
-    action?: 'logout' | 'upgrade',
-  ): Promise<void> {
-    const owner = this.subscriptionRuntime;
-    if (!owner)
-      throw new Error('Open a folder and wait for Qwen Code to connect.');
-    if (this.subscriptionAuth && !this.subscriptionAuth.signal.aborted) {
-      void vscode.window.showInformationMessage(
-        'A Qwen account operation is still running. Try again when it finishes.',
-      );
-      return;
-    }
-    const controller = new AbortController();
-    this.subscriptionAuth = controller;
-    if (!action) {
-      const id = randomUUID();
-      this.sidebarSubscription = { id, owner, controller };
-      controller.signal.addEventListener(
-        'abort',
-        () => {
-          if (this.sidebarSubscription?.id === id)
-            this.sidebarSubscription = undefined;
-          if (this.subscriptionAuth === controller)
-            this.subscriptionAuth = undefined;
-          this.sendMessageToWebView({
-            type: 'qwenSubscriptionClosed',
-            data: { flowId: id },
-          });
-        },
-        { once: true },
-      );
-      this.sendMessageToWebView({
-        type: 'qwenSubscriptionAuth',
-        data: { flowId: id },
-      });
-      return;
-    }
-    const assertOwner = () => {
-      controller.signal.throwIfAborted();
-      if (this.subscriptionRuntime !== owner)
-        throw new Error('Workspace or session changed.');
-    };
-    try {
-      const result = await runNativeSubscriptionAction({
-        transport: owner.client,
-        action,
-        signal: controller.signal,
-        isSubscriptionModel: async () => {
-          const authType = owner.sessionId
-            ? (
-                await owner.client.sessionContext(
-                  owner.sessionId,
-                  this.daemonClientId,
-                )
-              ).state._meta?.['authType']
-            : (
-                await owner.client
-                  .workspaceByCwd(owner.workspaceCwd)
-                  .workspaceProviders()
-              ).current?.authType;
-          assertOwner();
-          return authType === 'qwen-subscription';
-        },
-      });
-      assertOwner();
-      if (result.kind === 'signed-out') {
-        this.sendMessageToWebView({ type: 'authSignedOut' });
-      } else {
-        this.sendMessageToWebView({ type: 'authCancelled' });
-      }
-    } catch (error) {
-      if (!controller.signal.aborted) throw error;
-    } finally {
-      if (this.subscriptionAuth === controller)
-        this.subscriptionAuth = undefined;
     }
   }
 
@@ -1068,113 +885,8 @@ export class WebViewProvider {
   }
 
   /**
-   * Sync VSCode extension settings (qwen-code.*) to ~/.qwen/settings.json
-   * if an API key is configured. This enables auto-connect on startup
-   * without requiring the user to click "Connect" each time.
-   *
-   * @returns true if settings were synced (apiKey is configured), false otherwise
-   */
-  private async syncVSCodeSettingsToQwenConfig(): Promise<boolean> {
-    const config = vscode.workspace.getConfiguration('qwen-code');
-    const apiKey = config.get<string>('apiKey', '');
-
-    if (!apiKey) {
-      return false;
-    }
-
-    try {
-      const provider = config.get<string>('provider', 'coding-plan');
-
-      if (provider !== 'coding-plan') {
-        logger.log(
-          '[WebViewProvider] Skipping VSCode settings sync for api-key provider; interactive auth owns provider details',
-        );
-        return false;
-      }
-
-      const region = config.get<'china' | 'global'>(
-        'codingPlanRegion',
-        'china',
-      );
-      writeCodingPlanConfig(region, apiKey);
-
-      logger.log(
-        `[WebViewProvider] Synced VSCode settings → ~/.qwen/settings.json (provider=${provider})`,
-      );
-      return true;
-    } catch (error) {
-      logger.error('[WebViewProvider] Failed to sync VSCode settings:', error);
-      return false;
-    }
-  }
-
-  /**
-   * Sync ~/.qwen/settings.json values back to VSCode Settings UI.
-   * This makes existing CLI-configured non-secret metadata visible in the
-   * VSCode Settings page without mirroring credentials into settings.json.
-   */
-  private async syncQwenConfigToVSCodeSettings(): Promise<void> {
-    try {
-      const qwenSettings = readQwenSettingsForVSCode();
-      if (!qwenSettings) {
-        return;
-      }
-
-      logger.log(
-        '[WebViewProvider] Syncing ~/.qwen/settings.json → VSCode settings',
-      );
-
-      // Set guard to prevent onDidChangeConfiguration from triggering a write-back
-      const config = vscode.workspace.getConfiguration('qwen-code');
-      const target = vscode.ConfigurationTarget.Global;
-      const updates: Array<Thenable<void>> = [];
-
-      if (
-        config.get<string>('provider', 'coding-plan') !== qwenSettings.provider
-      ) {
-        updates.push(config.update('provider', qwenSettings.provider, target));
-      }
-      if (
-        config.get<'china' | 'global'>('codingPlanRegion', 'china') !==
-        qwenSettings.codingPlanRegion
-      ) {
-        updates.push(
-          config.update(
-            'codingPlanRegion',
-            qwenSettings.codingPlanRegion,
-            target,
-          ),
-        );
-      }
-
-      if (updates.length === 0) {
-        logger.log(
-          '[WebViewProvider] VSCode settings already match ~/.qwen/settings.json',
-        );
-        return;
-      }
-
-      this.isSyncingToVSCode = true;
-
-      try {
-        await Promise.all(updates);
-      } finally {
-        this.isSyncingToVSCode = false;
-      }
-    } catch (error) {
-      logger.error(
-        '[WebViewProvider] Failed to sync qwen config to VSCode settings:',
-        error,
-      );
-    }
-  }
-
-  /**
    * Attempt to restore authentication state and initialize connection.
-   * On startup, sync ~/.qwen/settings.json → VSCode settings so the Settings UI
-   * reflects existing non-secret CLI config, then attempt a connection.
-   * Writing back to ~/.qwen/settings.json happens through the auth flow and
-   * auth-related VSCode setting changes.
+   * On startup, attempt a connection to detect prior auth without forcing login.
    */
   private async attemptAuthStateRestoration(): Promise<void> {
     // Prevent concurrent initialization attempts (e.g. visibility toggle + webviewReady race)
@@ -1184,8 +896,6 @@ export class WebViewProvider {
 
     this.initializationPromise = (async () => {
       try {
-        await this.syncQwenConfigToVSCodeSettings();
-
         logger.log('[WebViewProvider] Attempting connection...');
         // Attempt a connection to detect prior auth without forcing login
         await this.initializeAgentConnection({ autoAuthenticate: false });
@@ -1275,9 +985,6 @@ export class WebViewProvider {
               void this.messageHandler
                 .route({
                   type: 'auth',
-                  data: {
-                    subscriptionEnabled: true,
-                  },
                 })
                 .finally(() => {
                   this.authFlowActive = false;
@@ -1339,7 +1046,6 @@ export class WebViewProvider {
     providerConfig: import('@qwen-code/qwen-code-core').ProviderConfig,
     inputs: import('@qwen-code/qwen-code-core').ProviderSetupInputs,
   ): Promise<void> {
-    this.sidebarSubscription?.controller.abort();
     if (!inputs.apiKey) {
       this.sendMessageToWebView({
         type: 'authError',
@@ -1946,138 +1652,6 @@ export class WebViewProvider {
     if (this.daemonProxy.handleMessage(message, webview)) {
       return true;
     }
-    if (message.type === 'auth') this.sidebarSubscription?.controller.abort();
-    if (message.type.startsWith('qwenSubscription')) {
-      const data = message.data as
-        | {
-            flowId?: string;
-            requestId?: string;
-            message?: string;
-          }
-        | undefined;
-      const flow = this.sidebarSubscription;
-      if (!flow || flow.id !== data?.flowId) return true;
-      if (message.type === 'qwenSubscriptionActivate') {
-        if (typeof data.requestId !== 'string' || flow.activating) return true;
-        flow.activating = true;
-        const { owner, controller } = flow;
-        const signal = controller.signal;
-        const assertOwner = () => {
-          signal.throwIfAborted();
-          if (this.subscriptionRuntime !== owner)
-            throw new Error('Workspace or session changed.');
-        };
-        try {
-          assertOwner();
-          const result = await owner.client
-            .workspaceByCwd(owner.workspaceCwd)
-            .activateSubscription({
-              signal,
-              settingsScope: 'user',
-            });
-          assertOwner();
-          if (result.runtimeSync.status === 'failed')
-            throw new Error('Subscription runtime activation failed.');
-          if (owner.sessionId) {
-            await owner.client.setSessionModel(
-              owner.sessionId,
-              `${result.modelId}(qwen-subscription)`,
-              undefined,
-              { persistDefault: false },
-            );
-            assertOwner();
-          }
-          this.sendMessageToWebView({
-            type: 'qwenSubscriptionActivationResult',
-            data: {
-              flowId: flow.id,
-              requestId: data.requestId,
-              modelId: result.modelId,
-              draft: !owner.sessionId,
-            },
-          });
-        } catch (error) {
-          if (!signal.aborted && this.subscriptionRuntime === owner) {
-            const body = (
-              error as {
-                status?: number;
-                body?: {
-                  code?: string;
-                  message?: string;
-                  errorStage?: string;
-                  errorStatus?: number;
-                  retryAfterMs?: number;
-                };
-              } | null
-            )?.body;
-            if (
-              body?.code === 'subscription_models_unavailable' ||
-              body?.code === 'subscription_model_unavailable'
-            ) {
-              controller.abort();
-              this.sendMessageToWebView({
-                type: 'authState',
-                data: { authenticated: true },
-              });
-              return true;
-            }
-            this.sendMessageToWebView({
-              type: 'qwenSubscriptionActivationResult',
-              data: {
-                flowId: flow.id,
-                requestId: data.requestId,
-                error: true,
-                body: body
-                  ? {
-                      code: body.code,
-                      message: body.message,
-                      errorStage: body.errorStage,
-                      errorStatus:
-                        body.errorStatus ??
-                        (error as { status?: number }).status,
-                      retryAfterMs: body.retryAfterMs,
-                    }
-                  : undefined,
-              },
-            });
-          }
-        } finally {
-          flow.activating = false;
-        }
-      } else if (message.type === 'qwenSubscriptionComplete') {
-        flow.controller.abort();
-        this.sendMessageToWebView({
-          type: 'authSuccess',
-          data: { message: data.message },
-        });
-      } else if (message.type === 'qwenSubscriptionError') {
-        flow.controller.abort();
-        this.sendMessageToWebView({
-          type: 'authError',
-          data: {
-            message:
-              typeof data.message === 'string'
-                ? data.message
-                : 'Qwen sign-in failed.',
-          },
-        });
-      } else if (message.type === 'qwenSubscriptionSignedOut') {
-        flow.controller.abort();
-        this.sendMessageToWebView({ type: 'authSignedOut' });
-      } else if (
-        message.type === 'qwenSubscriptionCancel' ||
-        message.type === 'qwenSubscriptionOtherProviders'
-      ) {
-        flow.controller.abort();
-        this.sendMessageToWebView({ type: 'authCancelled' });
-        if (message.type === 'qwenSubscriptionOtherProviders')
-          await this.messageHandler.route({
-            type: 'auth',
-            data: { subscriptionEnabled: true },
-          });
-      }
-      return true;
-    }
     if (message.type === 'webShellPermissionState') {
       const data = message.data as
         | { pending?: unknown; requestId?: unknown }
@@ -2090,16 +1664,6 @@ export class WebViewProvider {
       return true;
     }
     if (message.type === 'webShellModelChanged') {
-      const data = message.data as
-        | { workspaceCwd?: unknown; modelId?: unknown; authType?: unknown }
-        | undefined;
-      if (data?.workspaceCwd !== this.subscriptionRuntime?.workspaceCwd)
-        return true;
-      const key = JSON.stringify([data?.modelId, data?.authType]);
-      if (key !== this.subscriptionModelKey) {
-        this.subscriptionModelKey = key;
-        if (!this.sidebarSubscription) this.subscriptionAuth?.abort();
-      }
       return true;
     }
     if (message.type === 'webShellSessionChanged') {
@@ -2112,18 +1676,6 @@ export class WebViewProvider {
         | undefined;
       const sessionId = getRestorableDaemonSessionId(data?.sessionId) ?? null;
       this.messageHandler.setCurrentConversationId(sessionId);
-      const currentRuntime = this.subscriptionRuntime;
-      if (
-        currentRuntime &&
-        currentRuntime.workspaceCwd === data?.workspaceCwd &&
-        currentRuntime.sessionId !== (sessionId ?? undefined)
-      ) {
-        this.subscriptionAuth?.abort();
-        this.subscriptionRuntime = {
-          ...currentRuntime,
-          sessionId: sessionId ?? undefined,
-        };
-      }
       if (this.isViewHost && typeof data?.workspaceCwd === 'string') {
         await this.context.workspaceState.update(
           webShellSessionStateKey(data.workspaceCwd),
@@ -2141,12 +1693,7 @@ export class WebViewProvider {
               vscode.window.activeTextEditor.document.uri,
             )?.uri.fsPath
           : undefined) ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-      this.subscriptionAuth?.abort();
-      this.subscriptionRuntime = undefined;
       if (!workspaceCwd) {
-        this.settleSubscriptionRuntime(
-          new Error('Open a folder to use Qwen Code.'),
-        );
         await webview.postMessage({
           type: 'webShellBootstrapError',
           data: { message: 'Open a folder to use Qwen Code.' },
@@ -2261,26 +1808,12 @@ export class WebViewProvider {
             new URL(webviewConnection.baseUrl).host,
           ))
         ) {
-          this.settleSubscriptionRuntime(
-            new Error(
-              'The daemon rejected the forwarded connection. Check the remote connection settings.',
-            ),
-          );
           await webview.postMessage({
             type: 'webShellBootstrapError',
             data: { reason: 'daemonPreAuthHostGate' },
           });
           return true;
         }
-        this.subscriptionRuntime = {
-          client: new DaemonClient({
-            ...runtime,
-            subscriptionPaywallScene: 'plugin',
-          }),
-          workspaceCwd: canonicalWorkspaceCwd,
-          sessionId: restoredSessionId,
-        };
-        this.settleSubscriptionRuntime();
         const isHostProxy = webviewConnection.mode === 'host-proxy';
         if (isHostProxy) {
           this.daemonProxy.bind(webview, {
@@ -2298,7 +1831,6 @@ export class WebViewProvider {
               : { token: runtimeToken }),
             baseUrl: webviewConnection.baseUrl,
             clientId: this.daemonClientId,
-            subscriptionEnabled: true,
             workspaceCwd: canonicalWorkspaceCwd,
             // The daemon matches workspaces by canonical path, but every
             // `activeEditorChanged` sender posts VS Code's raw
@@ -2322,9 +1854,6 @@ export class WebViewProvider {
         // last webview that bootstrapped.
         const postDaemonFailure = (message: string) => {
           this.daemonProxy.unbind(webview);
-          this.subscriptionAuth?.abort();
-          this.subscriptionRuntime = undefined;
-          this.settleSubscriptionRuntime(new Error(message));
           void webview.postMessage({
             type: 'webShellBootstrapError',
             data: { message },
@@ -2361,9 +1890,6 @@ export class WebViewProvider {
           });
         }
       } catch (error) {
-        this.settleSubscriptionRuntime(
-          new Error('Qwen Code could not start. Reload the window and retry.'),
-        );
         logger.error(
           '[WebViewProvider] Failed to start WebShell daemon:',
           error,
@@ -2988,9 +2514,6 @@ export class WebViewProvider {
    */
   dispose(): void {
     this.daemonProxy.unbindAll();
-    this.subscriptionAuth?.abort();
-    this.subscriptionRuntime = undefined;
-    this.settleSubscriptionRuntime(new Error('Qwen Code view closed.'));
     if (WebViewProvider.lastContextMenuProvider === this) {
       WebViewProvider.lastContextMenuProvider = null;
     }

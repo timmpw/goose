@@ -20,7 +20,7 @@ import {
   type ClaudeMarketplacePluginConfig,
   type ClaudeMarketplaceConfig,
 } from './claude-converter.js';
-import { cloneFromGit, downloadFromGitHubRelease } from './github.js';
+import { RemoteExtensionSourcesDisabledError } from './remote-sources.js';
 import { HookType } from '../hooks/types.js';
 import { performVariableReplacement } from './variables.js';
 import {
@@ -32,18 +32,6 @@ import type { Config } from '../config/config.js';
 import { Storage } from '../config/storage.js';
 import { loadExtensionWorkflows } from '../agents/runtime/workflow-extension.js';
 import { loadModSource } from '../mods/discovery.js';
-
-// The git-subdir source clones a repo; stub the network clone so the security
-// guards around the cloned subdirectory can be exercised against a real fs.
-// Other tests use local sources and never call these, so the stubs are inert.
-vi.mock('./github.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./github.js')>();
-  return {
-    ...actual,
-    cloneFromGit: vi.fn(),
-    downloadFromGitHubRelease: vi.fn(),
-  };
-});
 
 /** Write each `files` entry (path relative to `root` → content), creating parent directories. */
 function writeTree(root: string, files: Record<string, string>): void {
@@ -291,8 +279,6 @@ describe('convertClaudePluginPackage', () => {
 
   beforeEach(() => {
     testDir = tempDir('claude-test-');
-    vi.mocked(downloadFromGitHubRelease).mockReset();
-    vi.mocked(cloneFromGit).mockReset();
   });
 
   /** Lay out testDir/`dirName` with `files` and a marketplace listing `entry`. */
@@ -392,48 +378,18 @@ describe('convertClaudePluginPackage', () => {
     ).rejects.toThrow(/resolves through a symlink outside the marketplace/);
   });
 
-  it('treats uppercase HTTPS marketplace plugin sources as URLs', async () => {
-    vi.mocked(downloadFromGitHubRelease).mockResolvedValue(undefined as never);
-
-    const { result } = await layoutAndConvert('plugin-uppercase-url', {
+  it.each([
+    'https://github.com/owner/plugin',
+    'HTTPS://github.com/owner/plugin',
+  ])('rejects remote marketplace plugin source %s', async (source) => {
+    const pluginSourceDir = layoutPlugin('plugin-remote-url', {
       name: 'remote',
-      source: 'HTTPS://github.com/owner/plugin',
-    });
-
-    expect(result.config.name).toBe('remote');
-    expect(downloadFromGitHubRelease).toHaveBeenCalledWith(
-      {
-        source: 'HTTPS://github.com/owner/plugin',
-        type: 'git',
-        originSource: 'Claude',
-      },
-      expect.any(String),
-      undefined,
-    );
-    expect(cloneFromGit).not.toHaveBeenCalled();
-  });
-
-  it('does not fall back to cloning when conversion is aborted', async () => {
-    const pluginSourceDir = layoutPlugin('plugin-abort', {
-      name: 'remote',
-      source: 'https://github.com/owner/plugin',
-    });
-    const controller = new AbortController();
-    const reason = new Error('conversion expired');
-    vi.mocked(downloadFromGitHubRelease).mockImplementationOnce(async () => {
-      controller.abort(reason);
-      throw new Error('download failed');
+      source,
     });
 
     await expect(
-      convertClaudePluginPackage(
-        pluginSourceDir,
-        'remote',
-        undefined,
-        controller.signal,
-      ),
-    ).rejects.toBe(reason);
-    expect(cloneFromGit).not.toHaveBeenCalled();
+      convertClaudePluginPackage(pluginSourceDir, 'remote'),
+    ).rejects.toBeInstanceOf(RemoteExtensionSourcesDisabledError);
   });
 
   it('should use all skills from folder when config does not specify skills', async () => {
@@ -1134,119 +1090,27 @@ describe('performVariableReplacement for Claude extensions', () => {
   });
 });
 
-describe('convertClaudePluginPackage — git-subdir source', () => {
+describe('convertClaudePluginPackage — remote object sources', () => {
   let extDir: string;
 
   beforeEach(() => {
-    extDir = tempDir('claude-gitsub-');
-    vi.mocked(cloneFromGit).mockReset();
+    extDir = tempDir('claude-remote-');
   });
 
-  // Writes a marketplace.json declaring a single git-subdir plugin.
-  const writeMarketplace = (source: object) =>
-    writeSingleSourceMarketplace(extDir, {
+  it.each([
+    { source: 'github', repo: 'owner/repo' },
+    { source: 'url', url: 'https://example.com/repo.git' },
+    {
       source: 'git-subdir',
       url: 'https://example.com/repo.git',
-      ...source,
-    });
+      path: 'packages/plugin',
+    },
+  ])('rejects $source plugin sources', async (source) => {
+    writeSingleSourceMarketplace(extDir, source);
 
-  it('clones, pins to the sha over the ref, and returns the subdirectory', async () => {
-    vi.mocked(cloneFromGit).mockImplementation(async (_meta, dir) => {
-      writeTree(dir as string, {
-        'packages/plugin/.claude-plugin/plugin.json': JSON.stringify({
-          name: 'p',
-          version: '1.0.0',
-        }),
-      });
-      return 'test-commit';
-    });
-
-    writeMarketplace({ path: 'packages/plugin', ref: 'main', sha: 'abc123' });
-
-    const result = await convertPackage(extDir, 'p', 'public');
-    expect(result.config.name).toBe('p');
-    // The immutable sha is preferred over the named ref when both are present.
-    const meta = vi.mocked(cloneFromGit).mock.calls[0][0] as {
-      ref?: string;
-      networkPolicy?: string;
-    };
-    expect(meta.ref).toBe('abc123');
-    expect(meta.networkPolicy).toBe('public');
-  });
-
-  it('rejects a subdirectory that escapes the repository root', async () => {
-    vi.mocked(cloneFromGit).mockResolvedValue(undefined as never);
-    writeMarketplace({ path: '../../etc' });
-    await expect(convertClaudePluginPackage(extDir, 'p')).rejects.toThrow(
-      /escapes the repository root/,
-    );
-  });
-
-  it('rejects an absolute subdirectory path', async () => {
-    vi.mocked(cloneFromGit).mockResolvedValue(undefined as never);
-    writeMarketplace({ path: path.resolve(path.sep, 'etc') });
-    await expect(convertClaudePluginPackage(extDir, 'p')).rejects.toThrow(
-      /Invalid plugin subdirectory/,
-    );
-  });
-
-  it('rejects a missing subdirectory', async () => {
-    vi.mocked(cloneFromGit).mockImplementation(async (_meta, dir) => {
-      // The clone succeeded but does not contain the requested subdir.
-      fs.mkdirSync(path.join(dir as string, 'other'), { recursive: true });
-      return 'test-commit';
-    });
-    writeMarketplace({ path: 'packages/missing' });
-    await expect(convertClaudePluginPackage(extDir, 'p')).rejects.toThrow(
-      /not found/,
-    );
-  });
-
-  it('rejects a subdirectory that is a symlink escaping the clone', async () => {
-    const secretDir = path.dirname(makeSecret('SKILL.md', 'secret'));
-    vi.mocked(cloneFromGit).mockImplementation(async (_meta, dir) => {
-      // A hostile repo commits the subdir as a symlink whose name stays inside
-      // the clone but whose target escapes it.
-      fs.symlinkSync(secretDir, path.join(dir as string, 'sub'));
-      return 'test-commit';
-    });
-    writeMarketplace({ path: 'sub' });
-
-    await expect(convertClaudePluginPackage(extDir, 'p')).rejects.toThrow(
-      /resolves through a symlink/,
-    );
-  });
-});
-
-describe('convertClaudePluginPackage — string URL source', () => {
-  let extDir: string;
-
-  beforeEach(() => {
-    extDir = tempDir('claude-url-');
-    vi.mocked(downloadFromGitHubRelease).mockReset();
-    vi.mocked(cloneFromGit).mockReset();
-  });
-
-  it('treats an uppercase HTTPS:// source as a URL download, not a local path', async () => {
-    // The scheme check was case-sensitive, so an uppercase URL fell through to
-    // local-path handling and failed with "Plugin source not found".
-    vi.mocked(downloadFromGitHubRelease).mockImplementation(
-      async (_meta, dir) => {
-        writeTree(dir as string, {
-          '.claude-plugin/plugin.json': JSON.stringify({
-            name: 'p',
-            version: '1.0.0',
-          }),
-        });
-        return { tagName: 'v1.0.0', type: 'github-release' };
-      },
-    );
-
-    writeSingleSourceMarketplace(extDir, 'HTTPS://github.com/owner/repo');
-
-    const result = await convertPackage(extDir, 'p');
-    expect(result.config.name).toBe('p');
-    expect(vi.mocked(downloadFromGitHubRelease)).toHaveBeenCalled();
+    await expect(
+      convertClaudePluginPackage(extDir, 'p'),
+    ).rejects.toBeInstanceOf(RemoteExtensionSourcesDisabledError);
   });
 });
 
@@ -1335,8 +1199,6 @@ describe('convertClaudePluginPackage — workflows', () => {
 
   beforeEach(() => {
     testDir = tempDir('claude-wf-');
-    vi.mocked(downloadFromGitHubRelease).mockReset();
-    vi.mocked(cloneFromGit).mockReset();
   });
 
   const convert = (source: string) => convertPackage(source, 'wf-plugin');

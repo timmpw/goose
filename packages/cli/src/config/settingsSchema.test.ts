@@ -16,10 +16,6 @@ import {
   DEFAULT_SENSITIVE_SPAN_ATTRIBUTE_MAX_LENGTH,
   SENSITIVE_SPAN_ATTRIBUTE_MAX_LENGTH_LIMIT,
 } from '@qwen-code/qwen-code-core/telemetry/constants.js';
-import {
-  MAX_WEB_SEARCH_MAX_PER_SESSION,
-  MAX_WEB_SEARCH_TIMEOUT_MS,
-} from '@qwen-code/qwen-code-core/tools/web-search-constants.js';
 import { DEFAULT_QWEN_CUSTOM_IGNORE_FILE_NAMES } from '@qwen-code/qwen-code-core/utils/qwenIgnoreParser.js';
 import {
   getSettingsSchema,
@@ -156,7 +152,7 @@ describe('SettingsSchema', () => {
       expect(getSettingsSchema().model.properties.catalogRefresh).toMatchObject(
         {
           type: 'boolean',
-          default: true,
+          default: false,
           requiresRestart: true,
           showInDialog: false,
         },
@@ -167,7 +163,7 @@ describe('SettingsSchema', () => {
       expect(
         getSettingsSchema().privacy.properties.usageStatisticsEnabled
           .description,
-      ).toMatch(/also stops the models.dev catalog refresh/);
+      ).toMatch(/Nothing is uploaded/);
     });
 
     it('declares the workspace-restricted IDE auto-connect switch', () => {
@@ -491,33 +487,6 @@ describe('SettingsSchema', () => {
       const bounds = { minimum: 0.01, maximum: 1 };
       expect(threshold).toMatchObject(bounds);
       expect(threshold.jsonSchemaOverride).toMatchObject(bounds);
-    });
-
-    // Type and bounds mirror resolveWebSearchTimeoutMs, which accepts only
-    // whole numbers in range: without them the write paths accept values the
-    // runtime silently replaces with the default. The maximum is core's
-    // constant so the schema cannot drift from the runtime contract.
-    it('should bound tools.webSearch.timeoutMs to the runtime contract', () => {
-      expect(
-        getSettingsSchema().tools.properties.webSearch.properties.timeoutMs,
-      ).toMatchObject({
-        type: 'integer',
-        minimum: 1,
-        maximum: MAX_WEB_SEARCH_TIMEOUT_MS,
-        showInDialog: true,
-      });
-    });
-
-    it('should bound tools.webSearch.maxPerSession to the runtime contract', () => {
-      expect(
-        getSettingsSchema().tools.properties.webSearch.properties.maxPerSession,
-      ).toMatchObject({
-        type: 'integer',
-        minimum: 1,
-        maximum: MAX_WEB_SEARCH_MAX_PER_SESSION,
-        requiresRestart: true,
-        showInDialog: true,
-      });
     });
 
     // The bundled Mem0 runtime validates this same field with its own zod copy
@@ -918,7 +887,7 @@ describe('SettingsSchema', () => {
       );
       expect(
         getSettingsSchema().general.properties.enableAutoUpdate.showInDialog,
-      ).toBe(true);
+      ).toBe(false);
       expect(
         getSettingsSchema().ui.properties.hideWindowTitle.showInDialog,
       ).toBe(false);

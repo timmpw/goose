@@ -19,8 +19,8 @@ const { ChannelQrLogin } = await import('./ChannelQrLogin');
 
 const VIEW: DaemonChannelQrLoginView = {
   loginId: 'login-1',
-  channelType: 'qq',
-  channelName: 'qq-bot',
+  channelType: 'example',
+  channelName: 'example-bot',
   status: 'pending',
   expiresAt: 9_999_999,
   qrCodeDataUrl: 'data:image/png;base64,AAAA',
@@ -64,7 +64,7 @@ async function render(
     root.render(
       <I18nProvider language={props.language ?? 'en'}>
         <ChannelQrLogin
-          channelName={props.channelName ?? 'qq-bot'}
+          channelName={props.channelName ?? 'example-bot'}
           actions={a}
           onBound={onBound}
         />
@@ -117,7 +117,7 @@ describe('ChannelQrLogin', () => {
   it('renders the image the daemon produced after starting', async () => {
     const { a } = await render();
     await click('Scan to bind');
-    expect(a.start).toHaveBeenCalledWith('qq-bot');
+    expect(a.start).toHaveBeenCalledWith('example-bot');
     const img = container.querySelector('img');
     expect(img?.getAttribute('src')).toBe(VIEW.qrCodeDataUrl);
   });
@@ -297,7 +297,7 @@ describe('ChannelQrLogin unmount cleanup', () => {
       root.render(
         <I18nProvider language="en">
           <ChannelQrLogin
-            channelName="qq-bot"
+            channelName="example-bot"
             actions={second}
             onBound={vi.fn()}
           />
@@ -361,7 +361,7 @@ describe('ChannelQrLogin unmount cleanup', () => {
       root.render(
         <I18nProvider language="en">
           <ChannelQrLogin
-            channelName="qq-bot"
+            channelName="example-bot"
             actions={plain}
             onBound={vi.fn()}
           />
@@ -424,7 +424,7 @@ describe('ChannelQrLogin unmount cleanup', () => {
       root.render(
         <I18nProvider language="en">
           <ChannelQrLogin
-            channelName="qq-bot"
+            channelName="example-bot"
             actions={plain}
             onBound={vi.fn()}
           />

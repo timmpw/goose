@@ -24,7 +24,6 @@ import type {
 import { AuthType, createContentGenerator } from './contentGenerator.js';
 import type { ResolvedModelConfig } from '../models/types.js';
 import { buildAgentContentGeneratorConfig } from '../models/content-generator-config.js';
-import { QWEN_OAUTH_TOKEN_PLACEHOLDER } from '../qwen/oauth-config.js';
 import {
   buildModelIdContext,
   resolveModelId,
@@ -1083,13 +1082,7 @@ export class BaseLlmClient {
       return getResolvedModel(selector.authType);
     }
 
-    const allAuthTypes: AuthType[] = [
-      AuthType.QWEN_OAUTH,
-      AuthType.USE_OPENAI,
-      AuthType.USE_VERTEX_AI,
-      AuthType.USE_ANTHROPIC,
-      AuthType.USE_GEMINI,
-    ];
+    const allAuthTypes: AuthType[] = [AuthType.USE_ANTHROPIC];
 
     const mainAuthType = this.config.getContentGeneratorConfig()?.authType;
     if (mainAuthType) {
@@ -1200,9 +1193,6 @@ export class BaseLlmClient {
             ...targetConfig.modalities,
             image: true,
           };
-        }
-        if (isolatedRoute && resolvedModel.authType === AuthType.QWEN_OAUTH) {
-          targetConfig.apiKey = QWEN_OAUTH_TOKEN_PLACEHOLDER;
         }
         return {
           contentGenerator: isolatedRoute

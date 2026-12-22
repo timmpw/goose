@@ -519,115 +519,17 @@ export function wrapArtifactPreview(preview: string, title: string): string {
 // The panel's source/rendered toggle unmounts the preview component on every
 // switch, and UI language changes update only the outer iframe title. Key the
 // single-slot cache on the raw HTML content and keep only the inner preview
-// body there, so neither a remount nor a language switch re-runs the DOM
-// parse, base64 encode, or megabyte-scale renderer asset fetches.
+// body there, so neither a remount nor a language switch re-runs the
+// multi-megabyte DOM parse of an exported transcript.
 let lastBuiltPreviewBody: { content: string; preview: string } | undefined;
 
-export async function loadArtifactPreviewBody(
-  html: string,
-  signal: AbortSignal,
-): Promise<string> {
+export function loadArtifactPreviewBody(html: string): string {
   if (lastBuiltPreviewBody?.content === html) {
     return lastBuiltPreviewBody.preview;
   }
-  const preview = await buildArtifactPreviewBody(html, signal);
+  const preview = prepareArtifactPreview(html);
   lastBuiltPreviewBody = { content: html, preview };
   return preview;
-}
-
-export async function loadArtifactPreviewDocument(
-  html: string,
-  title: string,
-  signal: AbortSignal,
-): Promise<string> {
-  const preview = await loadArtifactPreviewBody(html, signal);
-  return wrapArtifactPreview(preview, title);
-}
-
-async function buildArtifactPreviewBody(
-  html: string,
-  signal: AbortSignal,
-): Promise<string> {
-  if (typeof DOMParser === 'undefined') return prepareArtifactPreview(html);
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  if (
-    !doc.querySelector('script#transcript-document[type="application/json"]')
-  ) {
-    return prepareArtifactPreview(doc);
-  }
-  // A rejected arm must stop the sibling: Promise.all settles immediately
-  // but would otherwise let the other megabyte-sized asset download and
-  // base64 encode run to completion for a document already discarded. The
-  // caller's own abort still applies through the forwarded listener.
-  const linked = new AbortController();
-  const forwardAbort = () => linked.abort();
-  signal.addEventListener('abort', forwardAbort, { once: true });
-  if (signal.aborted) linked.abort();
-  try {
-    await Promise.all(
-      [
-        ['script#transcript-renderer', 'src', 'js', 'text/javascript'],
-        [
-          'link#transcript-stylesheet[rel="stylesheet"]',
-          'href',
-          'css',
-          'text/css',
-        ],
-      ].map(async ([selector, attribute, extension, mimeType]) => {
-        const asset = doc.querySelector(selector);
-        const url = asset?.getAttribute(attribute) ?? '';
-        const integrity = asset?.getAttribute('integrity') ?? '';
-        if (!asset) return;
-        if (!/^sha384-[A-Za-z0-9+/]{64}$/.test(integrity)) {
-          throw new Error(
-            'Unsupported export preview resource; use an export matching the current Web Shell version.',
-          );
-        }
-        const hashHex = Array.from(
-          atob(integrity.slice('sha384-'.length)),
-          (char) => char.charCodeAt(0).toString(16).padStart(2, '0'),
-        )
-          .join('')
-          .slice(0, 32);
-        const expectedOssUrl = `https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/export-renderer/sha384-${hashHex}/export-transcript-document.${extension}`;
-        const expectedLegacyUrl = `https://unpkg.com/@qwen-code/qwen-code@${__WEB_SHELL_VERSION__}/export-transcript-document.${extension}`;
-        if (url !== expectedOssUrl && url !== expectedLegacyUrl) {
-          throw new Error(
-            'Unsupported export preview resource; use an export matching the current Web Shell version.',
-          );
-        }
-        // Fetch outside the untrusted document: URL-based CSP would also allow
-        // its own scripts to send arbitrary query strings to the CDN.
-        const response = await fetch(url, {
-          integrity,
-          signal: linked.signal,
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-          redirect: 'error',
-        });
-        if (!response.ok)
-          throw new Error(
-            `Could not load export renderer (${response.status}).`,
-          );
-        const blob = new Blob([await response.arrayBuffer()], {
-          type: mimeType,
-        });
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(blob);
-        });
-        asset.setAttribute(attribute, dataUrl);
-        asset.removeAttribute('integrity');
-        asset.removeAttribute('crossorigin');
-      }),
-    );
-  } finally {
-    signal.removeEventListener('abort', forwardAbort);
-    linked.abort();
-  }
-  return prepareArtifactPreview(doc);
 }
 
 function prepareArtifactPreview(html: string | Document): string {

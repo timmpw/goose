@@ -12,7 +12,6 @@ import type {
   ExternalContextConfig,
   GenericHttpProviderConfig,
   Mem0CompatibleProviderConfig,
-  Mem0ProviderConfig,
 } from './types.js';
 import { MEM0_PRESET_IDS } from './types.js';
 
@@ -20,13 +19,6 @@ const MAX_CONFIG_BYTES = 64 * 1024;
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const providerSchema = z.discriminatedUnion('type', [
-  z
-    .object({
-      type: z.literal('mem0-platform-v3'),
-      apiKeyEnv: z.string().regex(ENV_NAME),
-      appId: z.string().trim().min(1).max(256),
-    })
-    .strict(),
   z
     .object({
       type: z.literal('mem0'),
@@ -152,7 +144,6 @@ export async function resolveConfig(
   if (result.data.version === 1) {
     if (
       result.data.write !== undefined &&
-      result.data.provider.type !== 'mem0-platform-v3' &&
       (result.data.provider.type !== 'mem0' ||
         getMem0Preset(result.data.provider.preset).write === undefined)
     ) {
@@ -186,15 +177,8 @@ export async function resolveConfig(
 function resolveProvider(
   provider: z.infer<typeof providerSchema>,
   env: NodeJS.ProcessEnv,
-):
-  | Mem0ProviderConfig
-  | Mem0CompatibleProviderConfig
-  | GenericHttpProviderConfig {
+): Mem0CompatibleProviderConfig | GenericHttpProviderConfig {
   switch (provider.type) {
-    case 'mem0-platform-v3': {
-      const apiKey = readCredential(env, provider.apiKeyEnv);
-      return { ...provider, apiKey };
-    }
     case 'mem0': {
       const credential = readCredential(env, provider.credentialEnv);
       return { ...provider, credential };

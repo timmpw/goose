@@ -16,7 +16,6 @@ import {
   createMemoryWriter,
   GenericHttpSearchV1Adapter,
   Mem0CompatibleAdapter,
-  Mem0PlatformV3Adapter,
 } from './providers.js';
 import type { Mem0CompatibleProviderConfig, Mem0PresetId } from './types.js';
 
@@ -289,18 +288,17 @@ describe('GenericHttpSearchV1Adapter', () => {
   });
 });
 
-describe('Mem0PlatformV3Adapter', () => {
+describe('Mem0CompatibleAdapter with the mem0-v3 preset', () => {
   const eventId = '123e4567-e89b-12d3-a456-426614174000';
 
   it('creates a writer only for the Mem0 provider', () => {
     expect(
-      createMemoryWriter({
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        apiKey: 'project-key',
-        appId: 'fixed-repository',
-      }),
-    ).toBeInstanceOf(Mem0PlatformV3Adapter);
+      createMemoryWriter(
+        mem0CompatibleConfig('https://memory.example.com', 'mem0-v3', {
+          appId: 'fixed-repository',
+        }),
+      ),
+    ).toBeInstanceOf(Mem0CompatibleAdapter);
     expect(
       createMemoryWriter({
         type: 'generic-http-search-v1',
@@ -309,29 +307,6 @@ describe('Mem0PlatformV3Adapter', () => {
         token: 'credential',
       }),
     ).toBeUndefined();
-  });
-
-  it('validates an injected test origin before sending a project key', () => {
-    const config = {
-      type: 'mem0-platform-v3' as const,
-      apiKeyEnv: 'MEM0_API_KEY',
-      apiKey: 'project-key',
-      appId: 'fixed-repository',
-    };
-    expect(
-      () =>
-        new Mem0PlatformV3Adapter(
-          config,
-          new URL('http://context.example.com'),
-        ),
-    ).toThrow('Provider URL must use HTTPS or loopback HTTP.');
-    expect(
-      () =>
-        new Mem0PlatformV3Adapter(
-          config,
-          new URL('https://context.example.com/prefix'),
-        ),
-    ).toThrow('Provider URL must not contain credentials, path');
   });
 
   it('binds app_id and fixed V3 search options in the adapter', async () => {
@@ -599,21 +574,17 @@ describe('Mem0CompatibleAdapter', () => {
   it('creates a writer for a versioned Mem0 preset', () => {
     expect(
       createMemoryWriter(
-        mem0CompatibleConfig(
-          'https://mem0.example.com',
-          'aliyun-polardb-mysql-2026-08',
-          { userId: 'fixed-user' },
-        ),
+        mem0CompatibleConfig('https://mem0.example.com', 'mem0-v2', {
+          userId: 'fixed-user',
+        }),
       ),
     ).toBeInstanceOf(Mem0CompatibleAdapter);
   });
 
   it('validates endpoint authority, basePath, and preset scope', () => {
-    const config = mem0CompatibleConfig(
-      'http://192.0.2.1:8080',
-      'aliyun-polardb-mysql-2026-08',
-      { userId: 'fixed-user' },
-    );
+    const config = mem0CompatibleConfig('http://192.0.2.1:8080', 'mem0-v2', {
+      userId: 'fixed-user',
+    });
     expect(() => new Mem0CompatibleAdapter(config)).toThrow(
       'Provider URL must use HTTPS or loopback HTTP; set "allowInsecureHttp": true',
     );
@@ -670,14 +641,14 @@ describe('Mem0CompatibleAdapter', () => {
       path: '/proxy/v2/memories/search',
       authorization: 'Token project-key',
       apiKey: undefined,
-      responseItem: { id: 'memory-1', memory: 'polardb memory' },
+      responseItem: { id: 'memory-1', memory: 'v2 memory' },
       expectedBody: {
         query: 'deployment',
         limit: 5,
         agent_id: 'fixed-agent',
         filters: { user_id: 'fixed-user' },
       },
-      expectedContent: 'polardb memory',
+      expectedContent: 'v2 memory',
     },
     {
       preset: 'mem0-platform-v3' as const,
@@ -708,21 +679,6 @@ describe('Mem0CompatibleAdapter', () => {
         filters: { user_id: 'fixed-user', agent_id: 'fixed-agent' },
       },
       expectedContent: 'oss memory',
-    },
-    {
-      preset: 'aliyun-polardb-mysql-2026-08' as const,
-      scope: { userId: 'fixed-user', agentId: 'fixed-agent' },
-      path: '/proxy/v2/memories/search',
-      authorization: 'Token project-key',
-      apiKey: undefined,
-      responseItem: { id: 'memory-1', memory: 'polardb memory' },
-      expectedBody: {
-        query: 'deployment',
-        top_k: 5,
-        agent_id: 'fixed-agent',
-        filters: { user_id: 'fixed-user' },
-      },
-      expectedContent: 'polardb memory',
     },
   ])(
     'maps the $preset search contract',
@@ -772,11 +728,6 @@ describe('Mem0CompatibleAdapter', () => {
       preset: 'mem0-v2' as const,
       scope: { userId: 'fixed-user' },
       unwrap: true,
-    },
-    {
-      preset: 'aliyun-polardb-mysql-2026-08' as const,
-      scope: { userId: 'fixed-user' },
-      unwrap: false,
     },
     {
       preset: 'mem0-platform-v3' as const,
@@ -830,7 +781,7 @@ describe('Mem0CompatibleAdapter', () => {
       apiKey: 'project-key',
     },
     {
-      preset: 'aliyun-polardb-mysql-2026-08' as const,
+      preset: 'mem0-v2' as const,
       path: '/v1/memories',
       scope: { userId: 'fixed-user', agentId: 'fixed-agent' },
       authorization: 'Token project-key',
@@ -903,7 +854,7 @@ describe('Mem0CompatibleAdapter', () => {
 
     await expect(
       new Mem0CompatibleAdapter(
-        mem0CompatibleConfig(origin, 'aliyun-polardb-mysql-2026-08', {
+        mem0CompatibleConfig(origin, 'mem0-v2', {
           userId: 'fixed-user',
         }),
       ).remember({
@@ -952,14 +903,8 @@ function mem0CompatibleConfig(
 }
 
 function mem0Adapter(baseUrl: string) {
-  return new Mem0PlatformV3Adapter(
-    {
-      type: 'mem0-platform-v3',
-      apiKeyEnv: 'MEM0_API_KEY',
-      apiKey: 'project-key',
-      appId: 'fixed-repository',
-    },
-    new URL(baseUrl),
+  return new Mem0CompatibleAdapter(
+    mem0CompatibleConfig(baseUrl, 'mem0-v3', { appId: 'fixed-repository' }),
   );
 }
 

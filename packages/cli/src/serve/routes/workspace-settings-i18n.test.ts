@@ -45,7 +45,7 @@ describe.each(SETTINGS_LOCALES)(
     it('every served setting has label and description entries', () => {
       const table = localeTableSource(exportName);
       const missing: string[] = [];
-      for (const key of getAllowedKeys(true)) {
+      for (const key of getAllowedKeys()) {
         if (!table.includes(`'settings.label.${key}'`)) {
           missing.push(`settings.label.${key}`);
         }
@@ -63,7 +63,7 @@ describe.each(SETTINGS_LOCALES)(
     it('every category of a served setting has an entry', () => {
       const table = localeTableSource(exportName);
       const missing = new Set<string>();
-      for (const key of getAllowedKeys(true)) {
+      for (const key of getAllowedKeys()) {
         const category = getSettingDefinition(key)?.category;
         if (category && !table.includes(`'settings.category.${category}'`)) {
           missing.add(`settings.category.${category}`);

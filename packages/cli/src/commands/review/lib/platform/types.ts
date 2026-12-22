@@ -10,12 +10,11 @@
 // Introduced with a single provider (GitHub) together with its first real
 // consumers — the meta / issue-context / fetch-diff / comment-body
 // subcommands, which absorb the `gh` commands that used to live in the
-// skill's prompt prose. The boundary exists so a second provider (Aone Code)
-// lands without the skill prose or these subcommands changing; see
+// skill's prompt prose; see
 // docs/design/2026-08-13-review-platform-provider-abstraction.md.
 
 /** A code-review platform. */
-export type PlatformKind = 'github' | 'aone';
+export type PlatformKind = 'github';
 
 /** Repository coordinates on a host. `host` is lowercased, port allowed. */
 export interface RepoIdentity {
@@ -66,9 +65,8 @@ export type CommentKind = (typeof COMMENT_KINDS)[number];
 /**
  * One comment on a review target, normalized across platforms. `path`
  * present marks an inline (diff-anchored) comment; its absence marks a
- * thread-level comment on the target itself (GitHub issue comment / Aone
- * global note). `parentId` links replies into threads (GitHub
- * `in_reply_to_id` / Aone `parentNoteId`).
+ * thread-level comment on the target itself (GitHub issue comment).
+ * `parentId` links replies into threads (GitHub `in_reply_to_id`).
  */
 export interface ReviewContextComment {
   id: number;
@@ -83,9 +81,7 @@ export interface ReviewContextComment {
 }
 
 /**
- * One review-level verdict (GitHub's review object). Platforms without the
- * concept (Aone) report none — approvals there surface only through the
- * merge-status checks.
+ * One review-level verdict (GitHub's review object).
  */
 export interface ReviewContextVerdict {
   id: number;
@@ -102,8 +98,7 @@ export interface ReviewContextVerdict {
 /**
  * Everything `pr-context` reads about a review target, normalized: metadata,
  * the comment channels, the platform's verdicts, and the bodies that carry
- * this pipeline's machine-ledger markers (GitHub: the verdict bodies; Aone:
- * the thread-level comments, where the posted summaries land).
+ * this pipeline's machine-ledger markers (GitHub: the verdict bodies).
  */
 export interface ReviewContext {
   title: string;
@@ -111,11 +106,9 @@ export interface ReviewContext {
   authorLogin: string;
   state: string;
   baseRefName: string;
-  /** Branch name on GitHub. Aone: `sourceBranch` — a bare SHA under
-   *  AGit-Flow, rendered as `base ← <sha>`. */
   headRefName: string;
   headRefOid: string;
-  /** Absent where the platform reports no diff stats (Aone). */
+  /** Absent where the platform reports no diff stats. */
   additions?: number;
   deletions?: number;
   changedFiles?: number;
@@ -126,8 +119,8 @@ export interface ReviewContext {
 
 /**
  * The metadata fetch-pr records when it pulls a PR's head into the review
- * worktree. GitHub reports diff stats; Aone does not, so those are optional
- * and computed locally from the fetched diff when absent.
+ * worktree. Diff stats are optional and computed locally from the fetched
+ * diff when absent.
  */
 export interface FetchMeta {
   /** The head SHA. */
@@ -196,8 +189,7 @@ export interface ReviewPlatformReader {
 
   /**
    * The git refspec SOURCE whose head is the PR head (fetch-pr fetches it
-   * into the review branch). GitHub: `pull/<n>/head`; Aone:
-   * `refs/merge-requests/<global-id>/head`.
+   * into the review branch). GitHub: `pull/<n>/head`.
    */
   fetchHeadRefSpec(prNumber: number): string;
 
@@ -221,14 +213,8 @@ export interface ReviewPlatformReader {
   /**
    * The canonical web URL of the PR/MR. GitHub COMPOSES it — the URL
    * grammar is deterministic, no API call; `submit` fills a receipt that
-   * carries no `html_url` through it. Aone is reader-backed — the
-   * platform's own `detailUrl`, never ASSEMBLED: the owner/repo collapse
-   * to the last two segments is non-injective on nested-group platforms
-   * and an assembled link could name a different repo. Aone's `submit`
-   * does not re-query through it: the pre-write drift-gate read already
-   * carries the same stable field, so a second fetch cannot add a link —
-   * when that receipt comes up empty, the skill relays the target's
-   * coordinates. `''` when the platform cannot serve one — and for
+   * carries no `html_url` through it. `''` when the platform cannot serve
+   * one — and for
    * GitHub when the routing host is not knowable, since a composed link
    * there could name a host the write did not take.
    */

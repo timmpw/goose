@@ -20,8 +20,6 @@ import { promisify } from "node:util"
 import { execFile } from "node:child_process"
 import { x as extractTar } from "tar"
 
-const DEFAULT_RELEASE_ROOT =
-  "https://github.com/QwenLM/qwen-code/releases/download"
 const NATIVE_ASSETS_MODULE = new URL(
   "../dist/native-assets.js",
   import.meta.url,
@@ -39,18 +37,19 @@ export function parseChecksums(body) {
   return checksums
 }
 
-function releaseBases(version, env) {
-  const tag = `cua-driver-rs-v${version}`
+function releaseBases(env) {
   const override = env[CUA_SDK_RELEASE_BASE_URL_ENV]
-  const bases = []
-  if (override) bases.push(override.replace(/\/+$/u, ""))
-  bases.push(`${DEFAULT_RELEASE_ROOT}/${tag}`)
-  return [...new Set(bases)]
+  if (!override) {
+    throw new Error(
+      `no native payload source configured; set ${CUA_SDK_NATIVE_DIR_ENV} or ${CUA_SDK_RELEASE_BASE_URL_ENV}`,
+    )
+  }
+  return [override.replace(/\/+$/u, "")]
 }
 
-async function fetchFirst(filename, version, env, fetchImpl) {
+async function fetchFirst(filename, env, fetchImpl) {
   const failures = []
-  for (const base of releaseBases(version, env)) {
+  for (const base of releaseBases(env)) {
     const url = `${base}/${filename}`
     try {
       const response = await fetchImpl(url, {
@@ -267,24 +266,14 @@ export async function ensureNativePayload({
 
   const temporary = await mkdtemp(join(tmpdir(), "qwen-cua-sdk-"))
   try {
-    const checksumResult = await fetchFirst(
-      "checksums.txt",
-      version,
-      env,
-      fetchImpl,
-    )
+    const checksumResult = await fetchFirst("checksums.txt", env, fetchImpl)
     const checksums = parseChecksums(await checksumResult.response.text())
     const expected = checksums.get(target.archive)
     if (!expected) {
       throw new Error(`${target.archive} is missing from checksums.txt`)
     }
 
-    const archiveResult = await fetchFirst(
-      target.archive,
-      version,
-      env,
-      fetchImpl,
-    )
+    const archiveResult = await fetchFirst(target.archive, env, fetchImpl)
     const archive = join(temporary, basename(target.archive))
     const actual = await downloadArchive(archiveResult.response, archive)
     if (actual !== expected) {

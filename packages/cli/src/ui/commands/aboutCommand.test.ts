@@ -319,34 +319,6 @@ describe('aboutCommand', () => {
   });
 
   describe('non-interactive mode', () => {
-    it.each([
-      ['en', 'acp'],
-      ['zh', 'acp'],
-      ['en', 'non_interactive'],
-      ['zh', 'non_interactive'],
-    ] as const)(
-      'shows Qwen Subscription in %s for %s status output',
-      async (language, executionMode) => {
-        await setLanguageAsync(language);
-        const info = await systemInfoUtils.getExtendedSystemInfo(mockContext);
-        vi.mocked(systemInfoUtils.getExtendedSystemInfo).mockResolvedValue({
-          ...info,
-          selectedAuthType: 'qwen-subscription',
-        });
-
-        const result = await aboutCommand.action!(
-          { ...mockContext, executionMode },
-          '',
-        );
-
-        expect(result).toMatchObject({
-          type: 'message',
-          content: expect.stringContaining('\nAuth: Qwen Subscription\n'),
-        });
-        expect(mockContext.ui.addItem).not.toHaveBeenCalled();
-      },
-    );
-
     it('should return text summary without calling addItem', async () => {
       if (!aboutCommand.action) {
         throw new Error('The about command must have an action.');

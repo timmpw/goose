@@ -9,8 +9,20 @@ import * as process from 'node:process';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { IDE_DEFINITIONS, type IdeInfo } from './detect-ide.js';
 import { QWEN_CODE_COMPANION_EXTENSION_NAME } from './constants.js';
+
+export const QWEN_CODE_COMPANION_VSIX_FILENAME =
+  'qwen-code-vscode-ide-companion.vsix';
+
+function findBundledCompanionVsix(): string | null {
+  const candidate = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    QWEN_CODE_COMPANION_VSIX_FILENAME,
+  );
+  return fs.existsSync(candidate) ? candidate : null;
+}
 
 function getVsCodeCommand(platform: NodeJS.Platform = process.platform) {
   return platform === 'win32' ? 'code.cmd' : 'code';
@@ -113,7 +125,15 @@ class VsCodeInstaller implements IdeInstaller {
     if (!commandPath) {
       return {
         success: false,
-        message: `${this.ideInfo.displayName} CLI not found. Please ensure 'code' is in your system's PATH. For help, see https://code.visualstudio.com/docs/configure/command-line#_code-is-not-recognized-as-an-internal-or-external-command. You can also install the '${QWEN_CODE_COMPANION_EXTENSION_NAME}' extension manually from the VS Code marketplace.`,
+        message: `${this.ideInfo.displayName} CLI not found. Please ensure 'code' is in your system's PATH, or install the '${QWEN_CODE_COMPANION_EXTENSION_NAME}' VSIX manually.`,
+      };
+    }
+
+    const vsixPath = findBundledCompanionVsix();
+    if (!vsixPath) {
+      return {
+        success: false,
+        message: `The ${this.ideInfo.displayName} companion extension is not bundled with this build and marketplace installs are disabled in 10Router. Install the '${QWEN_CODE_COMPANION_EXTENSION_NAME}' VSIX manually.`,
       };
     }
 
@@ -121,11 +141,7 @@ class VsCodeInstaller implements IdeInstaller {
     try {
       const result = child_process.spawnSync(
         isWindows ? `"${commandPath}"` : commandPath,
-        [
-          '--install-extension',
-          'qwenlm.qwen-code-vscode-ide-companion',
-          '--force',
-        ],
+        ['--install-extension', vsixPath, '--force'],
         { stdio: 'pipe', shell: isWindows },
       );
 
@@ -142,7 +158,7 @@ class VsCodeInstaller implements IdeInstaller {
     } catch (_error) {
       return {
         success: false,
-        message: `Failed to install ${this.ideInfo.displayName} companion extension. Please try installing '${QWEN_CODE_COMPANION_EXTENSION_NAME}' manually from the ${this.ideInfo.displayName} extension marketplace.`,
+        message: `Failed to install ${this.ideInfo.displayName} companion extension from ${vsixPath}. Please install the '${QWEN_CODE_COMPANION_EXTENSION_NAME}' VSIX manually.`,
       };
     }
   }

@@ -213,7 +213,6 @@ Tool names are `snake_case`, management subcommands are
 - `qwen-cua-driver stop` / `status`
 - `qwen-cua-driver list-tools`, `describe <tool>`
 - `qwen-cua-driver recording start|stop|status` — see `RECORDING.md`
-- `qwen-cua-driver check-update [--json] [--no-cache]` — read-only "is a newer release available?" probe. Same payload as the `check_for_update` MCP tool; pair with `qwen-cua-driver update --apply` to install.
 
 Canonical multi-step workflow (example shape — platform-specific
 launch idioms in the per-OS companion file):

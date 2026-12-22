@@ -601,7 +601,6 @@
   )[data-web-shell-care-mode='true']
   :is(
     [data-web-shell-collapsed-voice-trigger],
-    [data-web-shell-collapsed-live-trigger],
     [data-web-shell-simple-voice] button,
     [data-web-shell-composer] button[class*='iconBtn'],
     [data-web-shell-composer] button[class*='trigger']

@@ -46,7 +46,6 @@ const containerSandboxExcludes = isContainerSandbox
       '**/cli/daemon-workflow-background.test.ts',
       '**/cli/daemon-workflow-intent.test.ts',
       '**/cli/daemon-workflow-mode.test.ts',
-      '**/cli/external-context-mem0-daemon-*.test.ts',
       '**/cli/qwen-serve-liveness-grace.test.ts',
       '**/cli/qwen-serve-generated-ui-state.test.ts',
       '**/cli/qwen-serve-mod-rows.test.ts',

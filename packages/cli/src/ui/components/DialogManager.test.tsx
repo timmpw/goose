@@ -136,7 +136,7 @@ describe('DialogManager', () => {
   });
 
   it.each([14, 24, 40])(
-    'keeps the full provider menu at %i rows',
+    'keeps the full 10Router key dialog at %i rows',
     (terminalHeight) => {
       const uiState = createUIState({
         terminalHeight,
@@ -149,12 +149,8 @@ describe('DialogManager', () => {
       });
       try {
         const fullFrame = lastFrame();
-        expect(fullFrame).toContain('Connect a Provider');
-        expect(fullFrame).toContain('Custom Provider');
-        expect(fullFrame).toContain('Terms of Services and Privacy Notice:');
-        expect(fullFrame).toMatch(
-          /Token Plan or Standard API Key[^\n]*\n│\s*│\n/,
-        );
+        expect(fullFrame).toContain('10Router API key');
+        expect(fullFrame).toContain('Enter to connect, Esc to cancel');
       } finally {
         unmount();
       }

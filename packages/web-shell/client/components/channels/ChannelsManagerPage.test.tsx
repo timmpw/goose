@@ -129,7 +129,6 @@ vi.mock('@qwen-code/web-shell/daemon-react-sdk', () => ({
 
 const { ChannelsManagerPage } = await import('./ChannelsManagerPage');
 const { I18nProvider } = await import('../../i18n');
-const { CHANNEL_METHOD_PLATFORMS } = await import('./channel-platform');
 
 let container: HTMLDivElement;
 let root: Root;
@@ -185,33 +184,33 @@ beforeEach(() => {
   root = createRoot(container);
   channelState.current.catalog = [
     {
-      type: 'dingtalk',
-      displayName: 'DingTalk',
+      type: 'gitlab',
+      displayName: 'GitLab',
       manageable: true,
       fields: [
         {
-          key: 'clientId',
-          label: 'Client ID',
-          kind: 'string',
+          key: 'token',
+          label: 'Token (descriptor)',
+          kind: 'secret',
           required: true,
         },
         {
-          key: 'clientSecret',
-          label: 'Client Secret',
-          kind: 'secret',
+          key: 'baseUrl',
+          label: 'Base URL (descriptor)',
+          kind: 'string',
           required: true,
         },
       ],
     },
     {
-      type: 'wecom',
-      displayName: 'WeCom',
+      type: 'github',
+      displayName: 'GitHub',
       manageable: true,
       fields: [],
     },
     {
-      type: 'feishu',
-      displayName: 'Feishu',
+      type: 'email',
+      displayName: 'Email',
       manageable: true,
       fields: [],
     },
@@ -223,7 +222,7 @@ beforeEach(() => {
     },
   ];
   channelState.current.channels = {
-    ding: channel('DingTalk Bot', 'dingtalk', 'stopped'),
+    gitlab: channel('GitLab Bot', 'gitlab', 'stopped'),
     hidden: channel('Telegram Bot', 'telegram', 'connected'),
   };
   channelState.current.snapshot = {
@@ -269,8 +268,8 @@ afterEach(() => {
 
 describe('ChannelsManagerPage', () => {
   const webhookType = {
-    type: 'dingtalk-webhook',
-    displayName: 'DingTalk Webhook',
+    type: 'generic-webhook',
+    displayName: 'Generic Webhook',
     manageable: true,
     outboundOnly: true,
     fields: [
@@ -288,24 +287,18 @@ describe('ChannelsManagerPage', () => {
       language: 'en' as const,
       name: 'Generic Webhook',
       title: 'Configure Generic Webhook',
-      methodTitle: 'Choose a Generic Webhook connection',
       url: 'Webhook URL',
     },
     {
       language: 'zh-CN' as const,
       name: '通用 Webhook',
       title: '配置通用 Webhook',
-      methodTitle: '选择通用 Webhook的连接方式',
       url: 'Webhook 地址',
     },
   ])(
     'opens a standalone generic endpoint editor in $language',
     async (copy) => {
-      channelState.current.catalog.push({
-        ...webhookType,
-        type: 'generic-webhook',
-        displayName: 'Generic Webhook',
-      });
+      channelState.current.catalog.push(webhookType);
       channelState.current.channels = {
         receiver: channel('receiver', 'generic-webhook', 'connected'),
       };
@@ -326,89 +319,31 @@ describe('ChannelsManagerPage', () => {
       const dialog = document.querySelector('[role="dialog"]')!;
       expect(dialog.textContent).toContain(copy.title);
       expect(inputByLabel(copy.url)).not.toBeNull();
-      expect(
-        Array.from(
-          document.querySelectorAll('h2'),
-          (heading) => heading.textContent,
-        ),
-      ).not.toContain(copy.methodTitle);
     },
   );
 
-  it('groups DingTalk methods and opens an outbound editor without receive policies', async () => {
-    channelState.current.catalog.push(webhookType);
-    await renderPage();
-    expect(
-      container.querySelectorAll('[data-testid^="channel-platform-"]'),
-    ).toHaveLength(3);
-    await act(async () => {
-      container
-        .querySelector<HTMLButtonElement>(
-          '[data-testid="channel-platform-dingtalk"]',
-        )
-        ?.click();
-    });
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Choose a DingTalk connection',
-    );
-    expect(document.body.textContent).toContain('Application bot');
-    const webhookMethod = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.includes('Webhook (send only)'),
-    );
-    await act(async () => {
-      webhookMethod?.click();
-    });
-    expect(inputByLabel('Webhook URL')).not.toBeNull();
-    expect(
-      document.querySelector('[role="dialog"]')?.textContent,
-    ).not.toContain('Access control');
-    expect(
-      document.querySelector('[role="dialog"]')?.textContent,
-    ).not.toContain('Conversation management');
-  });
-
-  it('offers only the selected method under its platform', async () => {
+  it('offers only the platforms the host allows for setup', async () => {
     channelState.current.catalog.push(webhookType);
     await renderPage('en', {
-      channelSetupTypes: ['dingtalk-webhook', 'telegram', 'unknown'],
+      channelSetupTypes: ['generic-webhook', 'telegram', 'unknown'],
     });
 
     const platforms = container.querySelectorAll<HTMLButtonElement>(
       '[data-testid^="channel-platform-"]',
     );
     expect(platforms).toHaveLength(1);
-    expect(platforms[0].getAttribute('aria-label')).toBe('Configure DingTalk');
+    expect(platforms[0].getAttribute('aria-label')).toBe(
+      'Configure Generic Webhook',
+    );
     await act(async () => platforms[0].click());
     expect(inputByLabel('Webhook URL')).not.toBeNull();
-    expect(inputByLabel('Client ID (AppKey)')).toBeNull();
-  });
-
-  it('removes unavailable methods from an open chooser when the host changes the filter', async () => {
-    channelState.current.catalog.push(webhookType);
-    await renderPage();
-    const platform = container.querySelector<HTMLButtonElement>(
-      '[data-testid="channel-platform-dingtalk"]',
-    )!;
-    await act(async () => platform.click());
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Application bot',
-    );
-
-    await renderPage('en', { channelSetupTypes: ['dingtalk-webhook'] });
-    const dialog = document.querySelector('[role="dialog"]')!;
-    expect(dialog.textContent).toContain('Webhook (send only)');
-    expect(dialog.textContent).not.toContain('Application bot');
-
-    await renderPage('en', { channelSetupTypes: [] });
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    await renderPage();
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(inputByLabel('Personal Access Token')).toBeNull();
   });
 
   it('describes outbound readiness without claiming remote credential validation', async () => {
     channelState.current.catalog.push(webhookType);
     channelState.current.channels = {
-      webhook: channel('webhook', 'dingtalk-webhook', 'connected'),
+      webhook: channel('webhook', 'generic-webhook', 'connected'),
     };
     await renderPage();
     expect(container.textContent).toContain('Ready to send');
@@ -422,7 +357,7 @@ describe('ChannelsManagerPage', () => {
     async (state) => {
       channelState.current.catalog.push(webhookType);
       channelState.current.channels = {
-        webhook: channel('webhook', 'dingtalk-webhook', state),
+        webhook: channel('webhook', 'generic-webhook', state),
       };
       await renderPage();
       expect(container.textContent).toContain(
@@ -435,303 +370,10 @@ describe('ChannelsManagerPage', () => {
     },
   );
 
-  it('opens the application bot editor from the DingTalk method chooser', async () => {
-    channelState.current.catalog.push(webhookType);
-    await renderPage();
-    await act(async () => {
-      container
-        .querySelector<HTMLButtonElement>(
-          '[data-testid="channel-platform-dingtalk"]',
-        )!
-        .click();
-    });
-    const appMethod = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.includes('Application bot'),
-    )!;
-    expect(appMethod).toBeDefined();
-    await act(async () => appMethod.click());
-    expect(inputByLabel('Client ID (AppKey)')).not.toBeNull();
-    expect(inputByLabel('Webhook URL')).toBeNull();
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Access control',
-    );
-  });
-
-  it.each([false, true])(
-    'groups Feishu methods and preserves the application editor (webhook first: %s)',
-    async (webhookFirst) => {
-      const feishu = channelState.current.catalog.find(
-        (entry) => entry.type === 'feishu',
-      )!;
-      feishu.displayName = 'Feishu application bot';
-      feishu.fields = [
-        { key: 'clientId', label: 'App ID', kind: 'string', required: true },
-        {
-          key: 'clientSecret',
-          label: 'App Secret',
-          kind: 'secret',
-          required: true,
-        },
-      ];
-      const webhook = {
-        ...webhookType,
-        type: 'feishu-webhook',
-        displayName: 'Feishu Webhook',
-      };
-      if (webhookFirst) {
-        channelState.current.catalog.unshift(webhook);
-      } else {
-        channelState.current.catalog.push(webhook);
-      }
-      channelState.current.channels = {
-        notices: channel('Feishu notices', 'feishu-webhook', 'connected'),
-      };
-      await renderPage();
-      expect(container.textContent).toContain('Feishu notices');
-      expect(container.textContent).toContain('Ready to send');
-      expect(container.textContent).toContain(
-        'Remote credentials are checked when sending',
-      );
-      expect(
-        container.querySelectorAll('[data-testid="channel-platform-feishu"]'),
-      ).toHaveLength(1);
-      expect(
-        container.querySelector(
-          '[data-testid="channel-platform-feishu-webhook"]',
-        ),
-      ).toBeNull();
-      const platform = container.querySelector<HTMLButtonElement>(
-        '[data-testid="channel-platform-feishu"]',
-      )!;
-      expect(platform.getAttribute('aria-label')).toBe('Configure Feishu');
-      await act(async () => platform.click());
-      const dialog = document.querySelector('[role="dialog"]')!;
-      expect(
-        document.getElementById(dialog.getAttribute('aria-labelledby')!)
-          ?.textContent,
-      ).toBe('Choose a Feishu connection');
-      expect(dialog.textContent).toContain(
-        'Choose how this Channel connects to Feishu.',
-      );
-      expect(dialog.textContent).not.toContain('DingTalk');
-      const appMethod = Array.from(dialog.querySelectorAll('button')).find(
-        (button) => button.textContent?.includes('Application bot'),
-      )!;
-      await act(async () => appMethod.click());
-      expect(inputByLabel('App ID')).not.toBeNull();
-      expect(inputByLabel('App Secret')).not.toBeNull();
-      expect(inputByLabel('Webhook URL')).toBeNull();
-      expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-        'Access control',
-      );
-    },
-  );
-
-  it.each([false, true])(
-    'groups WeCom methods and keeps Callback independent (webhook first: %s)',
-    async (webhookFirst) => {
-      const wecom = channelState.current.catalog.find(
-        (entry) => entry.type === 'wecom',
-      )!;
-      wecom.fields = [
-        { key: 'botId', label: 'Bot ID', kind: 'string', required: true },
-        { key: 'secret', label: 'Bot Secret', kind: 'secret', required: true },
-      ];
-      const webhook = {
-        ...webhookType,
-        type: 'wecom-webhook',
-        displayName: 'WeCom Webhook',
-      };
-      if (webhookFirst) {
-        channelState.current.catalog.unshift(webhook);
-      } else {
-        channelState.current.catalog.push(webhook);
-      }
-      channelState.current.catalog.push({
-        type: 'wecom-callback',
-        displayName: 'WeCom Callback',
-        manageable: true,
-        fields: [
-          { key: 'corpId', label: 'Corp ID', kind: 'string', required: true },
-        ],
-      });
-      channelState.current.channels = {
-        notices: channel('WeCom notices', 'wecom-webhook', 'connected'),
-      };
-      await renderPage();
-      expect(container.textContent).toContain('WeCom notices');
-      expect(container.textContent).toContain('Ready to send');
-      expect(
-        container.querySelectorAll('[data-testid="channel-platform-wecom"]'),
-      ).toHaveLength(1);
-      expect(
-        container.querySelector(
-          '[data-testid="channel-platform-wecom-webhook"]',
-        ),
-      ).toBeNull();
-      const callback = container.querySelector<HTMLButtonElement>(
-        '[data-testid="channel-platform-wecom-callback"]',
-      )!;
-      expect(callback).not.toBeNull();
-      await act(async () => {
-        container
-          .querySelector<HTMLButtonElement>(
-            '[data-testid="channel-platform-wecom"]',
-          )!
-          .click();
-      });
-      const dialog = document.querySelector('[role="dialog"]')!;
-      expect(dialog.textContent).toContain('Choose a WeCom connection');
-      expect(dialog.textContent).not.toContain('Application bot');
-      expect(dialog.textContent).not.toContain('Callback');
-      const intelligentBot = Array.from(dialog.querySelectorAll('button')).find(
-        (button) => button.textContent?.includes('Intelligent bot'),
-      )!;
-      await act(async () => intelligentBot.click());
-      expect(inputByLabel('Bot ID')).not.toBeNull();
-      expect(inputByLabel('Bot Secret')).not.toBeNull();
-      expect(inputByLabel('Webhook URL')).toBeNull();
-      expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-        'Access control',
-      );
-      await act(async () => {
-        Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-          .find((button) => button.textContent?.trim() === 'Cancel')!
-          .click();
-      });
-      await act(async () => callback.click());
-      expect(inputByLabel('Corp ID')).not.toBeNull();
-      expect(inputByLabel('Webhook URL')).toBeNull();
-    },
-  );
-
-  it.each([
-    { type: 'dingtalk', english: 'DingTalk', chinese: '钉钉' },
-    { type: 'feishu', english: 'Feishu', chinese: '飞书' },
-    { type: 'wecom', english: 'WeCom', chinese: '企业微信' },
-  ])(
-    'localizes the open $type chooser when language changes',
-    async (platform) => {
-      channelState.current.catalog.push({
-        ...webhookType,
-        type: `${platform.type}-webhook`,
-        displayName: `${platform.english} Webhook`,
-      });
-      await renderPage('zh-CN');
-      await act(async () => {
-        container
-          .querySelector<HTMLButtonElement>(
-            `[data-testid="channel-platform-${platform.type}"]`,
-          )!
-          .click();
-      });
-      const dialog = document.querySelector('[role="dialog"]')!;
-      for (const language of ['zh-CN', 'en', 'zh-CN'] as const) {
-        await renderPage(language);
-        const card = container.querySelector<HTMLButtonElement>(
-          `[data-testid="channel-platform-${platform.type}"]`,
-        )!;
-        expect(card.textContent).toContain(
-          language === 'zh-CN' ? platform.chinese : platform.english,
-        );
-        expect(card.getAttribute('aria-label')).toBe(
-          language === 'zh-CN'
-            ? `配置${platform.chinese}`
-            : `Configure ${platform.english}`,
-        );
-        expect(document.querySelector('[role="dialog"]')).toBe(dialog);
-        if (platform.type === 'wecom') {
-          expect(dialog.textContent).toContain(
-            language === 'zh-CN' ? '智能机器人' : 'Intelligent bot',
-          );
-          expect(dialog.textContent).toContain(
-            language === 'zh-CN'
-              ? '通过智能机器人接收消息并回复。'
-              : 'Receive messages and reply using an intelligent bot.',
-          );
-        }
-        expect(
-          document.getElementById(dialog.getAttribute('aria-labelledby')!)
-            ?.textContent,
-        ).toBe(
-          language === 'zh-CN'
-            ? `选择${platform.chinese}的连接方式`
-            : `Choose a ${platform.english} connection`,
-        );
-        expect(
-          document.getElementById(dialog.getAttribute('aria-describedby')!)
-            ?.textContent,
-        ).toBe(
-          language === 'zh-CN'
-            ? `选择此频道连接${platform.chinese}的方式。`
-            : `Choose how this Channel connects to ${platform.english}.`,
-        );
-      }
-    },
-  );
-
-  it('uses the group name when a platform translation is missing', async () => {
-    const previous = { ...CHANNEL_METHOD_PLATFORMS };
-    const platform = {
-      type: 'test-untranslated-platform',
-      displayName: 'Example platform',
-    };
-    try {
-      CHANNEL_METHOD_PLATFORMS['wecom'] = platform;
-      CHANNEL_METHOD_PLATFORMS['wecom-callback'] = platform;
-      channelState.current.catalog.unshift({
-        type: 'wecom-callback',
-        displayName: 'Example callback',
-        manageable: true,
-        fields: [],
-      });
-      await renderPage('zh-CN');
-      const card = container.querySelector<HTMLButtonElement>(
-        '[data-testid="channel-platform-test-untranslated-platform"]',
-      )!;
-      await act(async () => card.click());
-      const dialog = document.querySelector('[role="dialog"]')!;
-      for (const language of ['zh-CN', 'en'] as const) {
-        await renderPage(language);
-        expect(card.textContent).toContain('Example platform');
-        expect(card.getAttribute('aria-label')).toBe(
-          language === 'zh-CN'
-            ? '配置Example platform'
-            : 'Configure Example platform',
-        );
-        expect(document.querySelector('[role="dialog"]')).toBe(dialog);
-        expect(
-          document.getElementById(dialog.getAttribute('aria-labelledby')!)
-            ?.textContent,
-        ).toBe(
-          language === 'zh-CN'
-            ? '选择Example platform的连接方式'
-            : 'Choose a Example platform connection',
-        );
-        expect(
-          document.getElementById(dialog.getAttribute('aria-describedby')!)
-            ?.textContent,
-        ).toBe(
-          language === 'zh-CN'
-            ? '选择此频道连接Example platform的方式。'
-            : 'Choose how this Channel connects to Example platform.',
-        );
-      }
-    } finally {
-      for (const type of ['wecom', 'wecom-callback']) {
-        if (previous[type]) {
-          CHANNEL_METHOD_PLATFORMS[type] = previous[type];
-        } else {
-          delete CHANNEL_METHOD_PLATFORMS[type];
-        }
-      }
-    }
-  });
-
   it('shows only the three enabled platforms and configured instances', async () => {
     await renderPage();
 
-    expect(container.textContent).toContain('DingTalk Bot');
+    expect(container.textContent).toContain('GitLab Bot');
     expect(container.textContent).toContain(
       'Offline and not receiving messages.',
     );
@@ -739,17 +381,15 @@ describe('ChannelsManagerPage', () => {
     expect(
       container.querySelectorAll('[data-testid^="channel-platform-"]'),
     ).toHaveLength(3);
-    expect(container.textContent).toContain('DingTalk');
-    expect(container.textContent).toContain('WeCom');
-    expect(container.textContent).toContain('Feishu');
+    expect(container.textContent).toContain('GitLab');
+    expect(container.textContent).toContain('GitHub');
+    expect(container.textContent).toContain('Email');
     expect(container.textContent).not.toContain('Telegram');
   });
 
   it.each(['en', 'zh-CN'] as const)(
-    'names WeChat in the empty state in %s',
+    'names the supported platforms in the empty state in %s',
     async (language) => {
-      // The platform tiles are filtered by capability, but this sentence is a
-      // fixed list: it named every supported platform except WeChat.
       channelState.current.channels = {};
       channelState.current.snapshot = { revision: '1', instances: {} };
 
@@ -757,17 +397,13 @@ describe('ChannelsManagerPage', () => {
 
       expect(container.textContent).toContain(
         language === 'zh-CN'
-          ? '配置微信、钉钉、企业微信、飞书、GitHub、GitLab 或 Email'
-          : 'Configure WeChat, DingTalk, WeCom, Feishu, GitHub, GitLab, or Email',
+          ? '配置 GitHub、GitLab 或 Email'
+          : 'Configure GitHub, GitLab, or Email',
       );
     },
   );
 
   it('lists a configured Email channel and offers its editor', async () => {
-    channelState.current.catalog = [
-      ...channelState.current.catalog,
-      { type: 'email', displayName: 'Email', manageable: true, fields: [] },
-    ];
     channelState.current.channels = {
       ...channelState.current.channels,
       mail: channel('Agent Mailbox', 'email', 'connected'),
@@ -809,7 +445,7 @@ describe('ChannelsManagerPage', () => {
       button?.click();
     });
 
-    expect(channelState.current.start).toHaveBeenCalledWith('DingTalk Bot');
+    expect(channelState.current.start).toHaveBeenCalledWith('GitLab Bot');
   });
 
   it('updates whether a Channel starts with serve', async () => {
@@ -822,29 +458,26 @@ describe('ChannelsManagerPage', () => {
       toggle?.click();
     });
 
-    expect(channelState.current.setStartup).toHaveBeenCalledWith(
-      'DingTalk Bot',
-      {
-        expectedRevision: '1',
-        enabled: true,
-      },
-    );
+    expect(channelState.current.setStartup).toHaveBeenCalledWith('GitLab Bot', {
+      expectedRevision: '1',
+      enabled: true,
+    });
   });
 
   it('opens the typed editor from an available platform', async () => {
     await renderPage();
 
     const platform = container.querySelector<HTMLButtonElement>(
-      '[data-testid="channel-platform-dingtalk"]',
+      '[data-testid="channel-platform-gitlab"]',
     );
     expect(platform?.tagName).toBe('BUTTON');
     await act(async () => {
       platform?.click();
     });
 
-    expect(document.body.textContent).toContain('Configure DingTalk');
-    expect(document.body.textContent).toContain('Client ID (AppKey)');
-    expect(document.body.textContent).toContain('Client Secret (AppSecret)');
+    expect(document.body.textContent).toContain('Configure GitLab');
+    expect(document.body.textContent).toContain('Personal Access Token');
+    expect(document.body.textContent).toContain('Instance URL');
   });
 
   it('manages the primary workspace by default and switches to a registered workspace', async () => {
@@ -1016,7 +649,7 @@ describe('ChannelsManagerPage', () => {
     await renderPage();
 
     const platform = container.querySelector<HTMLButtonElement>(
-      '[data-testid="channel-platform-dingtalk"]',
+      '[data-testid="channel-platform-gitlab"]',
     );
     await act(async () => platform?.click());
     const dialog = document.querySelector('[role="dialog"]');
@@ -1038,8 +671,11 @@ describe('ChannelsManagerPage', () => {
 
     await act(async () => {
       setInputValue(inputByLabel('Instance name')!, 'release-bot');
-      setInputValue(inputByLabel('Client ID')!, 'ding-client-id');
-      setInputValue(inputByLabel('Client Secret')!, 'ding-client-secret');
+      setInputValue(inputByLabel('Personal Access Token')!, 'glpat-token');
+      setInputValue(
+        inputByLabel('Instance URL')!,
+        'https://gitlab.example.com',
+      );
     });
     const save = Array.from(document.querySelectorAll('button')).find(
       (button) => button.textContent?.trim() === 'Save',
@@ -1078,15 +714,15 @@ describe('ChannelsManagerPage', () => {
   });
 
   it('keeps the full editor for existing connections when setup is hidden', async () => {
-    channelState.current.channels.ding = {
-      ...channelState.current.channels.ding,
+    channelState.current.channels.gitlab = {
+      ...channelState.current.channels.gitlab,
       config: {
-        type: 'dingtalk',
-        clientId: 'stored-id',
-        privatePolicy: 'pairing',
+        type: 'gitlab',
+        baseUrl: 'https://gitlab.example.com',
+        groupPolicy: 'pairing',
       },
       secrets: {
-        clientSecret: { present: true, source: 'literal' },
+        token: { present: true, source: 'literal' },
       },
     };
     channelState.current.pairing.list.mockResolvedValue({
@@ -1103,20 +739,22 @@ describe('ChannelsManagerPage', () => {
     expect(container.querySelector('#channel-platforms')).toBeNull();
 
     const edit = Array.from(container.querySelectorAll('button')).find(
-      (button) => button.getAttribute('aria-label') === 'Edit DingTalk Bot',
+      (button) => button.getAttribute('aria-label') === 'Edit GitLab Bot',
     );
     await act(async () => {
       edit?.click();
     });
 
-    expect(document.body.textContent).toContain('Edit DingTalk');
-    expect(inputByLabel('Client ID (AppKey)')?.value).toBe('stored-id');
+    expect(document.body.textContent).toContain('Edit GitLab');
+    expect(inputByLabel('Instance URL')?.value).toBe(
+      'https://gitlab.example.com',
+    );
     const name = Array.from(document.querySelectorAll('input')).find(
-      (input) => input.value === 'DingTalk Bot',
+      (input) => input.value === 'GitLab Bot',
     );
     expect(name?.disabled).toBe(true);
     expect(channelState.current.pairing.list).toHaveBeenCalledWith(
-      'DingTalk Bot',
+      'GitLab Bot',
     );
     expect(document.body.textContent).toContain('ABCD1234');
   });
@@ -1126,7 +764,7 @@ describe('ChannelsManagerPage', () => {
 
     const more = Array.from(container.querySelectorAll('button')).find(
       (button) =>
-        button.getAttribute('aria-label') === 'More actions for DingTalk Bot',
+        button.getAttribute('aria-label') === 'More actions for GitLab Bot',
     );
     await act(async () => {
       more?.dispatchEvent(
@@ -1135,11 +773,11 @@ describe('ChannelsManagerPage', () => {
     });
     const remove = Array.from(
       document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    ).find((item) => item.getAttribute('aria-label') === 'Delete DingTalk Bot');
+    ).find((item) => item.getAttribute('aria-label') === 'Delete GitLab Bot');
     await act(async () => {
       remove?.click();
     });
-    expect(document.body.textContent).toContain('Delete DingTalk Bot?');
+    expect(document.body.textContent).toContain('Delete GitLab Bot?');
 
     const dialog = document.querySelector('[role="alertdialog"]');
     const confirm = Array.from(dialog?.querySelectorAll('button') ?? []).find(
@@ -1149,7 +787,7 @@ describe('ChannelsManagerPage', () => {
       confirm?.click();
     });
 
-    expect(channelState.current.remove).toHaveBeenCalledWith('DingTalk Bot', {
+    expect(channelState.current.remove).toHaveBeenCalledWith('GitLab Bot', {
       expectedRevision: '1',
     });
   });
@@ -1168,7 +806,7 @@ describe('ChannelsManagerPage', () => {
 
     const more = Array.from(container.querySelectorAll('button')).find(
       (button) =>
-        button.getAttribute('aria-label') === 'More actions for DingTalk Bot',
+        button.getAttribute('aria-label') === 'More actions for GitLab Bot',
     );
     await act(async () => {
       more?.dispatchEvent(
@@ -1177,7 +815,7 @@ describe('ChannelsManagerPage', () => {
     });
     const remove = Array.from(
       document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    ).find((item) => item.getAttribute('aria-label') === 'Delete DingTalk Bot');
+    ).find((item) => item.getAttribute('aria-label') === 'Delete GitLab Bot');
     await act(async () => remove?.click());
     const confirm = Array.from(
       document
@@ -1301,9 +939,9 @@ describe('ChannelsManagerPage', () => {
   });
 
   it('keeps restart in the overflow menu for a running Channel', async () => {
-    channelState.current.channels.ding = channel(
-      'DingTalk Bot',
-      'dingtalk',
+    channelState.current.channels.gitlab = channel(
+      'GitLab Bot',
+      'gitlab',
       'connected',
     );
     channelState.current.snapshot = {
@@ -1314,7 +952,7 @@ describe('ChannelsManagerPage', () => {
 
     const more = Array.from(container.querySelectorAll('button')).find(
       (button) =>
-        button.getAttribute('aria-label') === 'More actions for DingTalk Bot',
+        button.getAttribute('aria-label') === 'More actions for GitLab Bot',
     );
     await act(async () => {
       more?.dispatchEvent(
@@ -1328,18 +966,18 @@ describe('ChannelsManagerPage', () => {
       restart?.click();
     });
 
-    expect(channelState.current.restart).toHaveBeenCalledWith('DingTalk Bot');
+    expect(channelState.current.restart).toHaveBeenCalledWith('GitLab Bot');
   });
 
   it('closes an editor when the selected workspace changes', async () => {
     await renderPage();
     const platform = container.querySelector<HTMLButtonElement>(
-      '[data-testid="channel-platform-dingtalk"]',
+      '[data-testid="channel-platform-gitlab"]',
     );
     await act(async () => {
       platform?.click();
     });
-    expect(document.body.textContent).toContain('Configure DingTalk');
+    expect(document.body.textContent).toContain('Configure GitLab');
 
     workspaceState.current = {
       ...workspaceState.current,
@@ -1379,7 +1017,7 @@ describe('ChannelsManagerPage', () => {
     await act(async () => {
       start?.click();
     });
-    expect(channelState.current.start).toHaveBeenCalledWith('DingTalk Bot');
+    expect(channelState.current.start).toHaveBeenCalledWith('GitLab Bot');
   });
 
   it('allows lifecycle controls for an OAuth-authenticated remote browser without a bearer token', async () => {

@@ -17,8 +17,6 @@ describe('detectIde', () => {
     vi.stubEnv('REPLIT_USER', '');
     vi.stubEnv('CURSOR_TRACE_ID', '');
     vi.stubEnv('CODESPACES', '');
-    vi.stubEnv('EDITOR_IN_CLOUD_SHELL', '');
-    vi.stubEnv('CLOUD_SHELL', '');
     vi.stubEnv('TERM_PRODUCT', '');
     vi.stubEnv('MONOSPACE_ENV', '');
   });
@@ -56,18 +54,6 @@ describe('detectIde', () => {
     expect(detectIde(ideProcessInfo)).toBe(IDE_DEFINITIONS.codespaces);
   });
 
-  it('should detect Cloud Shell via EDITOR_IN_CLOUD_SHELL', () => {
-    vi.stubEnv('TERM_PROGRAM', 'vscode');
-    vi.stubEnv('EDITOR_IN_CLOUD_SHELL', 'true');
-    expect(detectIde(ideProcessInfo)).toBe(IDE_DEFINITIONS.cloudshell);
-  });
-
-  it('should detect Cloud Shell via CLOUD_SHELL', () => {
-    vi.stubEnv('TERM_PROGRAM', 'vscode');
-    vi.stubEnv('CLOUD_SHELL', 'true');
-    expect(detectIde(ideProcessInfo)).toBe(IDE_DEFINITIONS.cloudshell);
-  });
-
   it('should detect Trae', () => {
     vi.stubEnv('TERM_PROGRAM', 'vscode');
     vi.stubEnv('TERM_PRODUCT', 'Trae');
@@ -101,8 +87,6 @@ describe('detectIde with ideInfoFromFile', () => {
     vi.stubEnv('REPLIT_USER', '');
     vi.stubEnv('CURSOR_TRACE_ID', '');
     vi.stubEnv('CODESPACES', '');
-    vi.stubEnv('EDITOR_IN_CLOUD_SHELL', '');
-    vi.stubEnv('CLOUD_SHELL', '');
     vi.stubEnv('TERM_PRODUCT', '');
     vi.stubEnv('MONOSPACE_ENV', '');
   });

@@ -69,7 +69,14 @@ export function createLoadedSettingsAdapter(
   settings: LoadedSettings,
   scope?: SettingScope,
 ): ProviderSettingsAdapter {
-  const persistScope = scope ?? getPersistScopeForModelSelection(settings);
+  // Provider installs write the 10Router API key into `env`; a workspace
+  // settings file can be committed or shared, so installs always go to the
+  // user scope.
+  const requestedScope = scope ?? getPersistScopeForModelSelection(settings);
+  const persistScope =
+    requestedScope === SettingScope.Workspace
+      ? SettingScope.User
+      : requestedScope;
   const settingsFile = settings.forScope(persistScope);
 
   let fileSnapshot: string | null | undefined;

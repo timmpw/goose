@@ -52,15 +52,6 @@ export class MessageHandler {
     return this.router.getCurrentConversationId();
   }
 
-  /**
-   * Set auth interactive handler — interactive auth flow.
-   */
-  setSubscriptionAuthHandler(
-    handler: (action?: 'logout' | 'upgrade') => Promise<void>,
-  ): void {
-    this.router.setSubscriptionAuthHandler(handler);
-  }
-
   setAuthInteractiveHandler(
     handler: (
       config: import('@qwen-code/qwen-code-core').ProviderConfig,

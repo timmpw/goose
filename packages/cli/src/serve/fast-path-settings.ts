@@ -289,20 +289,6 @@ function findEnvFilesFastPath(
   }
 }
 
-function setUpCloudShellEnvironmentFromFilesFastPath(
-  envFilePaths: readonly string[],
-): void {
-  for (const envFilePath of envFilePaths) {
-    if (!fs.existsSync(envFilePath)) continue;
-    const parsedEnv = dotenv.parse(fs.readFileSync(envFilePath));
-    if (parsedEnv['GOOGLE_CLOUD_PROJECT']) {
-      process.env['GOOGLE_CLOUD_PROJECT'] = parsedEnv['GOOGLE_CLOUD_PROJECT'];
-      return;
-    }
-  }
-  process.env['GOOGLE_CLOUD_PROJECT'] = 'cloudshell-gca';
-}
-
 // Loader-affecting keys must never enter process.env here: this fast path
 // runs before runQwenServeImpl freezes daemonRuntimeBaseEnv, so anything it
 // writes is baked into the base env distributed to every workspace's session
@@ -323,10 +309,6 @@ export function loadServeFastPathEnvironment(
   const userLevelPaths = getUserLevelEnvPathsFastPath();
   const envFilePaths = findEnvFilesFastPath(settings, startDir, userLevelPaths);
   const rejectedLoaderKeys: string[] = [];
-
-  if (process.env['CLOUD_SHELL'] === 'true') {
-    setUpCloudShellEnvironmentFromFilesFastPath(envFilePaths);
-  }
 
   for (const envFilePath of envFilePaths) {
     try {

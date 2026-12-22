@@ -9,15 +9,7 @@ import type {
   ContentGeneratorConfig,
   ContentGeneratorConfigSources,
 } from '@qwen-code/qwen-code-core';
-import {
-  REASONING_EFFORT_TIERS,
-  parseModelReasoningCapabilities,
-} from '@qwen-code/qwen-code-core/core/reasoning-effort.js';
-import { findProviderById } from '@qwen-code/qwen-code-core/providers/all-providers.js';
-import {
-  buildInstallPlan,
-  resolveBaseUrl,
-} from '@qwen-code/qwen-code-core/providers/provider-config.js';
+import { REASONING_EFFORT_TIERS } from '@qwen-code/qwen-code-core/core/reasoning-effort.js';
 import {
   resolveReasoningCapabilities,
   resolveReasoningForModel,
@@ -37,7 +29,6 @@ import {
   getModelConfiguration,
   getGptReasoningOverrideState,
   getReasoningEffortsForConfig,
-  getThinkingStrengthForConfig,
   getReasoningEffortForDisplay,
   type ModelReasoningConfiguration,
   isReasoningSelectionSupported,
@@ -454,89 +445,6 @@ describe('model configuration manifest', () => {
     expect(rebuildableSources['reasoning']).toBeUndefined();
   });
 
-  it.each([
-    ['moonshot', 'kimi-k3', ['low', 'high', 'max'], 'max'],
-    ['moonshot', 'kimi-k2.7-code', ['default'], 'default'],
-    ['moonshot', 'kimi-k2.7-code-highspeed', ['default'], 'default'],
-    ['moonshot', 'kimi-k2.6', ['none', 'default'], 'default'],
-    ['deepseek', 'deepseek-v4-pro', ['none', 'low', 'high', 'max'], 'high'],
-    ['deepseek', 'deepseek-flash', ['none', 'low', 'high', 'max'], 'high'],
-    [
-      'alibabaStandard',
-      'qwen3.8-max',
-      ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
-      'xhigh',
-    ],
-    [
-      'alibabaStandard',
-      'qwen3.8-max-0902',
-      ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
-      'xhigh',
-    ],
-    [
-      'alibabaStandard',
-      'qwen3.8-flash',
-      ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
-      'xhigh',
-    ],
-    ['alibabaStandard', 'deepseek-v4-pro', ['none', 'high', 'max'], 'high'],
-    [
-      'alibabaStandard',
-      'deepseek-v4-pro-0813',
-      ['none', 'low', 'high', 'max'],
-      'high',
-    ],
-    ['alibabaStandard', 'kimi-k3', ['low', 'high', 'max'], 'max'],
-    [
-      'token-plan',
-      'qwen3.8-max',
-      ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
-      'xhigh',
-    ],
-    [
-      'token-plan',
-      'qwen3.8-flash',
-      ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
-      'xhigh',
-    ],
-    [
-      'token-plan',
-      'deepseek-v4-flash-0731',
-      ['none', 'low', 'high', 'max'],
-      'high',
-    ],
-    ['coding-plan', 'qwen3.5-plus', ['none', 'default'], 'default'],
-    ['coding-plan', 'kimi-k2.5', ['none', 'default'], 'default'],
-  ] as const)(
-    'projects installed %s / %s native choices',
-    (providerId, model, values, currentValue) => {
-      const preset = findProviderById(providerId)!;
-      const installed = buildInstallPlan(preset, {
-        baseUrl: resolveBaseUrl(preset),
-        apiKey: 'test-key',
-        modelIds: [model],
-      }).modelProviders![0].models[0];
-      const reasoning = parseModelReasoningCapabilities(
-        installed.capabilities?.reasoning,
-      );
-      expect(reasoning).toBeDefined();
-      const option = buildModelReasoningConfigOption(model, {}, reasoning);
-      expect(
-        option?.options.map((item) =>
-          'value' in item ? item.value : undefined,
-        ),
-      ).toEqual(values);
-      expect(option?.currentValue).toBe(currentValue);
-      const restored = buildModelReasoningConfigOption(
-        model,
-        { effort: 'high' },
-        reasoning,
-      );
-      expect(restored?.currentValue).toBe(
-        values.some((value) => value === 'high') ? 'high' : currentValue,
-      );
-    },
-  );
   it.each([
     ['gpt-5.1', ['none', 'low', 'medium', 'high'], 'none'],
     ['gpt-5.4', ['none', 'low', 'medium', 'high', 'xhigh'], 'none'],
@@ -1349,57 +1257,6 @@ describe('getReasoningEffortsForConfig', () => {
       expect(generation.reasoning).toEqual(reasoning);
     },
   );
-  it('uses the account declaration and exposes budget descriptions in protocol previews', () => {
-    const thinkingStrength = [
-      { level: 'xhigh' as const, budget_tokens: 32768 },
-      { level: 'low' as const, budget_tokens: 4096 },
-    ];
-    const reasoning = {
-      thinking: true as const,
-      efforts: ['xhigh', 'low'] as const,
-      defaultEffort: 'xhigh' as const,
-      disableField: 'enable_thinking' as const,
-    };
-    const generation: ContentGeneratorConfig = {
-      model: 'server-model',
-      authType: AuthType.QWEN_SUBSCRIPTION,
-    };
-    const config = {
-      getModel: () => generation.model,
-      getAuthType: () => generation.authType,
-      getContentGeneratorConfig: () => generation,
-      getResolvedModelConfig: () => ({
-        capabilities: { reasoning },
-        thinkingStrength,
-      }),
-    } as unknown as Config;
-    expect(getReasoningEffortsForConfig(config)).toEqual(['xhigh', 'low']);
-    expect(getThinkingStrengthForConfig(config)).toEqual(thinkingStrength);
-    const option = buildModelReasoningConfigOption(
-      generation.model,
-      {},
-      reasoning,
-      thinkingStrength,
-    );
-    const preview = buildModelReasoningRoutePreview(
-      generation,
-      reasoning,
-      undefined,
-      false,
-      undefined,
-      thinkingStrength,
-    );
-    expect(option?.options).toEqual([
-      expect.objectContaining({ value: 'none' }),
-      expect.objectContaining({ value: 'xhigh', description: '32,768 tokens' }),
-      expect.objectContaining({ value: 'low', description: '4,096 tokens' }),
-    ]);
-    expect(preview?.[0].options).toEqual(option?.options);
-    expect(generation).toEqual({
-      model: 'server-model',
-      authType: AuthType.QWEN_SUBSCRIPTION,
-    });
-  });
   const configWith = (
     reasoning: unknown,
     modelId = 'custom-model',

@@ -61,20 +61,10 @@ export function isDeepSeekOfficialBaseUrl(
   );
 }
 
-function isDeepSeekMaasHostname(hostname: string): boolean {
-  return (
-    hostname.endsWith('.maas.aliyuncs.com') ||
-    /^(?:dashscope(?:-intl|-us)?|cn-hongkong\.dashscope)\.aliyuncs\.com$/.test(
-      hostname,
-    )
-  );
-}
-
 /**
  * The exact model/host combinations the built-in DeepSeek recognizer
  * accepted before third-party prefix recognition: known ids on the official
- * endpoint (plus the retired vision alias), known ids on the MaaS/DashScope
- * whitelist, and the exact V4.1 Flash ids on the internal proxies. There the
+ * endpoint (plus the retired vision alias). There the
  * normalizer keeps its established interaction with explicit declarations;
  * every newly recognized combination stands it down, so a declaration on a
  * new alias keeps its own wire semantics even on a MaaS host.
@@ -89,13 +79,7 @@ export function isDeepSeekEstablishedHost(
   const known = FLASH_MODELS.has(normalized) || LEGACY_MODELS.has(normalized);
   if (isDeepSeekOfficialBaseUrl(baseUrl))
     return known || normalized === 'deepseek-v4-flash-vision-exp';
-  if (isDeepSeekMaasHostname(hostname)) return known;
-  return (
-    /^deepseek-v4\.1-flash(?:-1017)?$/.test(normalized) &&
-    (hostname.endsWith('.alibaba-inc.com') ||
-      hostname.endsWith('.aliyun-inc.com') ||
-      hostname.endsWith('.alicloudapi.com'))
-  );
+  return false;
 }
 
 function getDeepSeekEndpoint(
@@ -105,9 +89,8 @@ function getDeepSeekEndpoint(
   const hostname = hostnameOf(baseUrl);
   if (hostname === undefined) return undefined;
   if (isDeepSeekOfficialBaseUrl(baseUrl)) return 'official';
-  if (isDeepSeekMaasHostname(hostname)) return 'maas';
   // DeepSeek-V4 models are hosted by many third-party OpenAI-compatible
-  // gateways (PAI-EAS, internal proxies, ...); the model id alone identifies
+  // gateways; the model id alone identifies
   // the MaaS-style wire contract there, so no hostname whitelist applies.
   if (isDeepSeekV4Model(model)) return 'maas';
   return undefined;

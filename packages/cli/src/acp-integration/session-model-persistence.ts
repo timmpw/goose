@@ -15,9 +15,6 @@ import {
   stripRuntimeSnapshotPrefix,
 } from '@qwen-code/qwen-code-core/utils/runtimeModelPrefix.js';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { selectSubscriptionModel } from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
-import { RequestError } from '@agentclientprotocol/sdk';
-import { pickAuthMethodsForAuthRequired } from './authMethods.js';
 
 const debugLogger = createDebugLogger('SESSION_MODEL');
 const AUTH_TYPES = new Set<string>(Object.values(AuthType));
@@ -180,17 +177,7 @@ export async function applyRestoredSessionModel(
   const switchModelId = useRuntimeSnapshot
     ? buildRuntimeSnapshotId(authType, targetModel)
     : targetModel;
-  const requireCachedCredentials =
-    authType === AuthType.QWEN_OAUTH && currentAuth !== authType;
-  const switchOptions =
-    targetBaseUrl || requireCachedCredentials
-      ? {
-          ...(targetBaseUrl ? { baseUrl: targetBaseUrl } : {}),
-          ...(requireCachedCredentials
-            ? { requireCachedCredentials: true }
-            : {}),
-        }
-      : undefined;
+  const switchOptions = targetBaseUrl ? { baseUrl: targetBaseUrl } : undefined;
   try {
     await config.switchModel(authType, switchModelId, switchOptions);
   } catch (error) {
@@ -206,9 +193,6 @@ export async function restoreSessionModelThenAuthenticate(
   config: Config,
   projection: SessionRestoreProjection | undefined,
   authenticate: () => Promise<void>,
-  subscriptionFallbackModel?: string,
-  enforcedType?: AuthType | string,
-  terminal = false,
 ): Promise<void> {
   const originalAuth = liveAuthType(config);
   const originalModel = config.getModel();
@@ -234,7 +218,7 @@ export async function restoreSessionModelThenAuthenticate(
     if (!originalAuth || !originalModel) {
       throw error;
     }
-    let rollbackModelId =
+    const rollbackModelId =
       originalRuntimeSnapshot?.authType === originalAuth &&
       originalRuntimeSnapshot.modelId ===
         stripRuntimeSnapshotPrefix(originalModel)
@@ -243,43 +227,6 @@ export async function restoreSessionModelThenAuthenticate(
             stripRuntimeSnapshotPrefix(originalModel),
           )
         : originalModel;
-    if (
-      originalAuth === AuthType.QWEN_SUBSCRIPTION &&
-      subscriptionFallbackModel
-    ) {
-      try {
-        const models = config
-          .getAvailableModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-          .filter(
-            (model) =>
-              model.subscriptionChatModel !== false &&
-              !model.imageOnly &&
-              !model.voiceOnly &&
-              !model.fastOnly &&
-              !model.visionOnly,
-          )
-          .map((model) => model.id);
-        rollbackModelId = selectSubscriptionModel(
-          models,
-          models.includes(originalModel)
-            ? originalModel
-            : subscriptionFallbackModel,
-        );
-      } catch (cause) {
-        const authError = RequestError.authRequired(
-          {
-            authMethods: pickAuthMethodsForAuthRequired(
-              originalAuth,
-              enforcedType,
-              terminal,
-            ),
-          },
-          'Authentication failed: ' + (cause as Error).message,
-        );
-        authError.cause = cause;
-        throw authError;
-      }
-    }
     try {
       await config.switchModel(
         originalAuth as AuthType,

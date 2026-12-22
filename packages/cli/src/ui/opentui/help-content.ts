@@ -15,6 +15,7 @@
  * Pure + unit-testable; no renderer imports.
  */
 
+import { TENROUTER_BASE_URL } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import type { SlashCommand } from '../commands/types.js';
 import { t } from '../../i18n/index.js';
 import {
@@ -28,7 +29,7 @@ import {
 export const HELP_DEFAULT_WIDTH = 100;
 export const HELP_KEY_COL_WIDTH = 20;
 export const HELP_COMMAND_LIST_VISIBLE_LINES = 18;
-export const HELP_DOCS_URL = 'https://qwenlm.github.io/qwen-code-docs/';
+export const HELP_DOCS_URL = TENROUTER_BASE_URL;
 
 /**
  * Row budget that keeps the whole overlay on screen. `regionHeight` is the

@@ -6159,115 +6159,9 @@ describe('ArtifactPanel workspace artifact previews', () => {
     expect(vi.isMockFunction(DOMParser.prototype.parseFromString)).toBe(false);
   });
 
-  it('localizes the export preview loading placeholder', async () => {
-    vi.stubGlobal('__WEB_SHELL_VERSION__', '0.23.4');
-    const base = 'https://unpkg.com/@qwen-code/qwen-code@0.23.4/';
-    const integrity = `sha384-${'a'.repeat(64)}`;
-    const content = `<script id="transcript-document" type="application/json">{}</script><script id="transcript-renderer" integrity="${integrity}" src="${base}export-transcript-document.js"></script><link id="transcript-stylesheet" rel="stylesheet" integrity="${integrity}" href="${base}export-transcript-document.css">`;
-    mockWorkspaceActions.stat.mockResolvedValue({
-      type: 'file',
-      sizeBytes: content.length,
-      modifiedMs: 1,
-    });
-    mockWorkspaceActions.readWorkspaceFile.mockResolvedValue({
-      content,
-      encoding: 'utf-8',
-      truncated: false,
-    });
-    // The renderer fetch never settles, so the placeholder stays on screen.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => new Promise(() => {})),
-    );
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-    const root = createRoot(container);
-    mounted.push({ root, container });
-
-    act(() =>
-      root.render(
-        artifactPanel(
-          {
-            id: 'export-preview',
-            kind: 'html',
-            storage: 'workspace',
-            source: 'client',
-            status: 'available',
-            title: 'export.html',
-            workspacePath: 'export.html',
-            mimeType: 'text/html; charset=utf-8',
-            clientRetained: false,
-            createdAt: '2026-09-16T00:00:00.000Z',
-            updatedAt: '2026-09-16T00:00:00.000Z',
-          },
-          undefined,
-          'zh-CN',
-        ),
-      ),
-    );
-    await flush();
-
-    expect(container.textContent).toContain('正在加载预览...');
-    expect(container.textContent).not.toContain('Loading preview...');
-  });
-
-  it('surfaces a failed export preview instead of loading forever', async () => {
-    vi.stubGlobal('__WEB_SHELL_VERSION__', '0.23.4');
-    const base = 'https://unpkg.com/@qwen-code/qwen-code@0.23.4/';
-    const integrity = `sha384-${'a'.repeat(64)}`;
-    const content = `<script id="transcript-document" type="application/json">{}</script><script id="transcript-renderer" integrity="${integrity}" src="${base}export-transcript-document.js"></script><link id="transcript-stylesheet" rel="stylesheet" integrity="${integrity}" href="${base}export-transcript-document.css">`;
-    mockWorkspaceActions.stat.mockResolvedValue({
-      type: 'file',
-      sizeBytes: content.length,
-      modifiedMs: 1,
-    });
-    mockWorkspaceActions.readWorkspaceFile.mockResolvedValue({
-      content,
-      encoding: 'utf-8',
-      truncated: false,
-    });
-    // An SRI mismatch rejects the renderer fetch; the panel must surface that
-    // failure rather than leaving the placeholder up forever.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockRejectedValue(new TypeError('Integrity mismatch')),
-    );
-    const container = document.createElement('div');
-    document.body.appendChild(container);
-    const root = createRoot(container);
-    mounted.push({ root, container });
-
-    act(() =>
-      root.render(
-        artifactPanel({
-          id: 'export-preview',
-          kind: 'html',
-          storage: 'workspace',
-          source: 'client',
-          status: 'available',
-          title: 'export.html',
-          workspacePath: 'export.html',
-          mimeType: 'text/html; charset=utf-8',
-          clientRetained: false,
-          createdAt: '2026-09-16T00:00:00.000Z',
-          updatedAt: '2026-09-16T00:00:00.000Z',
-        }),
-      ),
-    );
-    await flushPreview();
-
-    expect(container.textContent).toContain(
-      'Could not load preview: Integrity mismatch',
-    );
-    expect(container.textContent).not.toContain('Loading preview...');
-  });
-
   it('reuses the built export preview when toggling between source and rendered views', async () => {
-    vi.stubGlobal('__WEB_SHELL_VERSION__', '0.23.4');
-    const base = 'https://unpkg.com/@qwen-code/qwen-code@0.23.4/';
-    const integrity = `sha384-${'a'.repeat(64)}`;
     const padding = 'x'.repeat(1024 * 1024 + 512);
-    const content = `<script id="transcript-document" type="application/json">{"padding":"${padding}"}</script><script id="transcript-renderer" integrity="${integrity}" src="${base}export-transcript-document.js"></script><link id="transcript-stylesheet" rel="stylesheet" integrity="${integrity}" href="${base}export-transcript-document.css">`;
+    const content = `<style id="transcript-stylesheet">.x{}</style><script id="transcript-document" type="application/json">{"padding":"${padding}"}</script><script id="transcript-renderer">window.rendered = true;</script>`;
     mockWorkspaceActions.stat.mockResolvedValue({
       type: 'file',
       sizeBytes: Buffer.byteLength(content),
@@ -6278,8 +6172,6 @@ describe('ArtifactPanel workspace artifact previews', () => {
       encoding: 'utf-8',
       truncated: false,
     });
-    const fetchMock = vi.fn(async () => new Response('verified bytes'));
-    vi.stubGlobal('fetch', fetchMock);
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = createRoot(container);
@@ -6311,15 +6203,17 @@ describe('ArtifactPanel workspace artifact previews', () => {
       expect(button?.textContent).toBe(label);
       act(() => button!.click());
     };
-    // Large documents open in source view; nothing is fetched until the user
-    // asks for the rendered preview.
+    // Large documents open in source view until the user asks for the
+    // rendered preview.
     expect(container.querySelector('.cm-editor')).not.toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.querySelector('iframe')).toBeNull();
 
     clickToggle('Render full preview');
     await flushPreview();
-    expect(container.querySelector('iframe')).not.toBeNull();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const firstSrcdoc = container
+      .querySelector('iframe')
+      ?.getAttribute('srcdoc');
+    expect(firstSrcdoc).toContain('window.rendered = true;');
 
     clickToggle('Show source');
     await flushPreview();
@@ -6327,9 +6221,9 @@ describe('ArtifactPanel workspace artifact previews', () => {
 
     clickToggle('Render full preview');
     await flushPreview();
-    expect(container.querySelector('iframe')).not.toBeNull();
-    // The remount must not re-fetch and re-encode the renderer assets.
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('iframe')?.getAttribute('srcdoc')).toBe(
+      firstSrcdoc,
+    );
   });
 
   it('gates a large preview without copying the content into a Blob when no size is known', async () => {
@@ -8095,17 +7989,8 @@ describe('ArtifactPanel zh coverage', () => {
     expect(container.textContent).toContain('not-a-date');
   });
 
-  it('does not refetch transcript export assets or blank the HTML preview when the UI language changes', async () => {
-    vi.stubGlobal('__WEB_SHELL_VERSION__', '0.23.4');
-    const base = 'https://unpkg.com/@qwen-code/qwen-code@0.23.4/';
-    const integrity = `sha384-${'b'.repeat(64)}`;
-    const exportHtml = `<!doctype html><html><head><link id="transcript-stylesheet" rel="stylesheet" integrity="${integrity}" href="${base}export-transcript-document.css"></head><body><script id="transcript-document" type="application/json">{"langSwitch":true}</script><script id="transcript-renderer" integrity="${integrity}" crossorigin="anonymous" src="${base}export-transcript-document.js"></script></body></html>`;
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response('console.log("ok")'))
-      .mockResolvedValueOnce(new Response('body{}'))
-      .mockRejectedValue(new TypeError('CDN unavailable on language switch'));
-    vi.stubGlobal('fetch', fetchMock);
+  it('does not blank the HTML preview when the UI language changes', async () => {
+    const exportHtml = `<!doctype html><html><head><style id="transcript-stylesheet">body{}</style></head><body><script id="transcript-document" type="application/json">{"langSwitch":true}</script><script id="transcript-renderer">console.log("ok")</script></body></html>`;
 
     const htmlArtifact: DaemonSessionArtifact = {
       ...linkArtifact(),
@@ -8138,13 +8023,12 @@ describe('ArtifactPanel zh coverage', () => {
       await vi.waitFor(() => {
         expect(container.querySelector('iframe')).not.toBeNull();
       });
-      expect(fetchMock).toHaveBeenCalledTimes(2);
       const iframeEn = container.querySelector<HTMLIFrameElement>('iframe');
       expect(iframeEn?.getAttribute('title')).toBe('Preview export.html');
 
       act(() => root.render(artifactPanel(htmlArtifact, undefined, 'zh-CN')));
-      // Switching language must keep the iframe mounted without another fetch
-      // or error state, updating both outer and wrapped iframe titles in place.
+      // Switching language must keep the iframe mounted without an error
+      // state, updating both outer and wrapped iframe titles in place.
       const iframeZh = container.querySelector<HTMLIFrameElement>('iframe');
       expect(iframeZh).not.toBeNull();
       expect(iframeZh?.getAttribute('title')).toBe('预览 export.html');
@@ -8152,24 +8036,14 @@ describe('ArtifactPanel zh coverage', () => {
         'title="预览 export.html"',
       );
       await flush();
-      expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(mockWorkspaceActions.readWorkspaceFile).toHaveBeenCalledTimes(1);
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it('reuses the built preview body across a remount instead of refetching export assets', async () => {
-    vi.stubGlobal('__WEB_SHELL_VERSION__', '0.23.4');
-    const base = 'https://unpkg.com/@qwen-code/qwen-code@0.23.4/';
-    const integrity = `sha384-${'c'.repeat(64)}`;
-    const exportHtml = `<!doctype html><html><head><link id="transcript-stylesheet" rel="stylesheet" integrity="${integrity}" href="${base}export-transcript-document.css"></head><body><script id="transcript-document" type="application/json">{"langSwitch":true}</script><script id="transcript-renderer" integrity="${integrity}" crossorigin="anonymous" src="${base}export-transcript-document.js"></script></body></html>`;
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response('console.log("ok")'))
-      .mockResolvedValueOnce(new Response('body{}'))
-      .mockRejectedValue(new TypeError('CDN unavailable on remount'));
-    vi.stubGlobal('fetch', fetchMock);
+  it('reuses the built preview body across a remount', async () => {
+    const exportHtml = `<!doctype html><html><head><style id="transcript-stylesheet">body{}</style></head><body><script id="transcript-document" type="application/json">{"remount":true}</script><script id="transcript-renderer">console.log("ok")</script></body></html>`;
 
     const htmlArtifact: DaemonSessionArtifact = {
       ...linkArtifact(),
@@ -8202,7 +8076,6 @@ describe('ArtifactPanel zh coverage', () => {
       await vi.waitFor(() => {
         expect(container.querySelector('iframe')).not.toBeNull();
       });
-      expect(fetchMock).toHaveBeenCalledTimes(2);
       const firstSrcdoc = container
         .querySelector('iframe')
         ?.getAttribute('srcdoc');
@@ -8210,7 +8083,7 @@ describe('ArtifactPanel zh coverage', () => {
 
       // The module-level preview-body cache exists for this path: unmounting
       // and mounting the same export again (the source/rendered toggle) must
-      // not re-run the DOM parse, base64 encode, and CDN asset fetches. The
+      // not re-run the DOM parse. The
       // language-switch case above re-renders a still-mounted component and
       // cannot observe it.
       act(() => root.render(null));
@@ -8221,7 +8094,6 @@ describe('ArtifactPanel zh coverage', () => {
       await vi.waitFor(() => {
         expect(container.querySelector('iframe')).not.toBeNull();
       });
-      expect(fetchMock).toHaveBeenCalledTimes(2);
       expect(container.querySelector('iframe')?.getAttribute('srcdoc')).toBe(
         firstSrcdoc,
       );

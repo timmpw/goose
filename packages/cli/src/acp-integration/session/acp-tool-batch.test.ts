@@ -1483,14 +1483,12 @@ describe('runAcpToolBatch', () => {
     ]);
   });
 
-  it('forwards live-tool trust and read-only refusal to the scheduler', async () => {
-    const trustedTool = { name: 'capture_screen_context' };
+  it('forwards the read-only refusal to the scheduler', async () => {
     batch.run = async () => ({ parts: [] });
 
     await runAcpToolBatch(
       {
         ...host,
-        isTrustedLiveTool: (tool) => tool === trustedTool,
         readOnlyRefusalMessage: 'read-only host refusal for __name__',
       },
       {
@@ -1501,8 +1499,7 @@ describe('runAcpToolBatch', () => {
       },
     );
 
-    expect(batch.options.isTrustedTool?.(trustedTool)).toBe(true);
-    expect(batch.options.isTrustedTool?.({ name: 'other' })).toBe(false);
+    expect(batch.options.isTrustedTool).toBeUndefined();
     expect(batch.options.readOnlyRefusalMessage).toBe(
       'read-only host refusal for __name__',
     );

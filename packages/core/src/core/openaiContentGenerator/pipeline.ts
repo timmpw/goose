@@ -15,7 +15,6 @@ import {
   corroborateTruncationFromCompletionTokens,
   OpenAIContentConverter,
 } from './converter.js';
-import { DashScopeOpenAICompatibleProvider } from './provider/dashscope.js';
 import {
   applyOfficialOpenAIPromptCaching,
   isOfficialOpenAIEndpoint,
@@ -47,10 +46,7 @@ import {
   REASONING_EFFORT_TIERS,
   type ReasoningEffort,
 } from '../reasoning-effort.js';
-import {
-  isQwenFamilyWireModel,
-  isTieredEffortWireModel,
-} from '../modalityDefaults.js';
+import { isQwenFamilyWireModel } from '../modalityDefaults.js';
 import {
   resolveStreamIdleTimeoutMs,
   resolveStreamMaxLifetimeMs,
@@ -1635,10 +1631,6 @@ export class ContentGenerationPipeline {
       baseRequest.tools = await OpenAIContentConverter.convertLlmToolsToOpenAI(
         request.config.tools,
         this.contentGeneratorConfig.schemaCompliance ?? 'auto',
-        DashScopeOpenAICompatibleProvider.isDashScopeProvider({
-          ...this.contentGeneratorConfig,
-          baseUrl: this.client.baseURL,
-        }),
       );
 
       // Map Gemini-style toolConfig.functionCallingConfig.mode to OpenAI's
@@ -1695,15 +1687,11 @@ export class ContentGenerationPipeline {
     // latency/cost.
     //
     // Exception: `thinkingMandatory` marks models that reject
-    // `enable_thinking: false` with a 400 (e.g. qwen3.8-max-preview on
-    // DashScope Token Plan gateways — set by the preset, or by users via
-    // model generation config). For these, never emit the disable on the
+    // `enable_thinking: false` with a 400 (e.g. qwen3.8-max-preview — set
+    // by users via model generation config). For these, never emit the disable on the
     // wire: a "disabled" shape is a guaranteed request failure, so the flag
     // also overrides the config-level `reasoning: false` opt-out.
     const model = (context.model ?? '').toLowerCase();
-    const isDashScope = DashScopeOpenAICompatibleProvider.isDashScopeProvider(
-      this.contentGeneratorConfig,
-    );
     const explicitThinkingMandatory =
       reasoningCapabilities?.canDisable === false ||
       this.requiresThinking(model);
@@ -1734,10 +1722,6 @@ export class ContentGenerationPipeline {
         delete typed['reasoning_effort'];
       }
       if (!thinkingMandatory) {
-        if (isDashScope && profile === 'dashscope-effort') {
-          delete typed['thinking_budget'];
-          delete typed['enable_thinking'];
-        }
         const template = asObject(typed['chat_template_kwargs']);
         Object.assign(
           typed,
@@ -1758,11 +1742,9 @@ export class ContentGenerationPipeline {
       const typed = providerRequest as unknown as Record<string, unknown>;
       // Provider buildRequest doesn't auto-inject `enable_thinking`, so a
       // guarded `in typed` check would never fire for default qwen3 configs.
-      // Hostname + model-name gate avoids leaking this qwen-specific field
-      // to non-qwen routings on the same DashScope hostname (GLM uses
-      // `extra_body.thinking.enabled`, DeepSeek-on-DashScope uses
-      // `thinking: { type: 'disabled' }`; sending `enable_thinking` to them
-      // is at best a no-op, at worst forwarded upstream and rejected).
+      // The model-name gate avoids leaking this qwen-specific field to
+      // non-qwen routings (GLM uses `extra_body.thinking.enabled`, DeepSeek
+      // uses `thinking: { type: 'disabled' }`).
       //
       // Gate on the *wire* model (`context.model`, i.e.
       // `request.model || contentGeneratorConfig.model` — the same value
@@ -1772,45 +1754,30 @@ export class ContentGenerationPipeline {
       // would leak the field, and a non-qwen config with a qwen request
       // model would miss the disable signal (the regression).
       if (!thinkingMandatory && isQwenFamilyWireModel(model)) {
-        if (isDashScope) {
-          if (isTieredEffortWireModel(model, reasoningCapabilities)) {
-            // The tier-native family reads reasoning_effort, not the
-            // boolean: emit the canonical disable in the knob it reads
-            // (the strip below preserves 'none'). Drop a user-supplied
-            // thinking_budget too — DashScope rejects it alongside
-            // reasoning_effort.
-            delete typed['enable_thinking'];
-            delete typed['thinking_budget'];
-            typed['reasoning_effort'] = 'none';
-          } else {
-            typed['enable_thinking'] = false;
-          }
-        } else {
-          // Non-DashScope OpenAI-compatible servers (vLLM, SGLang, ...) render
-          // the model's chat template server-side and read the thinking switch
-          // from `chat_template_kwargs`, not a top-level `enable_thinking`
-          // (which they silently ignore). Send it there so hybrid qwen models
-          // actually stop emitting <think> when reasoning is disabled — e.g.
-          // the auto-mode permission classifier's short structured-output
-          // calls, which otherwise spend their small token budget on thinking
-          // and fail closed. Servers that don't recognise `chat_template_kwargs`
-          // ignore the unknown field, so the switch is a harmless no-op there.
-          //
-          // Drop any top-level `enable_thinking` a provider preset injected via
-          // extra_body (provider-config.ts emits it for models configured with
-          // `enableThinking: true`): leaving it would contradict the
-          // `chat_template_kwargs` opt-out on servers that honour both, and
-          // keeps this path from leaking the qwen-specific field top-level.
-          delete typed['enable_thinking'];
-          const existing = (typed['chat_template_kwargs'] ?? {}) as Record<
-            string,
-            unknown
-          >;
-          typed['chat_template_kwargs'] = {
-            ...existing,
-            enable_thinking: false,
-          };
-        }
+        // OpenAI-compatible servers (vLLM, SGLang, ...) render
+        // the model's chat template server-side and read the thinking switch
+        // from `chat_template_kwargs`, not a top-level `enable_thinking`
+        // (which they silently ignore). Send it there so hybrid qwen models
+        // actually stop emitting <think> when reasoning is disabled — e.g.
+        // the auto-mode permission classifier's short structured-output
+        // calls, which otherwise spend their small token budget on thinking
+        // and fail closed. Servers that don't recognise `chat_template_kwargs`
+        // ignore the unknown field, so the switch is a harmless no-op there.
+        //
+        // Drop any top-level `enable_thinking` a provider preset injected via
+        // extra_body (provider-config.ts emits it for models configured with
+        // `enableThinking: true`): leaving it would contradict the
+        // `chat_template_kwargs` opt-out on servers that honour both, and
+        // keeps this path from leaking the qwen-specific field top-level.
+        delete typed['enable_thinking'];
+        const existing = (typed['chat_template_kwargs'] ?? {}) as Record<
+          string,
+          unknown
+        >;
+        typed['chat_template_kwargs'] = {
+          ...existing,
+          enable_thinking: false,
+        };
       }
       if (!thinkingMandatory) {
         if (reasoningCapabilities?.disableField === 'reasoning_effort') {
@@ -1997,83 +1964,6 @@ export class ContentGenerationPipeline {
     }
 
     const typed = providerRequest as unknown as Record<string, unknown>;
-    const reasoningEffort = typed['reasoning_effort'];
-    const thinkingBudget = typed['thinking_budget'];
-    // DashScope rejects forced tool selection while thinking is enabled
-    // ("The tool_choice parameter does not support being set to required or
-    // object in thinking mode"). Both field clauses are family-gated like
-    // the disable path above: `enable_thinking` and `reasoning_effort` are
-    // qwen thinking switches, but on non-qwen models sharing the endpoint
-    // they are opaque parameters that do not put the request in thinking
-    // mode (GLM reads `thinking.enabled`, DeepSeek `thinking.type`), and
-    // dropping `required` there only degrades their forced-tool side
-    // queries. `explicitThinkingMandatory` stays ungated: it is explicit
-    // "thinking is on" knowledge, model-agnostic by design.
-    if (
-      isDashScope &&
-      typed['tool_choice'] === 'required' &&
-      (explicitThinkingMandatory ||
-        (isQwenFamilyWireModel(model) &&
-          (typed['enable_thinking'] === true ||
-            (thinkingBudget != null && typed['enable_thinking'] !== false) ||
-            (typeof reasoningEffort === 'string' &&
-              reasoningEffort !== 'none'))))
-    ) {
-      debugLogger.debug(
-        'DashScope: dropping tool_choice=required while thinking is enabled',
-        { model, reasoningEffort, thinkingBudget, explicitThinkingMandatory },
-      );
-      delete typed['tool_choice'];
-    }
-
-    // The subscription gateway uses budget fields, including after the generic
-    // Qwen disable path above has selected a chat-template switch.
-    let injectedThinkingBudget = false;
-    if (
-      this.contentGeneratorConfig.authType === 'qwen-subscription' &&
-      (reasoningDisabled || effectiveReasoning !== undefined)
-    ) {
-      delete typed['reasoning'];
-      delete typed['reasoning_effort'];
-      const template = asObject(typed['chat_template_kwargs']);
-      if (template && 'enable_thinking' in template) {
-        const { enable_thinking: _enableThinking, ...rest } = template;
-        if (Object.keys(rest).length) typed['chat_template_kwargs'] = rest;
-        else delete typed['chat_template_kwargs'];
-      }
-      const enabled =
-        thinkingMandatory ||
-        (!reasoningDisabled && typed['enable_thinking'] !== false);
-      typed['enable_thinking'] = enabled;
-      if (!enabled) {
-        delete typed['thinking_budget'];
-      } else if (
-        effectiveReasoning &&
-        effectiveReasoning.effort &&
-        typed['thinking_budget'] === undefined
-      ) {
-        injectedThinkingBudget = true;
-        // qwen4-max's thinking_budget ladder differs from qwen3.8: the server
-        // maps 1-4096->low, 4097-131072->high, 131073-262144->xhigh. Scoped to
-        // qwen4-max so other qwen4* and qwen3.8 subscription models keep their
-        // shipped budget table.
-        typed['thinking_budget'] = model.startsWith('qwen4-max')
-          ? {
-              low: 4096,
-              medium: 131072,
-              high: 131072,
-              xhigh: 262144,
-              max: 262144,
-            }[effectiveReasoning.effort]
-          : {
-              low: 4096,
-              medium: 16384,
-              high: 32768,
-              xhigh: 32768,
-              max: 32768,
-            }[effectiveReasoning.effort];
-      }
-    }
 
     // qwen4-max caps non-thinking output at 131,072 tokens (thinking mode
     // allows 262,144). The auto budget is sized for thinking mode and exempt
@@ -2081,10 +1971,8 @@ export class ContentGenerationPipeline {
     // request would otherwise ship max_tokens=262,144 and exceed the
     // non-thinking range (400). Clamp it here, where the disable shape is final
     // (the provider's own cap runs before this reasoning shaping). Gate on the
-    // final wire shape, not the endpoint: the subscription gateway is not
-    // DashScope-detected yet ships enable_thinking:false through this same
-    // path, and generic hosts disable via chat_template_kwargs instead, so
-    // the clamp stays off there.
+    // final wire shape, not the endpoint: generic hosts disable via
+    // chat_template_kwargs instead, so the clamp stays off there.
     if (
       model.startsWith('qwen4-max') &&
       (typed['reasoning_effort'] === 'none' ||
@@ -2138,7 +2026,7 @@ export class ContentGenerationPipeline {
       model.startsWith('qwen4') &&
       typeof wireBudget === 'number' &&
       outputBudget !== undefined &&
-      (injectedThinkingBudget || wireBudget >= outputBudget)
+      wireBudget >= outputBudget
     ) {
       const answerRoom = Math.min(
         QWEN_ANSWER_TOKENS,
@@ -2704,11 +2592,7 @@ export class ContentGenerationPipeline {
         providerOverrides.toolResultContentFormat ??
         this.contentGeneratorConfig.toolResultContentFormat ??
         'parts',
-      useAudioDataUri:
-        providerOverrides.useAudioDataUri ??
-        DashScopeOpenAICompatibleProvider.isDashScopeProvider(
-          this.contentGeneratorConfig,
-        ),
+      useAudioDataUri: providerOverrides.useAudioDataUri ?? false,
       ...(toolCallParser ? { toolCallParser } : {}),
       ...(responseParsingOptions ? { responseParsingOptions } : {}),
       ...(taggedThinkingParser ? { taggedThinkingParser } : {}),

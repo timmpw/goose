@@ -30,7 +30,6 @@ import { join } from 'node:path';
 import os from 'node:os';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
-import cliPkgJson from '../packages/cli/package.json' with { type: 'json' };
 import {
   BUILDER_TARBALL_COPY_LINE,
   RUNTIME_STAGE_MARKER,
@@ -52,7 +51,7 @@ const argv = yargs(hideBin(process.argv))
   .option('i', {
     alias: 'image',
     type: 'string',
-    default: cliPkgJson.config.sandboxImageUri,
+    demandOption: true,
     description: 'use <image> name for custom image',
   })
   .option('output-file', {
@@ -94,12 +93,6 @@ console.log(`using ${sandboxCommand} for sandboxing`);
 
 const image = argv.i;
 const dockerFile = argv.f;
-
-if (!image.length) {
-  console.warn(
-    'No default image tag specified in gemini-cli/packages/cli/package.json',
-  );
-}
 
 if (!argv.s) {
   execSync('corepack pnpm install --frozen-lockfile', { stdio: 'inherit' });

@@ -1448,9 +1448,6 @@ function computeDaemonTelemetryRoute(
   if (method === 'POST' && path === '/workspace/init') {
     return { route: 'POST /workspace/init' };
   }
-  if (method === 'POST' && path === '/workspace/setup-github') {
-    return { route: 'POST /workspace/setup-github' };
-  }
   if (method === 'POST' && path === '/workspace/reload') {
     return { route: 'POST /workspace/reload' };
   }

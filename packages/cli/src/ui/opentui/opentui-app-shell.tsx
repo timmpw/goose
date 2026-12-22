@@ -45,7 +45,6 @@ import type { Config, Logger } from '@qwen-code/qwen-code-core';
 import { ApprovalMode } from '@qwen-code/qwen-code-core/config/approval-mode.js';
 import { ToolConfirmationOutcome } from '@qwen-code/qwen-code-core/tools/tools.js';
 import { runOutsideAgentContext } from '@qwen-code/qwen-code-core/agents/runtime/agent-context.js';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import type { PartListUnion } from '@google/genai';
 import { MessageSenderType } from '@qwen-code/qwen-code-core/core/logger.js';
 import type { LoadedSettings } from '../../config/settings.js';
@@ -59,7 +58,6 @@ import { useGitBranchName } from '../hooks/useGitBranchName.js';
 import { useStatusLineState } from '../hooks/useStatusLine.js';
 import type { StatusLinePresetConfig } from '../statusLinePresets.js';
 import { useStatusLinePreviewHeight } from '../hooks/use-status-line-preview-height.js';
-import { useSubscriptionCommandVisibility } from '../hooks/use-subscription-command-visibility.js';
 import { isNarrowWidth } from '../utils/isNarrowWidth.js';
 import {
   MessageType,
@@ -371,10 +369,7 @@ export function OpenTuiApp(props: OpenTuiAppProps) {
   const [commandList, setCommandList] = useState<readonly SlashCommand[]>(
     commands ?? [],
   );
-  const presentedCommands = useSubscriptionCommandVisibility(
-    commandList,
-    config,
-  );
+  const presentedCommands = commandList;
 
   const notify = useCallback((text: string) => setNoticeText(text), []);
 
@@ -394,8 +389,6 @@ export function OpenTuiApp(props: OpenTuiAppProps) {
   // ink's Composer hides the footer while the completion list is open; the
   // list lives inside the composer, so its visibility is lifted here.
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const subscriptionActive =
-    config.getAuthType() === AuthType.QWEN_SUBSCRIPTION;
   const onSuggestionsVisibilityChange = useCallback(
     (visible: boolean) => setShowSuggestions(visible),
     [],
@@ -2069,11 +2062,6 @@ export function OpenTuiApp(props: OpenTuiAppProps) {
                   )}
                   <OpenTuiInputPrompt
                     screenReader={props.screenReader}
-                    placeholder={
-                      subscriptionActive
-                        ? '  ' + t('Type your request, or /usage')
-                        : undefined
-                    }
                     onSubmit={onSubmit}
                     onNotice={notify}
                     voice={{

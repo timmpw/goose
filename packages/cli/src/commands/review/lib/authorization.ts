@@ -114,9 +114,8 @@ export interface WriteAuthorizationRequest {
  *   evidence (bare-number spellings without a `--host` flag). The target's
  *   platform is then unprovable from the recording — for a public,
  *   irreversible write the gate fails CLOSED on this rather than trusting
- *   the runtime environment alone (a bare-number Aone review recorded in
- *   an Aone clone otherwise posts at github.com's same-named repo from a
- *   non-Aone cwd — the canonical Aone invocation shape carries no URL).
+ *   the runtime environment alone (a bare-number GHE review otherwise
+ *   posts at github.com's same-named repo from another cwd).
  */
 interface RecordedHostLookup {
   host?: string;
@@ -161,7 +160,7 @@ const RECORDED_ARGS_MAX_BYTES = 64 * 1024;
  * first. The args file is named for the session that recorded the
  * review, and a `--user-authorized` publish characteristically runs in a
  * DIFFERENT session ("post the review we saved") — without the sibling
- * scan the file is simply absent there and a recorded Aone target posts
+ * scan the file is simply absent there and a recorded GHE target posts
  * at github.com's same-named repo. Any read/parse trouble still degrades
  * gracefully and never blocks a user-authorised publish.
  */
@@ -224,7 +223,6 @@ function lookupRecordedHost(
   // Session ids are arbitrary strings, so name order is a coin flip; the
   // record itself is last-writer-wins and the cross-session scan must
   // read it the same way, or an OLDER session's same-number recording
-  // (Aone's small global MR ids collide with GitHub PR numbers easily)
   // supplies a stale host that masks the newest recording's hostlessness.
   // The DIRECTORY's mtime is NOT the key: writeSkillArgs rewrites the
   // recording in place (O_WRONLY|O_CREAT|O_TRUNC, no unlink/rename),
@@ -301,8 +299,7 @@ export function reviewWriteAuthorization(req: WriteAuthorizationRequest): {
    * gates that must reason about the target's PLATFORM read it here
    * instead of re-deriving the platform from the runtime environment alone
    * — the effective host can be steered by an ambient GH_HOST export away
-   * from where the recorded review actually lives (submit's Aone refusal
-   * uses it to stay shut in both directions).
+   * from where the recorded review actually lives.
    */
   recordedHost?: string;
   /**
@@ -331,9 +328,9 @@ export function reviewWriteAuthorization(req: WriteAuthorizationRequest): {
       // The fast path publishes because the user asked — but it must still
       // surface the recorded target's host: the write gate's platform
       // binding keys on it, and skipping it here re-opens the exact leak
-      // the binding exists to close (a recorded Aone codereview target,
-      // user-authorised from a non-Aone cwd with no --host/GH_HOST, would
-      // otherwise post at github.com's same-named repo). Best effort: any
+      // the binding exists to close (a recorded GHE target, user-authorised
+      // from another cwd with no --host/GH_HOST, would otherwise post at
+      // github.com's same-named repo). Best effort: any
       // read/parse trouble degrades gracefully (see lookupRecordedHost)
       // and never blocks a user-authorised publish.
       recordedHost: lookup.host,
@@ -448,12 +445,8 @@ export function reviewWriteAuthorization(req: WriteAuthorizationRequest): {
     // host itself, so absence is not a github.com claim and cannot
     // contradict the recording. Reading it as one refused the ordinary
     // flagless publish of a GHE-recorded review after the whole review ran.
-    // Hosts compare through hostsEquivalent, not raw equality — Aone is one
-    // platform under TWO names (the CR URL records the web host
-    // `code.alibaba-inc.com`; the skill's own `--host` rule for Aone targets
-    // carries the git host `gitlab.alibaba-inc.com`). Raw equality refused
-    // every codereview-URL target that followed that rule — the whole review
-    // ran, and the write died at the gate.
+    // Hosts compare through hostsEquivalent (port / case / trailing-dot
+    // tolerant), not raw equality.
     const hostUnasserted =
       req.host === undefined && req.absentHostFollowsRecording === true;
     const writeHost = (req.host ?? 'github.com').toLowerCase();
@@ -628,10 +621,7 @@ export function recordedSeverityFloor(opts: {
         return undefined;
       }
       // hostsEquivalent, not raw equality — the same shape the `--comment`
-      // gate above binds: an Aone CR-URL record carries the web host while
-      // the submission carries the git host (one platform, two names). Raw
-      // equality silently discarded the operator's floor exactly on the
-      // Aone shape this repo supports.
+      // gate above binds.
       if (!hostsEquivalent(t.host.toLowerCase(), host)) return undefined;
     } else {
       return undefined;

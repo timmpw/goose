@@ -14,7 +14,7 @@ const useTerminalSizeMock = vi.mocked(useTerminalSize.useTerminalSize);
 
 const defaultProps = {
   version: '1.0.0',
-  authDisplayType: AuthDisplayType.QWEN_OAUTH,
+  authDisplayType: AuthDisplayType.API_KEY,
   model: 'qwen-coder-plus',
   workingDirectory: '/home/user/projects/test',
 };
@@ -63,7 +63,7 @@ describe('<Header />', () => {
 
   it('displays auth type and model', () => {
     const { lastFrame } = render(<Header {...defaultProps} />);
-    expect(lastFrame()).toContain('Qwen OAuth');
+    expect(lastFrame()).toContain('API Key');
     expect(lastFrame()).toContain('qwen-coder-plus');
   });
 
@@ -82,38 +82,6 @@ describe('<Header />', () => {
       <Header {...defaultProps} authDisplayType={AuthDisplayType.API_KEY} />,
     );
     expect(lastFrame()).toContain('API Key');
-  });
-
-  it.each(['plus', 'pro'] as const)(
-    'shows the confirmed %s subscription plan and provider',
-    (subscriptionPlan) => {
-      const ui = render(
-        <Header
-          {...defaultProps}
-          authDisplayType="Qwen Subscription"
-          subscriptionPlan={subscriptionPlan}
-          model="qwen3.8-max"
-        />,
-      );
-      expect(ui.lastFrame()).toContain(
-        `Qwen ${subscriptionPlan === 'pro' ? 'Pro' : 'Plus'} | [Qwen Subscription] qwen3.8-max`,
-      );
-      ui.unmount();
-    },
-  );
-
-  it('does not invent a plan when subscription membership is unconfirmed', () => {
-    const ui = render(
-      <Header
-        {...defaultProps}
-        authDisplayType="Qwen Subscription"
-        model="qwen3.8-max"
-      />,
-    );
-    expect(ui.lastFrame()).toContain('[Qwen Subscription] qwen3.8-max');
-    expect(ui.lastFrame()).not.toContain('Qwen Pro');
-    expect(ui.lastFrame()).not.toContain('Qwen Plus');
-    ui.unmount();
   });
 
   it('displays custom provider auth labels as-is', () => {
@@ -162,35 +130,10 @@ describe('<Header />', () => {
     // Subtitle sits between the title and the auth line.
     const titleIdx = frame.indexOf('>_ Qwen Code');
     const subtitleIdx = frame.indexOf('Built-in DataWorks Official Skills');
-    const authIdx = frame.indexOf('Qwen OAuth');
+    const authIdx = frame.indexOf('API Key');
     expect(titleIdx).toBeLessThan(subtitleIdx);
     expect(subtitleIdx).toBeLessThan(authIdx);
   });
-
-  it.each([undefined, 'Custom subtitle'])(
-    'removes only the default subscription spacer and preserves subtitle %s',
-    (customBannerSubtitle) => {
-      useTerminalSizeMock.mockReturnValue({ columns: 60, rows: 24 });
-      const ui = render(
-        <Header
-          {...defaultProps}
-          authDisplayType="Qwen Subscription"
-          subscriptionPlan="pro"
-          model="qwen3.8-max"
-          customBannerSubtitle={customBannerSubtitle}
-        />,
-      );
-      const lines = (ui.lastFrame() ?? '').split('\n');
-      const title = lines.findIndex((line) => line.includes('>_ Qwen Code'));
-      const plan = lines.findIndex((line) =>
-        line.includes('Qwen Pro | [Qwen Subscription]'),
-      );
-      expect(plan - title).toBe(customBannerSubtitle ? 2 : 1);
-      if (customBannerSubtitle)
-        expect(lines[title + 1]).toContain(customBannerSubtitle);
-      ui.unmount();
-    },
-  );
 
   it('keeps the blank spacer row when no subtitle is set (back-compat)', () => {
     const { lastFrame } = render(<Header {...defaultProps} />);
@@ -199,7 +142,7 @@ describe('<Header />', () => {
     // spacer between them is just whitespace-padding, so we assert the
     // visible chrome the user sees.
     expect(frame).toContain('>_ Qwen Code');
-    expect(frame).toContain('Qwen OAuth');
+    expect(frame).toContain('API Key');
   });
 
   it('renders the custom banner title in place of the default brand', () => {
@@ -249,7 +192,7 @@ describe('<Header />', () => {
     expect(lastFrame()).not.toContain('X'.repeat(150));
     expect(lastFrame()).not.toContain('Y'.repeat(150));
     // Info panel still renders.
-    expect(lastFrame()).toContain('Qwen OAuth');
+    expect(lastFrame()).toContain('API Key');
   });
 
   it('falls back to the default Qwen logo when no custom art was provided at all', () => {

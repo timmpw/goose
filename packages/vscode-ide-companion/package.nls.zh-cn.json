@@ -7,8 +7,6 @@
   "qwenCode.command.showNotices": "Qwen Code: 查看第三方声明",
   "qwenCode.command.open": "Qwen Code: 打开",
   "qwenCode.command.auth": "Qwen Code: 登录",
-  "qwenCode.command.logout": "Qwen Code: 退出登录",
-  "qwenCode.command.upgrade": "Qwen Code: 升级",
   "qwenCode.command.focusChat": "Qwen Code: 聚焦聊天视图",
   "qwenCode.command.newConversation": "Qwen Code: 新建会话",
   "qwenCode.command.showLogs": "Qwen Code: 显示日志",

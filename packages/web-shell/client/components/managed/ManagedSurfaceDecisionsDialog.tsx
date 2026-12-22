@@ -1,7 +1,6 @@
 import { useEffect, useId } from 'react';
 import { useI18n, type WebShellLanguage } from '../../i18n';
 import { useFilterInput } from '../../hooks/useFilterInput';
-import { useExternalLinkOpener } from '../../hooks/useExternalLinkOpener';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import {
@@ -89,7 +88,6 @@ function ManagedSurfaceDecisionsContent() {
         capture: true,
       });
   }, []);
-  const openExternalLink = useExternalLinkOpener();
   const { filterValue: query, inputProps } = useFilterInput();
   const text = (value: readonly [string, ...string[]]) =>
     localized(value, language);
@@ -153,20 +151,9 @@ function ManagedSurfaceDecisionsContent() {
                   <p className="text-sm text-muted-foreground">
                     {text(surface.reason)}
                   </p>
-                  <a
-                    className="inline-flex text-xs underline underline-offset-3 hover:text-foreground"
-                    href={`https://github.com/QwenLM/qwen-code/issues/${surface.issue}`}
-                    onClick={(event) =>
-                      openExternalLink(
-                        event,
-                        `https://github.com/QwenLM/qwen-code/issues/${surface.issue}`,
-                      )
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <span className="inline-flex text-xs">
                     {text(TEXT.trackedIn)} #{surface.issue}
-                  </a>
+                  </span>
                 </li>
               ))}
             </ul>

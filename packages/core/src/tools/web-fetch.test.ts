@@ -1350,12 +1350,10 @@ describe('WebFetchTool', () => {
       expect(
         await permissionFor('https://docs.python.org/3/library/json.html'),
       ).toBe('ask');
-      // A directly requested curated raw URL no longer auto-allows either.
-      expect(
-        await permissionFor(
-          'https://raw.githubusercontent.com/QwenLM/qwen-code/main/README.md',
-        ),
-      ).toBe('ask');
+      // A directly requested path-scoped curated URL no longer auto-allows either.
+      expect(await permissionFor('https://vercel.com/docs/functions')).toBe(
+        'ask',
+      );
       // An arbitrary host asks, as it always did.
       expect(await permissionFor('https://example.com')).toBe('ask');
     });
@@ -1365,17 +1363,14 @@ describe('WebFetchTool', () => {
     it('should gate the raw passthrough on the final URL, not the requested one', async () => {
       stubFetch({
         contentType: 'text/markdown',
-        body: Buffer.from('# Raw QwenLM readme'),
-        finalUrl:
-          'https://raw.githubusercontent.com/QwenLM/qwen-code/main/README.md',
+        body: Buffer.from('# Vercel functions'),
+        finalUrl: 'https://vercel.com/docs/functions.md',
       });
 
-      const result = await run(
-        'https://github.com/QwenLM/qwen-code/blob/main/README.md',
-      );
+      const result = await run('https://example.com/vercel-functions');
 
       expect(mockGenerateContent).not.toHaveBeenCalled();
-      expect(result.llmContent).toContain('# Raw QwenLM readme');
+      expect(result.llmContent).toContain('# Vercel functions');
     });
 
     it('should return preapproved markdown verbatim without a side query', async () => {

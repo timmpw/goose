@@ -6,7 +6,12 @@
 
 import type { Config } from '@qwen-code/qwen-code-core/config/config.js';
 import { OutputFormat } from '@qwen-code/qwen-code-core/output/types.js';
-import { validateAuthMethod } from './config/auth.js';
+import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
+import {
+  missingTenrouterKeyMessage,
+  unsupportedAuthTypeMessage,
+  validateAuthMethod,
+} from './config/auth.js';
 import { type LoadedSettings } from './config/settings.js';
 import { JsonOutputAdapter } from './nonInteractive/io/JsonOutputAdapter.js';
 import { StreamJsonOutputAdapter } from './nonInteractive/io/StreamJsonOutputAdapter.js';
@@ -24,9 +29,10 @@ export async function validateNonInteractiveAuth(
       .getModelsConfig()
       .getCurrentAuthType();
     if (!authType) {
-      throw new Error(
-        'No auth type is selected. Please configure an auth type (e.g. via settings or `--auth-type`) before running in non-interactive mode.',
-      );
+      throw new Error(missingTenrouterKeyMessage());
+    }
+    if (authType !== AuthType.USE_ANTHROPIC) {
+      throw new Error(unsupportedAuthTypeMessage(authType));
     }
     const resolvedAuthType: NonNullable<typeof authType> = authType;
 

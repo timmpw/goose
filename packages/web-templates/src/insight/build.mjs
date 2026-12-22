@@ -41,6 +41,9 @@ try {
   }
 }
 
+// TemplateRenderer inlines this bundle (React included) in a <script>.
+jsContent = jsContent.replace(/<\/(script)/gi, '<\\/$1');
+
 const templateModule = `/**
  * @license
  * Copyright 2025 Qwen Team

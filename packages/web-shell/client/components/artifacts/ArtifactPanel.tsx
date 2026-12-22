@@ -5219,35 +5219,10 @@ function RenderedHtmlPreview({
 }) {
   const { t } = useI18n();
   const title = t('artifact.previewTitle', { path: workspacePath });
-  const [previewBody, setPreviewBody] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    setPreviewBody(null);
-    setError(null);
-    void loadArtifactPreviewBody(content, controller.signal).then(
-      (body) => {
-        if (!controller.signal.aborted) setPreviewBody(body);
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) setError(extractErrorDetail(error));
-      },
-    );
-    return () => controller.abort();
-  }, [content]);
   const document = useMemo(
-    () =>
-      previewBody === null ? null : wrapArtifactPreview(previewBody, title),
-    [previewBody, title],
+    () => wrapArtifactPreview(loadArtifactPreviewBody(content), title),
+    [content, title],
   );
-  if (error)
-    return (
-      <div className={styles.previewError}>
-        {t('artifact.previewFailed', { message: error })}
-      </div>
-    );
-  if (document === null)
-    return <div className={styles.empty}>{t('attachment.loadingPreview')}</div>;
   return (
     <iframe
       className={styles.htmlPreview}

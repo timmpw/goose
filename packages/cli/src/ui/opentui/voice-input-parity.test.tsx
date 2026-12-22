@@ -214,11 +214,6 @@ vi.mock('../utils/clipboardUtils.js', () => ({
     throw new Error('Unexpected clipboard write');
   },
 }));
-vi.mock('@qwen-code/serve/support/ui/voice/voice-stream-session.js', () => ({
-  openVoiceStream: () => {
-    throw new Error('Unexpected streaming transport in batch voice test');
-  },
-}));
 vi.mock(
   '@qwen-code/serve/support/ui/voice/qwen-asr-realtime-session.js',
   () => ({
@@ -254,12 +249,6 @@ vi.mock('../hooks/extension-mention-ref.js', () => ({
 }));
 vi.mock('./slash-dispatch.js', () => ({
   loadInteractiveCommands: async () => [],
-}));
-vi.mock('@qwen-code/qwen-code-core/qwen/subscription-session.js', () => ({
-  QwenSubscriptionSession: class {
-    isSignedIn = () => false;
-    onChange = () => () => {};
-  },
 }));
 vi.mock('./commands-dispatch.js', () => ({
   OpenTuiSlashDispatcher: class {

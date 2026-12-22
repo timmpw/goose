@@ -5,25 +5,16 @@ import path from 'node:path';
 
 const options = parseArguments(process.argv.slice(2));
 const assets = fs.readdirSync(options.assets).sort();
-// Platforms a caller accepts as absent instead of fatal. Only the OSS mirror's
-// re-mirror-an-existing-release path passes this, so it can reproduce the feed
-// of a release that predates a platform. Fresh builds stay strict: a missing
-// leg fails the publish instead of shipping a feed without it.
+// Platforms a caller accepts as absent instead of fatal; fresh builds stay
+// strict, so a missing leg fails the publish instead of shipping a feed
+// without it.
 const allowMissingPlatforms = new Set(
   (options['allow-missing-platform'] ?? '')
     .split(',')
     .map((platform) => platform.trim())
     .filter(Boolean),
 );
-// Missing-signature tolerance is narrower than missing-artifact tolerance:
-// only the rpm roots were ever published with an installer but no updater
-// signature, because the release collection step dropped their .sig files
-// until #19585. Other tolerated platforms are absent from older releases
-// altogether, so a present-but-unsigned artifact there stays fatal.
-const signatureOptionalPlatforms = new Set([
-  'linux-x86_64-rpm-fedora44',
-  'linux-x86_64-rpm-rhel10',
-]);
+const signatureOptionalPlatforms = new Set();
 // Tolerated platforms are collected here and reported only once the feed has
 // actually been written, so a run that throws on some other leg publishes no
 // annotation claiming an incomplete feed went out.
@@ -47,47 +38,6 @@ const platformArtifacts = [
     ),
   ],
   ['windows-x86_64', selectArtifact(assets, /-setup\.exe$/i, 'windows-x86_64')],
-  // Tauri's AppImage arch tokens are `_amd64`/`_aarch64`; the .deb beside them
-  // uses Debian's `_amd64`/`_arm64`. Matching the extension alone is ambiguous.
-  [
-    'linux-x86_64',
-    selectArtifact(assets, /_amd64\.AppImage$/i, 'linux-x86_64'),
-  ],
-  [
-    'linux-aarch64',
-    selectArtifact(assets, /_aarch64\.AppImage$/i, 'linux-aarch64'),
-  ],
-  // A .deb install reports bundle type `deb`, so the updater looks up
-  // `linux-<arch>-deb` first and only then falls back to the AppImage entry
-  // above — whose payload `install_deb` rejects as `invalid updater binary
-  // format` (#19551). The .deb arch token is Debian's `_arm64`, not `_aarch64`.
-  [
-    'linux-x86_64-deb',
-    selectArtifact(assets, /_amd64\.deb$/i, 'linux-x86_64-deb'),
-  ],
-  [
-    'linux-aarch64-deb',
-    selectArtifact(assets, /_arm64\.deb$/i, 'linux-aarch64-deb'),
-  ],
-  // Each RPM leg is built against a distinct distro root (glibc / WebKitGTK),
-  // so every RPM overlay configures its own `plugins.qwenDesktop.updaterTarget`
-  // instead of sharing an undifferentiated `linux-x86_64-rpm` key (#19585).
-  [
-    'linux-x86_64-rpm-fedora44',
-    selectArtifact(
-      assets,
-      /-linux-x64-rpm-fedora44\.rpm$/i,
-      'linux-x86_64-rpm-fedora44',
-    ),
-  ],
-  [
-    'linux-x86_64-rpm-rhel10',
-    selectArtifact(
-      assets,
-      /-linux-x64-rpm-rhel10\.rpm$/i,
-      'linux-x86_64-rpm-rhel10',
-    ),
-  ],
 ];
 
 for (const [platform, artifact] of platformArtifacts) {

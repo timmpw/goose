@@ -10,7 +10,6 @@ import { writeStdoutLine, writeStderrLine } from '../../utils/stdioHelpers.js';
 import { Config } from '@qwen-code/qwen-code-core/config/config.js';
 import { ExtensionManager } from '@qwen-code/qwen-code-core/extension/extensionManager.js';
 import { FileDiscoveryService } from '@qwen-code/qwen-code-core/services/fileDiscoveryService.js';
-import { parseBooleanEnvFlag } from '@qwen-code/qwen-code-core/telemetry/config.js';
 import {
   getMCPServerLastError,
   getMCPServerStatus,
@@ -110,27 +109,8 @@ async function createMinimalConfig(safeMode: boolean): Promise<Config> {
     // untrusted-skip reporting below becomes unreachable, and this command
     // would attempt connections a normal session would not (issue #9944).
     trustedFolder: isWorkspaceTrusted(settings.merged).isTrusted === true,
-    // Mirror loadCliConfig's usage-statistics resolution (env ?? settings ??
-    // true): without it this throwaway Config defaults
-    // `usageStatisticsEnabled` to true, so `initialize()` flushes a
-    // session_start event even for users who opted out (issue #12844).
-    usageStatisticsEnabled:
-      parseBooleanEnvFlag(process.env['QWEN_USAGE_STATISTICS_ENABLED']) ??
-      settings.merged.privacy?.usageStatisticsEnabled ??
-      true,
-    // Mirror loadCliConfig's catalog-refresh resolution: without it this
-    // throwaway Config leaves `modelCatalogRefreshEnabled` undefined, so the
-    // model-catalog refresh gate defaults to on and this command contacts
-    // `https://models.dev/api.json` even when the user disabled it (issue
-    // #16006). The env var has no catalog equivalent, so only the settings
-    // value is mirrored.
-    modelCatalogRefreshEnabled:
-      typeof settings.merged.model?.catalogRefresh === 'boolean'
-        ? settings.merged.model.catalogRefresh
-        : undefined,
     // Mirror loadCliConfig's proxy resolution (minus the --proxy flag this
-    // command does not take): without it the session_start flush above
-    // bypasses the proxy the user configured (issue #12844).
+    // command does not take).
     proxy:
       settings.merged.proxy ||
       process.env['HTTPS_PROXY'] ||

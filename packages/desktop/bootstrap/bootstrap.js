@@ -61,7 +61,7 @@ function showFailure(message, kind = 'generic') {
     setStatus(
       'error',
       'Intel version installed on Apple Silicon',
-      'This Intel (x64) build of Qwen Code Desktop is running under Rosetta 2 and could not start. Download and install the Apple Silicon (arm64) version instead. The release page links the current installers; choose the Apple Silicon (arm64) one.',
+      'This Intel (x64) build of 10Router is running under Rosetta 2 and could not start. Download and install the Apple Silicon (arm64) version instead. The release page links the current installers; choose the Apple Silicon (arm64) one.',
       message,
       { showDownload: true },
     );
@@ -69,7 +69,7 @@ function showFailure(message, kind = 'generic') {
   }
   setStatus(
     'error',
-    'Qwen Code could not start',
+    '10Router could not start',
     'Review the details, open the log, or choose another workspace.',
     message,
   );
@@ -83,7 +83,7 @@ async function chooseWorkspace() {
   setStatus(
     'starting',
     'Opening workspace',
-    'Starting the bundled Qwen Code runtime…',
+    'Starting the bundled 10Router runtime…',
   );
   try {
     const path = await invoke('choose_workspace');
@@ -107,7 +107,7 @@ async function retryRuntime() {
   currentErrorKind = null;
   setStatus(
     'starting',
-    'Restarting Qwen Code',
+    'Restarting 10Router',
     'Checking the bundled runtime and workspace…',
   );
   try {
@@ -116,7 +116,7 @@ async function retryRuntime() {
     currentErrorKind = null;
     setStatus(
       'error',
-      'Qwen Code could not restart',
+      '10Router could not restart',
       'Review the details or choose another workspace.',
       String(failure),
     );
@@ -134,7 +134,7 @@ async function installUpdate() {
     setStatus(
       'error',
       'Update failed',
-      'Qwen Code remains usable. Try again or update manually.',
+      '10Router remains usable. Try again or update manually.',
       String(failure),
     );
   } finally {
@@ -187,7 +187,7 @@ async function initialize() {
       'error',
       'Desktop bridge unavailable',
       'The packaged desktop bridge did not initialize.',
-      'Restart Qwen Code.',
+      'Restart 10Router.',
     );
     return;
   }
@@ -200,7 +200,7 @@ async function initialize() {
       currentWorkspace = String(payload || '');
       setStatus(
         'starting',
-        'Starting Qwen Code',
+        'Starting 10Router',
         'Launching the bundled runtime and checking its health…',
       );
     }),
@@ -229,13 +229,13 @@ async function initialize() {
   if (state.status === 'starting') {
     setStatus(
       'starting',
-      'Starting Qwen Code',
+      'Starting 10Router',
       'Launching the bundled runtime and checking its health…',
     );
   } else if (state.status === 'ready') {
     setStatus(
       'starting',
-      'Loading Qwen Code',
+      'Loading 10Router',
       'Connecting to the local Web Shell…',
     );
   } else if (state.error) {
@@ -253,7 +253,7 @@ initialize().catch((failure) => {
   setStatus(
     'error',
     'Desktop initialization failed',
-    'Restart Qwen Code or inspect the desktop log.',
+    'Restart 10Router or inspect the desktop log.',
     String(failure),
   );
 });

@@ -11,10 +11,8 @@ import type {
 import type { Config } from '../../config/config.js';
 import { OpenAIContentGenerator } from './openaiContentGenerator.js';
 import {
-  DashScopeOpenAICompatibleProvider,
   DeepSeekOpenAICompatibleProvider,
   ZaiOpenAICompatibleProvider,
-  ModelScopeOpenAICompatibleProvider,
   MiMoOpenAICompatibleProvider,
   MiniMaxOpenAICompatibleProvider,
   MistralOpenAICompatibleProvider,
@@ -30,7 +28,6 @@ export type { ErrorHandler, PipelineConfig, RequestContext } from './types.js';
 
 export {
   type OpenAICompatibleProvider,
-  DashScopeOpenAICompatibleProvider,
   DeepSeekOpenAICompatibleProvider,
   MiMoOpenAICompatibleProvider,
   MiniMaxOpenAICompatibleProvider,
@@ -66,14 +63,6 @@ export function determineProvider(
   const config =
     contentGeneratorConfig || cliConfig.getContentGeneratorConfig();
 
-  // Check for DashScope provider
-  if (DashScopeOpenAICompatibleProvider.isDashScopeProvider(config)) {
-    return new DashScopeOpenAICompatibleProvider(
-      contentGeneratorConfig,
-      cliConfig,
-    );
-  }
-
   if (DeepSeekOpenAICompatibleProvider.isDeepSeekProvider(config)) {
     return new DeepSeekOpenAICompatibleProvider(
       contentGeneratorConfig,
@@ -87,14 +76,6 @@ export function determineProvider(
 
   if (MiMoOpenAICompatibleProvider.isMiMoProvider(config)) {
     return new MiMoOpenAICompatibleProvider(contentGeneratorConfig, cliConfig);
-  }
-
-  // Check for ModelScope provider
-  if (ModelScopeOpenAICompatibleProvider.isModelScopeProvider(config)) {
-    return new ModelScopeOpenAICompatibleProvider(
-      contentGeneratorConfig,
-      cliConfig,
-    );
   }
 
   // Check for MiniMax provider

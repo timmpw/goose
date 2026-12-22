@@ -63,8 +63,6 @@ const mocks = vi.hoisted(() => ({
   mcpAddHandler: vi.fn(),
   mcpRemoveHandler: vi.fn(),
   getCliVersion: vi.fn(),
-  installManagedNpmUpdate: vi.fn(),
-  ensureProcessManagedNpmVersionLease: vi.fn(async () => null),
   runWorkspaceRecoveryWorker: vi.fn(),
   runSessionSendMcp: vi.fn(),
   runManagedRuntimeAttestationWorker: vi.fn(),
@@ -114,12 +112,6 @@ vi.mock('./utils/cpuProfiler.js', () => ({
 
 vi.mock('./utils/version.js', () => ({
   getCliVersion: mocks.getCliVersion,
-}));
-
-vi.mock('./utils/managed-npm-update.js', () => ({
-  installManagedNpmUpdate: mocks.installManagedNpmUpdate,
-  ensureProcessManagedNpmVersionLease:
-    mocks.ensureProcessManagedNpmVersionLease,
 }));
 
 vi.mock('./commands/mcp.js', () => ({
@@ -220,9 +212,6 @@ describe('resolveBootstrapRoute', () => {
     expect(resolveBootstrapRoute(['--model', 'gpt-4', '--help'])).toBe('help');
     expect(resolveBootstrapRoute(['-p', 'hello', '--help'])).toBe('help');
     expect(resolveBootstrapRoute(['--approval-mode', 'auto', '--help'])).toBe(
-      'help',
-    );
-    expect(resolveBootstrapRoute(['--auth-type', 'qwen-oauth', '--help'])).toBe(
       'help',
     );
     expect(
@@ -824,11 +813,9 @@ describe('runCliEntry', () => {
     expect(mocks.initCpuProfiler).not.toHaveBeenCalled();
   });
 
-  it('runs private recovery before inherited updates or normal CLI startup', async () => {
-    process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION'] = '2.0.0';
+  it('runs private recovery before normal CLI startup', async () => {
     await runCliEntry(['--workspace-recovery-worker']);
     expect(mocks.runWorkspaceRecoveryWorker).toHaveBeenCalledOnce();
-    expect(mocks.installManagedNpmUpdate).not.toHaveBeenCalled();
     expect(mocks.main).not.toHaveBeenCalled();
     expect(mocks.tryRunServeFastPath).not.toHaveBeenCalled();
   });
@@ -840,13 +827,11 @@ describe('runCliEntry', () => {
   ])(
     'dispatches the private bootstrap entry $args before normal startup',
     async ({ args, help, upload }) => {
-      process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION'] = '2.0.0';
       await runCliEntry(['managed-runtime-bootstrap', ...args]);
       expect(mocks.runManagedRuntimeBootstrap).toHaveBeenCalledWith(
         help,
         upload,
       );
-      expect(mocks.installManagedNpmUpdate).not.toHaveBeenCalled();
       expect(mocks.tryRunServeFastPath).not.toHaveBeenCalled();
       expect(mocks.main).not.toHaveBeenCalled();
     },
@@ -952,42 +937,6 @@ describe('runCliEntry', () => {
     },
   );
 
-  it('runs a managed update worker without starting the CLI', async () => {
-    process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION'] = '2.0.0';
-    process.env['QWEN_CODE_EXTERNAL_TOOL_GUARD_TOKEN'] = 'guard-secret';
-    mocks.installManagedNpmUpdate.mockImplementationOnce(async () => {
-      expect(
-        process.env['QWEN_CODE_EXTERNAL_TOOL_GUARD_TOKEN'],
-      ).toBeUndefined();
-    });
-
-    await runCliEntry([]);
-
-    expect(mocks.installManagedNpmUpdate).toHaveBeenCalledWith('2.0.0');
-    expect(process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION']).toBeUndefined();
-    expect(mocks.main).not.toHaveBeenCalled();
-  });
-
-  it('scrubs an inherited messaging pair before the managed update spawns npm', async () => {
-    // The pair names an ancestor session's inbox and authenticates to it.
-    // installManagedNpmUpdate spawns npm with the full environment, so a
-    // pair surviving to here reaches the installed package's lifecycle
-    // scripts — third-party code able to inject into the live session.
-    // This route never reaches main(), so the entry-level scrub is the
-    // only thing standing between them.
-    process.env['QWEN_CODE_MESSAGING_SOCKET'] = '/tmp/ancestor.sock';
-    process.env['QWEN_CODE_MESSAGING_TOKEN'] = 'ancestor-token';
-    process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION'] = '2.0.0';
-    mocks.installManagedNpmUpdate.mockImplementationOnce(async () => {
-      expect(process.env['QWEN_CODE_MESSAGING_SOCKET']).toBeUndefined();
-      expect(process.env['QWEN_CODE_MESSAGING_TOKEN']).toBeUndefined();
-    });
-
-    await runCliEntry([]);
-
-    expect(mocks.installManagedNpmUpdate).toHaveBeenCalledWith('2.0.0');
-  });
-
   it('scrubs an inherited messaging pair on the fast paths that never reach main', async () => {
     // serve and mcp dispatch without main(), and both hand the full
     // environment to the children they start.
@@ -1043,9 +992,8 @@ describe('runCliEntry', () => {
     for (const [name] of TOP_LEVEL_HELP_OPTIONS) {
       expect(helpText).toContain(`--${name}`);
     }
-    expect(helpText).toContain(
-      '"openai", "openai-responses", "anthropic", "qwen-oauth", "qwen-subscription", "gemini", "vertex-ai"',
-    );
+    expect(helpText).not.toContain('--auth-type');
+    expect(helpText).not.toContain('--openai-api-key');
     // The fast path mirrors parse-arguments.ts and wraps help at the terminal
     // width; in a non-TTY (columns unset) that disables wrapping, so a
     // description longer than yargs' 80-column fallback renders on one unbroken
@@ -2307,7 +2255,6 @@ describe('bootstrap error handling', () => {
         expect(stderr[0]).toContain(`Node.js ${node}`);
         expect(stderr[0]).toContain('Upgrade to Node.js 26.12.1');
         expect(stderr[0]).toContain('will continue normally');
-        expect(stderr[0]).toContain('issues/15165');
       });
 
       await runCliEntryPoint(run, handleError);

@@ -41,7 +41,7 @@ import {
   qualifySkillName,
   validateSkillName,
 } from '@qwen-code/qwen-code-core/skills/types.js';
-import { isNpmPackage } from '@qwen-code/qwen-code-core/extension/npm.js';
+import { REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE } from '@qwen-code/qwen-code-core/extension/remote-sources.js';
 import express, {
   type Application,
   type Request,
@@ -1512,30 +1512,10 @@ export function registerWorkspaceExtensionRoutes(
             return;
           }
         }
-        const npmSource =
-          sourceValue.startsWith('@') || isNpmPackage(sourceValue);
-        const remoteSource =
-          npmSource ||
-          sourceValue.startsWith('https://') ||
-          /^[^/\s]+\/[^/\s]+/.test(sourceValue);
-        if (!localSource && !remoteSource) {
-          res.status(400).json({
-            error: `Install source not found: ${redactExtensionDisplaySource(
-              sourceValue,
-            )}`,
-          });
-          return;
-        }
-        if (npmSource && refValue) {
+        if (!localSource) {
           res
             .status(400)
-            .json({ error: '--ref is not applicable for npm extensions.' });
-          return;
-        }
-        if (!npmSource && registryValue) {
-          res.status(400).json({
-            error: '--registry is only applicable for npm extensions.',
-          });
+            .json({ error: REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE });
           return;
         }
 
@@ -2467,6 +2447,12 @@ export function registerWorkspaceExtensionRoutes(
             };
     } else {
       res.status(400).json({ error: 'Invalid initial activation' });
+      return;
+    }
+    if (!isPortableAbsolutePath(sourceValue) && !sourceValue.startsWith('.')) {
+      res
+        .status(400)
+        .json({ error: REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE });
       return;
     }
     const versionedRuntime = versioned === true ? targetRuntime : undefined;

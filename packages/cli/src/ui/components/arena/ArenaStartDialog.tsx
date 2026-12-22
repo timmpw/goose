@@ -7,8 +7,6 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { Box, Text } from 'ink';
-import Link from 'ink-link';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { useConfig } from '../../contexts/ConfigContext.js';
 import { theme } from '../../semantic-colors.js';
 import { useKeypress } from '../../hooks/useKeypress.js';
@@ -20,8 +18,8 @@ interface ArenaStartDialogProps {
   onConfirm: (selectedModels: string[]) => void;
 }
 
-const MODEL_PROVIDERS_DOCUMENTATION_URL =
-  'https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/#modelproviders';
+const MODEL_PROVIDERS_SETTINGS_HINT =
+  'To add more models, list them under modelProviders in ~/.qwen/settings.json or .qwen/settings.json.';
 
 export function ArenaStartDialog({
   onClose,
@@ -39,12 +37,11 @@ export function ArenaStartDialog({
 
     return selectableModels.map((model) => {
       const token = `${model.authType}:${model.id}`;
-      const isQwenOauth = model.authType === AuthType.QWEN_OAUTH;
       return {
         key: token,
         value: token,
         label: `[${model.authType}] ${model.label}`,
-        disabled: isQwenOauth,
+        disabled: false,
       };
     });
   }, [config]);
@@ -147,11 +144,9 @@ export function ArenaStartDialog({
             </Text>
           </Box>
           <Box marginTop={0}>
-            <Link url={MODEL_PROVIDERS_DOCUMENTATION_URL} fallback={false}>
-              <Text color={theme.text.secondary} underline>
-                {MODEL_PROVIDERS_DOCUMENTATION_URL}
-              </Text>
-            </Link>
+            <Text color={theme.text.secondary}>
+              {MODEL_PROVIDERS_SETTINGS_HINT}
+            </Text>
           </Box>
         </>
       )}

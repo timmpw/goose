@@ -72,7 +72,8 @@ describe('setting descriptor scopePolicy and numeric bounds', () => {
     });
 
     const unrestricted = response.body.settings.find(
-      (setting: { key: string }) => setting.key === 'tools.webSearch.timeoutMs',
+      (setting: { key: string }) =>
+        setting.key === 'tools.toolSearch.threshold',
     );
     expect(unrestricted).toBeDefined();
     expect(unrestricted).not.toHaveProperty('scopePolicy');
@@ -94,13 +95,9 @@ describe('setting descriptor scopePolicy and numeric bounds', () => {
       ),
     );
 
-    expect(byKey.get('tools.webSearch.timeoutMs')).toMatchObject({
-      minimum: 1,
-      maximum: 600000,
-    });
-    expect(byKey.get('tools.webSearch.maxPerSession')).toMatchObject({
-      minimum: 1,
-      maximum: 10000,
+    expect(byKey.get('tools.toolSearch.threshold')).toMatchObject({
+      minimum: 0,
+      maximum: 100,
     });
     expect(byKey.get('general.cleanupPeriodDays')).toMatchObject({
       minimum: 0,

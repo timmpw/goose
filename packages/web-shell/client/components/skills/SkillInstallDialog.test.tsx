@@ -43,10 +43,7 @@ async function renderDialog(
   });
   const inputs = document.querySelectorAll('input');
   await act(async () => {
-    for (const [index, value] of [
-      'demo',
-      'https://github.com/example/skills/blob/main/demo/SKILL.md',
-    ].entries()) {
+    for (const [index, value] of ['demo', '/skills/demo'].entries()) {
       Object.getOwnPropertyDescriptor(
         HTMLInputElement.prototype,
         'value',
@@ -381,10 +378,10 @@ describe('native Skill archive dialog', () => {
       );
       expect(document.body.textContent).toMatch(/does not cancel or undo/i);
       expect(document.body.textContent).toMatch(/verify.*before.*upload/i);
-      const github = Array.from(document.querySelectorAll('[role="tab"]')).find(
-        (tab) => tab.textContent === 'GitHub',
+      const folder = Array.from(document.querySelectorAll('[role="tab"]')).find(
+        (tab) => tab.textContent === 'Local folder',
       );
-      expect(github?.getAttribute('data-state')).toBe('active');
+      expect(folder?.getAttribute('data-state')).toBe('active');
       expect(api.install).toHaveBeenCalledOnce();
       expect(api.lookup).toHaveBeenCalledTimes(2);
       expect(api.committed).not.toHaveBeenCalled();
@@ -533,11 +530,6 @@ describe('SkillInstallDialog failure diagnostics', () => {
       'instead of symbolic links',
     ],
     [
-      'github_skill_download_failed',
-      'GitHub request failed (HTTP 503)',
-      'Check the URL or authentication',
-    ],
-    [
       'skill_package_too_large',
       'Skill package exceeds the allowed size',
       '32 MiB per file or 64 MiB total',
@@ -588,15 +580,12 @@ describe('SkillInstallDialog failure diagnostics', () => {
     const request = {
       name: 'demo',
       scope: 'workspace',
-      source: {
-        type: 'github',
-        url: 'https://github.com/example/skills/blob/main/demo/SKILL.md',
-      },
+      source: { type: 'folder', path: '/skills/demo' },
     };
     expect(onInstall).toHaveBeenNthCalledWith(1, request);
     expect(document.querySelectorAll('input')[0].value).toBe('demo');
     expect(document.querySelectorAll('input')[1].value).toBe(
-      request.source.url,
+      request.source.path,
     );
     expect(onOpenChange).not.toHaveBeenCalled();
 

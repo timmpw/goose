@@ -24,9 +24,8 @@ const debugLogger = createDebugLogger('omni:delivery-gate');
  * 1. omni enabled (settings or QWEN_CODE_ENABLE_OMNI=1);
  * 2. trusted workspace (the pipeline writes .qwen/omni/ and uploads
  *    workspace bytes off-machine);
- * 3. a resolved DashScope upload channel, either explicitly separated from
- *    inference or inherited from the legacy static DashScope inference
- *    configuration.
+ * 3. a resolved upload channel (none exists in this build, so the gate
+ *    is always closed).
  *
  * Any failed condition falls back to the pre-omni inline behavior.
  * Modality support is checked by the caller (fileUtils) alongside the
@@ -41,9 +40,7 @@ export function isOmniDeliveryActive(config: Config): boolean {
     return false;
   }
   if (!getEffectiveOmniUploadConfig(config)) {
-    debugLogger.debug(
-      'omni delivery inactive: no usable DashScope upload configuration',
-    );
+    debugLogger.debug('omni delivery inactive: no upload channel');
     return false;
   }
   return true;

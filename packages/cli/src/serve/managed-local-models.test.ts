@@ -19,18 +19,8 @@ import {
   matchesHostedConfiguredModel,
 } from './managed-local-models.js';
 
-const subscriptionSessionState = vi.hoisted(() => ({ signedIn: false }));
-
 vi.mock('@qwen-code/settings/config/settings.js', () => ({
   loadSettings: vi.fn(),
-}));
-
-vi.mock('@qwen-code/qwen-code-core/qwen/subscription-session.js', () => ({
-  QwenSubscriptionSession: class {
-    isSignedIn(): boolean {
-      return subscriptionSessionState.signedIn;
-    }
-  },
 }));
 
 let isolatedQwenHome: string;
@@ -38,7 +28,6 @@ let isolatedQwenHome: string;
 beforeEach(() => {
   isolatedQwenHome = mkdtempSync(path.join(os.tmpdir(), 'qwen-local-models-'));
   vi.stubEnv('QWEN_HOME', isolatedQwenHome);
-  subscriptionSessionState.signedIn = false;
   vi.mocked(loadSettings).mockReturnValue({ merged: {} } as ReturnType<
     typeof loadSettings
   >);
@@ -149,32 +138,6 @@ describe('local Managed model catalog', () => {
     });
   });
 
-  it('exposes QWEN_OAUTH models when valid cached OAuth credentials exist and selects default', () => {
-    writeFileSync(
-      path.join(isolatedQwenHome, 'oauth_creds.json'),
-      JSON.stringify({
-        access_token: 'tok-live',
-        refresh_token: 'ref-live',
-        token_type: 'Bearer',
-        expiry_date: Date.now() + 60_000,
-      }),
-      { mode: 0o600 },
-    );
-    vi.mocked(loadSettings).mockReturnValue({
-      merged: {
-        security: { auth: { selectedType: AuthType.QWEN_OAUTH } },
-        model: { name: 'coder-model' },
-      },
-    } as unknown as ReturnType<typeof loadSettings>);
-
-    expect(hasCachedQwenOAuthCredentials()).toBe(true);
-    const result = loadManagedLocalModels();
-    expect(result).toEqual({
-      defaultModelId: 'coder-model',
-      models: [{ modelId: 'coder-model', label: 'coder-model' }],
-    });
-  });
-
   it('rejects incomplete, expired non-refreshable, and symlinked OAuth credential files', () => {
     const credsPath = path.join(isolatedQwenHome, 'oauth_creds.json');
     writeFileSync(
@@ -244,33 +207,6 @@ describe('local Managed model catalog', () => {
     rmSync(credsPath);
     symlinkSync(realFile, credsPath);
     expect(hasCachedQwenOAuthCredentials()).toBe(false);
-  });
-
-  it('disambiguates a custom coder-model against the built-in qwen-oauth entry even when OAuth is signed out', () => {
-    const merged = {
-      security: { auth: { selectedType: 'openai' } },
-      model: { name: 'coder-model' },
-      modelProviders: {
-        openai: [{ id: 'coder-model', name: 'Custom Coder' }],
-      },
-    };
-    vi.mocked(loadSettings).mockReturnValue({ merged } as unknown as ReturnType<
-      typeof loadSettings
-    >);
-    const result = loadManagedLocalModels();
-    expect(result.models).toHaveLength(1);
-    expect(
-      result.models[0]!.modelId.startsWith(MANAGED_LOCAL_MODEL_ROUTE_PREFIX),
-    ).toBe(true);
-    expect(result.defaultModelId).toBe(result.models[0]!.modelId);
-    const harnessModels = new ModelsConfig({
-      modelProvidersConfig: merged.modelProviders,
-    }).getAllConfiguredModels();
-    expect(
-      harnessModels.filter((entry) =>
-        matchesHostedConfiguredModel(entry, result.models[0]!.modelId),
-      ),
-    ).toHaveLength(1);
   });
 
   it('encodes model IDs longer than 128 chars, strips control characters from labels, and drops control-char IDs', () => {
@@ -394,34 +330,18 @@ describe('local Managed model catalog', () => {
     expect(result.models[0]?.modelId).toBe(expectedDefault);
   });
 
-  it('gates subscription models on cached sign-in and drops non-chat entries', () => {
+  it('never offers subscription models', () => {
     const merged = {
       security: { auth: { selectedType: AuthType.QWEN_SUBSCRIPTION } },
       model: { name: 'sub-chat' },
       modelProviders: {
-        [AuthType.QWEN_SUBSCRIPTION]: [
-          { id: 'sub-chat', name: 'Sub Chat' },
-          {
-            id: 'sub-image',
-            name: 'Sub Image',
-            subscriptionChatModel: false,
-          },
-        ],
+        [AuthType.QWEN_SUBSCRIPTION]: [{ id: 'sub-chat', name: 'Sub Chat' }],
       },
     };
     vi.mocked(loadSettings).mockReturnValue({ merged } as unknown as ReturnType<
       typeof loadSettings
     >);
 
-    subscriptionSessionState.signedIn = false;
-    expect(loadManagedLocalModels()).toEqual({
-      models: [],
-      defaultModelId: undefined,
-    });
-
-    subscriptionSessionState.signedIn = true;
-    const result = loadManagedLocalModels();
-    expect(result.models).toEqual([{ modelId: 'sub-chat', label: 'Sub Chat' }]);
-    expect(result.defaultModelId).toBe('sub-chat');
+    expect(loadManagedLocalModels().models).toEqual([]);
   });
 });

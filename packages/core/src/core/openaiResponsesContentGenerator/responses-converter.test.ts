@@ -22,7 +22,6 @@ import {
   normalizeResponsesParameters,
 } from './responses-converter.js';
 import {
-  DASHSCOPE_RESPONSES_DIALECT,
   OPENAI_RESPONSES_DIALECT,
   type ResponsesWireDialect,
 } from './responses-dialect.js';
@@ -125,6 +124,17 @@ function thrownBy(fn: () => unknown): unknown {
 
 const A_TS_ARGS = '{"path":"a.ts"}';
 const READ_A_TS = [fnCall('read_file', { path: 'a.ts' }, 'call_1')];
+
+const RICH_MEDIA_DIALECT: ResponsesWireDialect = Object.freeze({
+  name: 'openai',
+  inlineAudioEncoding: 'data_uri',
+  inlineAudioFormats: new Set(['wav', 'mp3', 'aac', 'flac', 'ogg', 'm4a']),
+  supportsFileAudio: true,
+  supportsInputVideo: true,
+  supportsPlaintextReasoningReplay: true,
+  downgradeRequiredToolChoiceOnReasoning: true,
+  supportsOssResourceResolveHeader: true,
+});
 
 describe('freeform exec', () => {
   const source = String.raw`const r = await tools.node_repl({code: "console.log('一\\n二'.split('\\n')); console.log(/issues\\/[0-9]/.test('issues/7'));"});
@@ -924,7 +934,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
       convertGeminiContentsToResponsesInput(
         { model: 'qwen3.8-omni-flash', contents: [thoughtContent] },
         false,
-        { dialect: DASHSCOPE_RESPONSES_DIALECT },
+        { dialect: RICH_MEDIA_DIALECT },
       ).input,
     ).toEqual([plainReasoningItem('rs_plain_42', 'Inspect audio.')]);
     expect(
@@ -1446,8 +1456,8 @@ describe('convertGeminiContentsToResponsesInput', () => {
       convertGeminiContentsToResponsesInput({ model, contents }, false, options)
         .input;
 
-    it('converts user inlineData and fileData media under DASHSCOPE_RESPONSES_DIALECT', () => {
-      const ds = { modalities: ALL_MOD, dialect: DASHSCOPE_RESPONSES_DIALECT };
+    it('converts user inlineData and fileData media under RICH_MEDIA_DIALECT', () => {
+      const ds = { modalities: ALL_MOD, dialect: RICH_MEDIA_DIALECT };
       expect(
         convertWith(
           [
@@ -1517,7 +1527,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
               },
             }),
           ],
-          { modalities: ALL_MOD, dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { modalities: ALL_MOD, dialect: RICH_MEDIA_DIALECT },
         ),
       ).toEqual([
         callItem('call_mix', 'read_file', { path: 'all' }),
@@ -1554,7 +1564,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
           ],
           {
             modalities: ALL_MOD,
-            dialect: DASHSCOPE_RESPONSES_DIALECT,
+            dialect: RICH_MEDIA_DIALECT,
             splitToolMedia: false,
           },
         ),
@@ -1598,7 +1608,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
           ],
         },
         true,
-        { modalities: ALL_MOD, dialect: DASHSCOPE_RESPONSES_DIALECT },
+        { modalities: ALL_MOD, dialect: RICH_MEDIA_DIALECT },
       ).input;
 
       expect(input).toEqual([
@@ -1645,7 +1655,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
         true,
         {
           modalities: ALL_MOD,
-          dialect: DASHSCOPE_RESPONSES_DIALECT,
+          dialect: RICH_MEDIA_DIALECT,
           splitToolMedia: false,
         },
       ).input;
@@ -1684,7 +1694,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
               inline('video/mp4', 'MP4'),
             ),
           ],
-          { modalities: { image: true }, dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { modalities: { image: true }, dialect: RICH_MEDIA_DIALECT },
           'gpt-5',
         ),
       ).toEqual([
@@ -1737,7 +1747,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
               },
             }),
           ],
-          { modalities: {}, dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { modalities: {}, dialect: RICH_MEDIA_DIALECT },
           'text-only',
         ),
       ).toEqual([
@@ -1875,7 +1885,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
       expect(
         convertWith(
           [content('user', inline('VIDEO/MP4; codecs=avc1', 'VIDDATA'))],
-          { modalities: ALL_MOD, dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { modalities: ALL_MOD, dialect: RICH_MEDIA_DIALECT },
         ),
       ).toEqual([msgItem('user', [inVideo('data:video/mp4;base64,VIDDATA')])]);
     });
@@ -1891,7 +1901,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
               file('audio/mpeg', 'data:audio/mpeg;base64,ALREADY_FILE'),
             ),
           ],
-          { modalities: ALL_MOD, dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { modalities: ALL_MOD, dialect: RICH_MEDIA_DIALECT },
         ),
       ).toEqual([
         msgItem('user', [
@@ -1920,7 +1930,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
               },
             }),
           ],
-          { modalities: ALL_MOD, dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { modalities: ALL_MOD, dialect: RICH_MEDIA_DIALECT },
         ),
       ).toEqual([
         callItem('call_fd', 'read_media', {}),
@@ -1991,7 +2001,7 @@ describe('convertGeminiContentsToResponsesInput', () => {
             ],
           },
           false,
-          { dialect: DASHSCOPE_RESPONSES_DIALECT },
+          { dialect: RICH_MEDIA_DIALECT },
         ).input,
       ).toEqual([plainReasoningItem('rs_sum_only', 'brief summary')]);
     });

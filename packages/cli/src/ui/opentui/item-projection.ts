@@ -121,25 +121,16 @@ export function projectAbout(systemInfo: Record<string, unknown>): string {
   let authLabel = '';
   if (selectedAuthType) {
     const matched = findProviderByCredentials(baseUrl, apiKeyEnvKey);
-    if (selectedAuthType === 'qwen-subscription') {
-      authLabel = 'Qwen Subscription';
-    } else if (matched && resolveMetadataKey(matched) && matched.label) {
+    if (matched && resolveMetadataKey(matched) && matched.label) {
       authLabel = matched.label;
-    } else if (
-      selectedAuthType.startsWith('oauth') ||
-      selectedAuthType === 'qwen-oauth'
-    ) {
-      authLabel = 'Qwen OAuth';
     } else {
       authLabel = `API Key - ${selectedAuthType}`;
     }
   }
   addField('Auth', authLabel);
-  const isOAuth =
-    authLabel === 'Qwen OAuth' || authLabel.startsWith('Qwen OAuth');
   // ink's formatBaseUrl hides the line unless BOTH the auth type and the
   // base URL are present (systemInfoFields.ts).
-  if (!isOAuth && selectedAuthType && baseUrl) {
+  if (selectedAuthType && baseUrl) {
     addField('Base URL', baseUrl);
   }
   const modelVersion = String(systemInfo['modelVersion'] ?? '');
@@ -1195,7 +1186,6 @@ export function projectItemToStreamEvent(
             ...(isSyntheticHistoryItem(item)
               ? {}
               : { historyIsSynthetic: false }),
-            ...(item.presentation ? { presentation: item.presentation } : {}),
           };
     }
     // ink draws a notice (a Mod's own prompt, a background agent that

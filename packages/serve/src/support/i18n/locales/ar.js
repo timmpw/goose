@@ -989,8 +989,7 @@ export default {
   'Manage installed extensions': 'إدارة الإضافات المثبّتة',
   'Disable an extension': 'تعطيل إضافة',
   'Enable an extension': 'تفعيل إضافة',
-  'Install an extension from a git repo or local path':
-    'تثبيت إضافة من مستودع git أو مسار محلي',
+  'Install an extension from a local path': 'تثبيت إضافة من مسار محلي',
   'Uninstall an extension': 'إلغاء تثبيت إضافة',
   'No extensions installed.': 'لا توجد إضافات مثبّتة.',
   'Extension "{{name}}" not found.': 'الإضافة "{{name}}" غير موجودة.',
@@ -1048,27 +1047,10 @@ export default {
   'Installation cancelled for "{{name}}".': 'تم إلغاء التثبيت لـ "{{name}}".',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     'أنت تثبّت إضافة من {{originSource}}. قد لا تعمل بعض الميزات بشكل مثالي مع Qwen Code.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    'الخياران --ref و --auto-update غير قابلين للتطبيق على إضافات المتاجر.',
   'Extension "{{name}}" installed successfully and enabled.':
     'تم تثبيت الإضافة "{{name}}" بنجاح وتفعيلها.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    'رابط GitHub، أو المسار المحلي، أو مصدر المتجر (marketplace-url:plugin-name) للإضافة المراد تثبيتها.',
-  'The git ref to install from.': 'مرجع git المراد التثبيت منه.',
-  '--registry is only applicable for npm extensions.':
-    'الخيار --registry ينطبق فقط على إضافات npm.',
-  'Custom npm registry URL (only for npm extensions).':
-    'رابط سجل npm مخصص (لإضافات npm فقط).',
-  '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).':
-    'الخيار --ref غير قابل للتطبيق على إضافات npm. استخدم لاحقة @version بدلاً من ذلك (مثلاً @scope/package@1.2.0).',
-  'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).':
-    'يثبّت إضافة من رابط مستودع git، أو مسار محلي، أو حزمة npm ذات نطاق (@scope/name)، أو متجر Claude (marketplace-url:plugin-name).',
   Description: 'الوصف',
   'Delete Session': 'حذف الجلسة',
-  'Enable auto-update for this extension.':
-    'تفعيل التحديث التلقائي لهذه الإضافة.',
-  'Enable pre-release versions for this extension.':
-    'تفعيل الإصدارات التجريبية لهذه الإضافة.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     'الإقرار بالمخاطر الأمنية لتثبيت الإضافة وتخطي مطالبة التأكيد.',
   'The source argument must be provided.': 'يجب توفير وسيط المصدر.',
@@ -1906,13 +1888,9 @@ export default {
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     'للمطورين الأفراد · الدفع لكل استدعاء نموذج · حصص كل 5 ساعات/أسبوعية',
   Subscribe: 'اشترك',
-  'Paid subscription plans from Alibaba Cloud ModelStudio':
-    'خطط اشتراك مدفوعة من Alibaba Cloud ModelStudio',
   'Select Subscription Plan': 'اختر خطة الاشتراك',
   'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
   'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'Pay-as-you-go tokens · Configure ModelStudio standard API key':
-    'رموز بنظام الدفع حسب الاستخدام · تهيئة مفتاح API القياسي لـ ModelStudio',
   'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
     'للأفراد · رموز بنظام الدفع حسب الاستخدام · نقطة نهاية مخصصة لـ Token Plan',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':
@@ -1925,10 +1903,6 @@ export default {
     'المصادقة مقيّدة لتكون {{enforcedType}}، لكنك تستخدم حالياً {{currentType}}.',
   'Qwen Subscription': 'اشتراك Qwen',
   'Qwen Account with Subscription': 'حساب Qwen مع اشتراك',
-  'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai':
-    'افتح Qwen Code + Agent مع خطة Plus/Pro عبر chat.qwen.ai',
-  'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.':
-    'جارٍ فتح chat.qwen.ai في متصفحك… سجّل الدخول هناك لربط Qwen Code.',
   "If the browser didn't open, visit:": 'إذا لم يفتح المتصفح، تفضّل بزيارة:',
   'Waiting for sign-in…': 'في انتظار تسجيل الدخول…',
   'c to copy link · Esc to cancel': 'c لنسخ الرابط · Esc للإلغاء',
@@ -2391,19 +2365,6 @@ export default {
   'Preserve all command functionality': 'الحفاظ على جميع وظائف الأوامر',
   'TOML format will continue to work for now, but migration is recommended.':
     'ستواصل صيغة TOML العمل في الوقت الحالي، ولكن يُوصى بالترحيل.',
-  // ============================================================================
-  // Extensions - Explore Command
-  // ============================================================================
-  'Open extensions page in your browser': 'فتح صفحة الإضافات في متصفحك',
-  'Unknown extensions source: {{source}}.':
-    'مصدر إضافات غير معروف: {{source}}.',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    'سيتم فتح صفحة الإضافات في متصفحك: {{url}} (تم التخطي في بيئة الاختبار)',
-  'View available extensions at {{url}}': 'عرض الإضافات المتاحة على {{url}}',
-  'Opening extensions page in your browser: {{url}}':
-    'جارٍ فتح صفحة الإضافات في متصفحك: {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    'فشل فتح المتصفح. تصفّح معرض الإضافات على {{url}}',
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     'إعادة المحاولة خلال {{seconds}} ثانية… (المحاولة {{attempt}}/{{maxRetries}})',
   'Press Ctrl+Y to retry': 'اضغط Ctrl+Y لإعادة المحاولة',
@@ -2589,7 +2550,6 @@ export default {
     'تم حظر تعيين tools.approvalMode إلى "yolo" عبر ‎/config لأسباب أمنية. عدّل settings.json مباشرة إذا كنت تدرك المخاطر.',
   '(empty)': '(فارغ)',
   Global: 'عالمي',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'اختر المنطقة لـ Coding Plan:',
   'Enter your Coding Plan API key: ': 'أدخل مفتاح API لـ Coding Plan: ',
   'Select authentication method:': 'اختر طريقة المصادقة:',

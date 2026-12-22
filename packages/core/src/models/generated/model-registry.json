@@ -1,5 +1,5 @@
 {
-  "source": "https://models.dev/api.json",
+  "source": "bundled",
   "fetchedAt": "2026-10-03T13:57:42.041Z",
   "projection": 3,
   "models": {

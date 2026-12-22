@@ -161,12 +161,3 @@ def test_windows_local_installer_uses_separate_paths_and_autostart() -> None:
     assert r'$SourceSkills = Join-Path $RepoRoot "Skills\cua-driver"' in script
     assert r'$StagedSkills = Join-Path $VersionedDir "Skills\cua-driver"' in script
     assert "Repair-CuaDriverStaleDaemon" not in script
-
-
-def test_release_installers_do_not_target_local_product_artifacts() -> None:
-    scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
-    for name in ("_install-rust.sh", "install.ps1"):
-        script = (scripts_dir / name).read_text()
-        assert "QwenCuaDriverLocal" not in script
-        assert ".qwen-cua-driver-local" not in script
-        assert '"qwen-cua-driver-local-serve"' not in script

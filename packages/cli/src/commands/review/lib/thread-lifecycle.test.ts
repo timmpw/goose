@@ -1846,7 +1846,7 @@ describe('stampCarriedId — the write side of the readback', () => {
   it('reads a carried id past a stacked-marker run — no re-mint into a double-id line (#9940 review)', () => {
     // The readback strips the whole marker run: a stop at the first
     // marker left the carry unrecognized, so the stamp spliced a fresh id
-    // in front of it (`R2-3: R1-2: …`) while the Aone relocate leg —
+    // in front of it (`R2-3: R1-2: …`) while the relocate leg —
     // which iterates — carried the id standing and the gate saw none.
     const stacked = '**[Critical]** **[Suggestion]** R1-2: still stands';
     expect(carriedFindingOf(stacked)).toEqual({

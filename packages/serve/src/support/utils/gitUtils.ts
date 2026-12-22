@@ -6,7 +6,6 @@
 
 import * as childProcess from 'node:child_process';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { loadUndici } from './load-undici.js';
 
 const debugLogger = createDebugLogger('GIT');
 
@@ -78,57 +77,6 @@ export const getGitRepoRootAsync = async (
   }
 
   return gitRepoRoot;
-};
-
-/**
- * getLatestGitHubRelease returns the release tag as a string.
- * @returns string of the release tag (e.g. "v1.2.3").
- */
-export const getLatestGitHubRelease = async (
-  proxy?: string,
-): Promise<string> => {
-  try {
-    const controller = new AbortController();
-
-    const endpoint = `https://api.github.com/repos/QwenLM/qwen-code-action/releases/latest`;
-
-    // Lazy-load undici so it stays out of the eager startup closure
-    // (issue #7264).
-    const dispatcher = proxy
-      ? new (await loadUndici()).ProxyAgent(proxy)
-      : undefined;
-
-    const response = await fetch(endpoint, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      },
-      dispatcher,
-      signal: AbortSignal.any([AbortSignal.timeout(30_000), controller.signal]),
-    } as RequestInit);
-
-    if (!response.ok) {
-      throw new Error(
-        `Invalid response code: ${response.status} - ${response.statusText}`,
-      );
-    }
-
-    const releaseTag = (await response.json()).tag_name;
-    if (!releaseTag) {
-      throw new Error(`Response did not include tag_name field`);
-    }
-    return releaseTag;
-  } catch (_error) {
-    debugLogger.debug(
-      `Failed to determine latest qwen-code-action release:`,
-      _error,
-    );
-    throw new Error(
-      `Unable to determine the latest qwen-code-action release on GitHub.`,
-    );
-  }
 };
 
 export async function getGitHubRepoInfoAsync(

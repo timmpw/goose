@@ -4,18 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { Storage } from '../config/storage.js';
 import type { InputModalities } from '../core/contentGenerator.js';
 import { normalize } from '../core/tokenLimits.js';
 import { KIMI_K3_GENERATION } from './constants.js';
 import bundledCatalog from './generated/model-registry.json' with { type: 'json' };
 
 export interface ModelCatalogEntry {
-  /** Context window: models.dev `limit.input`, else `limit.context`. */
+  /** Context window: the upstream catalog `limit.input`, else `limit.context`. */
   context?: number;
-  /** Maximum output tokens: models.dev `limit.output`. */
+  /** Maximum output tokens: the upstream catalog `limit.output`. */
   output?: number;
   /** Non-text input modalities the model accepts. */
   modalities?: InputModalities;
@@ -38,9 +35,6 @@ export const MODEL_CATALOG_PROJECTION_VERSION = 3;
 
 /** `QWEN_CODE_MODELS_DEV=off` restores the regex-only model tables. */
 export const MODEL_CATALOG_ENV = 'QWEN_CODE_MODELS_DEV';
-export const MODELS_DEV_URL = 'https://models.dev/api.json';
-/** Replaces the models.dev URL, e.g. with a corporate mirror. */
-export const MODEL_CATALOG_URL_ENV = 'QWEN_CODE_MODELS_DEV_URL';
 
 const GENERIC_MODEL_KEYS = new Set([
   'auto',
@@ -63,10 +57,6 @@ export function isModelCatalogKey(key: string): boolean {
     !GENERIC_MODEL_KEYS.has(key) &&
     (key.length >= 5 || /^o\d+$/i.test(key))
   );
-}
-
-export function getModelCatalogCachePath(): string {
-  return path.join(Storage.getGlobalQwenDir(), 'model-registry.json');
 }
 
 /**
@@ -168,17 +158,10 @@ export function parseModelCatalog(raw: unknown): ModelCatalog | undefined {
 }
 
 let loaded: ModelCatalog | undefined;
-function readCache(cachePath: string): ModelCatalog | undefined {
-  try {
-    return parseModelCatalog(JSON.parse(fs.readFileSync(cachePath, 'utf8')));
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * A minor version is at most two digits, so a run of three or more is a release
- * date rather than a version: models.dev publishes dated ids such as
+ * date rather than a version: the upstream catalog publishes dated ids such as
  * `grok-4.20-0309-non-reasoning`, whose last dash-then-digits boundary is the
  * date. Respelling that boundary commits a spelling no vendor or mirror
  * publishes, so a date fails closed instead. A leading zero is not part of the
@@ -193,7 +176,7 @@ function isMinorVersionRun(run: string): boolean {
  * <-> `qwen2.5-72b-instruct`, `glm-5.3-flash` <-> `glm-5-3-flash`. Vendors and
  * the proxies in front of them accept either spelling, and `normalize()` folds
  * the dotted minor to dashes for Claude only, so every other family reaches the
- * catalog with whichever spelling the user typed. models.dev publishes one
+ * catalog with whichever spelling the user typed. the upstream catalog publishes one
  * spelling per provider — `alibaba` lists `qwen2-5-72b-instruct`, `zai` lists
  * `glm-5.3-flash` — so keying an entry by `normalize(model.id)` alone left the
  * other spelling to fall through to the family regex rows (#13209):
@@ -236,7 +219,7 @@ export function versionSpellingAlias(key: string): string | undefined {
  * commits every entry under each spelling of its version. Key-specific
  * adjustments have to walk this list rather than the single id they are
  * written against, or they reach one spelling and leave its twin answering
- * models.dev's unadjusted numbers.
+ * the upstream catalog's unadjusted numbers.
  */
 function versionSpellings(key: string): string[] {
   const alias = versionSpellingAlias(key);
@@ -244,7 +227,7 @@ function versionSpellings(key: string): string[] {
 }
 
 /**
- * Client-owned context windows. models.dev's `limit.input` is the source of
+ * Client-owned context windows. the upstream catalog's `limit.input` is the source of
  * truth for input limits, but for these ids it is bucketed above the window
  * the curated table in `tokenLimits.ts` *and* the provider presets declare,
  * so the declared window wins. Only ids the resolved catalog actually
@@ -254,7 +237,7 @@ const CATALOG_CONTEXT_CORRECTIONS: Readonly<Record<string, number>> = {
   // Sonnet 4.5's retired 1M beta must not override the default API limit.
   // https://platform.claude.com/docs/en/build-with-claude/context-windows
   'claude-sonnet-4-5': 200_000,
-  // models.dev rounds the vendor-declared window of these ids up to the next
+  // the upstream catalog rounds the vendor-declared window of these ids up to the next
   // binary size: 1,048,576 for the 1M ids, 204,800 for the MiniMax-M2.5 and
   // GLM-4.7 rounds. The over-stated window is larger than anything the
   // curated row or the presets declare, so compaction thresholds computed
@@ -270,7 +253,7 @@ const CATALOG_CONTEXT_CORRECTIONS: Readonly<Record<string, number>> = {
 
 /**
  * The same correction for a whole generation, matched rather than enumerated:
- * models.dev lists each Kimi K3 sub-version under both its dotted and dashed
+ * the upstream catalog lists each Kimi K3 sub-version under both its dotted and dashed
  * spellings (`kimi-k3.1-pro-highspeed`, `kimi-k3-1-pro-highspeed`) and keeps
  * adding tiers, so an id-by-id table would leave the next one over-stated.
  * The shared pattern excludes `k3-256k`, which keeps the window corrected
@@ -279,30 +262,9 @@ const CATALOG_CONTEXT_CORRECTIONS: Readonly<Record<string, number>> = {
 const CATALOG_CONTEXT_GENERATION_CORRECTIONS: ReadonlyArray<[RegExp, number]> =
   [[KIMI_K3_GENERATION, 1_000_000]];
 
-/**
- * The refreshed cache wins only when it is newer than the snapshot bundled
- * with this build, so upgrading the CLI never serves stale cached data.
- */
 export function loadModelCatalog(): ModelCatalog {
   if (!loaded) {
-    const bundled = bundledCatalog as ModelCatalog;
-    const cached = readCache(getModelCatalogCachePath());
-    const source = process.env[MODEL_CATALOG_URL_ENV] || MODELS_DEV_URL;
-    // A cache written before the projection's guards can hold keys no
-    // normalized spelling reaches (deepseek-v3 did) or no usable entries at
-    // all; neither may displace the bundled snapshot.
-    const usableEntries = Object.entries(cached?.models ?? {}).filter(([key]) =>
-      isModelCatalogKey(key),
-    );
-    const usable =
-      cached &&
-      cached.projection === MODEL_CATALOG_PROJECTION_VERSION &&
-      cached.source === source &&
-      usableEntries.length > 0
-        ? { ...cached, models: Object.fromEntries(usableEntries) }
-        : undefined;
-    let base =
-      usable && usable.fetchedAt > bundled.fetchedAt ? usable : bundled;
+    let base = bundledCatalog as ModelCatalog;
     const models = { ...base.models };
     let corrected = false;
     for (const [id, context] of Object.entries(CATALOG_CONTEXT_CORRECTIONS)) {

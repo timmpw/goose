@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Content } from '@google/genai';
 import type { ContentGeneratorConfig } from '../contentGenerator.js';
 import type { ResponsesApiRequest, ResponsesApiInputItem } from './types.js';
@@ -289,17 +289,6 @@ describe('Responses stable prefix caching', () => {
     );
     expect(breakpoints(result)).toHaveLength(2);
     expect(result.prompt_cache_options).toEqual({ mode: 'implicit' });
-  });
-
-  it('does not treat an unset baseUrl as official OpenAI when a DashScope proxy is configured', () => {
-    // The streaming wire dials the proxy env for an unset baseUrl, so the
-    // prompt-cache opt-in gate must judge that endpoint, not api.openai.com.
-    vi.stubEnv('DASHSCOPE_PROXY_BASE_URL', 'https://proxy.example/v1');
-    const { request, result } = prepare([userText('hello'), ...toolTurn('a')], {
-      baseUrl: undefined,
-    });
-    expect(result).toBe(request);
-    vi.unstubAllEnvs();
   });
 
   it('honors proxy opt-in through existing request options without changing the TTL', () => {

@@ -357,11 +357,6 @@ type FetchPrResult = PlanReport & {
    * the same change differently (a path or a rename git resolves differently
    * across the two ranges), so narrowing would drop a change the PR's diff
    * displays. Every shape keeps the full range: wider, never wrong.
-   * On Aone the two ancestry-based reasons (`not-an-ancestor`,
-   * `behind-merge-base`) never occur: an AGit-Flow update amends the head
-   * in place and orphans the cached sha, so the anchor is ruled WITHOUT
-   * ancestry (design D7) and the two heads' diff is read as the update's
-   * delta.
    *
    * Whether a PLAN exists is a separate fact, and it is `diffPath`: null
    * means this round has no diff to review, whatever refused the anchor. A
@@ -461,33 +456,12 @@ export interface AnchorProbe {
  * `isCollapsedFromUpstream`) declines to rule in that state rather than
  * ruling on it. `{fetchFailed: true, sha: null}` is not that state — there
  * is no clamp to rule at all, and the delta range needs no base.
- *
- * `noAncestry` is the AGit-Flow rule (Aone; design D7). Under AGit-Flow,
- * updating a CR AMENDS the single commit in place: the amended H2 has H1's
- * parent, never H1 itself, so the old head is orphaned and the
- * anchor-behind-head test fails for EVERY update — the amended head never
- * descends from the cached one. (The clamp additionally fails whenever the
- * update also rebased onto newer master, since the merge base then moves
- * past the cached head; a pure amend passes it.) Neither is asked: after
- * the fetch both heads are local, so `anchor..head` IS the update's delta
- * (for a pure amend, exactly the amended lines; if the author also rebased
- * onto newer master, the range additionally carries the rebase drift; the
- * narrowing join reads it only for which files changed and never lets a
- * drift byte reach the published scope, falling back to the full range via
- * `nothing-to-narrow` when the drift touched files outside the CR's diff).
- * The published scope is still assembled
- * from the PR's own diff by the narrowing step, so it cannot carry a hunk
- * the platform does not display, and the `base-untrusted` refusal stays —
- * it guards a capture against a stale base, not a lineage. The existence
- * checks also stay: an anchor the object store does not hold (a fresh
- * clone) cannot be diffed against.
  */
 export function resolveIncrementalAnchor(
   rawSince: string,
   fetchedSha: string,
   probe: AnchorProbe,
   mergeBase: { sha: string | null; fetchFailed: boolean } | null = null,
-  options: { noAncestry?: boolean } = {},
 ): { incremental: IncrementalDecision; diffBase: string | null } {
   // git resolves hex case-insensitively, and an operator pasting an
   // uppercase sha (some UIs render them that way) was refused before any
@@ -525,11 +499,8 @@ export function resolveIncrementalAnchor(
     };
   }
   // Ancestry is asked about the RESOLVED commit, so a non-commit can no
-  // longer reach it and an error here really is the git surface. Not asked
-  // at all under `noAncestry` — see the docstring's AGit-Flow paragraph:
-  // an amend orphans the cached head, so the test would fail for every
-  // update, and the two heads' diff is the update's delta anyway.
-  if (!options.noAncestry && !probe.isAncestor(resolved, fetchedSha)) {
+  // longer reach it and an error here really is the git surface.
+  if (!probe.isAncestor(resolved, fetchedSha)) {
     return {
       incremental: { since, effective: false, reason: 'not-an-ancestor' },
       diffBase: null,
@@ -539,8 +510,7 @@ export function resolveIncrementalAnchor(
   // clamp to rule, stale or otherwise, and the docstring's "a null `sha`
   // skips the clamp" holds — the delta range needs no base at all, so a
   // deleted or renamed base branch must not cost a valid anchor its scope.
-  // NOT an ancestry test — it fires under `noAncestry` too: the narrowing
-  // below assembles the published scope from the base-derived full capture,
+  // The narrowing below assembles the published scope from the base-derived full capture,
   // and a base the run flagged possibly-stale is one every sibling guard
   // declines to rule on.
   if (mergeBase?.fetchFailed && mergeBase.sha != null) {
@@ -549,18 +519,8 @@ export function resolveIncrementalAnchor(
       diffBase: null,
     };
   }
-  // The clamp. Skipped under `noAncestry` with its sibling: on a rebase
-  // onto newer master the merge base moves PAST the cached head, so the
-  // clamp fires for every amended-and-rebased update — retiring the anchor
-  // there would cost the full range even when the drift stays inside the
-  // CR's files and the narrowing join could still scope (it reads the
-  // delta for its file list only, so no drift byte is published; drift
-  // beyond the CR's files falls back to the full range there anyway).
-  if (
-    !options.noAncestry &&
-    mergeBase?.sha != null &&
-    !probe.isAncestor(mergeBase.sha, resolved)
-  ) {
+  // The clamp.
+  if (mergeBase?.sha != null && !probe.isAncestor(mergeBase.sha, resolved)) {
     return {
       incremental: { since, effective: false, reason: 'behind-merge-base' },
       diffBase: null,
@@ -585,8 +545,7 @@ function fileLineCount(ref: string, path: string): number {
 
 /**
  * Allowlist shape for a server-controlled branch name reaching git's argv:
- * a plain branch name and nothing else (twin of aone.ts's guard — see that
- * comment for each admitted channel's wrong outcome). Fail closed: an
+ * a plain branch name and nothing else. Fail closed: an
  * unusual-but-legal name is refused with a clear metadata-stage error
  * rather than guessed at inside a git invocation. The pseudo-ref set rides
  * the same rejection: `FETCH_HEAD` resolves to the JUST-fetched PR head
@@ -616,7 +575,7 @@ function isPlainBranchName(name: string): boolean {
 /** The real git surface `resolveMergeBase` runs against. */
 const gitProbe: GitProbe = {
   // `--` ends option parsing: the base ref is server-controlled platform
-  // metadata (GitHub `baseRefName`, Aone `targetBranch`), and a dash-leading
+  // metadata (GitHub `baseRefName`), and a dash-leading
   // value must never reach git as an option (`git fetch origin
   // --upload-pack=<payload>` executes the attacker-named program on the
   // remote host with the reviewer's credentials).
@@ -744,7 +703,7 @@ function tryResume(
   // pin the content, and presubmit's headDrift re-checks before anything
   // posts. Only the live head OID is needed — a moved head is the one
   // upstream change resume refuses. The read goes through the same platform
-  // reader the fresh path uses, so an Aone clone resolves the same way.
+  // reader the fresh path uses.
   let liveHeadSha: string | null = null;
   try {
     const oid = platform.getFetchMeta(Number(prNumber), ownerRepo).headRefOid;
@@ -1079,11 +1038,8 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
       branch: ref,
     });
 
-    // Select the platform from the remote under review (falling back to the
-    // cwd clone's origin), so an Aone clone fetches the Aone ref via a1
-    // while a GitHub clone keeps `pull/<n>/head` via gh. Trim the host:
-    // isAoneHost does not trim, and a padded `--host` would silently drop
-    // to GitHub here. Runs INSIDE the lease gate: the refusal above must
+    // Resolve the platform reader for the remote under review. Runs INSIDE
+    // the lease gate: the refusal above must
     // precede every call this command makes — the detection probe included
     // — and a detection/auth failure rolls the lease back through the catch.
     let remoteUrl: string | undefined;
@@ -1181,8 +1137,7 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
     cleanStale(prNumber);
 
     // 2. Fetch PR HEAD into a unique local ref. The refspec source is
-    //    platform-specific: GitHub `pull/<n>/head`, Aone
-    //    `refs/merge-requests/<global-id>/head`.
+    //    platform-specific: GitHub `pull/<n>/head`.
     try {
       git(
         'fetch',
@@ -1209,8 +1164,6 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
         headRefName: fetchMeta.headRefName ?? prNumber,
         headRefOid: fetchMeta.headRefOid,
         baseRefName: fetchMeta.baseRefName,
-        // Platforms without advertised stats (Aone) fill these from the
-        // captured diff after step 5.
         additions: fetchMeta.additions ?? 0,
         deletions: fetchMeta.deletions ?? 0,
         changedFiles: fetchMeta.changedFiles ?? 0,
@@ -1223,11 +1176,9 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
       // The base ref is server-controlled metadata reaching git's argv through
       // the base fetch below. The fetch probe passes `--`, but that only ends
       // OPTION parsing — validate ALLOWLIST-style, accepting only a plain
-      // branch name (the twin of aone.fetchDiff's target guard, whose comment
-      // names each admitted channel's wrong outcome: option spellings, `+`
-      // force refspec, `src:dst` colon refspec, `HEAD`'s silent fetch + stale
-      // clone-time symref merge-base, rev-parse metasyntax, the empty
-      // string). A hostile platform value dies here with the metadata rolled
+      // branch name (refusing option spellings, `+` force refspec, `src:dst`
+      // colon refspec, `HEAD`'s silent fetch + stale clone-time symref
+      // merge-base, rev-parse metasyntax, the empty string). A hostile platform value dies here with the metadata rolled
       // back, not inside a git invocation.
       if (!isPlainBranchName(meta.baseRefName)) {
         throw new Error(
@@ -1243,10 +1194,6 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
         `Failed to fetch PR #${prNumber} metadata: ${(err as Error).message}`,
       );
     }
-    // Aone does not advertise diff stats; compute them from the captured diff
-    // once it exists. Tracked so the recomputed numbers replace the zeros.
-    const needsLocalStats = platform.kind !== 'github';
-
     // 4. Create the ephemeral worktree.
     //
     // Asked a SECOND time, immediately before the write. The hoisted gate at
@@ -1564,13 +1511,6 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
             },
           },
           { sha: mergeBaseSha, fetchFailed: baseFetchFailed },
-          // The AGit-Flow rule (design D7): an Aone update AMENDS the single
-          // CR commit in place and orphans the cached head, so the head test
-          // refuses every update's anchor (the clamp fires only when the
-          // update also rebased) — rule it without ancestry; the two heads'
-          // diff is the update's delta. A force-pushed GitHub history keeps
-          // the tests: there they are the detection.
-          { noAncestry: platform.kind === 'aone' },
         );
       } catch (err) {
         if (!(err instanceof GitUnavailable)) throw err;
@@ -1648,7 +1588,7 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
           // (the cwd origin submit's own chain reads — the one already
           // selected this fetch's platform above), else the gh fallback
           // (GH_HOST, else github.com). `resolveGhHost` alone never yields
-          // a recorded Aone or GHE host, so a flagless capture of a
+          // a recorded GHE host, so a flagless capture of a
           // URL-shaped record missed the operator's explicit `suggestion`
           // — the one miss that spends the narrowed shape against an
           // instruction to keep the full one.
@@ -1659,9 +1599,8 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
           // supply; here the record IS what is being read, so binding the
           // axis to the record's own host would make `recordedSeverityFloor`
           // compare a value against itself and the axis would stop ruling
-          // at all. The two-names shape that term exists for — an Aone web
-          // host beside its git host — is absorbed downstream instead, by
-          // `hostsEquivalent`, and a bare-number record compares no host.
+          // at all. Spelling variants of one host are absorbed downstream
+          // by `hostsEquivalent`, and a bare-number record compares no host.
           callerHost:
             (typeof args.host === 'string' && args.host.trim()) ||
             (remoteUrl ? parseRemoteUrl(remoteUrl)?.host : undefined) ||
@@ -1954,20 +1893,6 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
       }
     }
 
-    // Aone does not advertise diff stats — fill them from the captured diff
-    // so the report's diffStat and the stderr summary carry real numbers.
-    // Runs AFTER the plan/rescue above, where `diffText` is FINAL: the
-    // partition-rescue can republish the full range over a delta-scoped
-    // capture, and a backfill run before it would advertise the delta's
-    // numbers beside a diffPath pointing at the full merge-base diff. The
-    // numbers must describe the SAME diff the report points at.
-    if (needsLocalStats) {
-      const stats = computeDiffStats(diffText);
-      meta.additions = stats.additions;
-      meta.deletions = stats.deletions;
-      meta.changedFiles = stats.changedFiles;
-    }
-
     // 6. Emit the report. The window opening survives drift restarts: this
     // command overwrites its own report, and a reset boundary would hide any
     // bypass write made during the abandoned attempt from cleanup's audit.
@@ -2187,22 +2112,14 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
       // EVERY round, delta-scoped or not.
       // The collapse disclosure needs TWO independent quantities: the
       // platform-advertised full-PR stat and the recomputed full-range count.
-      // Off GitHub the advertised half is locally derived FROM THE SAME
-      // captured text — one source, not two — and on a delta-scoped round it
-      // is delta-scoped beside a full-range count (a churned delta passing
-      // containment would fire a false "overlapping merged PRs collapsed
-      // this PR"). Skip it when the stats are locally derived; a genuine
-      // upstream collapse cannot be disclosed without an independent fact.
-      ...(needsLocalStats
-        ? {}
-        : isCollapsedFromUpstream({
-              diffText: fullText ?? '',
-              baseFetchFailed,
-              additions: meta.additions,
-              deletions: meta.deletions,
-            })
-          ? { collapsedFromUpstream: true }
-          : {}),
+      ...(isCollapsedFromUpstream({
+        diffText: fullText ?? '',
+        baseFetchFailed,
+        additions: meta.additions,
+        deletions: meta.deletions,
+      })
+        ? { collapsedFromUpstream: true }
+        : {}),
       diffStat: {
         files: meta.changedFiles,
         additions: meta.additions,
@@ -2426,9 +2343,7 @@ export function isCollapsedFromUpstream(i: {
 /**
  * Changed (+/-) lines in a unified diff — headers excluded. Delegates to the
  * single hunk-state walker in computeDiffStats so the two can never disagree
- * (isCollapsedFromUpstream compares this against the advertised stats, and
- * for Aone the advertised stats COME from computeDiffStats — one walker, or
- * the ratio is load-bearing on two copies agreeing).
+ * (isCollapsedFromUpstream compares this against the advertised stats).
  *
  * POSITION, not prefix shape. Guessing by prefix (`^-(?!--)`) has to exclude
  * every line starting `--`, and a DELETED line whose own content starts `--`
@@ -2444,9 +2359,7 @@ export function countDiffChangedLines(diffText: string): number {
 
 /**
  * Additions / deletions / changed-files counted straight off a unified diff —
- * the single hunk-state walker (see countDiffChangedLines). Used when the
- * platform does not advertise diff stats (Aone); GitHub's `gh pr view`
- * reports them, so GitHub keeps the advertised numbers. Inside a hunk the
+ * the single hunk-state walker (see countDiffChangedLines). Inside a hunk the
  * position is unambiguous — `---`/`+++` cannot be file headers there — so
  * track hunk state and count every `+`/`-` line in it; `diff --git` opens
  * the next file's header block and `\ No newline at end of file` is a marker,
@@ -2508,7 +2421,7 @@ export const fetchPrCommand: CommandModule = {
       .option('host', {
         type: 'string',
         describe:
-          "The host the target lives on — it selects the platform, i.e. whether the fetch uses pull/<n>/head or refs/merge-requests/<id>/head. An Aone host (*.alibaba-inc.com) selects the Aone backend; omitted: detected from the remote under review, else the clone's origin, else GitHub.",
+          'The host the target lives on (e.g. a GitHub Enterprise host); omitted: GH_HOST, then github.com.',
       })
       .option('max-chunk-lines', {
         type: 'number',
@@ -2531,10 +2444,7 @@ export const fetchPrCommand: CommandModule = {
           'covered (from the review cache, or the posted ledger marker). ' +
           'Validated against the fetched history here — an anchor that is ' +
           'unknown, or not an ancestor of the head, falls back to the full ' +
-          'diff with the reason in the report. Ancestry is skipped on ' +
-          'Aone, where an update AMENDS the single CR commit and orphans ' +
-          "the cached head, so the two heads' diff is the update itself; " +
-          'a valid anchor scopes the diff and the chunk plan to ' +
+          'diff with the reason in the report. A valid anchor scopes the diff and the chunk plan to ' +
           "since..head. The decision is the report's `incremental` field.",
       })
       .option('since-model', {

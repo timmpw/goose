@@ -9,17 +9,13 @@ import { lookup as dnsLookupCallback } from 'node:dns';
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { normalizeProxyUrl } from '@qwen-code/qwen-code-core/utils/proxyUtils.js';
 import { isTlsVerificationDisabled } from '@qwen-code/qwen-code-core/utils/runtimeFetchOptions.js';
-import { QWEN_SUBSCRIPTION_BASE_URL } from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
-import { fetchSubscriptionInference } from '@qwen-code/qwen-code-core/qwen/subscription-request.js';
 import type { AvailableModel } from '@qwen-code/qwen-code-core';
 import type { LoadedSettings } from '@qwen-code/settings/config/settings.js';
 import { buildVoiceKeyterms } from './voice-keyterms.js';
 import {
   formatUnsupportedVoiceModelMessage,
-  assertVoiceModelSignedIn,
   findVoiceModels,
   isTranscribableVoiceModel,
   resolveVoiceTransport,
@@ -74,9 +70,7 @@ for (const [address, prefix] of [
 export { resolveVoiceTransport };
 export type { VoiceTransport } from './voice-model.js';
 
-export type VoiceStreamingTransport =
-  | 'qwen-asr-realtime'
-  | 'dashscope-task-realtime';
+export type VoiceStreamingTransport = 'qwen-asr-realtime';
 
 export interface RecordedVoiceAudio {
   data: Uint8Array;
@@ -88,7 +82,6 @@ export interface VoiceTranscriptionConfig {
   baseUrl: string;
   apiKey?: string;
   allowInsecureBaseUrl?: boolean;
-  subscription?: boolean;
 }
 
 export interface VoiceStreamConfig {
@@ -143,22 +136,6 @@ function readSettingsEnv(
   return typeof value === 'string' && value.trim().length > 0
     ? value.trim()
     : undefined;
-}
-
-function isQwenBaseUrl(baseUrl: string): boolean {
-  try {
-    const hostname = new URL(baseUrl).hostname.toLowerCase();
-    return (
-      hostname === 'dashscope.aliyuncs.com' ||
-      hostname === 'dashscope-intl.aliyuncs.com' ||
-      hostname === 'dashscope-us.aliyuncs.com' ||
-      hostname.endsWith('.dashscope.aliyuncs.com') ||
-      hostname.endsWith('.dashscope-intl.aliyuncs.com') ||
-      hostname.endsWith('.dashscope-us.aliyuncs.com')
-    );
-  } catch {
-    return false;
-  }
 }
 
 function normalizeBaseUrl(baseUrl: string, modelName: string): string {
@@ -670,10 +647,9 @@ export async function assertVoiceBaseUrlNetworkAllowed(
 function readApiKey(
   settings: LoadedSettings,
   model: AvailableModel,
-  baseUrl: string,
   env: Readonly<Record<string, string | undefined>> | undefined,
 ): string | undefined {
-  if (!model.envKey && !isQwenBaseUrl(baseUrl)) {
+  if (!model.envKey) {
     return undefined;
   }
   const envKey = model.envKey ?? DEFAULT_OPENAI_API_KEY;
@@ -690,12 +666,6 @@ function readApiKey(
   if (settingsEnvValue) {
     return settingsEnvValue;
   }
-  if (!model.envKey && isQwenBaseUrl(baseUrl)) {
-    const authApiKey = settings.merged.security?.auth?.apiKey;
-    return typeof authApiKey === 'string' && authApiKey.trim().length > 0
-      ? authApiKey.trim()
-      : undefined;
-  }
   return undefined;
 }
 
@@ -705,7 +675,6 @@ export function resolveVoiceTranscriptionConfig({
   voiceModel,
   env,
 }: ResolveVoiceTranscriptionConfigArgs): VoiceTranscriptionConfig {
-  assertVoiceModelSignedIn(voiceModel);
   const matches = findVoiceModels(config.getAllConfiguredModels(), voiceModel);
   const displayModel = formatAuxModelSelectorForDisplay(voiceModel);
 
@@ -722,14 +691,6 @@ export function resolveVoiceTranscriptionConfig({
   const model = matches[0];
   if (!isTranscribableVoiceModel(model)) {
     throw new Error(formatUnsupportedVoiceModelMessage(voiceModel));
-  }
-
-  if (model.authType === AuthType.QWEN_SUBSCRIPTION) {
-    return {
-      model: model.id,
-      baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-      subscription: true,
-    };
   }
 
   const baseUrl = model.baseUrl?.trim();
@@ -777,7 +738,7 @@ export function resolveVoiceTranscriptionConfig({
     );
   }
 
-  const apiKey = readApiKey(settings, model, normalizedBaseUrl, env);
+  const apiKey = readApiKey(settings, model, env);
   if (model.envKey && !apiKey) {
     throw new Error(`Voice model '${displayModel}' requires ${model.envKey}.`);
   }
@@ -792,9 +753,7 @@ export function resolveVoiceTranscriptionConfig({
 
 export function isStreamingVoiceModel(model: string): boolean {
   const transport = resolveVoiceTransport(model);
-  return (
-    transport === 'qwen-asr-realtime' || transport === 'dashscope-task-realtime'
-  );
+  return transport === 'qwen-asr-realtime';
 }
 
 /** Build a streaming (WebSocket) config from the configured voice provider. */
@@ -803,11 +762,7 @@ export function resolveVoiceStreamConfig(
 ): ResolvedVoiceStreamConfig {
   const base = resolveVoiceTranscriptionConfig(args);
   const transport = resolveVoiceTransport(base.model);
-  if (
-    base.subscription ||
-    (transport !== 'qwen-asr-realtime' &&
-      transport !== 'dashscope-task-realtime')
-  ) {
+  if (transport !== 'qwen-asr-realtime') {
     throw new Error(
       `Voice model '${base.model}' does not support streaming transcription.`,
     );
@@ -1554,9 +1509,9 @@ function transcriptionAbortSignal(abortSignal?: AbortSignal): AbortSignal {
 }
 
 /**
- * Transcribe via the DashScope/Qwen-ASR OpenAI-compatible protocol: the audio
- * is sent as an `input_audio` chat message and the transcript comes back as the
- * assistant message content. (DashScope does NOT serve the Whisper-style
+ * Transcribe via the Qwen-ASR OpenAI-compatible protocol: the audio is sent as
+ * an `input_audio` chat message and the transcript comes back as the assistant
+ * message content. (Qwen-ASR endpoints do NOT serve the Whisper-style
  * `/audio/transcriptions` endpoint — it 404s.) Keyterm biasing goes in a leading
  * system message with structured content; language/itn go in `asr_options`.
  */
@@ -1623,15 +1578,7 @@ async function transcribeViaQwenAsr(
     model: voiceConfig.model,
     messages,
     asr_options: asrOptions,
-    ...(voiceConfig.subscription
-      ? { modalities: ['text'], stream: false }
-      : {}),
   });
-  if (voiceConfig.subscription && Buffer.byteLength(body) > 8 * 1024 * 1024) {
-    throw new Error(
-      'Recording is too large for transcription (max 8 MiB request). Try a shorter dictation.',
-    );
-  }
   const request: RequestInit = {
     method: 'POST',
     headers,
@@ -1675,12 +1622,10 @@ async function transcribeViaQwenAsr(
     let response: Response;
     try {
       options.onEgress?.();
-      response = voiceConfig.subscription
-        ? await fetchSubscriptionInference('voice', request, activeFetch)
-        : await activeFetch(
-            `${trimTrailingSlashes(voiceConfig.baseUrl)}/chat/completions`,
-            request,
-          );
+      response = await activeFetch(
+        `${trimTrailingSlashes(voiceConfig.baseUrl)}/chat/completions`,
+        request,
+      );
     } catch (error) {
       if (error instanceof DOMException && error.name === 'TimeoutError') {
         throw new Error(
@@ -1708,7 +1653,7 @@ async function transcribeViaQwenAsr(
       }
       if (/model_not_supported|unsupported model/i.test(details)) {
         throw new Error(
-          'This voice model cannot be used for batch transcription. Use qwen3-asr-flash for batch or choose a realtime voice model such as qwen3-asr-flash-realtime / fun-asr-realtime / paraformer-realtime-v2.',
+          'This voice model cannot be used for batch transcription. Use qwen3-asr-flash for batch or choose a realtime voice model such as qwen3-asr-flash-realtime.',
         );
       }
       const suffix = details ? `: ${details}` : '';
@@ -1765,9 +1710,7 @@ export async function transcribeVoiceAudio(
   const language = resolveLanguageCode(readVoiceLanguage(args.settings));
   const keytermsContext = buildKeytermsContext(args.settings);
 
-  const transport = voiceConfig.subscription
-    ? 'qwen-asr-chat'
-    : resolveVoiceTransport(voiceConfig.model);
+  const transport = resolveVoiceTransport(voiceConfig.model);
   switch (transport) {
     case 'qwen-asr-chat':
       return transcribeViaQwenAsr(
@@ -1785,7 +1728,6 @@ export async function transcribeVoiceAudio(
         fetchFn,
       );
     case 'qwen-asr-realtime':
-    case 'dashscope-task-realtime':
       throw new Error(
         `Voice model '${voiceConfig.model}' requires streaming transcription.`,
       );

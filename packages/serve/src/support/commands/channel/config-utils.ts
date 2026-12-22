@@ -720,13 +720,6 @@ export async function parseChannelConfig(
     'multiSession',
     rawConfig['multiSession'],
   );
-  // QQ's opt-in purge of legacy session routes. Validated like multiSession so
-  // a stringified "true" cannot silently leave the purge off.
-  const purgeLegacySessions = optionalBooleanField(
-    name,
-    'purgeLegacySessions',
-    rawConfig['purgeLegacySessions'],
-  );
   // Validated like multiSession so a stringified "true" cannot silently leave
   // bot-message forwarding off.
   const forwardBotMessages = optionalBooleanField(
@@ -769,7 +762,6 @@ export async function parseChannelConfig(
     allowedUsers: (rawConfig['allowedUsers'] as string[]) || [],
     sessionScope: configuredSessionScope,
     multiSession,
-    purgeLegacySessions,
     forwardBotMessages,
     sessionRotation,
     cwd: resolveChannelCwd(rawConfig['cwd'] as string | undefined, defaultCwd),

@@ -472,42 +472,18 @@ describe('workspace session model policy', () => {
     expect(resolveConfirmedModelChannel(defaultMetaModels)).toBe(
       confirmedModelChannel(defaultMetaModels),
     );
-    const qwenOauth = {
-      merged: {
-        security: { auth: { selectedType: 'qwen-oauth' } },
-        modelProviders: {},
-      },
-      workspace: { settings: {} },
-    } as never;
     expect(
-      policyOptions(qwenOauth, primary, {}).some((option) =>
-        option.label.includes('qwen-oauth'),
-      ),
-    ).toBe(true);
-    const qwenWithBaseUrl = {
-      merged: {
-        security: {
-          auth: {
-            selectedType: 'qwen-oauth',
-            baseUrl: 'https://gateway.example/v1',
+      policyOptions(
+        {
+          merged: {
+            security: { auth: { selectedType: 'qwen-oauth' } },
+            modelProviders: {},
           },
-        },
-        modelProviders: {},
-      },
-      workspace: { settings: {} },
-    } as never;
-    const qwenOption = policyOptions(qwenOauth, primary, {}).find((option) =>
-      option.label.includes('qwen-oauth'),
-    );
-    expect(
-      policyOptions(qwenWithBaseUrl, primary, {}).find((option) =>
-        option.label.includes('qwen-oauth'),
-      )?.value,
-    ).toBe(qwenOption?.value);
-    expect(
-      policyOptions(noBaseUrl, primary, {}).some((option) =>
-        option.label.includes('qwen-oauth'),
-      ),
+          workspace: { settings: {} },
+        } as never,
+        primary,
+        {},
+      ).some((option) => option.label.includes('qwen-oauth')),
     ).toBe(false);
     const duplicateRoutes = {
       merged: {

@@ -150,7 +150,6 @@
     "fflate": "^0.8.2",
     "fzf": "^0.5.2",
     "glob": "^14.0.6",
-    "google-auth-library": "^10.5.0",
     "https-proxy-agent": "^7.0.6",
     "iconv-lite": "^0.6.3",
     "ignore": "^7.0.0",

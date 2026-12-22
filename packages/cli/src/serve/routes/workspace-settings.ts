@@ -156,13 +156,6 @@ const WEB_SHELL_SETTINGS = new Set([
   ...AUTOFIX_PR_OPERATOR_SETTING_KEYS,
 ]);
 
-const LIVE_WEB_SHELL_SETTINGS = [
-  'experimental.liveVoice.enabled',
-  'experimental.liveVoice.shortcut',
-] as const;
-
-const LIVE_MANAGED_SETTINGS = new Set<string>(LIVE_WEB_SHELL_SETTINGS);
-
 // The primary /workspace/settings route may write the global user scope
 // (~/.qwen/settings.json). The trust-gated workspace-qualified route stays
 // workspace-only by design.
@@ -387,7 +380,7 @@ function decideWorkspaceTightenOnlyWrite(
 }
 
 /** Keys the daemon may serve to Web Shell clients; exported for tests. */
-export function getAllowedKeys(includeLiveVoice = false): Set<string> {
+export function getAllowedKeys(): Set<string> {
   const keys = new Set(
     getDialogSettingKeys().filter(
       (k) => !TUI_ONLY_SETTINGS.has(k) && !SECURITY_SENSITIVE_SETTINGS.has(k),
@@ -395,9 +388,6 @@ export function getAllowedKeys(includeLiveVoice = false): Set<string> {
   );
   for (const key of WEB_SHELL_SETTINGS) {
     keys.add(key);
-  }
-  if (includeLiveVoice) {
-    for (const key of LIVE_WEB_SHELL_SETTINGS) keys.add(key);
   }
   return keys;
 }
@@ -510,9 +500,7 @@ function buildSettingsResponse(
     const defaultValue =
       key === 'context.autoCompactThreshold' ? DEFAULT_PCT : def.default;
     const isUserOnlyEffective =
-      LIVE_MANAGED_SETTINGS.has(key) ||
-      key === 'autofixPr' ||
-      key.startsWith('autofixPr.');
+      key === 'autofixPr' || key.startsWith('autofixPr.');
     const effective = isUserOnlyEffective
       ? (userVal ?? defaultValue)
       : (mergedEffective ?? defaultValue);
@@ -525,7 +513,7 @@ function buildSettingsResponse(
       userEffective: publicValue(userLevelEffective),
     };
     if (userVal !== undefined) values.user = publicValue(userVal);
-    if (wsVal !== undefined && !LIVE_MANAGED_SETTINGS.has(key)) {
+    if (wsVal !== undefined) {
       values.workspace = publicValue(wsVal);
     }
 
@@ -540,9 +528,7 @@ function buildSettingsResponse(
           ? 'tighten-only'
           : undefined;
     const writableScopes: ReadonlyArray<'workspace' | 'user'> =
-      READ_ONLY_SETTINGS.has(key) ||
-      LIVE_MANAGED_SETTINGS.has(key) ||
-      SECURITY_SENSITIVE_SETTINGS.has(key)
+      READ_ONLY_SETTINGS.has(key) || SECURITY_SENSITIVE_SETTINGS.has(key)
         ? []
         : WORKSPACE_RESTRICTED_KEYS.has(key)
           ? ['user']
@@ -910,7 +896,6 @@ export interface WorkspaceSettingsRouteDeps {
     req: Request,
     res: Response,
   ) => string | undefined | null;
-  includeLiveVoice?: boolean;
 }
 
 // A user-scoped write can be shadowed by a workspace-scoped value (workspace
@@ -988,7 +973,7 @@ export function registerWorkspaceSettingsRoutes(
     parseAndValidateClientId,
   } = deps;
 
-  const allowedKeys = getAllowedKeys(deps.includeLiveVoice === true);
+  const allowedKeys = getAllowedKeys();
   const readableKeys = getReadableKeys(allowedKeys);
 
   app.get('/workspace/settings', (_req: Request, res: Response) => {
@@ -1086,14 +1071,6 @@ export function registerWorkspaceSettingsRoutes(
     }
 
     if (rejectWorkspaceRestrictedWrite(res, scope, key)) return;
-
-    if (LIVE_MANAGED_SETTINGS.has(key)) {
-      res.status(400).json({
-        error: `Setting "${key}" must be changed through the Live setup API`,
-        code: 'live_managed_setting',
-      });
-      return;
-    }
 
     if (mode === 'set' && (value === undefined || value === null)) {
       res.status(400).json({
@@ -1446,7 +1423,7 @@ export function registerWorkspaceQualifiedSettingsRoutes(
     ) => Promise<void>;
   },
 ): void {
-  const allowedKeys = getAllowedKeys(false);
+  const allowedKeys = getAllowedKeys();
   const readableKeys = getReadableKeys(allowedKeys);
 
   app.get('/workspaces/:workspace/settings', (req: Request, res: Response) => {
@@ -1547,13 +1524,6 @@ export function registerWorkspaceQualifiedSettingsRoutes(
     }
 
     if (rejectWorkspaceRestrictedWrite(res, scope, key)) return;
-    if (LIVE_MANAGED_SETTINGS.has(key)) {
-      res.status(400).json({
-        error: `Setting "${key}" must be changed through the Live setup API`,
-        code: 'live_managed_setting',
-      });
-      return;
-    }
     if (mode === 'set' && (value === undefined || value === null)) {
       res.status(400).json({
         error: 'value is required',

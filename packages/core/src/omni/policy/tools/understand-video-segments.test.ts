@@ -16,6 +16,11 @@ import {
   UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS,
 } from './understand-video-segments.js';
 
+const TEST_ENDPOINT = {
+  baseUrl: 'https://omni.example/v1',
+  apiKeyEnv: 'OMNI_TEST_API_KEY',
+};
+
 const mocks = vi.hoisted(() => ({
   probeMediaMetadata: vi.fn(),
   runFfmpeg: vi.fn(),
@@ -66,7 +71,12 @@ describe('OmniUnderstandVideoSegmentsTool', () => {
   const run = async (
     params: Record<string, unknown> = {},
   ): Promise<ToolResult> => {
-    const invocation = tool.build({ inputPath, outputDir, ...params } as never);
+    const invocation = tool.build({
+      inputPath,
+      outputDir,
+      ...TEST_ENDPOINT,
+      ...params,
+    } as never);
     return invocation.execute(new AbortController().signal);
   };
 
@@ -75,8 +85,8 @@ describe('OmniUnderstandVideoSegmentsTool', () => {
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     fetchReturnsSse('一名男子在厨房切菜。');
-    savedKey = process.env[UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS.apiKeyEnv];
-    process.env[UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS.apiKeyEnv] = 'test-key';
+    savedKey = process.env[TEST_ENDPOINT.apiKeyEnv];
+    process.env[TEST_ENDPOINT.apiKeyEnv] = 'test-key';
 
     root = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-uvs-'));
     inputPath = path.join(root, 'movie.mp4');
@@ -95,9 +105,9 @@ describe('OmniUnderstandVideoSegmentsTool', () => {
   afterEach(async () => {
     vi.unstubAllGlobals();
     if (savedKey === undefined) {
-      delete process.env[UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS.apiKeyEnv];
+      delete process.env[TEST_ENDPOINT.apiKeyEnv];
     } else {
-      process.env[UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS.apiKeyEnv] = savedKey;
+      process.env[TEST_ENDPOINT.apiKeyEnv] = savedKey;
     }
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -261,9 +271,9 @@ describe('OmniUnderstandVideoSegmentsTool', () => {
   });
 
   it('errors when the API key env var is unset', async () => {
-    delete process.env[UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS.apiKeyEnv];
+    delete process.env[TEST_ENDPOINT.apiKeyEnv];
     const result = await run();
-    expect(result.error?.message).toMatch(/DASHSCOPE_API_KEY is not set/);
+    expect(result.error?.message).toMatch(/OMNI_TEST_API_KEY is not set/);
   });
 
   it.each([

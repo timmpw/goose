@@ -105,8 +105,8 @@ describe('voice-transcriber', () => {
     clearVoiceDnsCacheForTesting();
     vi.stubEnv('OPENAI_API_KEY', '');
     // Without this, tests that resolve through process.env read the machine's
-    // real DASHSCOPE_API_KEY (the documented standard setup) and fail.
-    vi.stubEnv('DASHSCOPE_API_KEY', '');
+    // real VOICE_API_KEY (the documented standard setup) and fail.
+    vi.stubEnv('VOICE_API_KEY', '');
   });
 
   afterEach(() => {
@@ -121,33 +121,33 @@ describe('voice-transcriber', () => {
         id: 'qwen3-asr-flash',
         label: 'Qwen ASR',
         authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://dashscope.example/v1',
-        envKey: 'DASHSCOPE_API_KEY',
+        baseUrl: 'https://asr.example/v1',
+        envKey: 'VOICE_API_KEY',
       },
     ]);
 
     expect(
       resolveVoiceTranscriptionConfig({
         config,
-        settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+        settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
         voiceModel: 'qwen3-asr-flash',
       }),
     ).toEqual({
       model: 'qwen3-asr-flash',
-      baseUrl: 'https://dashscope.example/v1',
+      baseUrl: 'https://asr.example/v1',
       apiKey: 'sk-test',
     });
   });
 
   it('uses the supplied env snapshot for model API keys', () => {
-    vi.stubEnv('DASHSCOPE_API_KEY', 'process-key');
+    vi.stubEnv('VOICE_API_KEY', 'process-key');
     const config = createConfig([
       {
         id: 'qwen3-asr-flash',
         label: 'Qwen ASR',
         authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://dashscope.example/v1',
-        envKey: 'DASHSCOPE_API_KEY',
+        baseUrl: 'https://asr.example/v1',
+        envKey: 'VOICE_API_KEY',
       },
     ]);
 
@@ -156,11 +156,11 @@ describe('voice-transcriber', () => {
         config,
         settings: createSettings(),
         voiceModel: 'qwen3-asr-flash',
-        env: { DASHSCOPE_API_KEY: 'runtime-key' },
+        env: { VOICE_API_KEY: 'runtime-key' },
       }),
     ).toEqual({
       model: 'qwen3-asr-flash',
-      baseUrl: 'https://dashscope.example/v1',
+      baseUrl: 'https://asr.example/v1',
       apiKey: 'runtime-key',
     });
   });
@@ -174,7 +174,7 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash',
           label: 'Qwen ASR',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
+          baseUrl: 'https://asr.example/v1',
           envKey,
         },
       ]);
@@ -200,15 +200,7 @@ describe('voice-transcriber', () => {
     expect(resolveVoiceTransport('qwen3-asr-flash-realtime-2026-02-10')).toBe(
       'qwen-asr-realtime',
     );
-    expect(resolveVoiceTransport('fun-asr-realtime')).toBe(
-      'dashscope-task-realtime',
-    );
-    expect(resolveVoiceTransport('fun-asr-flash-8k-realtime')).toBe(
-      'dashscope-task-realtime',
-    );
-    expect(resolveVoiceTransport('paraformer-realtime-v2')).toBe(
-      'dashscope-task-realtime',
-    );
+    expect(resolveVoiceTransport('paraformer-realtime-v2')).toBe('unsupported');
     expect(resolveVoiceTransport('qwen3-asr-flash-filetrans')).toBe(
       'unsupported',
     );
@@ -223,11 +215,11 @@ describe('voice-transcriber', () => {
             id: 'qwen3-asr-flash',
             label: 'Qwen ASR',
             authType: AuthType.USE_OPENAI,
-            baseUrl: 'https://dashscope.example/v1',
-            envKey: 'DASHSCOPE_API_KEY',
+            baseUrl: 'https://asr.example/v1',
+            envKey: 'VOICE_API_KEY',
           },
         ]),
-        settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+        settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
         voiceModel: 'qwen3-asr-flash',
       }),
     ).toThrow(/does not support streaming/);
@@ -240,38 +232,21 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash-realtime',
           label: 'Qwen ASR Realtime',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
       voiceModel: 'qwen3-asr-flash-realtime',
     });
 
     expect(qwenStreamConfig).toEqual({
       transport: 'qwen-asr-realtime',
       model: 'qwen3-asr-flash-realtime',
-      baseUrl: 'https://dashscope.example/v1',
+      baseUrl: 'https://asr.example/v1',
       apiKey: 'sk-test',
       keytermsContext: expect.stringContaining('Qwen'),
     });
-
-    const funStreamConfig = resolveVoiceStreamConfig({
-      config: createConfig([
-        {
-          id: 'fun-asr-realtime',
-          label: 'Fun ASR Realtime',
-          authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
-        },
-      ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
-      voiceModel: 'fun-asr-realtime',
-    });
-
-    expect(funStreamConfig.transport).toBe('dashscope-task-realtime');
-    expect(funStreamConfig.keytermsContext).toBeUndefined();
   });
 
   it('propagates an exact private URL opt-in to realtime stream config', () => {
@@ -283,10 +258,10 @@ describe('voice-transcriber', () => {
           label: 'Private Qwen ASR Realtime',
           authType: AuthType.USE_OPENAI,
           baseUrl,
-          envKey: 'DASHSCOPE_API_KEY',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }, undefined, [
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }, undefined, [
         baseUrl,
       ]),
       voiceModel: 'qwen3-asr-flash-realtime',
@@ -307,7 +282,7 @@ describe('voice-transcriber', () => {
         isTrusted: true,
         workspace: { path: path.join(qwenDir, 'settings.json') },
         merged: {
-          env: { DASHSCOPE_API_KEY: 'sk-test' },
+          env: { VOICE_API_KEY: 'sk-test' },
           security: { auth: {} },
         },
       } as unknown as LoadedSettings;
@@ -318,8 +293,8 @@ describe('voice-transcriber', () => {
             id: 'qwen3-asr-flash-realtime',
             label: 'Qwen ASR Realtime',
             authType: AuthType.USE_OPENAI,
-            baseUrl: 'https://dashscope.example/v1',
-            envKey: 'DASHSCOPE_API_KEY',
+            baseUrl: 'https://asr.example/v1',
+            envKey: 'VOICE_API_KEY',
           },
         ]),
         settings,
@@ -351,7 +326,7 @@ describe('voice-transcriber', () => {
         isTrusted: true,
         workspace: { path: path.join(qwenDir, 'settings.json') },
         merged: {
-          env: { DASHSCOPE_API_KEY: 'sk-test' },
+          env: { VOICE_API_KEY: 'sk-test' },
           security: { auth: {} },
         },
       } as unknown as LoadedSettings;
@@ -364,8 +339,8 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
           settings,
@@ -411,11 +386,11 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: lookupPublicHost,
           fetchFn,
@@ -436,8 +411,8 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash-realtime',
           label: 'Qwen ASR Realtime',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
       getProjectRoot: vi.fn(() => '/tmp/secret-project-codename'),
@@ -445,7 +420,7 @@ describe('voice-transcriber', () => {
 
     const streamConfig = resolveVoiceStreamConfig({
       config,
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
       voiceModel: 'qwen3-asr-flash-realtime',
     });
 
@@ -517,75 +492,6 @@ describe('voice-transcriber', () => {
     ).toThrow("Voice model 'claude-sonnet' cannot be used for transcription.");
   });
 
-  it('falls back to the OpenAI auth apiKey when the model has no envKey', () => {
-    const config = createConfig([
-      {
-        id: 'qwen3-asr-flash',
-        label: 'Qwen ASR',
-        authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      },
-    ]);
-
-    expect(
-      resolveVoiceTranscriptionConfig({
-        config,
-        settings: createSettings({}, 'sk-from-settings'),
-        voiceModel: 'qwen3-asr-flash',
-      }),
-    ).toEqual({
-      model: 'qwen3-asr-flash',
-      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      apiKey: 'sk-from-settings',
-    });
-  });
-
-  it('falls back to the primary auth apiKey for DashScope intl and US hosts', () => {
-    for (const baseUrl of [
-      'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
-      'https://dashscope-us.aliyuncs.com/compatible-mode/v1',
-    ]) {
-      const config = createConfig([
-        {
-          id: 'qwen3-asr-flash',
-          label: 'Qwen ASR',
-          authType: AuthType.USE_OPENAI,
-          baseUrl,
-        },
-      ]);
-
-      expect(
-        resolveVoiceTranscriptionConfig({
-          config,
-          settings: createSettings({}, 'sk-from-settings'),
-          voiceModel: 'qwen3-asr-flash',
-        }).apiKey,
-      ).toBe('sk-from-settings');
-    }
-  });
-
-  it('does not forward the primary auth apiKey to third-party voice hosts', () => {
-    const config = createConfig([
-      {
-        id: 'qwen3-asr-flash',
-        label: 'Custom ASR',
-        authType: AuthType.USE_OPENAI,
-        baseUrl: 'https://asr.example/v1',
-      },
-    ]);
-
-    expect(
-      resolveVoiceTranscriptionConfig({
-        config,
-        settings: createSettings({}, 'sk-primary'),
-        voiceModel: 'qwen3-asr-flash',
-      }),
-    ).toEqual({
-      model: 'qwen3-asr-flash',
-      baseUrl: 'https://asr.example/v1',
-    });
-  });
-
   it('does not forward OPENAI_API_KEY to third-party voice hosts without envKey', () => {
     vi.stubEnv('OPENAI_API_KEY', 'sk-openai');
     const config = createConfig([
@@ -615,7 +521,7 @@ describe('voice-transcriber', () => {
         id: 'qwen3-asr-flash',
         label: 'Qwen ASR',
         authType: AuthType.USE_OPENAI,
-        baseUrl: 'dashscope.example/v1',
+        baseUrl: 'asr.example/v1',
       },
     ]);
 
@@ -634,7 +540,7 @@ describe('voice-transcriber', () => {
         id: 'qwen3-asr-flash',
         label: 'Qwen ASR',
         authType: AuthType.USE_OPENAI,
-        baseUrl: 'http://dashscope.aliyuncs.com/compatible-mode/v1',
+        baseUrl: 'http://asr.example.com/compatible-mode/v1',
       },
     ]);
 
@@ -676,10 +582,10 @@ describe('voice-transcriber', () => {
           label: 'Private Qwen ASR',
           authType: AuthType.USE_OPENAI,
           baseUrl: `${baseUrl}/`,
-          envKey: 'DASHSCOPE_API_KEY',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }, undefined, [
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }, undefined, [
         baseUrl,
       ]),
       voiceModel: 'qwen3-asr-flash',
@@ -1227,10 +1133,10 @@ describe('voice-transcriber', () => {
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
               baseUrl: 'https://asr.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: vi.fn().mockResolvedValue({ address: '10.0.0.8' }),
           fetchFn: vi.fn(),
@@ -1309,10 +1215,10 @@ describe('voice-transcriber', () => {
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
               baseUrl: 'https://asr.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: vi.fn().mockRejectedValue(new Error('NXDOMAIN')),
           fetchFn: vi.fn(),
@@ -1372,8 +1278,8 @@ describe('voice-transcriber', () => {
 
   it('rejects voice base URLs with embedded credentials', () => {
     for (const baseUrl of [
-      'https://user:secret@dashscope.aliyuncs.com/compatible-mode/v1',
-      'https://dashscope.aliyuncs.com@evil.com/compatible-mode/v1',
+      'https://user:secret@asr.example.com/compatible-mode/v1',
+      'https://asr.example.com@evil.com/compatible-mode/v1',
     ]) {
       const config = createConfig([
         {
@@ -1482,11 +1388,11 @@ describe('voice-transcriber', () => {
             id: 'qwen3-asr-flash',
             label: 'Qwen ASR',
             authType: AuthType.USE_OPENAI,
-            baseUrl: 'https://dashscope.example/v1/',
-            envKey: 'DASHSCOPE_API_KEY',
+            baseUrl: 'https://asr.example/v1/',
+            envKey: 'VOICE_API_KEY',
           },
         ]),
-        settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+        settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
         voiceModel: 'qwen3-asr-flash',
         lookupHost: lookupPublicHost,
         fetchFn,
@@ -1497,7 +1403,7 @@ describe('voice-transcriber', () => {
     expect(text).toBe('hello world');
     expect(onEgress).toHaveBeenCalledOnce();
     const [url, init] = fetchFn.mock.calls[0];
-    expect(url).toBe('https://dashscope.example/v1/chat/completions');
+    expect(url).toBe('https://asr.example/v1/chat/completions');
     expect(init.method).toBe('POST');
     expect((init.headers as Record<string, string>)['Authorization']).toBe(
       'Bearer sk-test',
@@ -1532,11 +1438,11 @@ describe('voice-transcriber', () => {
             id: 'qwen3-asr-flash',
             label: 'Qwen ASR',
             authType: AuthType.USE_OPENAI,
-            baseUrl: 'https://dashscope.example/v1/',
-            envKey: 'DASHSCOPE_API_KEY',
+            baseUrl: 'https://asr.example/v1/',
+            envKey: 'VOICE_API_KEY',
           },
         ]),
-        settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+        settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
         voiceModel: 'qwen3-asr-flash',
         lookupHost: lookupPublicHost,
         fetchFn,
@@ -1640,8 +1546,8 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash',
           label: 'Qwen ASR',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
       // Non-existent dir => getGitBranch fails fast (no real git subprocess).
@@ -1649,7 +1555,7 @@ describe('voice-transcriber', () => {
     } as unknown as Config;
     const settings = {
       merged: {
-        env: { DASHSCOPE_API_KEY: 'sk-test' },
+        env: { VOICE_API_KEY: 'sk-test' },
         security: { auth: {} },
         general: { voice: { language: 'english' } },
       },
@@ -1690,11 +1596,11 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: lookupPublicHost,
           fetchFn,
@@ -1726,11 +1632,11 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: lookupPublicHost,
           fetchFn,
@@ -1769,11 +1675,11 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: lookupPublicHost,
           fetchFn,
@@ -1790,9 +1696,9 @@ describe('voice-transcriber', () => {
     const fetchFn = vi.fn();
     const settings = {
       merged: {
-        env: { DASHSCOPE_API_KEY: 'sk-test' },
+        env: { VOICE_API_KEY: 'sk-test' },
         security: { auth: {} },
-        general: { voice: { protocol: 'dashscope-realtime' } },
+        general: { voice: { protocol: 'legacy-realtime' } },
       },
     } as unknown as LoadedSettings;
     fetchFn.mockResolvedValue({
@@ -1811,8 +1717,8 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
           settings,
@@ -1843,11 +1749,11 @@ describe('voice-transcriber', () => {
               id: 'qwen3-asr-flash',
               label: 'Qwen ASR',
               authType: AuthType.USE_OPENAI,
-              baseUrl: 'https://dashscope.example/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              baseUrl: 'https://asr.example/v1',
+              envKey: 'VOICE_API_KEY',
             },
           ]),
-          settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+          settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
           voiceModel: 'qwen3-asr-flash',
           lookupHost: lookupPublicHost,
           fetchFn,
@@ -1876,8 +1782,8 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash',
           label: 'Qwen ASR',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
       getProjectRoot: vi.fn().mockReturnValue('/no/such/voice/project'),
@@ -1887,7 +1793,7 @@ describe('voice-transcriber', () => {
       { data: new Uint8Array([1, 2, 3]), mimeType: 'audio/wav' },
       {
         config,
-        settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+        settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
         voiceModel: 'qwen3-asr-flash',
         lookupHost: lookupPublicHost,
         fetchFn,
@@ -2053,11 +1959,11 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash',
           label: 'Qwen ASR',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
       voiceModel: 'qwen3-asr-flash',
       lookupHost: lookupPublicHost,
       fetchFn,
@@ -2097,11 +2003,11 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash',
           label: 'Qwen ASR',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
       voiceModel: 'qwen3-asr-flash',
       lookupHost: lookupPublicHost,
       fetchFn,
@@ -2159,11 +2065,11 @@ describe('voice-transcriber', () => {
           id: 'qwen3-asr-flash',
           label: 'Qwen ASR',
           authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://dashscope.example/v1',
-          envKey: 'DASHSCOPE_API_KEY',
+          baseUrl: 'https://asr.example/v1',
+          envKey: 'VOICE_API_KEY',
         },
       ]),
-      settings: createSettings({ DASHSCOPE_API_KEY: 'sk-test' }),
+      settings: createSettings({ VOICE_API_KEY: 'sk-test' }),
       voiceModel: 'qwen3-asr-flash',
       lookupHost: lookupPublicHost,
       fetchFn,

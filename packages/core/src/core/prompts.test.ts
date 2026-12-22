@@ -149,10 +149,7 @@ describe('Core System Prompt (prompts.ts)', () => {
   /** No memory separator, the default identity (plus `more`), snapshot. */
   function expectBasePrompt(prompt: string, ...more: string[]) {
     expect(prompt).not.toContain('---\n\n');
-    expectText(prompt, [
-      'You are Qwen Code, an interactive CLI agent',
-      ...more,
-    ]);
+    expectText(prompt, ['You are 10Router, an interactive CLI agent', ...more]);
     expect(prompt).toMatchSnapshot();
   }
 
@@ -297,7 +294,7 @@ describe('Core System Prompt (prompts.ts)', () => {
     'aligns the system prompt with %s mode',
     (mode, role, questionGuidance) => {
       expectText(unsandboxed({ mode }), [
-        `You are Qwen Code, ${role}`,
+        `You are 10Router, ${role}`,
         questionGuidance,
       ]);
     },
@@ -459,7 +456,7 @@ describe('Core System Prompt (prompts.ts)', () => {
     const memory = 'This is custom user memory.\nBe extra polite.';
     const prompt = unsandboxed({ memory });
     expect(prompt.endsWith(`\n\n---\n\n${memory}`)).toBe(true);
-    expect(prompt).toContain('You are Qwen Code, an interactive CLI agent'); // Ensure base prompt follows
+    expect(prompt).toContain('You are 10Router, an interactive CLI agent'); // Ensure base prompt follows
     expect(prompt).toMatchSnapshot();
   });
 
@@ -704,7 +701,7 @@ describe('Core System Prompt (prompts.ts)', () => {
       const baseline = getCoreSystemPrompt();
 
       expect(withOverride.startsWith(customIdentity)).toBe(true);
-      expect(withOverride).not.toContain('You are Qwen Code');
+      expect(withOverride).not.toContain('You are 10Router');
       // trimEnd() strips trailing spaces/newlines from the identity file.
       expect(withOverride.slice(customIdentity.length)).toBe(
         baseline.slice(defaultIdentity.length),
@@ -726,7 +723,7 @@ describe('Core System Prompt (prompts.ts)', () => {
       const systemPath = path.resolve('/custom/empty-system.md');
       const prompt = withSystemMdAndIdentity(systemPath, '');
       expect(prompt).toBe('');
-      expectText(prompt, [], [customIdentity, 'You are Qwen Code']);
+      expectText(prompt, [], [customIdentity, 'You are 10Router']);
     });
 
     it('should throw when identity env points to a missing file', () => {
@@ -1029,9 +1026,9 @@ describe('main-session style: reminder decision matches prompt section', () => {
       expect(reminded).toBe(prompt.includes('# Output Style:'));
       if (customPrompt) {
         // The override replaces the base verbatim.
-        expectText(prompt, [customPrompt], ['You are Qwen Code']);
+        expectText(prompt, [customPrompt], ['You are 10Router']);
       } else if (!systemMd) {
-        expect(prompt).toContain('You are Qwen Code');
+        expect(prompt).toContain('You are 10Router');
       }
     },
   );

@@ -1507,7 +1507,6 @@ export default {
     'Coding Plan での認証に失敗しました: {{error}}',
   '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'グローバル',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Coding Plan のリージョンを選択:',
   'Enter your Coding Plan API key: ':
     'Coding Plan の API Key を入力してください: ',
@@ -1620,8 +1619,8 @@ export default {
     '現在サポートされているエディタです。サンドボックスモードでは一部のエディタが利用できない場合があります。',
   'Your preferred editor is:': '現在の優先エディタ:',
   'Open MCP management dialog': 'MCP 管理ダイアログを開く',
-  'Install an extension from a git repo or local path':
-    'git リポジトリまたはローカルパスから拡張機能をインストール',
+  'Install an extension from a local path':
+    'ローカルパスから拡張機能をインストール',
   'Disable an extension': '拡張機能を無効化',
   'Enable an extension': '拡張機能を有効化',
   'Uninstall an extension': '拡張機能をアンインストール',
@@ -1629,7 +1628,6 @@ export default {
   'Lists installed extensions.': 'インストール済みの拡張機能を一覧表示します。',
   'Updates all extensions or a named extension to the latest version.':
     'すべての拡張機能、または指定した拡張機能を最新バージョンに更新します。',
-  'Open extensions page in your browser': 'ブラウザで拡張機能ページを開く',
   'Manage Extensions': '拡張機能を管理',
   'Extension Details': '拡張機能の詳細',
   'View Extension': '拡張機能を表示',
@@ -1790,17 +1788,8 @@ export default {
     'インストール済みのバージョンから次のワークフロースクリプトが変更されています: {{names}}。',
   'Installation cancelled for "{{name}}".':
     '"{{name}}" のインストールをキャンセルしました。',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref と --auto-update はマーケットプレイス拡張機能には適用できません。',
   'Extension "{{name}}" installed successfully and enabled.':
     '拡張機能 "{{name}}" をインストールし、有効化しました。',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    'インストールする拡張機能の GitHub URL、ローカルパス、またはマーケットプレイスソース (marketplace-url:plugin-name)。',
-  'The git ref to install from.': 'インストール元の git ref。',
-  'Enable auto-update for this extension.':
-    'この拡張機能の自動更新を有効にします。',
-  'Enable pre-release versions for this extension.':
-    'この拡張機能でプレリリース版を有効にします。',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     '拡張機能インストールのセキュリティリスクを了承し、確認プロンプトをスキップします。',
   'The source argument must be provided.':
@@ -1979,15 +1968,6 @@ export default {
   'Preserve all command functionality': 'すべてのコマンド機能を保持',
   'TOML format will continue to work for now, but migration is recommended.':
     'TOML 形式は当面引き続き使用できますが、移行を推奨します。',
-  'Unknown extensions source: {{source}}.':
-    '不明な拡張機能ソースです: {{source}}。',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    'ブラウザで拡張機能ページを開く予定でした: {{url}} (テスト環境のためスキップ)',
-  'View available extensions at {{url}}': '{{url}} で利用可能な拡張機能を表示',
-  'Opening extensions page in your browser: {{url}}':
-    'ブラウザで拡張機能ページを開いています: {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    'ブラウザを開けませんでした。拡張機能ギャラリーを {{url}} で確認してください',
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     '{{seconds}} 秒後に再試行します… ({{attempt}}/{{maxRetries}} 回目)',
   'Press Ctrl+Y to retry': 'Ctrl+Y で再試行',

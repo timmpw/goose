@@ -9,14 +9,6 @@ import express, {
   type Request,
   type Response,
 } from 'express';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { subscriptionErrorMessage } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
-import {
-  SUBSCRIPTION_MODELS_CACHED,
-  SUBSCRIPTION_MODELS_UNAVAILABLE,
-  type SubscriptionSceneCatalog,
-} from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
 import {
   loadSettings,
   SettingScope,
@@ -70,8 +62,6 @@ import type {
 } from '../workspace-registry.js';
 interface VoiceModelCatalog {
   revision: number;
-  identity?: string;
-  scenes?: SubscriptionSceneCatalog;
 }
 
 interface RuntimeVoiceState {
@@ -142,16 +132,6 @@ export interface WorkspaceQualifiedVoiceRouteDeps {
 }
 
 function sendVoiceError(res: Response, err: unknown): boolean {
-  if (err instanceof SubscriptionOAuthError) {
-    if (err.retryAfterMs !== undefined) {
-      res.set('Retry-After', String(Math.ceil(err.retryAfterMs / 1000)));
-    }
-    res.status(err.status ?? 502).json({
-      error: subscriptionErrorMessage(err),
-      code: err.code,
-    });
-    return true;
-  }
   if (err instanceof WorkspaceVoiceError) {
     res.status(err.status).json({ error: err.message, code: err.code });
     return true;
@@ -268,11 +248,7 @@ async function persistVoiceUpdate(
     let freshSettings: LoadedSettings | undefined;
     const planWrites = (fresh: LoadedSettings) => {
       freshSettings = fresh;
-      const modelSource = getVoiceModelSource(
-        deps,
-        fresh,
-        update.voiceModel !== undefined,
-      );
+      const modelSource = createVoiceModelSource(fresh);
       validateWorkspaceVoiceState(fresh, update, {
         env: deps.env,
         modelSource,
@@ -320,7 +296,7 @@ async function persistVoiceUpdate(
   const writes = buildWorkspaceVoiceSettingsWrites(settings, update, {
     workspaceTrusted,
     ...(deps.scopeOverride ? { scopeOverride: deps.scopeOverride } : {}),
-    modelSource: getVoiceModelSource(deps, settings),
+    modelSource: createVoiceModelSource(settings),
   });
   if (writes.length === 0) {
     assertGenerationOpen?.();
@@ -514,34 +490,6 @@ function sendUnsupportedVoiceContentType(res: Response): void {
   });
 }
 
-function syncVoiceModelCatalogIdentity(
-  catalog: VoiceModelCatalog | undefined,
-): string | undefined {
-  const identity = new QwenSubscriptionSession().getIdentity();
-  if (catalog && catalog.identity !== identity) {
-    catalog.revision++;
-    // Record the identity the stale scenes were dropped for. Leaving it
-    // undefined makes every signed-in read bump the revision, which is part of
-    // the status cache key, so unchanged full reads could never be reused.
-    catalog.identity = identity;
-    catalog.scenes = undefined;
-  }
-  return identity;
-}
-
-function getVoiceModelSource(
-  deps: WorkspaceVoiceRouteDeps,
-  settings: LoadedSettings,
-  onlyDiscovered = false,
-) {
-  syncVoiceModelCatalogIdentity(deps.modelCatalog);
-  return createVoiceModelSource(
-    settings,
-    deps.modelCatalog?.scenes,
-    onlyDiscovered,
-  );
-}
-
 async function handleVoiceStatus(
   req: Request,
   res: Response,
@@ -584,53 +532,10 @@ async function handleVoiceStatus(
       });
       return;
     }
-    let modelCatalogWarning: string | undefined;
     const catalog = deps.modelCatalog;
     if (refreshModels === 'true') {
-      try {
-        const session = new QwenSubscriptionSession();
-        const identity = session.getIdentity();
-        const revision = catalog ? ++catalog.revision : undefined;
-        if (catalog) {
-          if (catalog.identity !== identity) catalog.scenes = undefined;
-          catalog.identity = identity;
-        }
-        if (identity) {
-          const signal = requestAbortSignal(req, res);
-          const assertRefreshOwner = () => {
-            assertGenerationOpen?.();
-            if (session.getIdentity() !== identity)
-              throw new SubscriptionOAuthError('session_changed', 401);
-          };
-          try {
-            const result = await session.getScenes(signal);
-            assertRefreshOwner();
-            if (catalog && catalog.revision === revision) {
-              catalog.scenes = result.scenes;
-              if (result.cached)
-                modelCatalogWarning = SUBSCRIPTION_MODELS_CACHED;
-            }
-          } catch (error) {
-            signal.throwIfAborted();
-            assertRefreshOwner();
-            if (!catalog || catalog.revision === revision) {
-              if (catalog) catalog.scenes = {};
-              if (
-                error instanceof SubscriptionOAuthError &&
-                (error.stage || !error.status || error.status < 500)
-              )
-                throw error;
-              modelCatalogWarning = SUBSCRIPTION_MODELS_UNAVAILABLE;
-            }
-          }
-          assertRefreshOwner();
-        } else if (catalog) {
-          catalog.identity = undefined;
-          catalog.scenes = {};
-        }
-      } finally {
-        deps.statusCache?.invalidate();
-      }
+      if (catalog) catalog.revision++;
+      deps.statusCache?.invalidate();
     }
     assertGenerationOpen?.();
     const buildFreshStatus = () => {
@@ -638,18 +543,16 @@ async function handleVoiceStatus(
       return buildWorkspaceVoiceStatus(
         deps.boundWorkspace,
         settings,
-        includeModels ? getVoiceModelSource(deps, settings, true) : undefined,
+        includeModels ? createVoiceModelSource(settings) : undefined,
         { includeModels },
       );
     };
     const statusCache = deps.statusCache;
     let status;
     if (statusCache) {
-      let catalogKey: string | undefined;
-      if (includeModels) {
-        const identity = syncVoiceModelCatalogIdentity(catalog);
-        catalogKey = `${catalog?.revision ?? 0}\0${identity ?? ''}`;
-      }
+      const catalogKey = includeModels
+        ? String(catalog?.revision ?? 0)
+        : undefined;
       status = statusCache.read({
         workspaceCwd: deps.boundWorkspace,
         workspaceTrusted: deps.isWorkspaceTrusted?.(),
@@ -661,10 +564,7 @@ async function handleVoiceStatus(
     } else {
       status = buildFreshStatus();
     }
-    res.status(200).json({
-      ...status,
-      ...(modelCatalogWarning ? { modelCatalogWarning } : {}),
-    });
+    res.status(200).json(status);
   } catch (err) {
     if (sendGenerationClosedError(res, err)) return;
     if (sendVoiceError(res, err)) return;
@@ -674,10 +574,7 @@ async function handleVoiceStatus(
       }`,
     );
     res.status(500).json({
-      error:
-        req.query['refreshModels'] === 'true'
-          ? SUBSCRIPTION_MODELS_UNAVAILABLE
-          : 'Failed to load voice settings',
+      error: 'Failed to load voice settings',
       code: 'internal_error',
     });
   }
@@ -707,11 +604,7 @@ async function handleVoiceUpdate(
   try {
     validateWorkspaceVoiceState(settings, parsed, {
       env: deps.env,
-      modelSource: getVoiceModelSource(
-        deps,
-        settings,
-        parsed.voiceModel !== undefined,
-      ),
+      modelSource: createVoiceModelSource(settings),
     });
   } catch (err) {
     if (sendVoiceError(res, err)) return;
@@ -759,7 +652,7 @@ async function handleVoiceUpdate(
         buildWorkspaceVoiceStatus(
           deps.boundWorkspace,
           refreshedSettings,
-          getVoiceModelSource(deps, refreshedSettings, true),
+          createVoiceModelSource(refreshedSettings),
         ),
       );
   } catch (err) {
@@ -849,7 +742,7 @@ async function handleVoiceTranscription(
         workspaceCwd: deps.boundWorkspace,
         env: deps.env,
         abortSignal: combinedAbortSignal(req, res),
-        modelSource: getVoiceModelSource(deps, settings),
+        modelSource: createVoiceModelSource(settings),
       });
     } finally {
       releaseOperation?.();

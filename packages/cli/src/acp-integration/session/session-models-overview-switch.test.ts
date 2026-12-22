@@ -30,7 +30,6 @@ describe('Session overview model switch', () => {
         id: 'sub',
         label: 'Subscription',
         authType: AuthType.QWEN_SUBSCRIPTION,
-        subscriptionChatModel: true,
       },
       target,
     ]);

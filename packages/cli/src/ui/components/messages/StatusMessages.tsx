@@ -9,7 +9,6 @@ import { Box, Text } from 'ink';
 import Link from 'ink-link';
 import stringWidth from 'string-width';
 import { theme } from '../../semantic-colors.js';
-import type { HistoryItemInfo } from '../../types.js';
 import { ICON } from '../../constants.js';
 import { RenderInline } from '../../utils/InlineMarkdownRenderer.js';
 import { t } from '../../../i18n/index.js';
@@ -24,7 +23,6 @@ interface StatusMessageProps {
 }
 
 interface StatusTextProps {
-  presentation?: HistoryItemInfo['presentation'];
   text: string;
   linkUrl?: string;
   linkText?: string;
@@ -70,42 +68,23 @@ export const InfoMessage: React.FC<StatusTextProps> = ({
   text,
   linkUrl,
   linkText,
-  presentation,
-}) =>
-  presentation === 'subscription-success' ? (
-    <Box flexDirection="column">
-      {text.split('\n').map((line, index) =>
-        index < 2 ? (
-          <Box key={index} flexDirection="row">
-            <Box width={2} flexShrink={0}>
-              <Text color={theme.status.success}>✓</Text>
-            </Box>
-            <Text color={theme.text.primary}>{line.slice(2)}</Text>
-          </Box>
-        ) : (
-          <Box key={index} paddingLeft={2}>
-            <Text color={theme.text.secondary}>{line.trimStart()}</Text>
-          </Box>
-        ),
-      )}
-    </Box>
-  ) : (
-    <StatusMessage
-      text={text}
-      prefix={ICON.CIRCLE_FILLED}
-      prefixColor={theme.text.primary}
-      textColor={theme.text.primary}
-      footer={
-        linkUrl && (
-          <Link url={linkUrl}>
-            <Text color={theme.text.link} underline>
-              {linkText ?? linkUrl}
-            </Text>
-          </Link>
-        )
-      }
-    />
-  );
+}) => (
+  <StatusMessage
+    text={text}
+    prefix={ICON.CIRCLE_FILLED}
+    prefixColor={theme.text.primary}
+    textColor={theme.text.primary}
+    footer={
+      linkUrl && (
+        <Link url={linkUrl}>
+          <Text color={theme.text.link} underline>
+            {linkText ?? linkUrl}
+          </Text>
+        </Link>
+      )
+    }
+  />
+);
 
 export const SuccessMessage: React.FC<StatusTextProps> = ({ text }) => (
   <StatusMessage

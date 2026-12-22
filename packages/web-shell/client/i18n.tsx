@@ -3527,8 +3527,9 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'help.shortcut.approvals': 'Cycle approval modes',
   'help.shortcut.cancel': 'Close dialogs or cancel operation',
   'bug.failed': 'Failed to load system info for bug report.',
-  'bug.popupBlocked': 'Popup blocked — please allow popups and try again.',
   'bug.submitted': 'Bug report opened in a new tab.',
+  'bug.noReportUrl': (v) =>
+    `No bug report URL is configured. Send this report to your administrator:\n\n${v?.['report'] ?? ''}`,
   'clear.blocked': 'Cannot clear while streaming — cancel first (Esc).',
   'error.unknown': 'Unknown error',
   'error.modelStreamInterrupted':
@@ -4451,7 +4452,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'auth.purpose.imageHint':
     'Use a DashScope- or MiniMax-compatible HTTPS image-generation endpoint without query or fragment. Adding this model keeps your conversation model.',
   'auth.purpose.voiceHint':
-    'Use OpenAI Chat Completions with qwen3-asr-flash, qwen3-asr-flash-realtime, fun-asr-realtime, or paraformer-realtime. Adding this model keeps your conversation model.',
+    'Use OpenAI Chat Completions with qwen3-asr-flash or qwen3-asr-flash-realtime. Adding this model keeps your conversation model.',
   'model.setAdvisor': 'Set Advisor Model',
   'model.setImage': 'Set Image Model',
   'model.useMain': 'Use main model',
@@ -4512,7 +4513,6 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'skills.install.error.authentication':
     'Authentication is required to upload skills.',
   'skills.install.error.folderRequired': 'Enter a folder path.',
-  'skills.install.error.githubRequired': 'Enter a GitHub SKILL.md URL.',
   'skills.install.error.invalidName':
     'Enter a name such as my-skill using only ASCII letters, digits, dots, underscores, or hyphens.',
   'skills.install.error.manifestMissing':
@@ -4534,8 +4534,6 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'skills.install.error.zipTooLarge':
     'The ZIP file must not exceed 7,864,071 bytes.',
   'skills.install.error.invalidFolder': 'Enter a valid local skill folder.',
-  'skills.install.error.githubFailed':
-    'Could not download the skill from GitHub. Check the URL or authentication and try again.',
   'skills.install.error.invalidScope':
     'Choose either the workspace or global install location.',
   'skills.install.error.invalidSource':
@@ -4547,7 +4545,6 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'skills.install.failed': 'Failed to upload skill.',
   'skills.install.folder': 'Local folder',
   'skills.install.folderPath': 'Folder path',
-  'skills.install.githubUrl': 'SKILL.md URL',
   'skills.install.name': 'Skill name',
   'skills.install.scope': 'Install to',
   'skills.install.scope.global': 'Global',
@@ -5501,23 +5498,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'channels.platform.available': 'Available',
   'channels.platform.configure': 'Configure',
   'channels.platform.add': 'Add connection',
-  'channels.platform.name.dingtalk': 'DingTalk',
-  'channels.platform.name.feishu': 'Feishu',
-  'channels.platform.name.wecom': 'WeCom',
   'channels.platform.name.generic-webhook': 'Generic Webhook',
-  'channels.method.title': (v) =>
-    `Choose a ${v?.platform ?? 'Channel'} connection`,
-  'channels.method.description': (v) =>
-    `Choose how this Channel connects to ${v?.platform ?? 'the platform'}.`,
-  'channels.method.applicationBot': 'Application bot',
-  'channels.method.applicationBot.description':
-    'Receive messages and reply using an application bot.',
-  'channels.method.intelligentBot': 'Intelligent bot',
-  'channels.method.intelligentBot.description':
-    'Receive messages and reply using an intelligent bot.',
-  'channels.method.webhook': 'Webhook (send only)',
-  'channels.method.webhook.description':
-    'Send notifications to the group configured by a custom bot webhook.',
   'channels.status.readyToSend': 'Ready to send',
   'channels.statusDescription.readyToSend':
     'Ready locally. Remote credentials are checked when sending.',
@@ -5551,7 +5532,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'channels.loadError.title': 'Channels could not be loaded',
   'channels.empty.title': 'No supported channels configured',
   'channels.empty.description':
-    'Configure WeChat, DingTalk, WeCom, Feishu, GitHub, GitLab, or Email to receive messages in this workspace.',
+    'Configure GitHub, GitLab, or Email to receive messages in this workspace.',
   'channels.runtimeError': 'Channel runtime error',
   'channels.action.back': 'Back',
   'channels.action.refresh': 'Refresh',
@@ -5612,26 +5593,19 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'channels.editor.field.sessionScope.option.single': 'One shared session',
   'channels.qrLogin.title': 'Bind by QR code',
   'channels.qrLogin.description':
-    'Scan with the QQ mobile app to bind a bot. The secret stays on this machine.',
+    'Scan with the platform mobile app to bind a bot. The secret stays on this machine.',
   'channels.qrLogin.start': 'Scan to bind',
   'channels.qrLogin.refresh': 'New code',
   'channels.qrLogin.waiting': 'Preparing the QR code…',
-  'channels.qrLogin.scanHint': 'Open QQ on your phone and scan this code.',
-  'channels.qrLogin.imageAlt': 'QQ bot binding QR code',
+  'channels.qrLogin.scanHint':
+    'Open the platform app on your phone and scan this code.',
+  'channels.qrLogin.imageAlt': 'Bot binding QR code',
   'channels.qrLogin.bound':
     'Bot bound. The channel now uses the new credentials.',
   'channels.qrLogin.failed': 'Binding failed',
   'channels.qrLogin.expired': 'The code expired. Request a new one.',
   'channels.qrLogin.cancelled': 'Binding cancelled.',
   'channels.qrLogin.error': 'Could not complete the QR binding.',
-  'channels.editor.field.dingtalk.clientId': 'Client ID (AppKey)',
-  'channels.editor.field.dingtalk.clientSecret': 'Client Secret (AppSecret)',
-  'channels.editor.field.webhook.webhookUrl': 'Webhook URL',
-  'channels.editor.field.webhook.webhookUrl.description':
-    'The secret webhook address of your custom bot.',
-  'channels.editor.field.webhook.signingSecret': 'Signing secret',
-  'channels.editor.field.webhook.signingSecret.description':
-    'Required if signature verification is enabled for the custom bot.',
   'channels.editor.field.genericWebhook.webhookUrl': 'Webhook URL',
   'channels.editor.field.genericWebhook.webhookUrl.description':
     'Your receiver’s HTTPS endpoint. Local or private endpoints require the advanced setting below.',
@@ -5644,43 +5618,6 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
     'Network access for this endpoint.',
   'channels.editor.field.genericWebhook.allowPrivateNetwork.description':
     'Allow this endpoint to use local or private addresses, including HTTP. Localhost refers to the Qwen Code daemon host or container. Public endpoints still require HTTPS.',
-  'channels.editor.field.weixin.groupPolicy': 'Group policy',
-  'channels.editor.field.weixin.groupPolicy.description':
-    'WeChat iLink Bot only supports direct messages, so groups stay disabled.',
-  'channels.editor.field.weixin.groupPolicy.option.disabled': 'Disabled',
-  'channels.editor.field.weixin.allowedUsers': 'Pre-approved users (optional)',
-  'channels.editor.field.weixin.allowedUsers.description':
-    'Leave empty and approve people under "Pending requests" below instead — an approval is remembered. Fill this only to pre-approve someone whose platform user ID you already have (looks like oAbCd…@im.wechat). A WeChat name or handle does not match here and is silently ignored.',
-  'channels.weixin.title': 'WeChat account',
-  'channels.weixin.description':
-    'Log in by scanning a QR code with WeChat. This account is shared by every WeChat channel on this daemon.',
-  'channels.weixin.loggedIn': 'Logged in',
-  'channels.weixin.loggedOut': 'Not logged in',
-  'channels.weixin.login': 'Log in with QR code',
-  'channels.weixin.relogin': 'Log in again',
-  'channels.weixin.logout': 'Log out',
-  'channels.weixin.refresh': 'Refresh QR code',
-  'channels.weixin.waiting': 'Scan the QR code with WeChat.',
-  'channels.weixin.preparing': 'Preparing a new QR code…',
-  'channels.weixin.scanned': 'Scanned. Confirm on your phone.',
-  'channels.weixin.ready': 'WeChat connected.',
-  'channels.weixin.expired': 'QR code expired. Refresh to try again.',
-  'channels.weixin.error': 'WeChat login failed. Try again.',
-  'channels.weixin.credentialsError':
-    'WeChat connected, but the daemon could not save the credential. Check that its home directory is writable, then try again.',
-  'channels.weixin.unsupported':
-    'This daemon does not support WeChat login. Update the daemon, or run "qwen channel configure-weixin" on the host.',
-  'channels.weixin.restartHint':
-    'Channels that are already running keep the previous account until they are restarted.',
-  'channels.weixin.userId': (v) => `User ID: ${v?.id ?? ''}`,
-  'channels.weixin.savedAt': (v) => `Logged in at ${v?.time ?? ''}`,
-  'channels.weixin.qrAlt': 'WeChat login QR code',
-  'channels.weixin.openUrl': 'Open the login URL',
-  'channels.editor.field.wecom.botId': 'Bot ID',
-  'channels.editor.field.wecom.secret': 'Bot Secret',
-  'channels.editor.field.wecom.wsUrl': 'WebSocket URL',
-  'channels.editor.field.feishu.clientId': 'App ID',
-  'channels.editor.field.feishu.clientSecret': 'App Secret',
   'channels.editor.field.github.token': 'Personal Access Token',
   'channels.editor.field.github.token.description':
     'Optional classic PAT with "notifications" scope. Overrides local gh authentication',
@@ -5918,9 +5855,6 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'channels.editor.field.shared.outputMode.option.per_turn':
     'Per turn (default)',
   'channels.editor.field.shared.privatePolicy': 'Direct message policy',
-  'channels.editor.field.dws.privatePolicy': 'Direct message policy',
-  'channels.editor.field.dws.privatePolicy.description':
-    'Controls which users can start direct-message, document-notification, and native-todo tasks.',
   'channels.editor.field.shared.privatePolicy.description':
     'Choose who can start a direct conversation with this Channel.',
   'channels.editor.field.shared.privatePolicy.option.disabled': 'Disabled',

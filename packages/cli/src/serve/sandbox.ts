@@ -23,10 +23,6 @@ import { resolveBundleDir } from '@qwen-code/qwen-code-core/utils/bundlePaths.js
 import { FatalSandboxError } from '@qwen-code/qwen-code-core/utils/errors.js';
 import { isSubpath } from '@qwen-code/qwen-code-core/utils/paths.js';
 import { MODEL_CATALOG_ENV } from '@qwen-code/qwen-code-core/models/model-catalog.js';
-import {
-  MODEL_CATALOG_REFRESH_ENV,
-  MODEL_CATALOG_URL_ENV,
-} from '@qwen-code/qwen-code-core/models/model-catalog-refresh.js';
 import { BWRAP_MIGRATION_MESSAGE } from '@qwen-code/settings/config/execution-sandbox-settings.js';
 import { randomBytes } from 'node:crypto';
 import { writeStderrLine } from '@qwen-code/serve/support/utils/stdioHelpers.js';
@@ -90,8 +86,6 @@ export function getSandboxPassthroughEnvArgs(
     'QWEN_DEBUG_LOG_FILE',
     'QWEN_CODE_LEGACY_MCP_BLOCKING',
     MODEL_CATALOG_ENV,
-    MODEL_CATALOG_REFRESH_ENV,
-    MODEL_CATALOG_URL_ENV,
     SKIP_UPDATE_CHECK_ENV_VAR,
     CUSTOM_SANDBOX_IMAGE_ENV_VAR,
     HOST_UPDATE_RELAUNCH_ENV_VAR,
@@ -176,7 +170,7 @@ function isTruthyEnvFlag(value: string | undefined): boolean {
 /**
  * `DEBUG` only enables sandbox debugging for explicit truthy values.
  *
- * qwen-code-action always exports `DEBUG=false` for non-debug runs, so the old
+ * The GitHub Action runner always exports `DEBUG=false` for non-debug runs, so the old
  * truthiness check treated every CI run as a debug run: the sandbox container
  * was started as `node --inspect-brk=...`, waited for a debugger that never
  * attached, and kept host port 9229 bound after the job timed out, which made
@@ -585,27 +579,6 @@ export async function start_sandbox(
   // mount os.tmpdir() as os.tmpdir() inside container
   args.push('--volume', `${os.tmpdir()}:${getContainerPath(os.tmpdir())}`);
 
-  // mount gcloud config directory if it exists
-  const gcloudConfigDir = path.join(os.homedir(), '.config', 'gcloud');
-  if (fs.existsSync(gcloudConfigDir)) {
-    args.push(
-      '--volume',
-      `${gcloudConfigDir}:${getContainerPath(gcloudConfigDir)}:ro`,
-    );
-  }
-
-  // mount ADC file if GOOGLE_APPLICATION_CREDENTIALS is set
-  if (process.env['GOOGLE_APPLICATION_CREDENTIALS']) {
-    const adcFile = process.env['GOOGLE_APPLICATION_CREDENTIALS'];
-    if (fs.existsSync(adcFile)) {
-      args.push('--volume', `${adcFile}:${getContainerPath(adcFile)}:ro`);
-      args.push(
-        '--env',
-        `GOOGLE_APPLICATION_CREDENTIALS=${getContainerPath(adcFile)}`,
-      );
-    }
-  }
-
   // mount paths listed in SANDBOX_MOUNTS
   if (process.env['SANDBOX_MOUNTS']) {
     for (let mount of process.env['SANDBOX_MOUNTS'].split(',')) {
@@ -754,66 +727,11 @@ export async function start_sandbox(
     );
   }
 
-  // copy GEMINI_API_KEY(s)
-  if (process.env['GEMINI_API_KEY']) {
-    args.push('--env', `GEMINI_API_KEY=${process.env['GEMINI_API_KEY']}`);
-  }
-  if (process.env['GOOGLE_API_KEY']) {
-    args.push('--env', `GOOGLE_API_KEY=${process.env['GOOGLE_API_KEY']}`);
-  }
-
-  // copy OPENAI_API_KEY and related env vars for Qwen
-  if (process.env['OPENAI_API_KEY']) {
-    args.push('--env', `OPENAI_API_KEY=${process.env['OPENAI_API_KEY']}`);
-  }
-  if (process.env['OPENAI_BASE_URL']) {
-    args.push('--env', `OPENAI_BASE_URL=${process.env['OPENAI_BASE_URL']}`);
-  }
-  if (process.env['OPENAI_MODEL']) {
-    args.push('--env', `OPENAI_MODEL=${process.env['OPENAI_MODEL']}`);
-  }
-  if (process.env['OPENAI_WIRE_API']) {
-    args.push('--env', `OPENAI_WIRE_API=${process.env['OPENAI_WIRE_API']}`);
+  if (process.env['TENROUTER_API_KEY']) {
+    args.push('--env', `TENROUTER_API_KEY=${process.env['TENROUTER_API_KEY']}`);
   }
   if (process.env['QWEN_MODEL']) {
     args.push('--env', `QWEN_MODEL=${process.env['QWEN_MODEL']}`);
-  }
-
-  // copy GOOGLE_GENAI_USE_VERTEXAI
-  if (process.env['GOOGLE_GENAI_USE_VERTEXAI']) {
-    args.push(
-      '--env',
-      `GOOGLE_GENAI_USE_VERTEXAI=${process.env['GOOGLE_GENAI_USE_VERTEXAI']}`,
-    );
-  }
-
-  // copy GOOGLE_GENAI_USE_GCA
-  if (process.env['GOOGLE_GENAI_USE_GCA']) {
-    args.push(
-      '--env',
-      `GOOGLE_GENAI_USE_GCA=${process.env['GOOGLE_GENAI_USE_GCA']}`,
-    );
-  }
-
-  // copy GOOGLE_CLOUD_PROJECT
-  if (process.env['GOOGLE_CLOUD_PROJECT']) {
-    args.push(
-      '--env',
-      `GOOGLE_CLOUD_PROJECT=${process.env['GOOGLE_CLOUD_PROJECT']}`,
-    );
-  }
-
-  // copy GOOGLE_CLOUD_LOCATION
-  if (process.env['GOOGLE_CLOUD_LOCATION']) {
-    args.push(
-      '--env',
-      `GOOGLE_CLOUD_LOCATION=${process.env['GOOGLE_CLOUD_LOCATION']}`,
-    );
-  }
-
-  // copy GEMINI_MODEL
-  if (process.env['GEMINI_MODEL']) {
-    args.push('--env', `GEMINI_MODEL=${process.env['GEMINI_MODEL']}`);
   }
 
   // copy TERM and COLORTERM to try to maintain terminal setup

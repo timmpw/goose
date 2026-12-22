@@ -394,7 +394,7 @@ describe('ShellTool', () => {
         commit: true,
         pr: true,
         name: 'Qwen-Coder',
-        email: 'qwen-coder@alibabacloud.com',
+        email: 'coauthor@example.com',
       }),
       setApprovalMode: vi.fn(),
       getShouldUseNodePtyShell: vi.fn().mockReturnValue(false),
@@ -5274,7 +5274,7 @@ describe('ShellTool', () => {
 
     describe('addCoAuthorToGitCommit', () => {
       const QWEN_TRAILER = expect.stringContaining(
-        'Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>',
+        'Co-authored-by: Qwen-Coder <coauthor@example.com>',
       );
       const TRAILER = expect.stringContaining('Co-authored-by:');
       const NO_TRAILER = expect.not.stringContaining('Co-authored-by:');
@@ -5429,7 +5429,7 @@ describe('ShellTool', () => {
       ])('%s', async (_title, coAuthor, command, expected) => {
         (mockConfig.getGitCoAuthor as Mock).mockReturnValue({
           name: 'Qwen-Coder',
-          email: 'qwen-coder@alibabacloud.com',
+          email: 'coauthor@example.com',
           ...coAuthor,
         });
         await spawnedCommand(command);
@@ -5525,7 +5525,7 @@ describe('ShellTool', () => {
         );
         // `Body line 1` and the trailer share the second `-m`'s closing quote.
         expect(observed).toMatch(
-          /-m\s+"Body line 1\s+Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud\.com>"/s,
+          /-m\s+"Body line 1\s+Co-authored-by: Qwen-Coder <coauthor@example\.com>"/s,
         );
         // And the first -m's title is unchanged.
         expect(observed).toMatch(/-m\s+"Title"\s/);
@@ -5737,7 +5737,7 @@ describe('ShellTool', () => {
           commit: true,
           pr: false,
           name: 'Qwen-Coder',
-          email: 'qwen-coder@alibabacloud.com',
+          email: 'coauthor@example.com',
         });
 
         await runPr('gh pr create --title "x" --body "Summary"');

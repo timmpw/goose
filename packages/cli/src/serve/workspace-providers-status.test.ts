@@ -368,11 +368,6 @@ describe('createWorkspaceProvidersStatusProvider', () => {
       modelProviders: {
         openai: [
           {
-            id: 'qwen3.8-max',
-            baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-            capabilities: { reasoning: { defaultEffort: 'medium' } },
-          },
-          {
             id: 'alias',
             name: 'Medium alias',
             baseUrl: 'https://a.example/v1',
@@ -401,7 +396,6 @@ describe('createWorkspaceProvidersStatusProvider', () => {
     );
     const models = status.providers.flatMap((provider) => provider.models);
     for (const [id, expected] of [
-      ['qwen3.8-max', 'medium'],
       ['Medium alias', 'medium'],
       ['High alias', 'high'],
     ]) {
@@ -669,20 +663,8 @@ describe('createWorkspaceProvidersStatusProvider', () => {
       'max',
     ],
     [
-      'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      { samplingParams: { reasoning: { effort: 'max' } } },
-      undefined,
-      'max',
-    ],
-    [
       'https://api.deepseek.com/v1',
       { extra_body: { thinking: { type: 'disabled' } } },
-      undefined,
-      'none',
-    ],
-    [
-      'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      { extra_body: { enable_thinking: false } },
       undefined,
       'none',
     ],

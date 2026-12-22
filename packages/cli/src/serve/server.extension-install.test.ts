@@ -26,6 +26,7 @@ import {
   TRUSTED_FOLDERS_FILENAME,
 } from '@qwen-code/settings/config/trustedFolders.js';
 import {
+  localExtensionSource,
   testExtension,
   mockExtensionManagerMethods,
 } from './__tests__/server-extension-fixture.js';
@@ -626,13 +627,16 @@ describe('createServeApp', () => {
           .post('/workspace/extensions/install')
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
-          .send({ source: 'https://example.com/installed-ext', consent: true });
+          .send({
+            source: localExtensionSource('installed-ext'),
+            consent: true,
+          });
 
         expect(res.status).toBe(202);
         await vi.waitFor(() => {
           expect(bridge.extensionEvents.at(-1)).toMatchObject({
             status: 'installed',
-            source: 'https://example.com/installed-ext',
+            source: localExtensionSource('installed-ext'),
           });
         });
       } finally {
@@ -703,7 +707,10 @@ describe('createServeApp', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/installed-ext', consent: true });
+          .send({
+            source: localExtensionSource('installed-ext'),
+            consent: true,
+          });
 
         expect(res.status).toBe(202);
         await vi.waitFor(() => {
@@ -758,10 +765,7 @@ describe('createServeApp', () => {
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
           .send({
-            source: 'https://example.com/installed-ext',
-            ref: 'v1.2.3',
-            autoUpdate: true,
-            allowPreRelease: true,
+            source: localExtensionSource('installed-ext'),
             consent: true,
           });
 
@@ -841,7 +845,7 @@ describe('createServeApp', () => {
         await vi.waitFor(() => {
           expect(bridge.extensionEvents.at(-1)).toMatchObject({
             status: 'installed',
-            source: 'https://example.com/installed-ext',
+            source: localExtensionSource('installed-ext'),
             name: 'installed-ext',
             version: '1.2.3',
             refreshed: 1,
@@ -852,11 +856,7 @@ describe('createServeApp', () => {
           vi.mocked(ExtensionManager.prototype.prepareExtensionInstall),
         ).toHaveBeenCalledWith(
           expect.objectContaining({
-            installMetadata: expect.objectContaining({
-              ref: 'v1.2.3',
-              autoUpdate: true,
-              allowPreRelease: true,
-            }),
+            installMetadata: expect.objectContaining({ type: 'local' }),
           }),
         );
         expect(submittedSetting).toBe('super-secret');
@@ -875,10 +875,10 @@ describe('createServeApp', () => {
           operationId: res.body.operationId,
           operation: 'install',
           status: 'succeeded',
-          source: 'https://example.com/installed-ext',
+          source: localExtensionSource('installed-ext'),
           result: {
             status: 'installed',
-            source: 'https://example.com/installed-ext',
+            source: localExtensionSource('installed-ext'),
             name: 'installed-ext',
             version: '1.2.3',
             refreshed: 1,
@@ -936,7 +936,7 @@ describe('createServeApp', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/marketplace', consent: true });
+          .send({ source: localExtensionSource('marketplace'), consent: true });
 
         let interactionId = '';
         await vi.waitFor(async () => {
@@ -1041,7 +1041,7 @@ describe('createServeApp', () => {
           .post('/workspace/extensions/install')
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
-          .send({ source: 'https://example.com/marketplace', consent: true });
+          .send({ source: localExtensionSource('marketplace'), consent: true });
 
         await vi.waitFor(async () => {
           const poll = await request(app)
@@ -1087,7 +1087,10 @@ describe('createServeApp', () => {
           .post('/workspace/extensions/install')
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
-          .send({ source: 'https://example.com/installed-ext', consent: true });
+          .send({
+            source: localExtensionSource('installed-ext'),
+            consent: true,
+          });
 
         let interactionId = '';
         await vi.waitFor(async () => {
@@ -1166,7 +1169,10 @@ describe('createServeApp', () => {
           .post('/workspace/extensions/install')
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
-          .send({ source: 'https://example.com/installed-ext', consent: true });
+          .send({
+            source: localExtensionSource('installed-ext'),
+            consent: true,
+          });
 
         await vi.waitFor(async () => {
           const poll = await request(app)
@@ -1234,7 +1240,7 @@ describe('createServeApp', () => {
             .set('Authorization', 'Bearer secret')
             .send({ source, consent: true });
 
-        const first = await install('https://example.com/first');
+        const first = await install(localExtensionSource('first'));
         await vi.waitFor(async () => {
           const poll = await request(app)
             .get(`/workspace/extensions/operations/${first.body.operationId}`)
@@ -1254,7 +1260,7 @@ describe('createServeApp', () => {
           .set('Authorization', 'Bearer secret');
         expect(stillWaiting.body.status).toBe('waiting_for_input');
 
-        const second = await install('https://example.com/second');
+        const second = await install(localExtensionSource('second'));
         await vi.waitFor(async () => {
           const firstPoll = await request(app)
             .get(`/workspace/extensions/operations/${first.body.operationId}`)
@@ -1313,7 +1319,7 @@ describe('createServeApp', () => {
             .set('Authorization', 'Bearer secret')
             .send({ source, consent: true });
 
-        const first = await install('https://example.com/first');
+        const first = await install(localExtensionSource('first'));
         await vi.waitFor(async () => {
           const poll = await request(app)
             .get(`/workspace/extensions/operations/${first.body.operationId}`)
@@ -1321,7 +1327,7 @@ describe('createServeApp', () => {
             .set('Authorization', 'Bearer secret');
           expect(poll.body.status).toBe('running');
         });
-        const second = await install('https://example.com/second');
+        const second = await install(localExtensionSource('second'));
         releaseFirst?.();
 
         await vi.waitFor(async () => {
@@ -1385,7 +1391,7 @@ describe('createServeApp', () => {
             .set('Host', `127.0.0.1:${tokenOpts.port}`)
             .set('Authorization', 'Bearer secret')
             .send({
-              source: `https://example.com/extension-${index}`,
+              source: localExtensionSource(`extension-${index}`),
               consent: true,
             });
 

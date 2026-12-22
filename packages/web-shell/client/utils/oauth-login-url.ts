@@ -6,11 +6,7 @@
 
 const OAUTH_SLUG_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 
-export type PublicOAuthProviderType =
-  | 'github'
-  | 'oidc'
-  | 'dingtalk'
-  | (string & {});
+export type PublicOAuthProviderType = 'github' | 'oidc' | (string & {});
 
 export interface PublicOAuthProvider {
   id: string;

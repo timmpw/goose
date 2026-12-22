@@ -7,7 +7,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { ProviderModelConfig } from '@qwen-code/qwen-code-core';
 import { AuthType } from '@qwen-code/qwen-code-core/core/contentGenerator.js';
-import { ModelsConfig } from '@qwen-code/qwen-code-core/models/modelsConfig.js';
 import { resolveModelConfig } from '@qwen-code/qwen-code-core/models/modelConfigResolver.js';
 import {
   collectProviderModelsForProtocol,
@@ -15,7 +14,6 @@ import {
   resolveCliGenerationConfig,
 } from './modelConfigUtils.js';
 import type { Settings } from '@qwen-code/settings/config/settings.js';
-import { QWEN_SUBSCRIPTION_BASE_URL } from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
 
 vi.mock(
   '@qwen-code/qwen-code-core/models/modelConfigResolver.js',
@@ -56,35 +54,6 @@ describe('modelConfigUtils', () => {
     });
 
     afterEach(() => vi.resetAllMocks());
-
-    it.each([
-      'https://pre-api.qwen.ai/compatible-mode/v1',
-      QWEN_SUBSCRIPTION_BASE_URL,
-    ])(
-      'restores the subscription gateway and registry pin with provider URL %s',
-      (providerBaseUrl) => {
-        const savedBaseUrl = 'https://pre-api.qwen.ai/compatible-mode/v1';
-        const result = resolveCliGenerationConfig({
-          argv: {},
-          settings: {
-            model: { name: 'saved-chat', baseUrl: savedBaseUrl },
-            modelProviders: {
-              'qwen-subscription': [
-                { id: 'saved-chat', baseUrl: providerBaseUrl },
-              ],
-            },
-          },
-          selectedAuthType: AuthType.QWEN_SUBSCRIPTION,
-          env: {},
-        });
-        expect(result).toMatchObject({
-          model: 'saved-chat',
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          registryBaseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-        });
-        expect(result.warnings).toEqual([]);
-      },
-    );
 
     it.each(['openai', 'custom'])(
       'resolves Responses stored under %s',
@@ -127,40 +96,6 @@ describe('modelConfigUtils', () => {
         );
       },
     );
-
-    it('does not reinterpret the CLI default model as an explicit wire selection', () => {
-      const initial = resolveCliGenerationConfig({
-        argv: {},
-        settings: {},
-        selectedAuthType: AuthType.USE_OPENAI,
-        env: { OPENAI_API_KEY: 'default-key' },
-      });
-      const modelProviders: Settings['modelProviders'] = {
-        openai: [
-          {
-            id: initial.model,
-            wireApi: 'responses',
-            baseUrl: 'https://proxy.example/v1',
-            envKey: 'PROXY_KEY',
-          },
-        ],
-      };
-      const resolved = resolveCliGenerationConfig({
-        argv: {},
-        settings: { modelProviders },
-        selectedAuthType: AuthType.USE_OPENAI,
-        env: { OPENAI_API_KEY: 'default-key' },
-      });
-      expect(resolved.sources['model']?.kind).toBe('default');
-      const models = new ModelsConfig({
-        initialAuthType: resolved.authType,
-        generationConfig: resolved.generationConfig,
-        generationConfigSources: resolved.sources,
-        modelProvidersConfig: modelProviders,
-      });
-      expect(models.getCurrentAuthType()).toBe(AuthType.USE_OPENAI);
-      expect(models.getCurrentRegistryBaseUrl()).toBeUndefined();
-    });
 
     it('keeps the selected wire when no model selection exists to derive one from', () => {
       // No model.name, no --model, no model env var: the wire resolver's
@@ -263,26 +198,6 @@ describe('modelConfigUtils', () => {
       expect(result.apiKey).toBe('responses-key');
     });
 
-    it('resolves QWEN_MODEL fallback end-to-end when OPENAI_WIRE_API=responses infers USE_OPENAI_RESPONSES', () => {
-      const env = {
-        OPENAI_API_KEY: 'responses-key',
-        QWEN_MODEL: 'qwen3.8-omni-flash',
-        OPENAI_WIRE_API: 'responses',
-      };
-      const inferredAuthType = getAuthTypeFromEnv(env);
-      expect(inferredAuthType).toBe(AuthType.USE_OPENAI_RESPONSES);
-
-      const result = resolveCliGenerationConfig({
-        argv: {},
-        settings: {},
-        selectedAuthType: inferredAuthType,
-        env,
-      });
-      expect(result.authType).toBe(AuthType.USE_OPENAI_RESPONSES);
-      expect(result.model).toBe('qwen3.8-omni-flash');
-      expect(result.apiKey).toBe('responses-key');
-    });
-
     it('filters a mixed provider bucket by each effective API', () => {
       const providers = { openai: [responses, chat] };
       expect(
@@ -316,193 +231,6 @@ describe('modelConfigUtils', () => {
         }),
       ).toThrow(/api/i);
       expect(resolveModelConfig).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('getAuthTypeFromEnv', () => {
-    const originalEnv = process.env;
-
-    beforeEach(() => {
-      vi.resetModules();
-      // Start with a clean env - getAuthTypeFromEnv only checks auth-related vars
-      process.env = {};
-    });
-
-    afterEach(() => {
-      process.env = originalEnv;
-    });
-
-    it('should return USE_OPENAI when all OpenAI env vars are set', () => {
-      process.env['OPENAI_API_KEY'] = 'test-key';
-      process.env['OPENAI_MODEL'] = 'gpt-4';
-      process.env['OPENAI_BASE_URL'] = 'https://api.openai.com';
-
-      expect(getAuthTypeFromEnv()).toBe(AuthType.USE_OPENAI);
-    });
-
-    it('should return USE_OPENAI_RESPONSES when OPENAI_WIRE_API=responses is set (with or without OPENAI_BASE_URL)', () => {
-      expect(
-        getAuthTypeFromEnv({
-          OPENAI_API_KEY: 'test-key',
-          OPENAI_MODEL: 'qwen3.8-omni-flash',
-          OPENAI_BASE_URL:
-            'https://proxy.example.com/gateway/compatible-mode/v1',
-          OPENAI_WIRE_API: 'responses',
-        }),
-      ).toBe(AuthType.USE_OPENAI_RESPONSES);
-      expect(
-        getAuthTypeFromEnv({
-          OPENAI_API_KEY: 'test-key',
-          OPENAI_MODEL: 'gpt-5',
-          OPENAI_WIRE_API: 'responses',
-        }),
-      ).toBe(AuthType.USE_OPENAI_RESPONSES);
-      expect(
-        getAuthTypeFromEnv({
-          OPENAI_API_KEY: 'test-key',
-          OPENAI_MODEL: 'gpt-5',
-          OPENAI_WIRE_API: '  RESPONSES  ',
-        }),
-      ).toBe(AuthType.USE_OPENAI_RESPONSES);
-    });
-
-    it('uses an injected env instead of process.env when provided', () => {
-      process.env['OPENAI_API_KEY'] = 'process-key';
-      process.env['OPENAI_MODEL'] = 'process-model';
-      process.env['OPENAI_BASE_URL'] = 'https://process.example';
-
-      expect(
-        getAuthTypeFromEnv({
-          GEMINI_API_KEY: 'runtime-key',
-          GEMINI_MODEL: 'runtime-model',
-        }),
-      ).toBe(AuthType.USE_GEMINI);
-    });
-
-    it('should return USE_OPENAI when the model is given via QWEN_MODEL', () => {
-      // QWEN_MODEL is a valid USE_OPENAI model var (see AUTH_ENV_MODEL_VARS),
-      // so a config that sets it instead of OPENAI_MODEL must still resolve.
-      process.env['OPENAI_API_KEY'] = 'test-key';
-      process.env['QWEN_MODEL'] = 'qwen3-coder-plus';
-      process.env['OPENAI_BASE_URL'] =
-        'https://dashscope.aliyuncs.com/compatible-mode/v1';
-
-      expect(getAuthTypeFromEnv()).toBe(AuthType.USE_OPENAI);
-    });
-
-    it('should return undefined when OpenAI env vars are incomplete', () => {
-      process.env['OPENAI_API_KEY'] = 'test-key';
-      process.env['OPENAI_MODEL'] = 'gpt-4';
-      // Missing OPENAI_BASE_URL
-
-      expect(getAuthTypeFromEnv()).toBeUndefined();
-    });
-
-    it('should return QWEN_OAUTH when QWEN_OAUTH is set', () => {
-      process.env['QWEN_OAUTH'] = 'true';
-
-      expect(getAuthTypeFromEnv()).toBe(AuthType.QWEN_OAUTH);
-    });
-
-    it('should return USE_GEMINI when Gemini env vars are set', () => {
-      process.env['GEMINI_API_KEY'] = 'test-key';
-      process.env['GEMINI_MODEL'] = 'gemini-pro';
-
-      expect(getAuthTypeFromEnv()).toBe(AuthType.USE_GEMINI);
-    });
-
-    it('should return undefined when Gemini env vars are incomplete', () => {
-      process.env['GEMINI_API_KEY'] = 'test-key';
-      // Missing GEMINI_MODEL
-
-      expect(getAuthTypeFromEnv()).toBeUndefined();
-    });
-
-    it('should return USE_VERTEX_AI when Google env vars are set', () => {
-      process.env['GOOGLE_API_KEY'] = 'test-key';
-      process.env['GOOGLE_MODEL'] = 'vertex-model';
-
-      expect(getAuthTypeFromEnv()).toBe(AuthType.USE_VERTEX_AI);
-    });
-
-    it('should return USE_VERTEX_AI for keyless Vertex AI env vars', () => {
-      expect(
-        getAuthTypeFromEnv({
-          GOOGLE_CLOUD_PROJECT: 'test-project',
-          GOOGLE_MODEL: 'vertex-model',
-        }),
-      ).toBe(AuthType.USE_VERTEX_AI);
-    });
-
-    it('should preserve keyed Vertex AI precedence', () => {
-      expect(
-        getAuthTypeFromEnv({
-          GOOGLE_API_KEY: 'test-key',
-          GOOGLE_CLOUD_PROJECT: 'test-project',
-          GOOGLE_MODEL: 'vertex-model',
-        }),
-      ).toBe(AuthType.USE_VERTEX_AI);
-    });
-
-    it('should not infer keyless Vertex AI without a model', () => {
-      expect(
-        getAuthTypeFromEnv({ GOOGLE_CLOUD_PROJECT: 'test-project' }),
-      ).toBeUndefined();
-    });
-
-    it('should not infer keyless Vertex AI without a project', () => {
-      expect(
-        getAuthTypeFromEnv({ GOOGLE_MODEL: 'vertex-model' }),
-      ).toBeUndefined();
-    });
-
-    it('should prefer keyless Vertex AI over a complete Anthropic env', () => {
-      expect(
-        getAuthTypeFromEnv({
-          GOOGLE_CLOUD_PROJECT: 'test-project',
-          GOOGLE_MODEL: 'vertex-model',
-          ANTHROPIC_API_KEY: 'test-key',
-          ANTHROPIC_MODEL: 'anthropic-model',
-          ANTHROPIC_BASE_URL: 'https://api.anthropic.com',
-        }),
-      ).toBe(AuthType.USE_VERTEX_AI);
-    });
-
-    it('should return undefined when Google env vars are incomplete', () => {
-      process.env['GOOGLE_API_KEY'] = 'test-key';
-      // Missing GOOGLE_MODEL
-
-      expect(getAuthTypeFromEnv()).toBeUndefined();
-    });
-
-    it('should return USE_ANTHROPIC when Anthropic env vars are set', () => {
-      process.env['ANTHROPIC_API_KEY'] = 'test-key';
-      process.env['ANTHROPIC_MODEL'] = 'claude-3';
-      process.env['ANTHROPIC_BASE_URL'] = 'https://api.anthropic.com';
-
-      expect(getAuthTypeFromEnv()).toBe(AuthType.USE_ANTHROPIC);
-    });
-
-    it('should return undefined when Anthropic env vars are incomplete', () => {
-      process.env['ANTHROPIC_API_KEY'] = 'test-key';
-      process.env['ANTHROPIC_MODEL'] = 'claude-3';
-      // Missing ANTHROPIC_BASE_URL
-
-      expect(getAuthTypeFromEnv()).toBeUndefined();
-    });
-
-    it('should prioritize QWEN_OAUTH over other auth types when explicitly set', () => {
-      process.env['QWEN_OAUTH'] = 'true';
-      process.env['OPENAI_API_KEY'] = 'test-key';
-      process.env['OPENAI_MODEL'] = 'gpt-4';
-      process.env['OPENAI_BASE_URL'] = 'https://api.openai.com';
-
-      // QWEN_OAUTH is checked first, so it should be returned even when other auth vars are set
-      expect(getAuthTypeFromEnv()).toBe(AuthType.QWEN_OAUTH);
-    });
-
-    it('should return undefined when no auth env vars are set', () => {
-      expect(getAuthTypeFromEnv()).toBeUndefined();
     });
   });
 
@@ -562,10 +290,7 @@ describe('modelConfigUtils', () => {
       );
     });
 
-    it.each([
-      'https://api.deepseek.com/v1',
-      'https://dashscope.aliyuncs.com/compatible-mode/v1',
-    ])(
+    it.each(['https://api.deepseek.com/v1'])(
       'distinguishes global none from a DeepSeek off preset on %s',
       async (baseUrl) => {
         const actual = await vi.importActual<
@@ -2245,6 +1970,31 @@ describe('modelConfigUtils', () => {
         const callArgs = vi.mocked(resolveModelConfig).mock.calls[0][0];
         expect(callArgs.env?.['OPENAI_MODEL']).toBeUndefined();
       });
+    });
+  });
+
+  describe('getAuthTypeFromEnv', () => {
+    it('selects the 10Router (Anthropic) wire when TENROUTER_API_KEY is set', () => {
+      expect(
+        getAuthTypeFromEnv({ TENROUTER_API_KEY: '10r_test_key_abcdefghijkl' }),
+      ).toBe(AuthType.USE_ANTHROPIC);
+    });
+
+    it('ignores other vendor credentials', () => {
+      expect(
+        getAuthTypeFromEnv({
+          OPENAI_API_KEY: 'k',
+          OPENAI_MODEL: 'm',
+          OPENAI_BASE_URL: 'https://example.com',
+          ANTHROPIC_API_KEY: 'k',
+          ANTHROPIC_MODEL: 'm',
+          ANTHROPIC_BASE_URL: 'https://example.com',
+          GEMINI_API_KEY: 'k',
+          GEMINI_MODEL: 'm',
+          QWEN_OAUTH: 'true',
+          TENROUTER_API_KEY: '  ',
+        }),
+      ).toBeUndefined();
     });
   });
 });

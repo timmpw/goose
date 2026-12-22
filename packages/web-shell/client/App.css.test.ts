@@ -293,13 +293,6 @@ describe('Collapsed composer FAB contract', () => {
     expect(emptySlot.length).toBeGreaterThan(0);
     expect(emptySlot[0]!.get('display')).toBe('none');
 
-    const hideInactiveLive = findRules(
-      appCss,
-      ".collapsedComposerBarVoiceActive [data-web-shell-collapsed-live-trigger][data-active='false']",
-    );
-    expect(hideInactiveLive.length).toBeGreaterThan(0);
-    expect(hideInactiveLive[0]!.get('display')).toBe('none');
-
     const hideIdleVoiceDuringLive = findRules(
       appCss,
       '.collapsedComposerBarLiveActive [data-web-shell-collapsed-voice-trigger]',

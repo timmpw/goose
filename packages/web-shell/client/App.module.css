@@ -1044,11 +1044,6 @@
   display: none;
 }
 
-.collapsedComposerBarVoiceActive
-  [data-web-shell-collapsed-live-trigger][data-active='false'] {
-  display: none;
-}
-
 .collapsedComposerBarLiveActive [data-web-shell-collapsed-voice-trigger] {
   display: none;
 }

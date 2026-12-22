@@ -92,10 +92,6 @@ function formatAuth(info: ExtendedSystemInfo): string {
     return '';
   }
 
-  if (info.selectedAuthType === 'qwen-subscription') {
-    return 'Qwen Subscription';
-  }
-
   const managedProvider = findProviderByCredentials(
     info.baseUrl,
     info.apiKeyEnvKey,
@@ -104,25 +100,11 @@ function formatAuth(info: ExtendedSystemInfo): string {
     return t(managedProvider.label);
   }
 
-  if (
-    info.selectedAuthType.startsWith('oauth') ||
-    info.selectedAuthType === 'qwen-oauth'
-  ) {
-    return 'Qwen OAuth';
-  }
-
   return `API Key - ${info.selectedAuthType}`;
 }
 
 function formatBaseUrl(info: ExtendedSystemInfo): string {
   if (!info.selectedAuthType || !info.baseUrl) {
-    return '';
-  }
-
-  if (
-    info.selectedAuthType.startsWith('oauth') ||
-    info.selectedAuthType === 'qwen-oauth'
-  ) {
     return '';
   }
 

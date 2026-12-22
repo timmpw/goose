@@ -44,8 +44,6 @@ import {
   isTieredEffortQwenPrefix,
 } from '@qwen-code/qwen-code-core/core/modalityDefaults.js';
 import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
-import type { SubscriptionThinkingStrength } from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
-import { formatReasoningEffortBudget } from '../utils/reasoning-display.js';
 import type { SessionConfigOption } from '@agentclientprotocol/sdk';
 import type { LoadedSettings } from '@qwen-code/settings/config/settings.js';
 import { ACP_ROUTE_ID_PREFIX } from '../utils/acpModelUtils.js';
@@ -492,21 +490,6 @@ export function getReasoningEffortsForConfig(
   );
 }
 
-export function getThinkingStrengthForConfig(
-  config: Config,
-): SubscriptionThinkingStrength | undefined {
-  if (config.getActiveRuntimeModelSnapshot?.()) return undefined;
-  const generation = config.getContentGeneratorConfig?.();
-  const authType = generation?.authType ?? config.getAuthType?.();
-  const model = getRequestModel(generation ?? {}, config.getModel?.());
-  if (authType !== AuthType.QWEN_SUBSCRIPTION || !model) return undefined;
-  return config.getResolvedModelConfig?.(
-    authType,
-    model,
-    config.getCurrentModelRegistryBaseUrl?.() ?? generation?.baseUrl,
-  )?.thinkingStrength;
-}
-
 export function getReasoningEffortForDisplay(
   config: Config,
 ): ReasoningEffort | undefined {
@@ -662,7 +645,6 @@ export function buildModelReasoningConfigOption(
   modelId: string | undefined,
   state: ModelReasoningConfigState = {},
   configuredReasoning?: ModelReasoningConfiguration,
-  thinkingStrength?: SubscriptionThinkingStrength,
 ): SelectConfigOption | undefined {
   const reasoning = getModelConfiguration(
     modelId,
@@ -731,9 +713,7 @@ export function buildModelReasoningConfigOption(
             ...reasoning.efforts.map((effort) => ({
               value: effort,
               name: REASONING_EFFORT_NAMES[effort],
-              description:
-                formatReasoningEffortBudget(effort, thinkingStrength) ??
-                'Apply this effort to the next request',
+              description: 'Apply this effort to the next request',
             })),
           ]),
     ],
@@ -761,7 +741,6 @@ export function buildModelReasoningConfigPreview(
   state: ModelReasoningConfigState = {},
   configuredReasoning?: ModelReasoningConfiguration,
   generation?: ContentGeneratorConfig,
-  thinkingStrength?: SubscriptionThinkingStrength,
 ): SelectConfigOption[] | undefined {
   const reasoning = getModelConfiguration(
     modelId,
@@ -827,7 +806,6 @@ export function buildModelReasoningConfigPreview(
         : {}),
     },
     configuredReasoning,
-    thinkingStrength,
   );
   return option ? [option] : undefined;
 }
@@ -838,7 +816,6 @@ export function buildModelReasoningRoutePreview(
   selection: unknown,
   opaqueRoute = false,
   preference?: ModelPreference['reasoning'],
-  thinkingStrength?: SubscriptionThinkingStrength,
 ): SelectConfigOption[] | undefined {
   const model = getRequestModel(generation);
   const thinkingMandatory =
@@ -917,7 +894,6 @@ export function buildModelReasoningRoutePreview(
     },
     routeReasoning,
     generation,
-    thinkingStrength,
   );
 }
 

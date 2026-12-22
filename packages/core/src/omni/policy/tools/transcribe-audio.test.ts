@@ -20,6 +20,11 @@ import {
   parseSseTranscript,
 } from './transcribe-audio.js';
 
+const TEST_ENDPOINT = {
+  baseUrl: 'https://omni.example/v1',
+  apiKeyEnv: 'OMNI_TEST_API_KEY',
+};
+
 const mocks = vi.hoisted(() => ({
   probeMediaMetadata: vi.fn(),
   runFfmpeg: vi.fn(),
@@ -152,8 +157,6 @@ describe('OmniTranscribeAudioTool', () => {
   let outputDir: string;
   let fetchMock: ReturnType<typeof vi.fn>;
 
-  const tool = new OmniTranscribeAudioTool({});
-
   const probe = (result: Partial<MediaProbeResult>): void => {
     mocks.probeMediaMetadata.mockResolvedValue(result as MediaProbeResult);
   };
@@ -166,9 +169,17 @@ describe('OmniTranscribeAudioTool', () => {
   const configuredTool = (entry: Record<string, unknown>) =>
     new OmniTranscribeAudioTool({
       getOmniPolicyToolsSettings: () => ({
-        [OMNI_TRANSCRIBE_AUDIO_TOOL_NAME]: entry,
+        [OMNI_TRANSCRIBE_AUDIO_TOOL_NAME]: {
+          ...entry,
+          settings: {
+            ...TEST_ENDPOINT,
+            ...(entry['settings'] as Record<string, unknown> | undefined),
+          },
+        },
       }),
     });
+
+  const tool = configuredTool({});
 
   /** The `n`th fetch call's [url, init]. */
   const fetchCall = (n = 0) => fetchMock.mock.calls[n] as [string, RequestInit];
@@ -206,7 +217,7 @@ describe('OmniTranscribeAudioTool', () => {
     probe({ durationMs: 63_000 });
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    vi.stubEnv('DASHSCOPE_API_KEY', 'test-key-123');
+    vi.stubEnv('OMNI_TEST_API_KEY', 'test-key-123');
     fetchReturnsSse('你好', '，世界');
   });
 
@@ -240,8 +251,8 @@ describe('OmniTranscribeAudioTool', () => {
     });
     expect(TRANSCRIBE_AUDIO_DEFAULTS).toEqual({
       model: 'qwen3.5-omni-plus',
-      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      apiKeyEnv: 'DASHSCOPE_API_KEY',
+      baseUrl: '',
+      apiKeyEnv: '',
       maxInputBytes: 10 * 1024 * 1024,
       chunkSeconds: 180,
     });
@@ -257,9 +268,7 @@ describe('OmniTranscribeAudioTool', () => {
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchCall();
-    expect(url).toBe(
-      'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions',
-    );
+    expect(url).toBe('https://omni.example/v1/chat/completions');
     expect(init.method).toBe('POST');
     expect(init.headers).toEqual({
       Authorization: 'Bearer test-key-123',
@@ -342,10 +351,10 @@ describe('OmniTranscribeAudioTool', () => {
   });
 
   it('fails without a network call when the API key env is unset', async () => {
-    vi.stubEnv('DASHSCOPE_API_KEY', '');
+    vi.stubEnv('OMNI_TEST_API_KEY', '');
     const { result } = await run();
     expect(result.error?.message).toBe(
-      'environment variable DASHSCOPE_API_KEY is not set; transcription is unavailable',
+      'environment variable OMNI_TEST_API_KEY is not set; transcription is unavailable',
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });

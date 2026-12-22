@@ -21,7 +21,6 @@ import {
   resolveReasoningForModel,
 } from './reasoning-overrides.js';
 import type { AvailableModel } from '../models/types.js';
-import { QWENCLOUD_MAAS_HOSTS } from './dashscope-source-config.js';
 
 const route: ContentGeneratorConfig = {
   model: 'alias',
@@ -415,28 +414,6 @@ describe('reasoning declarations', () => {
     ).toBe(false);
   });
 
-  it('keeps mandatory thinking on the shipped Moonshot K3 route only', () => {
-    const override = {
-      profile: 'openai-effort' as const,
-      efforts: ['low', 'high', 'max'] as const,
-      defaultEffort: 'low' as const,
-    };
-    const shipped = resolveReasoningCapabilities(
-      {
-        ...route,
-        model: 'kimi-k3',
-        baseUrl: 'https://api.moonshot.cn/v1',
-      },
-      override,
-    );
-    const custom = resolveReasoningCapabilities(
-      { ...route, model: 'kimi-k3' },
-      override,
-    );
-    expect(shipped?.canDisable).toBe(false);
-    expect(custom?.canDisable).toBeUndefined();
-  });
-
   it.each(['dashscope-thinking', 'qwen-chat-template'] as const)(
     'keeps a complete custom Kimi K3 %s declaration authoritative',
     (profile) => {
@@ -513,30 +490,6 @@ describe('reasoning declarations', () => {
       disableField: 'thinking',
     });
     expect(getEffectiveReasoning(target, legacy)).toEqual({ effort: 'max' });
-  });
-
-  it('overrides a known default without persisting a user choice', () => {
-    const resolved = resolveReasoningCapabilities(
-      {
-        ...route,
-        model: 'qwen3.8-max',
-        baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      },
-      { defaultEffort: 'medium' },
-    );
-    expect(resolved).toMatchObject({
-      profile: 'dashscope-effort',
-      efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
-      defaultEffort: 'medium',
-    });
-    expect(getEffectiveReasoning(route, resolved)).toEqual({
-      effort: 'medium',
-    });
-    expect(route.reasoning).toBeUndefined();
-    expect(
-      getEffectiveReasoning({ reasoning: { effort: 'high' } }, resolved),
-    ).toEqual({ effort: 'high' });
-    expect(getEffectiveReasoning({ reasoning: false }, resolved)).toBe(false);
   });
 
   it('inherits mandatory thinking while changing a known model format', () => {
@@ -651,61 +604,6 @@ describe('reasoning declarations', () => {
     });
   });
 
-  it.each([
-    ['qwen3.5-plus', 'https://coding.dashscope.aliyuncs.com/v1'],
-    ['qwen3-max-2026-01-23', 'https://coding.dashscope.aliyuncs.com/v1'],
-    ['kimi-k2.5', 'https://coding.dashscope.aliyuncs.com/v1'],
-    ['kimi-k2.6', 'https://api.moonshot.ai/v1'],
-    [
-      'qwen3.6-flash',
-      'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
-    ],
-    [
-      'glm-5.2',
-      'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
-    ],
-  ])('inherits %s toggle capabilities from its provider', (model, baseUrl) => {
-    const target = { ...route, model, baseUrl };
-    expect(
-      resolveReasoningCapabilities(target, { canDisable: false }),
-    ).toMatchObject({
-      disableField: baseUrl.includes('moonshot')
-        ? 'thinking'
-        : 'enable_thinking',
-      toggleOnly: true,
-      canDisable: false,
-    });
-    expect(
-      resolveReasoningCapabilities(target, { defaultEffort: 'medium' }),
-    ).toBeUndefined();
-  });
-
-  it('inherits the selected provider policy for the same model', () => {
-    // kimi-k2.5 is a Token Plan preset model only; on the Standard endpoint
-    // the same override has no provider declaration to extend.
-    const target = { ...route, model: 'kimi-k2.5' };
-    const input = { canDisable: false };
-    expect(
-      resolveReasoningCapabilities(
-        {
-          ...target,
-          baseUrl:
-            'https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1',
-        },
-        input,
-      ),
-    ).toMatchObject({ toggleOnly: true, canDisable: false });
-    expect(
-      resolveReasoningCapabilities(
-        {
-          ...target,
-          baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-        },
-        input,
-      ),
-    ).toBeUndefined();
-  });
-
   it.each(['openai/gpt-5.4', 'openai/gpt-5.4:batch'])(
     'infers nested reasoning for %s',
     (model) => {
@@ -721,101 +619,6 @@ describe('reasoning declarations', () => {
       ).toMatchObject({ profile: 'openai-reasoning', defaultEffort: 'medium' });
     },
   );
-
-  it('ignores misleading Qwen hosts during inference', () => {
-    expect(
-      resolveReasoningCapabilities(
-        {
-          ...route,
-          model: 'qwen3.8-max',
-          baseUrl: 'https://evil.example/dashscope.aliyuncs.com',
-        },
-        { defaultEffort: 'medium' },
-      ),
-    ).toBeUndefined();
-  });
-
-  it.each([
-    [
-      'maas.qianwenaiapi.com',
-      'https://maas.qianwenaiapi.com/compatible-mode/v1',
-    ],
-    [
-      'maas.qwencloudapi.com',
-      'https://maas.qwencloudapi.com/compatible-mode/v1',
-    ],
-    [
-      'token-plan.maas.qianwenaiapi.com',
-      'https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1',
-    ],
-    [
-      'token-plan.maas.qwencloudapi.com',
-      'https://token-plan.maas.qwencloudapi.com/compatible-mode/v1',
-    ],
-  ])(
-    'inherits DashScope capabilities for QwenCloud host %s',
-    (_host, baseUrl) => {
-      // The declaration must omit `thinking` and `profile`: either one returns
-      // from validateReasoningDeclaration before `route.baseUrl` is parsed, so
-      // the host regex is never reached. qwen3.8-max carries disableField
-      // 'reasoning_effort' in both presets, leaving the host match as the only
-      // thing selecting 'dashscope-effort' over 'qwen-chat-template'.
-      const resolved = resolveReasoningCapabilities(
-        { ...route, model: 'qwen3.8-max', baseUrl },
-        { canDisable: false },
-      );
-      expect(resolved).toBeDefined();
-      expect(resolved).toMatchObject({ profile: 'dashscope-effort' });
-    },
-  );
-
-  // Same derived-from-the-leaf shape as the telemetry pin: the gate must keep
-  // admitting every host the attribution leaf owns, including its
-  // `token-plan.` form, without restating the literals here (#15107).
-  it.each(QWENCLOUD_MAAS_HOSTS.flatMap((host) => [host, `token-plan.${host}`]))(
-    'admits QwenCloud host %s as a DashScope endpoint',
-    (host) => {
-      const resolved = resolveReasoningCapabilities(
-        {
-          ...route,
-          model: 'qwen3.8-max',
-          baseUrl: `https://${host}/compatible-mode/v1`,
-        },
-        { canDisable: false },
-      );
-      expect(resolved).toMatchObject({ profile: 'dashscope-effort' });
-    },
-  );
-
-  // A lookalike host matches no preset, so resolution returns at the
-  // `!inherited && !gpt && !claude && !input.profile` guard before parsing
-  // `route.baseUrl`: these pin "unregistered host resolves to nothing", while
-  // the positive cases above are what pin the anchored regex.
-  it.each([
-    [
-      'maas.qianwenaiapi.com.evil.com',
-      'https://maas.qianwenaiapi.com.evil.com/compatible-mode/v1',
-    ],
-    [
-      'maas.qwencloudapi.com.evil.com',
-      'https://maas.qwencloudapi.com.evil.com/compatible-mode/v1',
-    ],
-    [
-      'notmaas.qianwenaiapi.com',
-      'https://notmaas.qianwenaiapi.com/compatible-mode/v1',
-    ],
-    [
-      'notmaas.qwencloudapi.com',
-      'https://notmaas.qwencloudapi.com/compatible-mode/v1',
-    ],
-  ])('rejects lookalike QwenCloud host %s', (_host, baseUrl) => {
-    expect(
-      resolveReasoningCapabilities(
-        { ...route, model: 'qwen3.8-max', baseUrl },
-        { defaultEffort: 'medium' },
-      ),
-    ).toBeUndefined();
-  });
 });
 
 describe('prompt reasoning snapshots', () => {
@@ -935,29 +738,6 @@ describe('prompt reasoning snapshots', () => {
     ).toBeUndefined();
     expect(resolveReasoningForModel(config, generation)).toMatchObject({
       defaultEffort: 'medium',
-    });
-  });
-
-  it('uses the captured capability for existing DashScope override controls', () => {
-    const config = Object.create(Config.prototype) as Config;
-    const generation = {
-      ...route,
-      model: 'qwen3.8-max',
-      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      reasoningRouteBaseUrl: route.baseUrl,
-      extra_body: { reasoning_effort: 'high' },
-      reasoningSnapshot: captureReasoningSnapshot([model('qwen3.8-max')]),
-    };
-    Object.assign(config, {
-      getContentGeneratorConfig: () => generation,
-      getReasoningEffort: () => undefined,
-      getResolvedModelConfig: () => {
-        throw new Error('must not read live reasoning');
-      },
-    });
-    expect(config.getReasoningEffortOverride()).toEqual({
-      source: 'extra_body',
-      field: 'reasoning_effort',
     });
   });
 

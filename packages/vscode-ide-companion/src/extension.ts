@@ -39,7 +39,6 @@ export const DIFF_SCHEME = 'qwen-diff';
  */
 const HIDE_INSTALLATION_GREETING_IDES: ReadonlySet<IdeInfo['name']> = new Set([
   IDE_DEFINITIONS.firebasestudio.name,
-  IDE_DEFINITIONS.cloudshell.name,
 ]);
 
 let ideServer: IDEServer;
@@ -113,11 +112,6 @@ async function checkForUpdates(
 }
 
 export async function activate(context: vscode.ExtensionContext) {
-  await vscode.commands.executeCommand(
-    'setContext',
-    'qwen-code.subscriptionEnabled',
-    true,
-  );
   outputChannel = vscode.window.createOutputChannel('Qwen Code Companion');
   createLogger(outputChannel, redactLogCredentials);
   logger.info('Extension activated');

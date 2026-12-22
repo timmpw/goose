@@ -5,6 +5,7 @@ import { PassThrough, Readable } from 'node:stream';
 
 import archiver from 'archiver';
 import { Storage } from '@qwen-code/qwen-code-core/config/storage.js';
+import { REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE } from '@qwen-code/qwen-code-core/extension/remote-sources.js';
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { ZipFile, type Entry } from 'yauzl';
 import { arePermissionBitsEnforced } from '@qwen-code/serve/support/test-utils/permission-bits.js';
@@ -143,21 +144,6 @@ async function createSparseFile(filePath: string, size: number): Promise<void> {
   } finally {
     await handle.close();
   }
-}
-
-function githubSkillListing(): Response {
-  return new Response(
-    JSON.stringify([
-      {
-        name: 'SKILL.md',
-        path: 'SKILL.md',
-        type: 'file',
-        download_url:
-          'https://raw.githubusercontent.com/owner/repo/main/SKILL.md',
-      },
-    ]),
-    { status: 200 },
-  );
 }
 
 async function expectNoPartialInstall(
@@ -347,108 +333,13 @@ describe('workspace Skill management', () => {
     );
   });
 
-  it('installs a Skill from a GitHub SKILL.md URL', async () => {
+  it('rejects GitHub Skill sources without network access', async () => {
     const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(
-          new Response(
-            JSON.stringify([
-              {
-                name: 'SKILL.md',
-                path: 'SKILL.md',
-                type: 'file',
-                download_url:
-                  'https://raw.githubusercontent.com/owner/repo/main/SKILL.md',
-              },
-            ]),
-            { status: 200 },
-          ),
-        )
-        .mockResolvedValueOnce(
-          new Response(skillMarkdown('github-skill'), { status: 200 }),
-        ),
-    );
-
-    const result = await installWorkspaceSkill(
-      workspace,
-      {
-        name: 'github-skill',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-        },
-      },
-      'github-token',
-    );
-
-    await expect(fs.readFile(result.installedPath!, 'utf8')).resolves.toContain(
-      'name: github-skill',
-    );
-    expect(fetch).toHaveBeenCalledTimes(2);
-    expect(fetch).toHaveBeenNthCalledWith(
-      1,
-      'https://api.github.com/repos/owner/repo/contents?ref=main',
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: 'Bearer github-token',
-        }),
-      }),
-    );
-  });
-
-  it('explains when a GitHub Skill path does not exist', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(new Response(null, { status: 404 })),
-    );
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
     await expect(
       installWorkspaceSkill(workspace, {
-        name: 'missing-skill',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/missing/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: 'github_api_failed',
-      message: expect.stringContaining('repository URL, branch, and path'),
-      statusCode: 404,
-    });
-  });
-
-  it('explains when GitHub denies access to a Skill file', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(
-          new Response(
-            JSON.stringify([
-              {
-                name: 'SKILL.md',
-                path: 'SKILL.md',
-                type: 'file',
-                download_url:
-                  'https://raw.githubusercontent.com/owner/repo/main/SKILL.md',
-              },
-            ]),
-            { status: 200 },
-          ),
-        )
-        .mockResolvedValueOnce(new Response(null, { status: 403 })),
-    );
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'private-skill',
+        name: 'remote-skill',
         scope: 'workspace',
         source: {
           type: 'github',
@@ -456,56 +347,12 @@ describe('workspace Skill management', () => {
         },
       }),
     ).rejects.toMatchObject({
-      code: 'github_skill_download_failed',
-      message: expect.stringContaining('private or API rate-limited'),
-      statusCode: 502,
+      code: 'remote_skill_source_disabled',
+      message: REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE,
     });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    await expectNoPartialInstall(workspace, 'remote-skill');
   });
-
-  it.each([
-    [401, 'authentication failed'],
-    [429, 'rate limit exceeded'],
-  ])(
-    'explains GitHub Skill file HTTP %i failures',
-    async (status, expectedMessage) => {
-      const workspace = await temporaryDirectory('qwen-skill-workspace-');
-      vi.stubGlobal(
-        'fetch',
-        vi
-          .fn()
-          .mockResolvedValueOnce(
-            new Response(
-              JSON.stringify([
-                {
-                  name: 'SKILL.md',
-                  path: 'SKILL.md',
-                  type: 'file',
-                  download_url:
-                    'https://raw.githubusercontent.com/owner/repo/main/SKILL.md',
-                },
-              ]),
-              { status: 200 },
-            ),
-          )
-          .mockResolvedValueOnce(new Response(null, { status })),
-      );
-
-      await expect(
-        installWorkspaceSkill(workspace, {
-          name: 'unavailable-skill',
-          scope: 'workspace',
-          source: {
-            type: 'github',
-            url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-          },
-        }),
-      ).rejects.toMatchObject({
-        code: 'github_skill_download_failed',
-        message: expect.stringContaining(expectedMessage),
-        statusCode: 502,
-      });
-    },
-  );
 
   it('rejects an oversized Skill name before reading its source', async () => {
     const workspace = await temporaryDirectory('qwen-skill-workspace-');
@@ -634,173 +481,6 @@ describe('workspace Skill management', () => {
       await expect(fs.access(path.join(workspace, '.qwen'))).rejects.toThrow();
     },
   );
-
-  it('reports malformed GitHub URLs as invalid sources', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'invalid-source',
-        scope: 'workspace',
-        source: { type: 'github', url: 'not a URL' },
-      }),
-    ).rejects.toMatchObject({ code: 'invalid_skill_source' });
-  });
-
-  it.each(['--upload-pack', 'main%20--upload-pack'])(
-    'rejects unsafe GitHub ref %s before making a request',
-    async (ref) => {
-      const workspace = await temporaryDirectory('qwen-skill-workspace-');
-      const fetchMock = vi.fn();
-      vi.stubGlobal('fetch', fetchMock);
-
-      await expect(
-        installWorkspaceSkill(workspace, {
-          name: 'invalid-ref',
-          scope: 'workspace',
-          source: {
-            type: 'github',
-            url: `https://github.com/owner/repo/blob/${ref}/SKILL.md`,
-          },
-        }),
-      ).rejects.toMatchObject({ code: 'invalid_skill_source' });
-      expect(fetchMock).not.toHaveBeenCalled();
-    },
-  );
-
-  it('rejects traversal in a GitHub Skill path before making a request', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'invalid-path',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/..%2F../users/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({ code: 'invalid_skill_source' });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('installs a GitHub Skill file above the previous 2 MiB cap', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    const payload = Buffer.from(
-      skillMarkdown('sized-skill').padEnd(2 * 1024 * 1024 + 1, 'x'),
-    );
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(payload);
-        controller.close();
-      },
-    });
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockResolvedValueOnce(new Response(body, { status: 200 })),
-    );
-
-    const result = await installWorkspaceSkill(workspace, {
-      name: 'sized-skill',
-      scope: 'workspace',
-      source: {
-        type: 'github',
-        url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-      },
-    });
-
-    await expect(fs.stat(result.installedPath!)).resolves.toMatchObject({
-      size: payload.length,
-    });
-  });
-
-  it('rejects a GitHub Skill file from content-length before reading it', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    let read = false;
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockResolvedValueOnce({
-          ok: true,
-          status: 200,
-          headers: {
-            get: (name: string) =>
-              name.toLowerCase() === 'content-length'
-                ? String(MAX_FILE_BYTES + 1)
-                : null,
-          },
-          body: {
-            cancel: async () => undefined,
-            getReader: () => {
-              read = true;
-              throw new Error('body should not be read');
-            },
-          },
-        }),
-    );
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'large-github-skill',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: 'skill_package_too_large',
-      message: 'Skill file is too large',
-      statusCode: 413,
-    });
-    expect(read).toBe(false);
-    await expectNoPartialInstall(workspace, 'large-github-skill');
-  });
-
-  it('cancels a GitHub Skill file one byte over the per-file cap', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    let cancelled = false;
-    const body = new ReadableStream<Uint8Array>({
-      pull(controller) {
-        if (cancelled) return;
-        controller.enqueue(new Uint8Array(MAX_FILE_BYTES + 1));
-      },
-      cancel() {
-        cancelled = true;
-      },
-    });
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockResolvedValueOnce(new Response(body, { status: 200 })),
-    );
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'large-github-skill',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: 'skill_package_too_large',
-      message: 'Skill file is too large',
-      statusCode: 413,
-    });
-    expect(cancelled).toBe(true);
-    await expectNoPartialInstall(workspace, 'large-github-skill');
-  });
 
   it('rejects a symbolic link as the source folder', async () => {
     const workspace = await temporaryDirectory('qwen-skill-workspace-');
@@ -944,110 +624,6 @@ describe('workspace Skill management', () => {
       });
     },
   );
-
-  it.each(['EACCES', 'EPERM'])(
-    'reports a staging open permission fault (%s) on the GitHub path',
-    async (code) => {
-      const workspace = await temporaryDirectory('qwen-skill-workspace-');
-      vi.stubGlobal(
-        'fetch',
-        vi
-          .fn()
-          .mockResolvedValueOnce(githubSkillListing())
-          .mockResolvedValueOnce(new Response('data', { status: 200 })),
-      );
-      vi.spyOn(fs, 'open').mockRejectedValueOnce(
-        Object.assign(new Error('permission denied'), { code }),
-      );
-
-      await expect(
-        installWorkspaceSkill(workspace, {
-          name: 'open-permission',
-          scope: 'workspace',
-          source: {
-            type: 'github',
-            url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-          },
-        }),
-      ).rejects.toMatchObject({
-        code: 'skill_staging_failed',
-        statusCode: 500,
-      });
-    },
-  );
-
-  it('reports a path-less staging write fault on the GitHub path', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    let cancelled = false;
-    const body = new ReadableStream<Uint8Array>({
-      pull(controller) {
-        controller.enqueue(new Uint8Array(8));
-      },
-      cancel() {
-        cancelled = true;
-      },
-    });
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockResolvedValueOnce(new Response(body, { status: 200 })),
-    );
-    vi.spyOn(fs, 'open').mockResolvedValueOnce({
-      write: async () => {
-        throw Object.assign(new Error('no space left on device'), {
-          code: 'ENOSPC',
-        });
-      },
-      close: async () => undefined,
-    } as unknown as Awaited<ReturnType<typeof fs.open>>);
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'pathless-fault',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: 'skill_staging_failed',
-      statusCode: 500,
-    });
-    expect(cancelled).toBe(true);
-    await expectNoPartialInstall(workspace, 'pathless-fault');
-  });
-
-  it('reports a path-less staging fault when writing an empty GitHub file', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockResolvedValueOnce(new Response(null, { status: 200 })),
-    );
-    vi.spyOn(fs, 'writeFile').mockRejectedValueOnce(
-      Object.assign(new Error('no space left on device'), { code: 'ENOSPC' }),
-    );
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'empty-fault',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: 'skill_staging_failed',
-      statusCode: 500,
-    });
-    await expectNoPartialInstall(workspace, 'empty-fault');
-  });
 
   it('reports a path-less staging fault when creating a staging subdirectory', async () => {
     const workspace = await temporaryDirectory('qwen-skill-workspace-');
@@ -1242,94 +818,6 @@ describe('workspace Skill management', () => {
       message: 'Duplicate skill file path: notes.md',
     });
     await expectNoPartialInstall(workspace, 'zip-duplicate');
-  });
-
-  it('cancels a GitHub file body when the generation closes before the read', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    let cancelled = false;
-    let closed = false;
-    const body = new ReadableStream<Uint8Array>({
-      pull(controller) {
-        controller.enqueue(new TextEncoder().encode(skillMarkdown('closed')));
-        controller.close();
-      },
-      cancel() {
-        cancelled = true;
-      },
-    });
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockImplementationOnce(async () => {
-          closed = true;
-          return new Response(body, { status: 200 });
-        }),
-    );
-    const assertGenerationOpen = () => {
-      if (closed) {
-        const error = new Error('generation closed');
-        error.name = 'WorkspaceGenerationClosedError';
-        throw error;
-      }
-    };
-
-    await expect(
-      installWorkspaceSkill(
-        workspace,
-        {
-          name: 'closed-skill',
-          scope: 'workspace',
-          source: {
-            type: 'github',
-            url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-          },
-        },
-        undefined,
-        assertGenerationOpen,
-      ),
-    ).rejects.toMatchObject({ name: 'WorkspaceGenerationClosedError' });
-    expect(cancelled).toBe(true);
-  });
-
-  it('cancels a GitHub file body when the staging file cannot be opened', async () => {
-    const workspace = await temporaryDirectory('qwen-skill-workspace-');
-    let cancelled = false;
-    const body = new ReadableStream<Uint8Array>({
-      pull(controller) {
-        controller.enqueue(new Uint8Array(8));
-      },
-      cancel() {
-        cancelled = true;
-      },
-    });
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValueOnce(githubSkillListing())
-        .mockResolvedValueOnce(new Response(body, { status: 200 })),
-    );
-    vi.spyOn(fs, 'open').mockRejectedValueOnce(
-      Object.assign(new Error('too many open files'), { code: 'EMFILE' }),
-    );
-
-    await expect(
-      installWorkspaceSkill(workspace, {
-        name: 'open-fault',
-        scope: 'workspace',
-        source: {
-          type: 'github',
-          url: 'https://github.com/owner/repo/blob/main/SKILL.md',
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: 'skill_staging_failed',
-      statusCode: 500,
-    });
-    expect(cancelled).toBe(true);
-    await expectNoPartialInstall(workspace, 'open-fault');
   });
 
   it('installs a ZIP entry larger than the previous 2 MiB file cap', async () => {

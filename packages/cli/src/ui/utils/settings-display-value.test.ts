@@ -160,22 +160,22 @@ describe('getDisplayValue', () => {
         description: 'Tools',
         showInDialog: false,
         properties: {
-          webSearch: {
+          shell: {
             type: 'object',
-            label: 'Web Search',
+            label: 'Shell',
             category: 'Tools',
             requiresRestart: true,
             default: {},
-            description: 'Web Search',
+            description: 'Shell',
             showInDialog: false,
             properties: {
-              enabled: {
+              enableInteractiveShell: {
                 type: 'boolean',
-                label: 'Enable WebSearch',
+                label: 'Interactive Shell (PTY)',
                 category: 'Tools',
                 requiresRestart: true,
                 default: undefined,
-                description: 'Enable WebSearch',
+                description: 'Interactive Shell (PTY)',
                 showInDialog: true,
               },
             },
@@ -186,7 +186,7 @@ describe('getDisplayValue', () => {
 
     expect(
       getDisplayValue(
-        'tools.webSearch.enabled',
+        'tools.shell.enableInteractiveShell',
         makeMockSettings({}),
         makeMockSettings({}),
         new Set(),
@@ -205,22 +205,22 @@ describe('getDisplayValue', () => {
         description: 'Tools',
         showInDialog: false,
         properties: {
-          webSearch: {
+          shell: {
             type: 'object',
-            label: 'Web Search',
+            label: 'Shell',
             category: 'Tools',
             requiresRestart: true,
             default: {},
-            description: 'Web Search',
+            description: 'Shell',
             showInDialog: false,
             properties: {
-              enabled: {
+              enableInteractiveShell: {
                 type: 'boolean',
-                label: 'Enable WebSearch',
+                label: 'Interactive Shell (PTY)',
                 category: 'Tools',
                 requiresRestart: true,
                 default: undefined,
-                description: 'Enable WebSearch',
+                description: 'Interactive Shell (PTY)',
                 showInDialog: true,
               },
             },
@@ -231,11 +231,17 @@ describe('getDisplayValue', () => {
 
     expect(
       getDisplayValue(
-        'tools.webSearch.enabled',
-        makeMockSettings({ tools: { webSearch: { enabled: true } } }),
-        makeMockSettings({ tools: { webSearch: { enabled: true } } }),
-        new Set(['tools.webSearch.enabled']),
-        makeMockSettings({ tools: { webSearch: { enabled: undefined } } }),
+        'tools.shell.enableInteractiveShell',
+        makeMockSettings({
+          tools: { shell: { enableInteractiveShell: true } },
+        }),
+        makeMockSettings({
+          tools: { shell: { enableInteractiveShell: true } },
+        }),
+        new Set(['tools.shell.enableInteractiveShell']),
+        makeMockSettings({
+          tools: { shell: { enableInteractiveShell: undefined } },
+        }),
       ),
     ).toBe('(not set)*');
   });

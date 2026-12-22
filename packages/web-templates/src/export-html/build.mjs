@@ -23,11 +23,9 @@ const documentTemplateModulePath = join(
 );
 const exportTranscriptMaxBlocks = 1_000;
 const exportTranscriptMaxEnvelopeBytes = 32 * 1024 * 1024;
-// Since #9812 the renderer is no longer inlined into each export: the document
-// loads one version-pinned, SRI-protected asset from unpkg. That moved the cost
-// rather than removing it — the same bytes are now downloaded the first time
-// anyone opens an exported file, on a path that must fail closed, so the size
-// still needs a ceiling. Mirrors the hard bundle-size assertions in
+// The renderer JS and its component stylesheet are inlined into every exported
+// document, so their size is paid by every export file and still needs a
+// ceiling. Mirrors the hard bundle-size assertions in
 // packages/sdk-typescript/scripts/build.js.
 // Before #11031 was fixed, the document entry imported the @qwen-code/web-shell
 // package root and pulled the full interactive shell into that asset:
@@ -1280,109 +1278,18 @@ const { version: exportTranscriptRendererPackageVersion } = JSON.parse(
 );
 const rendererVersionPlaceholder = '__QWEN_RENDERER_BUILD_ID__';
 
-// ponytail: 当前只发布到一个固定域名；迁移 CDN 时同步修改预览与 CSP。
-function describeRendererAsset(file, contentType, contents, bytes) {
-  const digest = createHash('sha384').update(contents).digest();
-  const objectKey = `export-renderer/sha384-${digest.toString('hex').slice(0, 32)}/${file}`;
-  return {
-    file,
-    contentType,
-    objectKey,
-    url: `https://qwen-code-assets.oss-cn-hangzhou.aliyuncs.com/${objectKey}`,
-    integrity: `sha384-${digest.toString('base64')}`,
-    bytes,
-  };
+// Inlined assets must not end their own <script>/<style> element early or
+// switch the HTML tokenizer into the escaped-script state. `<\/` and `\x3C`
+// are valid in every JS string, template and regex position these sequences
+// occur in; CSS treats `\/` as `/`.
+function escapeInlineScript(js) {
+  return js.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '\\x3C!--');
+}
+function escapeInlineStyle(css) {
+  return css.replace(/<\/(style)/gi, '<\\/$1');
 }
 
-// Source builds may delegate generated documents to a version that already
-// publishes both renderer assets. All three values are required; CI serves the
-// local assets and intentionally leaves delegation disabled.
-const rendererDelegateIdentity =
-  process.env.QWEN_EXPORT_RENDERER_IDENTITY?.trim() || undefined;
-const rendererDelegateIntegrity =
-  process.env.QWEN_EXPORT_RENDERER_INTEGRITY?.trim() || undefined;
-const rendererDelegateCssIntegrity =
-  process.env.QWEN_EXPORT_RENDERER_CSS_INTEGRITY?.trim() || undefined;
-const rendererDelegateSchemaOverride =
-  process.env.QWEN_EXPORT_RENDERER_SCHEMA_MAX_VERSION?.trim() || undefined;
-if (rendererDelegateSchemaOverride && !rendererDelegateIdentity) {
-  throw new Error(
-    'QWEN_EXPORT_RENDERER_SCHEMA_MAX_VERSION requires QWEN_EXPORT_RENDERER_IDENTITY.',
-  );
-}
-const exportTranscriptDocumentMaxSchemaVersion = rendererDelegateIdentity
-  ? Number(rendererDelegateSchemaOverride ?? 1)
-  : 2;
-if (![1, 2].includes(exportTranscriptDocumentMaxSchemaVersion)) {
-  throw new Error(
-    `QWEN_EXPORT_RENDERER_SCHEMA_MAX_VERSION must be 1 or 2; got ${rendererDelegateSchemaOverride}. ` +
-      'It must describe the delegated renderer actually pinned by the identity and SRI hashes.',
-  );
-}
-if (Boolean(rendererDelegateIdentity) !== Boolean(rendererDelegateIntegrity)) {
-  throw new Error(
-    'QWEN_EXPORT_RENDERER_IDENTITY and QWEN_EXPORT_RENDERER_INTEGRITY must be set together: ' +
-      'the URL is derived from the identity and the SRI hash pins that same asset, ' +
-      'so one without the other produces a document that always fails closed.',
-  );
-}
-if (
-  Boolean(rendererDelegateIdentity) !== Boolean(rendererDelegateCssIntegrity)
-) {
-  throw new Error(
-    'QWEN_EXPORT_RENDERER_CSS_INTEGRITY must be set together with the renderer delegation: ' +
-      'a delegated renderer points the JS and CSS at the same published version, ' +
-      'so the CSS SRI hash must describe that published asset too.',
-  );
-}
-if (
-  rendererDelegateIdentity &&
-  !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?\+[0-9a-f]{16}$/.test(
-    rendererDelegateIdentity,
-  )
-) {
-  throw new Error(
-    `QWEN_EXPORT_RENDERER_IDENTITY must look like <semver>+<16 hex build id>; got ${rendererDelegateIdentity}. ` +
-      'It is interpolated into the renderer URL, so it is validated rather than trusted.',
-  );
-}
-if (rendererDelegateIdentity) {
-  const delegatedVersion = rendererDelegateIdentity.split('+')[0];
-  // Classify the release core, not the exact tag: nightlies of an in-range core
-  // (0.29.7-nightly.…) shipped both assets, while the first core that stopped
-  // shipping them is 0.29.8. The emitted unpkg URL keeps the prerelease because
-  // that is the only version the registry serves, so classifying on the tag would
-  // reject usable nightlies while still accepting the pre-removal cores it names.
-  const [major, minor, patch] = delegatedVersion
-    .split('-')[0]
-    .split('.')
-    .map(Number);
-  const belowFloor = major === 0 && (minor < 23 || (minor === 23 && patch < 3));
-  const aboveCeiling =
-    major > 0 || (major === 0 && (minor > 29 || (minor === 29 && patch > 7)));
-  if (belowFloor || aboveCeiling) {
-    throw new Error(
-      `QWEN_EXPORT_RENDERER_IDENTITY version ${delegatedVersion} is outside the delegated range 0.23.3 through v0.29.7; ` +
-        'only those versions published both renderer assets, so a pin outside the range produces an export that fails closed.',
-    );
-  }
-}
-if (
-  rendererDelegateIntegrity &&
-  !/^sha384-[A-Za-z0-9+/]{64}={0,2}$/.test(rendererDelegateIntegrity)
-) {
-  throw new Error(
-    `QWEN_EXPORT_RENDERER_INTEGRITY must be a sha384- base64 digest; got ${rendererDelegateIntegrity}.`,
-  );
-}
-if (
-  rendererDelegateCssIntegrity &&
-  !/^sha384-[A-Za-z0-9+/]{64}={0,2}$/.test(rendererDelegateCssIntegrity)
-) {
-  throw new Error(
-    `QWEN_EXPORT_RENDERER_CSS_INTEGRITY must be a sha384- base64 digest; got ${rendererDelegateCssIntegrity}.`,
-  );
-}
+const exportTranscriptDocumentMaxSchemaVersion = 2;
 
 await rm(assetsDistDir, { recursive: true, force: true });
 await mkdir(assetsDistDir, { recursive: true });
@@ -1397,8 +1304,7 @@ const documentBuildResult = await build({
   // table for both locales, so `"\u4F60"` costs six bytes where the character
   // is three in UTF-8. The escaped and literal forms are the same string value
   // to the parser, and every path that serves this asset decodes it as UTF-8 —
-  // the document that loads it declares `<meta charset="UTF-8">`, and unpkg
-  // serves it as `application/javascript; charset=utf-8` — so this is bytes
+  // the document that inlines it declares `<meta charset="UTF-8">` — so this is bytes
   // returned without changing what the renderer renders. Local main at
   // bfa7a2f52e measured 2,049,210 bytes with the default; this emits 1,956,663.
   charset: 'utf8',
@@ -1511,7 +1417,6 @@ const placeholderCount = countSubstringOccurrences(
 if (placeholderCount === 0) {
   throw new Error('Document renderer build identity placeholder is missing.');
 }
-// Delegation changes generated documents, not the identity of this asset.
 const documentJs = documentJsBundle.text.replaceAll(
   rendererVersionPlaceholder,
   localRendererVersion,
@@ -1526,7 +1431,7 @@ const runtimeBudget = evaluateDocumentRuntimeBudget({
 });
 console.log(
   `Document export renderer JS is ${documentRendererJsBytes} bytes; ` +
-    `component CSS moved to export-transcript-document.css is ${transcriptCssBytes} bytes`,
+    `inlined component CSS is ${transcriptCssBytes} bytes`,
 );
 const prereleaseBudgetDetail =
   runtimeBudget.prereleaseSuffixBytes > 0
@@ -1535,7 +1440,7 @@ const prereleaseBudgetDetail =
 if (runtimeBudget.exceedsMax) {
   throw new Error(
     `Document export renderer JS is ${documentRendererJsBytes} bytes${prereleaseBudgetDetail}; expected <= ${MAX_DOCUMENT_RUNTIME_BYTES}. ` +
-      'Every reader of an exported file downloads and compiles this asset before the ' +
+      'Every exported file inlines this asset and its reader compiles it before the ' +
       'transcript renders; import only what the transcript needs ' +
       '(see packages/web-shell/client/transcript.ts) or raise the budget deliberately.',
   );
@@ -1545,40 +1450,7 @@ if (runtimeBudget.exceedsWarning) {
     `Document export renderer JS${prereleaseBudgetDetail} exceeds the ${DOCUMENT_RUNTIME_WARNING_BYTES}-byte warning threshold`,
   );
 }
-const jsAsset = describeRendererAsset(
-  'export-transcript-document.js',
-  'application/javascript; charset=utf-8',
-  documentJs,
-  documentRendererJsBytes,
-);
-const cssAsset = describeRendererAsset(
-  'export-transcript-document.css',
-  'text/css; charset=utf-8',
-  extractedTranscriptCss.css,
-  transcriptCssBytes,
-);
-const exportTranscriptRendererVersion =
-  rendererDelegateIdentity ?? localRendererVersion;
-const documentRendererIntegrity =
-  rendererDelegateIntegrity ?? jsAsset.integrity;
-const documentRendererCssIntegrity =
-  rendererDelegateCssIntegrity ?? cssAsset.integrity;
-// Delegated builds point at a renderer already published to npm/unpkg. The
-// delegated identity must name a version published before the renderer left
-// the npm tarball (0.23.3 through v0.29.7). Local builds publish to OSS and
-// derive content-addressed URLs from their own SRI digests.
-const documentRendererUrl = rendererDelegateIdentity
-  ? `https://unpkg.com/@qwen-code/qwen-code@${exportTranscriptRendererVersion.split('+')[0]}/export-transcript-document.js`
-  : jsAsset.url;
-const documentRendererCssUrl = rendererDelegateIdentity
-  ? `https://unpkg.com/@qwen-code/qwen-code@${exportTranscriptRendererVersion.split('+')[0]}/export-transcript-document.css`
-  : cssAsset.url;
-if (rendererDelegateIdentity) {
-  console.log(
-    `Document export delegates its renderer to ${documentRendererUrl} ` +
-      `(this build's own asset is ${localRendererVersion})`,
-  );
-}
+const exportTranscriptRendererVersion = localRendererVersion;
 
 const faviconSvg = await readFile(join(srcDir, 'favicon.svg'), 'utf8');
 const faviconData = encodeURIComponent(faviconSvg.trim());
@@ -1591,19 +1463,16 @@ const documentTemplate = await readFile(
 // CSS instead of interpreting them as replacement patterns.
 const documentHtmlOutput = documentTemplate
   .replace('__DOCUMENT_INLINE_CSS__', () => documentCssBundle.text.trim())
-  .replace('__DOCUMENT_RENDERER_URL__', () => documentRendererUrl)
-  .replace('__DOCUMENT_RENDERER_INTEGRITY__', () => documentRendererIntegrity)
-  .replace('__DOCUMENT_RENDERER_CSS_URL__', () => documentRendererCssUrl)
-  .replace(
-    '__DOCUMENT_RENDERER_CSS_INTEGRITY__',
-    () => documentRendererCssIntegrity,
+  .replace('__DOCUMENT_RENDERER_CSS__', () =>
+    escapeInlineStyle(extractedTranscriptCss.css),
   )
+  .replace('__DOCUMENT_RENDERER_JS__', () => escapeInlineScript(documentJs))
   .replace('__FAVICON_DATA__', () => faviconData);
 
 // A dropped or renamed .replace() above would otherwise still exit 0 and
 // ship a template that throws at view time.
 const documentResidualPlaceholder =
-  /__(DOCUMENT_INLINE_CSS|DOCUMENT_RENDERER_URL|DOCUMENT_RENDERER_INTEGRITY|DOCUMENT_RENDERER_CSS_URL|DOCUMENT_RENDERER_CSS_INTEGRITY|FAVICON_DATA)__/.exec(
+  /__(DOCUMENT_INLINE_CSS|DOCUMENT_RENDERER_CSS|DOCUMENT_RENDERER_JS|FAVICON_DATA)__/.exec(
     documentHtmlOutput,
   );
 if (documentResidualPlaceholder) {
@@ -1630,16 +1499,4 @@ export const EXPORT_TRANSCRIPT_RENDERER_LIMITS = Object.freeze({
 `;
 
 await writeFile(join(assetsDistDir, 'document.html'), documentHtmlOutput);
-await writeFile(
-  join(assetsDistDir, 'export-transcript-document.js'),
-  documentJs,
-);
-await writeFile(
-  join(assetsDistDir, 'export-transcript-document.css'),
-  extractedTranscriptCss.css,
-);
-await writeFile(
-  join(assetsDistDir, 'export-transcript-renderer-manifest.json'),
-  `${JSON.stringify({ assets: [jsAsset, cssAsset] }, null, 2)}\n`,
-);
 await writeFile(documentTemplateModulePath, documentTemplateModule);

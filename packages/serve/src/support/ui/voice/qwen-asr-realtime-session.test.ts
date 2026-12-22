@@ -53,19 +53,19 @@ describe('qwen-asr-realtime-session', () => {
   it('derives the Qwen realtime endpoint from the provider host', () => {
     expect(
       deriveQwenRealtimeUrl(
-        'https://dashscope.aliyuncs.com/compatible-mode/v1',
+        'https://asr.example.com/compatible-mode/v1',
         'qwen3-asr-flash-realtime',
       ),
     ).toBe(
-      'wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3-asr-flash-realtime',
+      'wss://asr.example.com/api-ws/v1/realtime?model=qwen3-asr-flash-realtime',
     );
     expect(
       deriveQwenRealtimeUrl(
-        'http://localhost:8080/dashscope/v1',
+        'http://localhost:8080/proxy/v1',
         'qwen3-asr-flash-realtime',
       ),
     ).toBe(
-      'ws://localhost:8080/dashscope/api-ws/v1/realtime?model=qwen3-asr-flash-realtime',
+      'ws://localhost:8080/proxy/api-ws/v1/realtime?model=qwen3-asr-flash-realtime',
     );
   });
 
@@ -74,7 +74,7 @@ describe('qwen-asr-realtime-session', () => {
     const controller = new AbortController();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -97,7 +97,7 @@ describe('qwen-asr-realtime-session', () => {
     const controller = new AbortController();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -132,7 +132,7 @@ describe('qwen-asr-realtime-session', () => {
     const interim = vi.fn();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         apiKey: 'sk-test',
         model: 'qwen3-asr-flash-realtime',
         language: 'zh',
@@ -143,7 +143,7 @@ describe('qwen-asr-realtime-session', () => {
     );
 
     expect(createWebSocket).toHaveBeenCalledWith(
-      'wss://dashscope.example/api-ws/v1/realtime?model=qwen3-asr-flash-realtime',
+      'wss://asr.example/api-ws/v1/realtime?model=qwen3-asr-flash-realtime',
       { headers: { Authorization: 'Bearer sk-test' } },
     );
 
@@ -222,7 +222,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -245,7 +245,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -274,7 +274,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -298,7 +298,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -325,7 +325,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -360,7 +360,7 @@ describe('qwen-asr-realtime-session', () => {
     const onUsage = vi.fn();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       { onUsage },
@@ -409,7 +409,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -439,7 +439,7 @@ describe('qwen-asr-realtime-session', () => {
     const onError = vi.fn();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       { onError },
@@ -475,7 +475,7 @@ describe('qwen-asr-realtime-session', () => {
     const onError = vi.fn();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       { onError },
@@ -504,7 +504,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},
@@ -538,7 +538,7 @@ describe('qwen-asr-realtime-session', () => {
     const socket = new FakeSocket();
     const sessionPromise = openQwenAsrRealtimeStream(
       {
-        baseUrl: 'https://dashscope.example/v1',
+        baseUrl: 'https://asr.example/v1',
         model: 'qwen3-asr-flash-realtime',
       },
       {},

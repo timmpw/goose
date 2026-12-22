@@ -42,7 +42,6 @@ const DEFAULT_GIT_CO_AUTHOR = Object.freeze({
   commit: true,
   pr: true,
   name: 'Qwen-Coder',
-  email: 'qwen-coder@alibabacloud.com',
 });
 
 const DEFAULT_FILE_FILTERING = Object.freeze({

@@ -67,10 +67,6 @@ export const TOP_LEVEL_COMMANDS = [
     'Internal helpers used by the /autofix-pr skill (PR worktree setup, change snapshot and its gate probe, CI logs, guarded push, replies, re-runs, the scheduled task, status, cleanup)',
   ],
   ['auth', 'Configure authentication (removed)'],
-  [
-    'batch <command>',
-    'Run many independent requests through the DashScope Batch API',
-  ],
   ['board <command>', 'Share work with other agents through a board'],
   ['channel <command>', 'Manage messaging channels (Telegram, Discord, etc.)'],
   ['extensions <command>', 'Manage Qwen Code extensions.'],
@@ -91,7 +87,6 @@ export const TOP_LEVEL_COMMANDS = [
   ],
   ['daemon <command>', 'Inspect and control local qwen serve daemons'],
   ['sessions <command>', 'Manage Qwen Code sessions'],
-  ['update', 'Check for Qwen Code updates and install if available'],
 ] as const;
 
 export const MCP_COMMANDS = [
@@ -646,24 +641,11 @@ export async function runCliEntry(
   // an ancestor session's inbox plus a token that authenticates to it, and
   // no route here consumes it — a session that binds its own inbox
   // re-exports its own pair from PeerMessaging.start. Leaving it in place
-  // hands the capability to, among others, the npm lifecycle scripts of a
-  // managed update (which spawns with the full environment), letting
-  // third-party code inject into the running session. Same boundary and
+  // hands the capability to any child process spawned with the full
+  // environment, letting third-party code inject into the running session. Same boundary and
   // same reason as the guard-token scrub below; that one needs a serve
   // carve-out, this one does not.
   clearInheritedPeerMessagingEnv();
-
-  const managedUpdateVersion =
-    process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION'];
-  if (managedUpdateVersion) {
-    delete process.env['QWEN_CODE_MANAGED_NPM_UPDATE_VERSION'];
-    delete process.env['QWEN_CODE_EXTERNAL_TOOL_GUARD_TOKEN'];
-    const { installManagedNpmUpdate } = await import(
-      './utils/managed-npm-update.js'
-    );
-    await installManagedNpmUpdate(managedUpdateVersion);
-    return;
-  }
 
   const argv = normalizeServeFastPathArgv(rawArgv);
   const route = resolveBootstrapRoute(argv);
@@ -678,26 +660,6 @@ export async function runCliEntry(
   if (route === 'version') {
     await printBootstrapVersion();
     return;
-  }
-
-  // Publish this process's managed-version lease. Only `qwen serve` acquired one
-  // before, so a live interactive session running an older version had no lease
-  // and the daemon pruner could delete the tree its next lazy import() reads.
-  // The npm wrapper re-stamps the pin before this entry runs; a null version
-  // (plain npm install) must not pay for loading the update module.
-  const managedNpmPin = process.env['QWEN_CODE_MANAGED_NPM_PIN'];
-  if (managedNpmPin) {
-    let pinnedVersion: unknown;
-    try {
-      pinnedVersion = JSON.parse(managedNpmPin).version;
-    } catch {
-      pinnedVersion = undefined;
-    }
-    if (typeof pinnedVersion === 'string' && pinnedVersion.length > 0) {
-      void import('./utils/managed-npm-update.js')
-        .then((m) => m.ensureProcessManagedNpmVersionLease())
-        .catch(() => {});
-    }
   }
 
   if (route === 'serve' || route === 'default') {
@@ -925,8 +887,7 @@ export async function runCliEntryPoint(
   ) {
     writeStderrLine(
       `Warning: Node.js ${process.versions.node} can cause high temporary memory usage during shell safety checks. ` +
-        'Upgrade to Node.js 26.12.1. Qwen Code will continue normally. ' +
-        'See https://github.com/QwenLM/qwen-code/issues/15165',
+        'Upgrade to Node.js 26.12.1. Qwen Code will continue normally.',
     );
   }
 

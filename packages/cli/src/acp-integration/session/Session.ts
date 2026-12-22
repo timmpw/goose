@@ -231,7 +231,6 @@ import {
   buildSessionRecoveryPlanFromApiHistory,
   TURN_INTERRUPTION_HISTORY_TAIL_COUNT,
   evaluatePermissionFlow,
-  buildPermissionCheckContext,
   evaluateToolInvocationGuard,
   getEffectivePermissionForConfirmation,
   needsConfirmation,
@@ -415,18 +414,6 @@ import { cleanupReviewWorktreeLeases } from '../../services/review-worktree-leas
 import { getEffectiveSupportedModes } from '../../services/commandUtils.js';
 import { normalizeChannelDeliveryText } from '../../runtime/channel-delivery.js';
 import {
-  CAPTURE_SCREEN_CONTEXT_TOOL_NAME,
-  CaptureScreenContextTool,
-} from '../live/capture-screen-context.js';
-import {
-  createLiveTaskTools,
-  type LiveTaskTool,
-} from '../live/live-task-tools.js';
-import {
-  SPEAK_TO_USER_TOOL_NAME,
-  SpeakToUserTool,
-} from '../live/live-speak-to-user.js';
-import {
   LIVE_BACKEND_END_INSTRUCTIONS,
   LIVE_BACKEND_START_INSTRUCTIONS,
 } from '../live/live-backend-instructions.js';
@@ -448,7 +435,6 @@ import {
 } from './acp-mod-session.js';
 import { modsWanted } from '../../services/display-translation-mod.js';
 import type { ModRenderSite } from '@qwen-code/qwen-code-core/mods/render-tree.js';
-import { subscriptionQuotaFromError } from '@qwen-code/qwen-code-core/utils/subscription-quota.js';
 import {
   isRepetitiveToolCallsError,
   REPETITIVE_TOOL_CALLS_HINT,
@@ -529,10 +515,6 @@ import {
   getPersistScopeForModelSelection,
   getWritableScopes,
 } from '../../config/modelProvidersScope.js';
-import {
-  persistSubscriptionModel,
-  prepareSubscriptionModelPersistence,
-} from '../../config/subscription-model-persistence.js';
 import { resolveModelSelectionAuthType } from '@qwen-code/qwen-code-core/models/modelRegistry.js';
 import {
   deleteNestedPropertySafe,
@@ -2327,9 +2309,6 @@ export class Session implements SessionContext {
   private readonly toolCallEmitter: ToolCallEmitter;
   private readonly planEmitter: PlanEmitter;
   private readonly messageEmitter: MessageEmitter;
-  private liveScreenContextTool?: CaptureScreenContextTool;
-  private liveTaskTools: readonly LiveTaskTool[] = [];
-  private liveSpeakToUserTool?: SpeakToUserTool;
   private liveConversationActive: boolean | undefined;
   private readonly requiresManagedConversationBinding: boolean;
   private readonly requiresManagedConversationActivation: boolean;
@@ -4176,115 +4155,9 @@ export class Session implements SessionContext {
     });
   }
 
-  async enableLiveScreenContext(): Promise<void> {
-    const registry = this.config.getToolRegistry();
-    const existing = registry.getTool(CAPTURE_SCREEN_CONTEXT_TOOL_NAME);
-    if (existing && existing !== this.liveScreenContextTool) {
-      throw new Error(
-        'capture_screen_context is reserved for the trusted Live Appshot channel.',
-      );
-    }
-    if (!this.liveScreenContextTool) {
-      const tool = new CaptureScreenContextTool(async () => {
-        const response = await this.client.extMethod(
-          SERVE_CONTROL_EXT_METHODS.liveCaptureScreenContext,
-          { callerSessionId: this.sessionId },
-        );
-        const appName = response['appName'];
-        const windowTitle = response['windowTitle'];
-        const accessibilityText = response['accessibilityText'];
-        const screenshotPath = response['screenshotPath'];
-        if (
-          typeof appName !== 'string' ||
-          !appName ||
-          (windowTitle !== undefined && typeof windowTitle !== 'string') ||
-          typeof accessibilityText !== 'string' ||
-          typeof screenshotPath !== 'string' ||
-          !screenshotPath
-        ) {
-          throw new Error('capture_screen_context: invalid daemon response');
-        }
-        return {
-          appName,
-          ...(windowTitle ? { windowTitle } : {}),
-          accessibilityText,
-          screenshotPath,
-        };
-      });
-      registry.registerTool(tool);
-      if (registry.getTool(CAPTURE_SCREEN_CONTEXT_TOOL_NAME) !== tool) {
-        throw new Error(
-          'capture_screen_context is required for Live Voice but is disabled.',
-        );
-      }
-      this.liveScreenContextTool = tool;
-    }
-
-    if (this.liveTaskTools.length === 0) {
-      const tools = createLiveTaskTools(async (name, args) =>
-        this.client.extMethod(SERVE_CONTROL_EXT_METHODS.liveTaskTool, {
-          callerSessionId: this.sessionId,
-          name,
-          arguments: args,
-        }),
-      );
-      for (const tool of tools) {
-        if (registry.getTool(tool.name)) {
-          throw new Error(
-            `${tool.name} is reserved for the trusted Live task channel.`,
-          );
-        }
-      }
-      for (const tool of tools) registry.registerTool(tool);
-      for (const tool of tools) {
-        if (registry.getTool(tool.name) !== tool) {
-          throw new Error(
-            `${tool.name} is required for Live Voice but is disabled.`,
-          );
-        }
-      }
-      this.liveTaskTools = tools;
-    }
-
-    const existingSpeakToUser = registry.getTool(SPEAK_TO_USER_TOOL_NAME);
-    if (
-      existingSpeakToUser &&
-      existingSpeakToUser !== this.liveSpeakToUserTool
-    ) {
-      throw new Error(
-        'speak_to_user is reserved for the trusted Live speech channel.',
-      );
-    }
-    if (!this.liveSpeakToUserTool) {
-      const tool = new SpeakToUserTool(async (message) => {
-        if (!this.liveConversationActive) return false;
-        const result = await this.client.extMethod(
-          SERVE_CONTROL_EXT_METHODS.liveSpeakToUser,
-          {
-            callerSessionId: this.sessionId,
-            message,
-          },
-        );
-        return result['accepted'] !== false;
-      });
-      registry.registerTool(tool);
-      if (registry.getTool(SPEAK_TO_USER_TOOL_NAME) !== tool) {
-        throw new Error(
-          'speak_to_user is required for Live Voice but is disabled.',
-        );
-      }
-      this.liveSpeakToUserTool = tool;
-    }
-    await this.#syncLiveToolDeclarations();
-  }
-
-  async #syncLiveToolDeclarations(): Promise<void> {
-    const llmClient = this.config.getLlmClient();
-    if (!llmClient) {
-      throw new Error('The Live backend model client is unavailable.');
-    }
-    await llmClient.setTools();
-  }
+  // Live Voice is not part of this build, so a Live session source gets no
+  // screen-capture, task or speech tools.
+  async enableLiveScreenContext(): Promise<void> {}
 
   async setLiveConversationActive(active: boolean): Promise<void> {
     if (this.liveConversationActive === active) return;
@@ -4548,35 +4421,7 @@ export class Session implements SessionContext {
     }
   }
 
-  async reloadModelProvidersFromDisk(options?: {
-    subscriptionSignedOut?: boolean;
-  }): Promise<void> {
-    if (
-      options?.subscriptionSignedOut &&
-      this.config.getAuthType() === AuthType.QWEN_SUBSCRIPTION
-    ) {
-      this.config
-        .getBackgroundTaskRegistry()
-        .abortAll({ notify: false, persistedStatus: 'cancelled' });
-      this.config.setSubscriptionPlan(undefined);
-      const authType = this.config.getAuthType();
-      const currentModelId = authType
-        ? getCurrentAcpModelId(
-            buildAcpModelOptions(this.config.getAllConfiguredModels()),
-            this.config.getModel(),
-            authType,
-            this.config.getCurrentModelRegistryBaseUrl(),
-          )
-        : '';
-      await this.client.extNotification('qwen/notify/session/model-update', {
-        v: 1,
-        sessionId: this.sessionId,
-        currentModelId,
-        subscriptionSignedOut: true,
-      });
-      await this.sendAvailableCommandsUpdate();
-      return;
-    }
+  async reloadModelProvidersFromDisk(): Promise<void> {
     if (
       !this.settings.reloadScopesFromDiskAtomically([
         SettingScope.User,
@@ -6096,13 +5941,6 @@ export class Session implements SessionContext {
       );
     }
     await this.assertCanStartTurn();
-    if (
-      this.liveScreenContextTool ||
-      this.liveTaskTools.length > 0 ||
-      this.liveSpeakToUserTool
-    ) {
-      await this.#syncLiveToolDeclarations();
-    }
     if (this.closing) {
       throw RequestError.invalidParams(undefined, 'Session is closing');
     }
@@ -9261,7 +9099,6 @@ export class Session implements SessionContext {
 
     const errorStatus = getErrorStatus(error);
     const errorMessage = getErrorMessage(error);
-    const quota = subscriptionQuotaFromError(error);
     const hookSystem = this.config.getHookSystem?.();
     if (
       !this.config.getDisableAllHooks?.() &&
@@ -9282,19 +9119,7 @@ export class Session implements SessionContext {
     }
 
     if (errorStatus === 429) {
-      throw new RequestError(
-        429,
-        this.config.getAuthType() === AuthType.QWEN_SUBSCRIPTION
-          ? errorMessage
-          : 'Rate limit exceeded. Try again later.',
-      );
-    }
-
-    if (quota) {
-      throw new RequestError(-32603, errorMessage, {
-        details: errorMessage,
-        subscriptionQuota: quota,
-      });
+      throw new RequestError(429, 'Rate limit exceeded. Try again later.');
     }
 
     throw repetitiveToolCallsRequestError(errorMessage) ?? error;
@@ -13326,35 +13151,12 @@ export class Session implements SessionContext {
       );
     }
 
-    if (selectedAuthType === AuthType.QWEN_SUBSCRIPTION && !resolvedRoute) {
-      await this.config.refreshSubscriptionModels();
-    }
-
-    const requireCachedCredentials =
-      selectedAuthType !== previousAuthType &&
-      selectedAuthType === AuthType.QWEN_OAUTH;
     const switchOptions =
-      resolvedRoute?.baseUrl !== undefined || requireCachedCredentials
-        ? {
-            ...(resolvedRoute?.baseUrl !== undefined
-              ? { baseUrl: resolvedRoute.baseUrl }
-              : {}),
-            ...(requireCachedCredentials
-              ? { requireCachedCredentials: true }
-              : {}),
-          }
+      resolvedRoute?.baseUrl !== undefined
+        ? { baseUrl: resolvedRoute.baseUrl }
         : undefined;
-    // Subscription discovery also saves provider settings independently of
-    // persistDefault. Keep sandboxed model switches local to the session.
+    // Keep sandboxed model switches local to the session.
     const sandboxed = Boolean(this.config.getShellExecutionSandbox?.());
-    if (!sandboxed) {
-      prepareSubscriptionModelPersistence(
-        this.settings,
-        this.config,
-        `${selectedAuthType}:${parsed.modelId}`,
-        getPersistScopeForModelSelection(this.settings),
-      );
-    }
     try {
       await this.config.switchModel(
         selectedAuthType,
@@ -13383,34 +13185,6 @@ export class Session implements SessionContext {
       !sandboxed &&
       !this.requiresManagedConversationBinding &&
       (options.persistDefault ?? true);
-    try {
-      if (!sandboxed) {
-        persistSubscriptionModel(
-          this.settings,
-          this.config,
-          `${effectiveAuthType}:${effectiveModelId}`,
-          getPersistScopeForModelSelection(this.settings),
-        );
-      }
-    } catch (error) {
-      if (previousAuthType && previousModelId) {
-        try {
-          await this.config.switchModel(
-            previousAuthType,
-            previousModelId,
-            typeof previousBaseUrl === 'string'
-              ? { baseUrl: previousBaseUrl }
-              : undefined,
-          );
-        } catch (rollbackError) {
-          debugLogger.warn(
-            'Model configuration save failed and model rollback failed',
-            rollbackError,
-          );
-        }
-      }
-      throw error;
-    }
     if (previousModelId && previousModelId !== effectiveModelId)
       this.usageHistory.mark('modelChange');
     this.reconcileReasoningSelection(effectiveModelId, {
@@ -13885,15 +13659,6 @@ export class Session implements SessionContext {
       client: this.client,
       toolCallEmitter: this.toolCallEmitter,
       messageEmitter: this.messageEmitter,
-      // The tools ACP's own executor bypassed the permission flow for:
-      // `capture_screen_context` and the five live-task tools, matched by
-      // instance so a same-named tool inherits none of it. `speak_to_user`
-      // stays on the flow, as it did there: its own default is `allow`, and a
-      // user's `permissions.deny` / `permissions.ask` rule still applies.
-      isTrustedLiveTool: (tool) =>
-        tool !== undefined &&
-        (tool === this.liveScreenContextTool ||
-          this.liveTaskTools.some((live) => live === tool)),
       readOnlyRefusalMessage:
         this.config.getSessionSourceType?.() === 'agent-host'
           ? 'Tool "__name__" requires approval, which is unavailable on this read-only Agent Host.'
@@ -15665,35 +15430,24 @@ export class Session implements SessionContext {
         }
 
         // ---- L1: Tool enablement check ----
-        const isTrustedLiveScreenContextTool =
-          tool === this.liveScreenContextTool;
-        const isTrustedLiveTaskTool = this.liveTaskTools.includes(
-          tool as LiveTaskTool,
-        );
-        const isTrustedLiveSpeakToUserTool = tool === this.liveSpeakToUserTool;
-        const isTrustedLiveTool =
-          isTrustedLiveScreenContextTool ||
-          isTrustedLiveTaskTool ||
-          isTrustedLiveSpeakToUserTool;
-        const toolEnabled =
-          pm && !isTrustedLiveTool
-            ? await pm.isToolEnabled(
-                policyToolName,
-                // Mirror the scheduler's L1 gate: a legacy-spelled MCP deny
-                // can only name the registered tool through its advertised
-                // aliases (#10199), and the server boundary only comes from
-                // the producer's own identity (R4-2).
-                tool instanceof DiscoveredMCPTool
-                  ? tool.permissionAliases
-                  : undefined,
-                tool instanceof DiscoveredMCPTool
-                  ? {
-                      serverName: tool.serverName,
-                      serverToolName: tool.serverToolName,
-                    }
-                  : undefined,
-              )
-            : true;
+        const toolEnabled = pm
+          ? await pm.isToolEnabled(
+              policyToolName,
+              // Mirror the scheduler's L1 gate: a legacy-spelled MCP deny
+              // can only name the registered tool through its advertised
+              // aliases (#10199), and the server boundary only comes from
+              // the producer's own identity (R4-2).
+              tool instanceof DiscoveredMCPTool
+                ? tool.permissionAliases
+                : undefined,
+              tool instanceof DiscoveredMCPTool
+                ? {
+                    serverName: tool.serverName,
+                    serverToolName: tool.serverToolName,
+                  }
+                : undefined,
+            )
+          : true;
         const enablementCancellation = cancelBeforeExecutionIfAborted(toolName);
         if (enablementCancellation) return enablementCancellation;
         if (pm && !toolEnabled) {
@@ -16007,30 +15761,13 @@ export class Session implements SessionContext {
             tool.constructor.name === 'AskUserQuestionTool';
           // ---- L3→L4: Shared permission flow ----
           let toolParams = invocation.params as Record<string, unknown>;
-          const flowResult =
-            isTrustedLiveScreenContextTool || isTrustedLiveTaskTool
-              ? {
-                  defaultPermission: 'allow' as const,
-                  finalPermission: 'allow' as const,
-                  pmForcedAsk: false,
-                  pmExplicitAllow: false,
-                  pmCtx: buildPermissionCheckContext(
-                    policyToolName,
-                    toolParams,
-                    this.config.getTargetDir(),
-                    invocation.permissionAliases,
-                    invocation.mcpIdentity,
-                  ),
-                  requiresUserInteraction: false,
-                  denyMessage: undefined,
-                }
-              : await evaluatePermissionFlow(
-                  this.config,
-                  invocation,
-                  policyToolName,
-                  toolParams,
-                  activeToolAbortSignal,
-                );
+          const flowResult = await evaluatePermissionFlow(
+            this.config,
+            invocation,
+            policyToolName,
+            toolParams,
+            activeToolAbortSignal,
+          );
           const permissionFlowCancellation =
             cancelBeforeExecutionIfAborted(toolName);
           if (permissionFlowCancellation) return permissionFlowCancellation;

@@ -48,7 +48,6 @@ export {
   type ModelSwitchMetadata,
   MODEL_GENERATION_CONFIG_FIELDS,
   type OnModelChangeCallback,
-  QWEN_OAUTH_MODELS,
   resolveModelConfig,
   type ResolvedModelConfig,
   validateModelConfig,
@@ -243,17 +242,6 @@ export type {
   TodoWriteParams,
 } from './tools/todoWrite.js';
 export type { WebFetchTool, WebFetchToolParams } from './tools/web-fetch.js';
-export type {
-  WebSearchTool,
-  WebSearchToolParams,
-  WebSearchSettings,
-} from './tools/web-search.js';
-export {
-  DEFAULT_WEB_SEARCH_MAX_PER_SESSION,
-  DEFAULT_WEB_SEARCH_TIMEOUT_MS,
-  MAX_WEB_SEARCH_MAX_PER_SESSION,
-  MAX_WEB_SEARCH_TIMEOUT_MS,
-} from './tools/web-search.js';
 export type { WriteFileTool, WriteFileToolParams } from './tools/write-file.js';
 // Exported for the cross-package contract test in packages/cli (see the
 // function's own doc comment) — the daemon's file-read route must resolve the
@@ -719,7 +707,6 @@ export { hashMcpServerConfig } from './mcp/configHash.js';
 // Telemetry
 // ============================================================================
 
-export { QwenLogger } from './telemetry/qwen-logger/qwen-logger.js';
 export * from './telemetry/index.js';
 export {
   logAuth,
@@ -879,8 +866,6 @@ export * from './utils/output-language-table.js';
 // ============================================================================
 // OAuth & Authentication
 // ============================================================================
-
-export * from './qwen/qwenOAuth2.js';
 
 // ============================================================================
 // Message Bus Types

@@ -24,9 +24,10 @@ import type {
   MCPServerConfig,
   OmniPolicyToolsSettings,
   SkillLevel,
-  WebSearchSettings,
   OutputStyleDefinition,
 } from '@qwen-code/qwen-code-core';
+import { validateTenrouterKey } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
+import { AuthType as AuthTypeEnum } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { ApprovalMode } from '@qwen-code/qwen-code-core/config/approval-mode.js';
 import { Config } from '@qwen-code/qwen-code-core/config/config.js';
 import { isGatedMcpScope } from '@qwen-code/qwen-code-core/config/mcp-server-config.js';
@@ -59,12 +60,8 @@ import {
   ToolNames,
 } from '@qwen-code/qwen-code-core/tools/tool-names.js';
 import { isToolEnabled } from '@qwen-code/qwen-code-core/tools/tool-utils.js';
-import {
-  isBareMode,
-  isTruthy,
-} from '@qwen-code/qwen-code-core/utils/bareMode.js';
+import { isBareMode } from '@qwen-code/qwen-code-core/utils/bareMode.js';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { parsePositiveIntegerEnv } from '@qwen-code/qwen-code-core/utils/env.js';
 import { FatalConfigError } from '@qwen-code/qwen-code-core/utils/errors.js';
 import {
   getAllMemoryFilenames,
@@ -647,84 +644,6 @@ function resolveModelFallbacks(
       .filter(Boolean);
   }
   return undefined;
-}
-
-/**
- * Resolve the built-in WebSearch tool settings, with env overrides taking
- * precedence over `tools.webSearch` (mirroring the QWEN_SANDBOX_IMAGE
- * pattern): ENABLE_WEB_SEARCH for the flag, WEB_SEARCH_MODEL for the model
- * selector, WEB_SEARCH_EXTRACTOR for page reading, WEB_SEARCH_TIMEOUT_MS for
- * the per-search budget, WEB_SEARCH_MAX_PER_SESSION for the per-session cap.
- *
- * Env-only backend: WEB_SEARCH_BASE_URL mirrors a modelProviders entry's
- * baseUrl for environments that cannot write settings.json; the API key
- * comes from WEB_SEARCH_API_KEY, falling back to DASHSCOPE_API_KEY. When
- * set, it takes precedence over modelProviders resolution in the gate.
- */
-function resolveWebSearchSettings(
-  settings: Settings,
-): WebSearchSettings | undefined {
-  const webSearch = settings.tools?.webSearch;
-  // A set-but-empty env var is "unset", not an override: dotenv templates and
-  // CI wrappers export empty values, which must not clobber a valid
-  // settings.json config (same rule as WEB_SEARCH_BASE_URL below).
-  const envEnabled = process.env['ENABLE_WEB_SEARCH']?.trim() || undefined;
-  const enabled =
-    envEnabled !== undefined ? isTruthy(envEnabled) : webSearch?.enabled;
-  const model = process.env['WEB_SEARCH_MODEL']?.trim() || webSearch?.model;
-  const envExtractor = process.env['WEB_SEARCH_EXTRACTOR']?.trim() || undefined;
-  const webExtractor =
-    envExtractor !== undefined
-      ? isTruthy(envExtractor)
-      : webSearch?.webExtractor;
-  // A non-numeric or non-positive override is ignored rather than zeroing the
-  // budget; the core resolver applies the default and the cap.
-  const envTimeoutMs = parsePositiveIntegerEnv(
-    process.env['WEB_SEARCH_TIMEOUT_MS'],
-    0,
-  );
-  const timeoutMs = envTimeoutMs > 0 ? envTimeoutMs : webSearch?.timeoutMs;
-  const envMaxPerSession = parsePositiveIntegerEnv(
-    process.env['WEB_SEARCH_MAX_PER_SESSION'],
-    0,
-  );
-  const maxPerSession =
-    envMaxPerSession > 0 ? envMaxPerSession : webSearch?.maxPerSession;
-  // Comma-separated, like the other list-valued env overrides. Entries are
-  // normalized in core (trim, lower-case, drop dotless) at classification time.
-  const envAllowedHosts = (process.env['WEB_SEARCH_ALLOWED_HOSTS'] ?? '')
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  const allowedHosts =
-    envAllowedHosts.length > 0 ? envAllowedHosts : webSearch?.allowedHosts;
-  const baseUrl = process.env['WEB_SEARCH_BASE_URL']?.trim() || undefined;
-  const apiKeyEnv = baseUrl
-    ? process.env['WEB_SEARCH_API_KEY']?.trim()
-      ? 'WEB_SEARCH_API_KEY'
-      : 'DASHSCOPE_API_KEY'
-    : undefined;
-  if (
-    enabled === undefined &&
-    model === undefined &&
-    webExtractor === undefined &&
-    baseUrl === undefined &&
-    timeoutMs === undefined &&
-    maxPerSession === undefined &&
-    allowedHosts === undefined
-  ) {
-    return undefined;
-  }
-  return {
-    enabled,
-    model,
-    webExtractor,
-    baseUrl,
-    allowedHosts,
-    apiKeyEnv,
-    timeoutMs,
-    maxPerSession,
-  };
 }
 
 /**
@@ -1951,6 +1870,22 @@ export async function loadCliConfig(
           env: process.env as Record<string, string | undefined>,
         });
 
+  // A bare TENROUTER_API_KEY carries no model choice: pick the hub's
+  // recommended default instead of sending an empty model id.
+  if (
+    !resolvedCliConfig.model &&
+    resolvedCliConfig.authType === AuthTypeEnum.USE_ANTHROPIC &&
+    resolvedCliConfig.apiKey
+  ) {
+    const discovery = await validateTenrouterKey(resolvedCliConfig.apiKey);
+    if (discovery.ok && discovery.defaultModel) {
+      resolvedCliConfig.model = discovery.defaultModel;
+      resolvedCliConfig.generationConfig = {
+        ...resolvedCliConfig.generationConfig,
+        model: discovery.defaultModel,
+      };
+    }
+  }
   const { model: resolvedModel } = resolvedCliConfig;
 
   // The ToolSearch + ToolCall bridge keeps the model-facing declaration list
@@ -2473,10 +2408,6 @@ export async function loadCliConfig(
     usageStatisticsEnabled: resolveUsageStatisticsEnabled(
       settings.privacy?.usageStatisticsEnabled,
     ),
-    modelCatalogRefreshEnabled:
-      typeof settings.model?.catalogRefresh === 'boolean'
-        ? settings.model.catalogRefresh
-        : undefined,
     clearContextOnIdle: settings.context?.clearContextOnIdle,
     fileFiltering: settings.context?.fileFiltering,
     plansDirectory: settings.plansDirectory,
@@ -2532,15 +2463,6 @@ export async function loadCliConfig(
           keyPrefix: settings.artifact?.host?.keyPrefix,
         }
       : undefined,
-    artifactOss: settings.artifact?.oss
-      ? {
-          bucket: settings.artifact?.oss?.bucket ?? '',
-          endpoint: settings.artifact?.oss?.endpoint ?? '',
-          keyPrefix: settings.artifact?.oss?.keyPrefix,
-          acl: settings.artifact?.oss?.acl,
-          publicBaseUrl: settings.artifact?.oss?.publicBaseUrl,
-        }
-      : undefined,
     omniEnabled: settings.omni?.enabled ?? false,
     omniMaxUploadFileBytes:
       settings.omni?.processing?.transportGuard?.maxUploadFileBytes,
@@ -2550,10 +2472,6 @@ export async function loadCliConfig(
       settings.omni?.processing?.transportGuard?.maxDurationSeconds,
     omniUrlDownloadMaxFileBytes:
       settings.omni?.ingestion?.localization?.url?.maxFileBytes,
-    omniUploadUrlTtlHours: settings.omni?.delivery?.upload?.urlTtlHours,
-    omniUploadBaseUrl: settings.omni?.delivery?.upload?.baseUrl,
-    omniUploadApiKeyEnv: settings.omni?.delivery?.upload?.apiKeyEnv,
-    omniUploadModel: settings.omni?.delivery?.upload?.model,
     omniPolicyTools: settings.omni?.processing?.policyTools as
       | OmniPolicyToolsSettings
       | undefined,
@@ -2674,12 +2592,6 @@ export async function loadCliConfig(
     fastModel: settings.fastModel || undefined,
     advisorModel,
     advisorMaxUses: settings.advisorMaxUses,
-    // Bare and safe mode must switch the tool off explicitly: `undefined`
-    // means "derive it" now that WebSearch is opt-out.
-    webSearch:
-      bareMode || safeMode
-        ? { enabled: false }
-        : resolveWebSearchSettings(settings),
     visionModel: settings.visionModel || undefined,
     compactionModel: settings.compactionModel || undefined,
     imageModel: settings.imageModel || undefined,

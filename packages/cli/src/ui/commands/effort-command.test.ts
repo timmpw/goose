@@ -6,7 +6,6 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Config } from '@qwen-code/qwen-code-core';
-import { tokenPlanProvider } from '@qwen-code/qwen-code-core/providers/all-providers.js';
 import { type CommandContext } from './types.js';
 import { effortCommand } from './effort-command.js';
 import { createMockCommandContext } from '../../test-utils/mockCommandContext.js';
@@ -104,34 +103,6 @@ describe('effortCommand', () => {
     expect(getReasoningEffort).toHaveBeenCalled();
     expect(setReasoningEffort).not.toHaveBeenCalled();
   });
-
-  it.each(['low', 'high', 'max'] as const)(
-    'reports the effective state for saved %s without changing settings',
-    async (effort) => {
-      // deepseek-v4-pro on Token Plan offers only high/max, so a saved low
-      // falls back to the provider default.
-      const spec = tokenPlanProvider.models!.find(
-        (m) => m.id === 'deepseek-v4-pro',
-      )!;
-      Object.assign(context.services.config!, {
-        getModel: () => spec.id,
-        getAuthType: () => 'openai',
-        getResolvedModelConfig: () => spec,
-      });
-      getReasoningEffort.mockReturnValue(effort);
-      const res = await effortCommand.action!(
-        { ...context, executionMode: 'non_interactive' },
-        '',
-      );
-      expect((res as { content: string }).content).toContain(
-        effort === 'low'
-          ? 'using the model/provider default'
-          : 'Current reasoning effort:',
-      );
-      expect(setValue).not.toHaveBeenCalled();
-      expect(setReasoningEffort).not.toHaveBeenCalled();
-    },
-  );
 
   it('sets and persists a valid tier', async () => {
     const res = await effortCommand.action!(context, 'high');

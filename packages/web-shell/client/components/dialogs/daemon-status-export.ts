@@ -158,7 +158,7 @@ const SECRET_ENV_NAME_KEY = String.raw`(?:[A-Za-z][A-Za-z0-9]{0,60}_){0,8}(?:TOK
 // `_(?:AUTH|KEY)$`, so neither a plural nor a trailing segment qualifies.
 const SECRET_ENV_SUFFIX_KEY = String.raw`[A-Za-z][A-Za-z0-9_]{0,120}_(?:AUTH|KEY)`;
 
-// `<prefix>_<suffix>` names (OPENAI_API_KEY, GITHUB_TOKEN, x-acs-…-access-token).
+// `<prefix>_<suffix>` names (OPENAI_API_KEY, GITHUB_TOKEN, x-…-access-token).
 // Require underscore before `key` (hyphenated secret key names like `api-key`
 // live in SECRET_KEY_NAMES) so ordinary hyphenated identifiers like `sort-key`
 // stay intact. The length bound keeps backtracking linear on hostile input.
@@ -169,14 +169,14 @@ const ASSIGN_SEP = String.raw`\s*[:=]>?\s*`;
 
 // Auth-header names carry `<scheme> <credential>`; the scheme word is not secret.
 const AUTH_HEADER_NAMES =
-  'authorization|proxy-authorization|x-api-key|x-auth-token|x-acs-dingtalk-access-token';
+  'authorization|proxy-authorization|x-api-key|x-auth-token';
 
 // Recognized auth schemes may fold onto a continuation line. An unlisted
 // scheme may only fold onto an INDENTED continuation, and its value is then
 // redacted wholesale: without the indent, `AUTHORIZATION=abcdef\nrest of dump`
 // would treat the credential as a scheme word and leave it in place.
 const FOLDABLE_AUTH_SCHEMES =
-  'bearer|basic|digest|negotiate|ntlm|oauth|hmac|token|aws4(?:-[a-z0-9-]+)?|apikey|bot|qqbot|ssws';
+  'bearer|basic|digest|negotiate|ntlm|oauth|hmac|token|aws4(?:-[a-z0-9-]+)?|apikey|bot|ssws';
 
 // Quoted spans honour backslash escapes, JSON-escaped `\"...\"` pairs, and
 // truncated/dangling quotes so a cut-off `"s3cret` still redacts. The dangling

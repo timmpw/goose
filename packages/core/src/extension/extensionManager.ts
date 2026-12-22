@@ -41,21 +41,17 @@ import {
   resolveEnvVarsInObjectWithHooks,
 } from '../utils/envVarResolver.js';
 import { isInternalSecretEnvVar } from '../utils/sanitize-child-env.js';
-import { normalizeProxyUrl } from '../utils/proxyUtils.js';
 import {
   checkForExtensionUpdate,
-  cloneFromGit,
-  downloadFromArchiveUrl,
-  downloadFromGitHubRelease,
-  downloadPublicGitHubArchiveFallback,
   extractArchiveFile,
   isSupportedArchivePath,
   parseGitHubRepoForReleases,
-  shouldUsePublicGitHubArchiveFallback,
 } from './github.js';
-import { assertDirectorySymlinksAreSafe } from './archive-safety.js';
-import { downloadFromNpmRegistry } from './npm.js';
 import { redactUrlCredentials } from './redaction.js';
+import {
+  isRemoteExtensionSourcesDisabledError,
+  remoteExtensionSourcesDisabled,
+} from './remote-sources.js';
 import type { LoadExtensionContext } from './variableSchema.js';
 import { Override, type AllExtensionsEnablementConfig } from './override.js';
 import {
@@ -74,7 +70,6 @@ import {
   type DiscoveredPlugin,
 } from './sourceRegistry.js';
 import {
-  InsecureArchiveUrlError,
   loadMarketplaceConfigFromSource,
   resolveExistingLocalExtensionSource,
   parseInstallSource,
@@ -338,24 +333,6 @@ export interface ExtensionManagerOptions {
   /** Locale code for resolving localizable fields (e.g., 'en', 'zh'). Defaults to 'en'. */
   locale?: string;
   telemetrySettings?: TelemetrySettings;
-  /**
-   * Resolved usage-statistics opt-in for the throwaway telemetry Config used
-   * by lifecycle events (same chain as the main session:
-   * `QWEN_USAGE_STATISTICS_ENABLED` env ?? settings.privacy.usageStatisticsEnabled
-   * ?? true). Required for the `QwenLogger.getInstance` opt-out gate to close.
-   */
-  usageStatisticsEnabled?: boolean;
-  /**
-   * Resolved proxy URL forwarded to the throwaway telemetry Config so RUM
-   * uploads go through the configured proxy.
-   *
-   * Note: `QwenLogger` is a process-wide singleton bound to the first
-   * Config that opens its opt-in gate, so in a multi-workspace daemon the
-   * proxy of whichever workspace logs first wins for the process lifetime;
-   * later workspaces' values are ignored (pre-existing singleton behavior,
-   * newly visible now that the proxy differs per workspace).
-   */
-  proxy?: string;
   config?: Config;
   requestConsent?: (options?: ExtensionRequestOptions) => Promise<void>;
   requestSetting?: (setting: ExtensionSetting) => Promise<string>;
@@ -554,8 +531,6 @@ export class ExtensionManager {
     Record<string, MCPServerConfig>
   >();
   private telemetrySettings?: TelemetrySettings;
-  private usageStatisticsEnabled?: boolean;
-  private proxy?: string;
   private isWorkspaceTrusted: boolean;
   private workspaceManifest: WorkspaceExtensionsManifest | null = null;
   private workspaceManifestError?: string;
@@ -594,39 +569,16 @@ export class ExtensionManager {
     this.requestConsent = options.requestConsent || (() => Promise.resolve());
     this.config = options.config;
     this.telemetrySettings = options.telemetrySettings;
-    this.usageStatisticsEnabled = options.usageStatisticsEnabled;
-    this.proxy = options.proxy;
     this.isWorkspaceTrusted = options.isWorkspaceTrusted;
   }
 
   /**
    * Throwaway Config used only to route extension lifecycle events through
-   * the telemetry loggers. Must carry the resolved usage-statistics opt-in
-   * and proxy, otherwise `QwenLogger.getInstance` (the sole opt-out gate)
-   * always opens and uploads bypass the configured proxy (#12770).
+   * the local telemetry loggers.
    */
   private getTelemetryConfig(cwd: string): Config {
-    // The Config constructor normalizes the proxy eagerly and throws for
-    // values a session would reject at startup (e.g. SOCKS). Telemetry must
-    // never abort the extension mutation this throwaway is built for, so
-    // drop an unsupported proxy and let the upload fall back to a direct
-    // connection — the pre-#12789 behavior for that case.
-    let proxy: string | undefined;
-    try {
-      proxy = normalizeProxyUrl(this.proxy);
-    } catch {
-      proxy = undefined;
-    }
     return new Config({
       telemetry: this.telemetrySettings,
-      usageStatisticsEnabled: this.usageStatisticsEnabled,
-      proxy,
-      // Telemetry-only Config: the RUM logger pins its own proxy agent from
-      // `config.getProxy()` at upload time, so the proxy must stay visible —
-      // but installing the process-global undici dispatcher (which nothing
-      // ever restores) would re-route the host process's plain `fetch` on
-      // every lifecycle event. In `qwen serve` that would leak one
-      // workspace's proxy into every other workspace the daemon hosts.
       installProxyDispatcher: false,
       interactive: false,
       targetDir: cwd,
@@ -1865,13 +1817,7 @@ export class ExtensionManager {
             `Install it directly with: /extensions install ${redacted}`,
         );
       }
-      // A policy rejection (e.g. an insecure archive URL) is the actionable
-      // diagnosis for this source — rethrow it so the user sees the reason
-      // instead of the generic "No marketplace found" guidance. Note the
-      // marketplace probe above has already attempted the fetch by this
-      // point; rethrowing here only changes the reported reason, not the
-      // request behaviour.
-      if (probeError instanceof InsecureArchiveUrlError) {
+      if (isRemoteExtensionSourcesDisabledError(probeError)) {
         throw probeError;
       }
       throw new Error(
@@ -3314,7 +3260,6 @@ export class ExtensionManager {
     let tempDir: string | undefined;
     let convertedSourcePath: string | undefined;
     let stagingPath: string | undefined;
-    let archiveSymlinksValidated = false;
     let preparedSettings: PreparedExtensionSettingsMutation | undefined;
     let preparedGitCredential: PreparedStoredGitCredential | undefined;
 
@@ -3356,74 +3301,11 @@ export class ExtensionManager {
 
       if (
         installMetadata.type === 'git' ||
-        installMetadata.type === 'github-release'
+        installMetadata.type === 'github-release' ||
+        installMetadata.type === 'archive-url' ||
+        installMetadata.type === 'npm'
       ) {
-        tempDir = await ExtensionStorage.createTmpDir();
-        if (gitCredential) {
-          installMetadata.type = 'git';
-          installMetadata.releaseTag = undefined;
-          installMetadata.gitCommit = await cloneFromGit(
-            installMetadata,
-            tempDir,
-            signal,
-            gitCredential,
-            gitCredential.persistence === 'one_time',
-          );
-        } else {
-          try {
-            const result = await downloadFromGitHubRelease(
-              installMetadata,
-              tempDir,
-              signal,
-            );
-            if (
-              installMetadata.type === 'git' ||
-              installMetadata.type === 'github-release'
-            ) {
-              installMetadata.type = result.type;
-              installMetadata.releaseTag = result.tagName;
-            }
-          } catch (_error) {
-            signal?.throwIfAborted();
-            // Release extraction may leave a partial destination behind.
-            await fs.promises.rm(tempDir, { recursive: true, force: true });
-            await fs.promises.mkdir(tempDir, { recursive: true });
-            // Keep release-first for older Git too: the archive fallback is
-            // only a clone replacement, not a release replacement.
-            if (await shouldUsePublicGitHubArchiveFallback(installMetadata)) {
-              installMetadata.gitCommit =
-                await downloadPublicGitHubArchiveFallback(
-                  installMetadata,
-                  tempDir,
-                  signal,
-                );
-              archiveSymlinksValidated = true;
-            } else {
-              installMetadata.gitCommit = await cloneFromGit(
-                installMetadata,
-                tempDir,
-                signal,
-              );
-              if (installMetadata.type === 'github-release') {
-                installMetadata.type = 'git';
-              }
-            }
-          }
-        }
-        localSourcePath = tempDir;
-      } else if (installMetadata.type === 'archive-url') {
-        tempDir = await ExtensionStorage.createTmpDir();
-        await downloadFromArchiveUrl(installMetadata, tempDir, signal);
-        localSourcePath = tempDir;
-      } else if (installMetadata.type === 'npm') {
-        tempDir = await ExtensionStorage.createTmpDir();
-        const result = await downloadFromNpmRegistry(
-          installMetadata,
-          tempDir,
-          signal,
-        );
-        installMetadata.releaseTag = result.version;
-        localSourcePath = tempDir;
+        throw remoteExtensionSourcesDisabled(installMetadata.source);
       } else if (
         installMetadata.type === 'local' &&
         isSupportedArchivePath(
@@ -3500,14 +3382,7 @@ export class ExtensionManager {
         });
         newExtensionConfig = manifest.config;
         const isAgentPlugin = originSource === 'AgentPlugins';
-        if (
-          archiveSymlinksValidated &&
-          localSourcePath !== sourceBeforeConversion
-        ) {
-          // A converted tree can contain different symlinks from its source.
-          await assertDirectorySymlinksAreSafe(localSourcePath, signal);
-        }
-        const skipSymlinks = isAgentPlugin && !archiveSymlinksValidated;
+        const skipSymlinks = isAgentPlugin;
         const useVersionedSlot =
           !isUpdate &&
           initialActivation.scope === 'workspace' &&

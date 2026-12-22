@@ -20,11 +20,10 @@ const skillDir = path.dirname(fileURLToPath(import.meta.url));
 const POINTER_RE = /\(measured; DESIGN\.md — ([^()\n]+(?:\([^()\n]*\))?)\)/g;
 const POINTER_OPEN = '(measured; DESIGN.md — ';
 
-// The verdict-gated reference files (#9787): Step 7, Step 8 and the Aone
-// paths live beside the core body and are read on demand. The split moved
+// The verdict-gated reference files (#9787): Step 7 and Step 8 live beside the core body and are read on demand. The split moved
 // whole sections verbatim, so every revert guard below governs the full
 // corpus, whichever file the guarded text now lives in.
-const REFERENCE_FILES = ['posting.md', 'persistence.md', 'aone.md'];
+const REFERENCE_FILES = ['posting.md', 'persistence.md'];
 
 function coreBody(): string {
   return fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
@@ -1360,9 +1359,8 @@ describe('bundled review skill', () => {
     // Revert guard: the tail-fetch must stay `--out … to the command the note
     // names` (a restored `--jq .body > file` redirect is rejected by yargs on
     // the welded command-body notes, so the tail is never fetched), and the
-    // Posted: fallback must stay CODE on GitHub (the provider composes the
-    // missing url) while the Aone arm never regresses to hand-assembling a
-    // link or re-querying the platform for the stable detailUrl.
+    // Posted: fallback must stay CODE (the provider composes the missing
+    // url).
     const body = skillBody();
     expect(body).toContain(
       'add `--out .qwen/tmp/qwen-review-{target}-body-<id>.md` to the command the note names',
@@ -1371,17 +1369,9 @@ describe('bundled review skill', () => {
     expect(body).toContain(
       'the provider composes the PR-page URL from the routed host and the target',
     );
-    // The Aone receipt rides the pre-write read's detailUrl — no re-query,
-    // and the coordinates relay survives the one case it comes up empty.
-    expect(body).toContain(
-      "the receipt carries the MR's own `detailUrl` from the pre-write read",
-    );
-    // A linkless receipt is NOT Aone-only: the GitHub compose fails closed
-    // on an unknowable routing host. The stale claim would send the model
-    // hand-assembling a GitHub link in exactly the corner the code refuses.
-    expect(body).not.toContain('possible only on Aone');
+    // A linkless receipt fails closed on an unknowable routing host; the
+    // coordinates relay covers it instead of a hand-assembled link.
     expect(body).toContain("relay the target's coordinates");
-    expect(body).toContain('Never assemble an Aone link yourself');
   });
 
   it('pins the Step 6B fix audit as a scoped disclosure, not a re-review', () => {
@@ -1669,12 +1659,7 @@ describe('bundled review skill', () => {
     // to `bodyCriticals` — the review body becomes its sole published copy,
     // and a constraint the entry does not carry reaches no fixer. R3-1: the
     // fix-witness sentence is presence-keyed the same way and dies the same
-    // death, so the carry covers both fix-side sentences. R3-2: the cover is
-    // scoped to the two moves the orchestrator performs — on an Aone target
-    // `submit` itself relocates an unanchorable Critical through a one-line
-    // entry rebuilt from the claim line alone, a channel neither sentence
-    // rides — and that residue must stay a named acceptance, never the
-    // universal promise ("every PR-facing copy") the channel contradicts.
+    // death, so the carry covers both fix-side sentences.
     // The requirement must stand at both sites the routing is spoken: the
     // posting rule that performs the move, and the compose-state field that
     // receives it.
@@ -1695,12 +1680,6 @@ describe('bundled review skill', () => {
     );
     expect(body).toContain(
       'an entry whose finding carries a `fixWitness` or a `fixConstraint` appends the corresponding sentence',
-    );
-    // The disclosed residue: Aone performs no server-side anchor validation,
-    // so submit relocates at submit time through the claim line alone, and
-    // the rule names the loss instead of promising past it.
-    expect(body).toContain(
-      'relocates an unanchorable Critical into the body as a one-line entry rebuilt from the claim line alone',
     );
     expect(body).toContain('the loss is a named acceptance, not a silent one');
     // R4: the named residue covers the two further exits that carry neither
@@ -1807,77 +1786,6 @@ describe('bundled review skill', () => {
     );
   });
 
-  it('runs comment-status and presubmit on Aone targets — backed, not skipped', () => {
-    // Revert guard (#9616, #9627): comment-status and presubmit used to sit
-    // on the Aone skip list and the skill carried the "no dedup backing" /
-    // "self-PR detection has no Aone backing" caveats — repeat rounds
-    // re-posted every finding and a review of the user's own MR got no
-    // downgrade. Both subcommands are now a1-backed with the full semantics;
-    // restoring either the skip or a caveat must fail here, not slip
-    // through.
-    const body = skillBody();
-    expect(body).toContain('`comment-status`, `presubmit`) work unchanged');
-    expect(body).toContain('(`comment-status` and `presubmit` ARE a1-backed');
-    expect(body).toContain('the MR author is matched against `a1 auth whoami`');
-    expect(body).not.toContain('self-PR detection has no Aone backing');
-    expect(body).not.toContain('no dedup backing yet');
-    expect(body).not.toContain('`pr-context`, `comment-status`, `presubmit`');
-    expect(body).not.toContain('come back neutral');
-    expect(body).not.toContain('`--new-findings` is unused');
-    expect(body).not.toContain(
-      '`pr-context` and `comment-status` have no Aone backing',
-    );
-    // The last three skip residues this change removes — the setup-batch
-    // parenthetical, the comment-status guard clause, and the Step 6
-    // no-report clause. The positive assertions above stay green if a
-    // merge resolution or partial revert re-adds any of them, while Aone
-    // runs skip comment-status again; the replacement contract is the
-    // a1-backed report's existence in Step 6's re-check.
-    expect(body).not.toContain('drops out of the batch');
-    expect(body).not.toContain('leaving a two-call batch');
-    expect(body).not.toContain('the command has no backing');
-    expect(body).not.toContain('skips the command with the Step 1 batch');
-    expect(body).toContain('on an Aone target it runs a1-backed');
-  });
-
-  it('keeps the corrected Aone --comment contract, not merge residue', () => {
-    // The merge that became this PR's head committed conflict markers and a
-    // STALE variant of the `--comment` bullet back-to-back with the corrected
-    // one (R8-1). The stale variant claims a blanket verdict cap and orders
-    // an unbounded drift re-review — contradicting the implementation:
-    // compose-review caps only APPROVE, submit's drift re-review stops at the
-    // once-per-review restart bound, and submit prints the could-not-re-verify
-    // warning the relay names. Re-resolving the merge against the stale side
-    // must fail here, not slip through.
-    const body = skillBody();
-    // No merge-conflict residue anywhere: a bare `=======` under a bullet
-    // list parses as a setext-heading underline and `>>>>>>>` renders as a
-    // blockquote, silently restructuring the instructions a review runs on.
-    expect(body).not.toMatch(/^(<{7}|={7}|>{7})/m);
-    // The forced cap is GONE now that pr-context is backed: approve fires
-    // exactly when the run read the MR's context (the same gate as
-    // GitHub), and only a context-unavailable run stays capped at COMMENT
-    // — neither the stale bullet's blanket cap nor a forced one.
-    expect(body).toContain(
-      'fires for an APPROVE verdict exactly when the run read the MR',
-    );
-    expect(body).toContain('a context-unavailable run stays capped at COMMENT');
-    expect(body).not.toContain('which caps the verdict at');
-    expect(body).not.toContain(
-      'the context-unavailable cap keeps an **Approve** verdict at Comment',
-    );
-    // The drift re-review is bounded by the once-per-review head-movement
-    // bound; the stale variant ordered it unconditionally.
-    expect(body).toContain(
-      'but ONLY while the per-review head-movement bound is unspent',
-    );
-    // The could-not-re-verify relay the corrected variant adds: submit
-    // prints the warning on both the success and the mid-batch-failure path.
-    expect(body).toContain(
-      'WARNING: could not re-verify the MR head after posting',
-    );
-  });
-
   it('mandates the review-agent subagent type, never general-purpose', () => {
     // This literal is the whole delivery mechanism for the explicit tool list.
     // `general-purpose` declares no `tools`, so it takes prepareTools'
@@ -1956,7 +1864,6 @@ describe('bundled review skill', () => {
     expect(referenceBody('persistence.md')).toContain(
       '# Step 8: Save review report and cache',
     );
-    expect(referenceBody('aone.md')).toContain('# Aone Code paths');
   });
 
   it('keeps posting severity instructions aligned with Critical-only classification', () => {
@@ -2100,9 +2007,6 @@ describe('bundled review skill', () => {
     expect(core).toContain(
       '`references/persistence.md` — Step 8 (report, artifact registration, incremental cache). Load it before Step 8 on every run except cross-repo lightweight mode',
     );
-    expect(core).toContain(
-      '`references/aone.md` — the Aone paths (see the Aone note below). Load it before `match-remote` when the target is Aone',
-    );
   });
 
   it('keeps the write prohibition and the posting gates in the core body', () => {
@@ -2132,21 +2036,13 @@ describe('bundled review skill', () => {
     // file of the corpus, and absent from the core. The corpus-wide count
     // alone would pass a revert that keeps a section in the core, and the
     // absence-from-core alone passes a copy duplicated BETWEEN the
-    // reference files — an Aone --comment run loads both posting.md and
-    // aone.md, so one run would then obey two potentially divergent
-    // copies of the same step.
+    // reference files.
     expect(corpus.match(/\*\*Use the "Create Review" API/g)).toHaveLength(1);
     expect(corpus.match(/### Report persistence/g)).toHaveLength(1);
-    expect(
-      corpus.match(/run `\/review` \*\*from inside a clone of that repo\*\*/g),
-    ).toHaveLength(1);
     expect(core).not.toContain(
       '**Use the "Create Review" API to submit verdict + inline comments',
     );
     expect(core).not.toContain('### Report persistence');
-    expect(core).not.toContain(
-      'run `/review` **from inside a clone of that repo**',
-    );
     // The compose-state field list relocated from Step 7 to Step 6's Verdict
     // section: one copy in the corpus, in the core.
     expect(corpus.match(/- `modelId` — for the footer\./g)).toHaveLength(1);

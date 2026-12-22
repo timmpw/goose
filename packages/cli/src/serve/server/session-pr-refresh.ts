@@ -35,13 +35,6 @@ import type {
   SessionPrIssue,
   SessionPrState,
 } from '@qwen-code/qwen-code-core';
-import {
-  AONE_MAX_MR_VIEW_CALLS_PER_RUN,
-  defaultAoneMrBackend,
-  isAoneDetailUrlForRepo,
-  resolveAoneWorkspaceRepo,
-  type AoneMrBackend,
-} from './aone-mrs.js';
 import { createWorkspaceRuntimeSessionService } from '../workspace-runtime-storage.js';
 import type {
   WorkspaceRegistry,
@@ -104,17 +97,6 @@ const FIRST_RUN_DELAY_MS = 60_000;
 type SessionPrInfo = ReturnType<typeof toSessionPrInfo>;
 
 /**
- * Aggregate deadline for one workspace's capped `mr view` loop. The
- * per-call timeout bounds a single view; this bounds the loop — worst case
- * 25 sequential views x 20s would outrun the sweep interval, and the
- * timer's re-entrancy guard would then pause EVERY workspace's refresh for
- * the whole stall. Once past the deadline the loop stops starting views;
- * the remainder degrades exactly like a per-number failure and the
- * rotating window retries it on later sweeps.
- */
-export const AONE_SWEEP_VIEW_BUDGET_MS = 60_000;
-
-/**
  * The slice of {@link SessionArchiveCoordinator} the sweep needs: the
  * per-session shared lane that archive/delete take exclusively, so a sidecar
  * commit and an archive move of the same session never interleave.
@@ -133,18 +115,6 @@ export interface SessionPrRefreshOptions {
    */
   archiveCoordinator?: SessionPrArchiveLane;
   /**
-   * The a1 read backend for Aone workspaces. Tests substitute fakes; the
-   * daemon uses {@link defaultAoneMrBackend}.
-   */
-  aoneBackend?: AoneMrBackend;
-  /**
-   * Start offset of the capped Aone view window into the pending set. The
-   * timer advances it per workspace per sweep, so a pending set larger
-   * than the cap is refreshed in consecutive windows instead of starving a
-   * fixed prefix. Defaults to 0.
-   */
-  sweepStart?: number;
-  /**
    * Start offset of the rotating fallback-repository window. A workspace
    * that resolves no repository of its own is refreshed against one bound
    * repository per sweep; the timer advances this per workspace so bindings
@@ -152,7 +122,7 @@ export interface SessionPrRefreshOptions {
    * fixed prefix. Defaults to 0.
    */
   repoSweepStart?: number;
-  /** Injectable clock for the aggregate view budget (tests substitute). */
+  /** Injectable clock (tests substitute). */
   now?: () => number;
   /** Daemon log sink for deduped warnings when malformed sidecar fields are dropped. */
   daemonLog?: DaemonLogger;
@@ -226,15 +196,6 @@ export interface SessionPrRefreshResult {
   /** Bindings whose state or issue snapshot was rewritten. */
   updated: number;
   /**
-   * Aone only: how many unique numbers the view loop actually started this
-   * sweep. The timer advances the rotating window by THIS, not the fixed
-   * cap — when the aggregate budget truncates the sweep, the next window
-   * must pick up where this one stopped, or the truncated tail falls in the
-   * gap between consecutive windows and is never revisited. Absent on the
-   * GitHub path.
-   */
-  aoneConsumed?: number;
-  /**
    * GitHub only: how many rotation slots this sweep consumed addressing a
    * repository derived from the bindings, because the workspace resolves none
    * of its own. Includes slots skipped because the leg cannot address them
@@ -289,7 +250,7 @@ export interface SessionPrRefreshResult {
    * PR keys the slim listing returned this sweep. The timer carries them into
    * the next tick's observation so a closed PR the listing covered leaves the
    * view rotation, while a closed PR outside the listing stays to catch a
-   * reopen. Absent on the Aone path and when the listing did not run or failed.
+   * reopen. Absent when the listing did not run or failed.
    */
   listedKeys?: ReadonlySet<string>;
 }
@@ -835,11 +796,8 @@ function pickWindowEntry(
  * are all merged — with an issue snapshot in place — cost no platform call
  * at all. GitHub workspaces pay one slim `gh pr list --state all` per sweep
  * for states plus one by-number GraphQL lookup for the closing issues
- * (which can change while the PR is open, and which legacy bindings lack);
- * Aone workspaces pay one `a1 repo mr view` per unique pending number (list
- * output carries no state+URL pair, and closed MRs are not listable — a
- * reopen reappears as opened and self-heals). Rewritten in place (order and
- * createdAt preserved).
+ * (which can change while the PR is open, and which legacy bindings lack).
+ * Rewritten in place (order and createdAt preserved).
  */
 export async function refreshWorkspaceSessionPrStates(
   runtime: WorkspaceRuntime,
@@ -859,7 +817,7 @@ export async function refreshWorkspaceSessionPrStates(
     prPath: string;
     active: boolean;
     numbers: number[];
-    /** Every stored URL per pending number — the Aone refreshability filter. */
+    /** Every stored URL per pending number — feeds the fallback repo window. */
     urls: Map<number, string[]>;
     /** GitHub only: bindings whose issue snapshot is refreshed this sweep. */
     issueEntries: Array<{
@@ -872,8 +830,7 @@ export async function refreshWorkspaceSessionPrStates(
        * fetched. Survives sibling writes, and vetoes terminal `issues: []`
        * convergence when the lookup could not answer authoritatively
        * (`cli_unavailable` / `not_a_repo` / `repo_unresolved` / `failed`) or
-       * the binding points at a foreign repository. Never on Aone: it has no
-       * closing-issues lookup, so its converge branch retires the entry anyway.
+       * the binding points at a foreign repository.
        */
       issuesDropped?: boolean;
       /**
@@ -981,19 +938,18 @@ export async function refreshWorkspaceSessionPrStates(
   // gets a converging empty one, so it leaves the sweep instead of
   // re-entering the lookup forever: the lookup succeeded (the repository
   // does not know the number), it is structurally impossible (no gh, no
-  // git root), or the platform has no closing references at all (Aone).
+  // git root).
   // A transient failure never converges — the PR may well have references.
   let convergeMerged = false;
   // Set only when the GitHub closing-issues lookup actually answered
   // (`kind === 'ok'`), distinguishing an authoritative NOT_FOUND (converge
   // even a dropped snapshot so a deleted PR does not re-query forever) from
   // unavailable-lookup convergence (`cli_unavailable` / `not_a_repo` /
-  // `repo_unresolved` / Aone).
+  // `repo_unresolved`).
   let lookupAnswered = false;
   // The repository the list query resolved, as a `host/owner/repo` key. A
   // binding outside it (another repository's same-numbered PR) can never
-  // resolve here, so it stays out of the lookup — the GitHub twin of the
-  // Aone refreshability filter. Unknown (no list result) fails open into
+  // resolve here, so it stays out of the lookup. Unknown (no list result) fails open into
   // the lookup, whose per-alias NOT_FOUND then converges it.
   let repoKey: string | undefined;
   const isForeign = (url: string): boolean =>
@@ -1016,11 +972,6 @@ export async function refreshWorkspaceSessionPrStates(
     lookupRepoKey !== undefined &&
     queriedIssueNumbers.has(number) &&
     pullRequestKey(url)?.repo === lookupRepoKey;
-  const aoneRepo = await resolveAoneWorkspaceRepo(
-    runtime.workspaceCwd,
-    runtime.env.effectiveEnv,
-  );
-  let aoneConsumed: number | undefined;
   let listedKeys: Set<string> | undefined;
   let fallbackRepo: string | undefined;
   let fallbackConsumed: number | undefined;
@@ -1043,389 +994,321 @@ export async function refreshWorkspaceSessionPrStates(
   let issuesSelector: string | undefined;
   let ignoredHosts: string[] | undefined;
   let repoUnresolved = false;
-  if (aoneRepo) {
-    // A number whose every stored URL misses the detailUrl shape of THIS
-    // repo — a foreign manual binding, a legacy fabricated entry awaiting
-    // backfill repair, another repo's same-numbered MR — can never match
-    // an attested detailUrl in updateSessionPrStates; viewing it would
-    // only burn a capped slot, every sweep, forever.
-    const refreshable = new Set<number>();
-    for (const target of pendingNumbers) {
-      for (const [number, urls] of target.urls) {
-        if (refreshable.has(number)) continue;
-        if (
-          urls.some((url) =>
-            isAoneDetailUrlForRepo(aoneRepo.repoPath, number, url),
-          )
-        ) {
-          refreshable.add(number);
-        }
-      }
-    }
-    // Aone's global ids are platform-unique, so a number bound by several
-    // sessions costs one mr view. The cap bounds one sweep's fan-out, and
-    // the window ROTATES: the timer advances sweepStart per workspace per
-    // sweep, so a refreshable set larger than the cap is fully refreshed
-    // in ceil(size/cap) sweeps instead of starving a fixed prefix. A
-    // per-number failure (403/404/timeout) leaves that entry at its last
-    // state; the rotation retries it on a later sweep.
-    const backend = options.aoneBackend ?? defaultAoneMrBackend;
-    const all = [
-      ...new Set(pendingNumbers.flatMap((target) => target.numbers)),
-    ].filter((number) => refreshable.has(number));
-    const start = all.length === 0 ? 0 : (options.sweepStart ?? 0) % all.length;
-    const unique = [...all.slice(start), ...all.slice(0, start)].slice(
-      0,
-      AONE_MAX_MR_VIEW_CALLS_PER_RUN,
+  if (options.signal?.aborted) return { scanned, updated: 0 };
+  // A workspace that is not a checkout (an ops or docs directory) resolves
+  // no repository: gh answers "no git remotes found" and every binding would
+  // stay frozen at its bind-time state forever. The bindings' own URLs name
+  // the repository to query instead — one per sweep, on a rotating window so
+  // a workspace bound to several repositories reaches them all.
+  //
+  // Built on first need only: a workspace that resolves its own repository
+  // never consults the host gate, so the healthy path pays nothing for this.
+  let repoWindow: { allowed: string[]; ignoredHosts: string[] } | undefined;
+  const ensureWindow = async (): Promise<{
+    allowed: string[];
+    ignoredHosts: string[];
+  }> => {
+    repoWindow ??= await bindingRepoWindow(
+      pendingNumbers,
+      runtime.workspaceCwd,
+      runtime.env.effectiveEnv,
+      assertGenerationOpen,
     );
-    const now = options.now ?? Date.now;
-    const deadline = now() + AONE_SWEEP_VIEW_BUDGET_MS;
-    let consumed = 0;
-    for (const number of unique) {
-      // Aggregate budget: stop STARTING views once spent (the view in
-      // flight may still finish out its own per-call timeout); the
-      // remainder degrades like a per-number failure.
-      if (options.signal?.aborted || now() > deadline) break;
-      consumed += 1;
-      try {
-        const view = await backend.view(aoneRepo.repoPath, number);
-        if (options.signal?.aborted) break;
-        numberToFetch.set(view.number, { state: view.state, url: view.url });
-      } catch {
-        // Skip this entry; the rotation retries it on a later sweep.
-      }
+    fallbackWindowConsulted = true;
+    if (repoWindow.ignoredHosts.length > 0) {
+      ignoredHosts = repoWindow.ignoredHosts;
     }
+    return repoWindow;
+  };
+  const repoSweepStart = options.repoSweepStart ?? 0;
+  if (pendingNumbers.some((target) => target.numbers.length > 0)) {
+    let result = await fetchPullRequests(
+      runtime.workspaceCwd,
+      runtime.env.effectiveEnv,
+      {
+        state: 'all',
+        limit: 500,
+        slim: true,
+        ...(options.signal ? { signal: options.signal } : {}),
+      },
+    );
     if (options.signal?.aborted) return { scanned, updated: 0 };
-    // Report how far the window got: the timer advances the rotation by
-    // this, so a budget-truncated sweep's tail is picked up next sweep
-    // instead of falling in the gap between fixed-cap windows.
-    aoneConsumed = consumed;
-    // Closing references are a GitHub notion; without this a merged Aone
-    // binding would keep the workspace pending (one origin resolution per
-    // sweep) forever.
-    convergeMerged = true;
-  } else {
-    if (options.signal?.aborted) return { scanned, updated: 0 };
-    // A workspace that is not a checkout (an ops or docs directory) resolves
-    // no repository: gh answers "no git remotes found" and every binding would
-    // stay frozen at its bind-time state forever. The bindings' own URLs name
-    // the repository to query instead — one per sweep, on a rotating window so
-    // a workspace bound to several repositories reaches them all.
-    //
-    // Built on first need only: a workspace that resolves its own repository
-    // never consults the host gate, so the healthy path pays nothing for this.
-    let repoWindow: { allowed: string[]; ignoredHosts: string[] } | undefined;
-    const ensureWindow = async (): Promise<{
-      allowed: string[];
-      ignoredHosts: string[];
-    }> => {
-      repoWindow ??= await bindingRepoWindow(
-        pendingNumbers,
-        runtime.workspaceCwd,
-        runtime.env.effectiveEnv,
-        assertGenerationOpen,
-      );
-      fallbackWindowConsulted = true;
-      if (repoWindow.ignoredHosts.length > 0) {
-        ignoredHosts = repoWindow.ignoredHosts;
-      }
-      return repoWindow;
-    };
-    const repoSweepStart = options.repoSweepStart ?? 0;
-    if (pendingNumbers.some((target) => target.numbers.length > 0)) {
-      let result = await fetchPullRequests(
-        runtime.workspaceCwd,
-        runtime.env.effectiveEnv,
-        {
-          state: 'all',
-          limit: 500,
-          slim: true,
-          ...(options.signal ? { signal: options.signal } : {}),
-        },
-      );
+    if (isStructuralRepoFailure(result)) {
+      const window = await ensureWindow();
       if (options.signal?.aborted) return { scanned, updated: 0 };
-      if (isStructuralRepoFailure(result)) {
-        const window = await ensureWindow();
-        if (options.signal?.aborted) return { scanned, updated: 0 };
-        const pick = pickWindowEntry(
-          window.allowed,
-          repoSweepStart,
-          () => true,
+      const pick = pickWindowEntry(window.allowed, repoSweepStart, () => true);
+      if (pick === undefined) repoUnresolved = true;
+      else {
+        fallbackRepo = pick.selector;
+        fallbackConsumed = pick.consumed;
+        // Name the addressed repository even when its listing comes back
+        // empty, so `isForeign` and the convergence guard below both know
+        // which repository this sweep actually spoke to.
+        repoKey ??= selectorRepoKey(pick.selector);
+        assertGenerationOpen();
+        result = await fetchPullRequests(
+          runtime.workspaceCwd,
+          runtime.env.effectiveEnv,
+          {
+            state: 'all',
+            limit: 500,
+            slim: true,
+            repo: pick.selector,
+            ...(options.signal ? { signal: options.signal } : {}),
+          },
         );
-        if (pick === undefined) repoUnresolved = true;
-        else {
-          fallbackRepo = pick.selector;
-          fallbackConsumed = pick.consumed;
-          // Name the addressed repository even when its listing comes back
-          // empty, so `isForeign` and the convergence guard below both know
-          // which repository this sweep actually spoke to.
-          repoKey ??= selectorRepoKey(pick.selector);
-          assertGenerationOpen();
-          result = await fetchPullRequests(
-            runtime.workspaceCwd,
-            runtime.env.effectiveEnv,
-            {
-              state: 'all',
-              limit: 500,
-              slim: true,
-              repo: pick.selector,
-              ...(options.signal ? { signal: options.signal } : {}),
-            },
-          );
-          if (options.signal?.aborted) return { scanned, updated: 0 };
-          // A named repository that itself cannot be resolved (renamed,
-          // deleted, access revoked) is otherwise indistinguishable from a
-          // rate limit: nothing written, nothing logged, slot spent.
-          if (result.kind !== 'ok') {
-            fallbackRepoFailed.push({ selector: pick.selector, leg: 'list' });
-          } else {
-            fallbackRepoOk.push({ selector: pick.selector, leg: 'list' });
-          }
-        }
-      }
-      if (result.kind === 'ok') {
-        for (const pr of result.pullRequests) {
-          // The sidecar snapshot has no 'draft' variant — a draft is still
-          // open.
-          numberToFetch.set(pr.number, {
-            state: pr.state === 'draft' ? 'open' : pr.state,
-            url: pr.url,
-            ...(pr.headRefName ? { headRefName: pr.headRefName } : {}),
-            ...(pr.baseRefName ? { baseRefName: pr.baseRefName } : {}),
-          });
-        }
-        const sample = result.pullRequests[0]?.url;
-        if (sample !== undefined) repoKey = pullRequestKey(sample)?.repo;
-        // Only the watch consumes these keys, so a caller without the seam
-        // keeps the exact result shape it had before the watch existed.
-        if (options.prWatch) {
-          // Scanned here rather than at the top of the sweep: only this branch
-          // has a listing to record, so an Aone workspace or an empty pending
-          // list must not pay for a session-directory scan it discards.
-          // The binder set is the shared scan's own answer, not a re-derivation
-          // of it: that scan excludes archived, hidden-catalog and unreadable
-          // sessions, and the drain deletes a watch file it does not list.
-          const watchLog = options.prWatch.log ?? (() => {});
-          const bindings: SessionPrBindingSummary[] = [];
-          try {
-            await scanWorkspaceBindings(runtime, bindings);
-          } catch (error) {
-            // Unknown binders, not absent ones: write nothing rather than guess.
-            watchLog(
-              `PR watch: bindings scan failed for ${runtime.workspaceCwd}; listing write skipped: ${String(error)}`,
-            );
-          }
-          const boundKeys = new Set<string>();
-          for (const summary of bindings) {
-            for (const entry of summary.prs) {
-              const identity = prWatchIdentityFromUrl(entry.url);
-              if (identity) boundKeys.add(prWatchFileKey(identity));
-            }
-          }
-          listedKeys = await recordListedPrStates(
-            result.pullRequests,
-            options.prWatch,
-            boundKeys,
-            assertGenerationOpen,
-            options.now ?? Date.now,
-          );
+        if (options.signal?.aborted) return { scanned, updated: 0 };
+        // A named repository that itself cannot be resolved (renamed,
+        // deleted, access revoked) is otherwise indistinguishable from a
+        // rate limit: nothing written, nothing logged, slot spent.
+        if (result.kind !== 'ok') {
+          fallbackRepoFailed.push({ selector: pick.selector, leg: 'list' });
+        } else {
+          fallbackRepoOk.push({ selector: pick.selector, leg: 'list' });
         }
       }
     }
-    const issueNumbers = [
-      ...new Set(
-        pendingNumbers.flatMap((target) =>
-          target.issueEntries
-            .filter((entry) => !isForeign(entry.url))
-            .map((entry) => entry.number),
-        ),
+    if (result.kind === 'ok') {
+      for (const pr of result.pullRequests) {
+        // The sidecar snapshot has no 'draft' variant — a draft is still
+        // open.
+        numberToFetch.set(pr.number, {
+          state: pr.state === 'draft' ? 'open' : pr.state,
+          url: pr.url,
+          ...(pr.headRefName ? { headRefName: pr.headRefName } : {}),
+          ...(pr.baseRefName ? { baseRefName: pr.baseRefName } : {}),
+        });
+      }
+      const sample = result.pullRequests[0]?.url;
+      if (sample !== undefined) repoKey = pullRequestKey(sample)?.repo;
+      // Only the watch consumes these keys, so a caller without the seam
+      // keeps the exact result shape it had before the watch existed.
+      if (options.prWatch) {
+        // Scanned here rather than at the top of the sweep: only this branch
+        // has a listing to record, so an empty pending list must not pay for a session-directory scan it discards.
+        // The binder set is the shared scan's own answer, not a re-derivation
+        // of it: that scan excludes archived, hidden-catalog and unreadable
+        // sessions, and the drain deletes a watch file it does not list.
+        const watchLog = options.prWatch.log ?? (() => {});
+        const bindings: SessionPrBindingSummary[] = [];
+        try {
+          await scanWorkspaceBindings(runtime, bindings);
+        } catch (error) {
+          // Unknown binders, not absent ones: write nothing rather than guess.
+          watchLog(
+            `PR watch: bindings scan failed for ${runtime.workspaceCwd}; listing write skipped: ${String(error)}`,
+          );
+        }
+        const boundKeys = new Set<string>();
+        for (const summary of bindings) {
+          for (const entry of summary.prs) {
+            const identity = prWatchIdentityFromUrl(entry.url);
+            if (identity) boundKeys.add(prWatchFileKey(identity));
+          }
+        }
+        listedKeys = await recordListedPrStates(
+          result.pullRequests,
+          options.prWatch,
+          boundKeys,
+          assertGenerationOpen,
+          options.now ?? Date.now,
+        );
+      }
+    }
+  }
+  const issueNumbers = [
+    ...new Set(
+      pendingNumbers.flatMap((target) =>
+        target.issueEntries
+          .filter((entry) => !isForeign(entry.url))
+          .map((entry) => entry.number),
       ),
-    ];
-    if (issueNumbers.length > 0 && !options.signal?.aborted) {
-      assertGenerationOpen();
-      // Preserve the exact call shape the pre-fallback sweep used: three
-      // arguments when neither a repository nor a cancellation is named, so a
-      // healthy workspace's call is indistinguishable from the old one.
-      const callIssues = (numbers: number[], repo?: string) =>
-        options.signal === undefined
-          ? repo === undefined
-            ? fetchGitHubPullRequestIssues(
-                runtime.workspaceCwd,
-                runtime.env.effectiveEnv,
-                numbers,
-              )
-            : fetchGitHubPullRequestIssues(
-                runtime.workspaceCwd,
-                runtime.env.effectiveEnv,
-                numbers,
-                repo,
-              )
+    ),
+  ];
+  if (issueNumbers.length > 0 && !options.signal?.aborted) {
+    assertGenerationOpen();
+    // Preserve the exact call shape the pre-fallback sweep used: three
+    // arguments when neither a repository nor a cancellation is named, so a
+    // healthy workspace's call is indistinguishable from the old one.
+    const callIssues = (numbers: number[], repo?: string) =>
+      options.signal === undefined
+        ? repo === undefined
+          ? fetchGitHubPullRequestIssues(
+              runtime.workspaceCwd,
+              runtime.env.effectiveEnv,
+              numbers,
+            )
           : fetchGitHubPullRequestIssues(
               runtime.workspaceCwd,
               runtime.env.effectiveEnv,
               numbers,
               repo,
-              { signal: options.signal },
-            );
-      // Numbers grouped by the port-KEPT selector their binding names. The
-      // identity key drops the port, but two spellings are two endpoints: an
-      // answer from one must never retire a binding naming the other.
-      const numbersBySelector = new Map<string, Set<number>>();
-      for (const target of pendingNumbers) {
-        for (const entry of target.issueEntries) {
-          const selector = pullRequestRepoSelector(entry.url);
-          if (selector === undefined) continue;
-          let set = numbersBySelector.get(selector);
-          if (set === undefined) {
-            set = new Set<number>();
-            numbersBySelector.set(selector, set);
-          }
-          set.add(entry.number);
+            )
+        : fetchGitHubPullRequestIssues(
+            runtime.workspaceCwd,
+            runtime.env.effectiveEnv,
+            numbers,
+            repo,
+            { signal: options.signal },
+          );
+    // Numbers grouped by the port-KEPT selector their binding names. The
+    // identity key drops the port, but two spellings are two endpoints: an
+    // answer from one must never retire a binding naming the other.
+    const numbersBySelector = new Map<string, Set<number>>();
+    for (const target of pendingNumbers) {
+      for (const entry of target.issueEntries) {
+        const selector = pullRequestRepoSelector(entry.url);
+        if (selector === undefined) continue;
+        let set = numbersBySelector.get(selector);
+        if (set === undefined) {
+          set = new Set<number>();
+          numbersBySelector.set(selector, set);
         }
+        set.add(entry.number);
       }
-      const scopeTo = (selector: string): number[] => {
-        const set = numbersBySelector.get(selector);
-        return set === undefined
-          ? []
-          : issueNumbers.filter((number) => set.has(number));
-      };
-      // The list leg may already have named this sweep's repository: pass it
-      // into the FIRST call, so a workspace that resolves nothing does not pay
-      // a second doomed placeholder spawn every tick. A port-bearing selector
-      // cannot serve this leg at all (`gh api --hostname` rejects a port), and
-      // then the placeholder call is skipped too: the workspace resolves no
-      // repository, so `{owner}`/`{repo}` would fail the same way, and the
-      // recovery below cannot re-pick because the list leg already consumed
-      // this sweep's window slot. This is the listing-leg path only — with
-      // nothing pending the list leg never runs, `fallbackRepo` stays
-      // undefined, and the recovery below owns the port-bearing case.
-      const knownRepo = portlessSelector(fallbackRepo);
-      // Defence in depth: the explicit branch below also requires a defined
-      // `knownRepo`, so either guard alone already stops a call carrying
-      // `repo: undefined`. Keeping both means neither has to be re-derived
-      // from the other when one of them changes.
-      const knownNumbers = knownRepo === undefined ? [] : scopeTo(knownRepo);
-      // Call shape stays three-argument when no repository is named, so a
-      // healthy workspace's call is indistinguishable from the pre-fallback one.
-      let issuesResult: FetchGitHubPullRequestIssuesResult | undefined;
-      let sentIssueNumbers: readonly number[] = [];
-      if (knownRepo === undefined && fallbackRepo === undefined) {
-        sentIssueNumbers = issueNumbers;
-        issuesResult = await callIssues(issueNumbers);
-        if (options.signal?.aborted) return { scanned, updated: 0 };
-      } else if (knownRepo !== undefined && knownNumbers.length > 0) {
-        sentIssueNumbers = knownNumbers;
-        issuesResult = await callIssues(knownNumbers, knownRepo);
-        if (options.signal?.aborted) return { scanned, updated: 0 };
-        issuesSelector = knownRepo;
-        if (issuesResult.kind !== 'ok') {
-          fallbackRepoFailed.push({ selector: knownRepo, leg: 'issues' });
-        } else {
-          fallbackRepoOk.push({ selector: knownRepo, leg: 'issues' });
-        }
+    }
+    const scopeTo = (selector: string): number[] => {
+      const set = numbersBySelector.get(selector);
+      return set === undefined
+        ? []
+        : issueNumbers.filter((number) => set.has(number));
+    };
+    // The list leg may already have named this sweep's repository: pass it
+    // into the FIRST call, so a workspace that resolves nothing does not pay
+    // a second doomed placeholder spawn every tick. A port-bearing selector
+    // cannot serve this leg at all (`gh api --hostname` rejects a port), and
+    // then the placeholder call is skipped too: the workspace resolves no
+    // repository, so `{owner}`/`{repo}` would fail the same way, and the
+    // recovery below cannot re-pick because the list leg already consumed
+    // this sweep's window slot. This is the listing-leg path only — with
+    // nothing pending the list leg never runs, `fallbackRepo` stays
+    // undefined, and the recovery below owns the port-bearing case.
+    const knownRepo = portlessSelector(fallbackRepo);
+    // Defence in depth: the explicit branch below also requires a defined
+    // `knownRepo`, so either guard alone already stops a call carrying
+    // `repo: undefined`. Keeping both means neither has to be re-derived
+    // from the other when one of them changes.
+    const knownNumbers = knownRepo === undefined ? [] : scopeTo(knownRepo);
+    // Call shape stays three-argument when no repository is named, so a
+    // healthy workspace's call is indistinguishable from the pre-fallback one.
+    let issuesResult: FetchGitHubPullRequestIssuesResult | undefined;
+    let sentIssueNumbers: readonly number[] = [];
+    if (knownRepo === undefined && fallbackRepo === undefined) {
+      sentIssueNumbers = issueNumbers;
+      issuesResult = await callIssues(issueNumbers);
+      if (options.signal?.aborted) return { scanned, updated: 0 };
+    } else if (knownRepo !== undefined && knownNumbers.length > 0) {
+      sentIssueNumbers = knownNumbers;
+      issuesResult = await callIssues(knownNumbers, knownRepo);
+      if (options.signal?.aborted) return { scanned, updated: 0 };
+      issuesSelector = knownRepo;
+      if (issuesResult.kind !== 'ok') {
+        fallbackRepoFailed.push({ selector: knownRepo, leg: 'issues' });
+      } else {
+        fallbackRepoOk.push({ selector: knownRepo, leg: 'issues' });
       }
-      if (
-        knownRepo === undefined &&
-        fallbackRepo === undefined &&
-        issuesResult !== undefined &&
-        isStructuralRepoFailure(issuesResult)
-      ) {
-        // The merged-only case (nothing pending) never ran the list leg. Skip
-        // window entries this leg cannot address (a port-bearing host) and
-        // count the skipped slots, so the rotation still moves on.
-        const window = await ensureWindow();
-        if (options.signal?.aborted) return { scanned, updated: 0 };
-        const pick = pickWindowEntry(
-          window.allowed,
-          repoSweepStart,
-          (selector) => portlessSelector(selector) !== undefined,
-        );
-        if (pick === undefined) {
-          // Nothing pending means no listing leg ran, and none will run for
-          // these bindings: every one of them is merged. So an unaddressable
-          // window here is permanent, whether it is empty (every host
-          // refused) or entirely port-bearing (`gh api --hostname` rejects a
-          // port). Report it either way, or the doomed placeholder lookup
-          // repeats every tick with no diagnostic at all. On the LISTING path
-          // a port-bearing window is not unresolvable — that leg serves it —
-          // and this block is unreachable there.
-          repoUnresolved = true;
-        } else {
-          fallbackRepo = pick.selector;
-          fallbackConsumed = pick.consumed;
-          repoKey ??= selectorRepoKey(pick.selector);
-          // Only numbers whose binding names this exact endpoint can resolve
-          // here; another repository's — or another port's — same-numbered PR
-          // would come back NOT_FOUND and spend a lookup that cannot answer.
-          const scoped = scopeTo(pick.selector);
-          if (scoped.length > 0) {
-            assertGenerationOpen();
-            sentIssueNumbers = scoped;
-            issuesResult = await callIssues(scoped, pick.selector);
-            if (options.signal?.aborted) return { scanned, updated: 0 };
-            issuesSelector = pick.selector;
-            if (issuesResult.kind !== 'ok') {
-              fallbackRepoFailed.push({
-                selector: pick.selector,
-                leg: 'issues',
-              });
-            } else {
-              fallbackRepoOk.push({ selector: pick.selector, leg: 'issues' });
-            }
-          }
-        }
-      }
-      if (issuesResult?.kind === 'ok') {
-        if (options.signal?.aborted) return { scanned, updated: 0 };
-        convergeMerged = true;
-        lookupAnswered = true;
-        // Only a marked merged binding needs the attestation, so the extra
-        // resolution stays off the common path.
-        if (
-          pendingNumbers.some((target) =>
-            target.issueEntries.some((e) => e.merged && e.issuesDropped),
-          )
-        ) {
-          if (issuesSelector !== undefined) {
-            // The fallback lookup addressed an explicit selector in a
-            // workspace that resolves no checkout repo (`fetchAttributionRepoKeys`
-            // would return `{}` and veto retirement forever). Attest against
-            // that selector and only the numbers actually sent to it.
-            lookupRepoKey = selectorRepoKey(issuesSelector);
-            queriedIssueNumbers = new Set(sentIssueNumbers);
+    }
+    if (
+      knownRepo === undefined &&
+      fallbackRepo === undefined &&
+      issuesResult !== undefined &&
+      isStructuralRepoFailure(issuesResult)
+    ) {
+      // The merged-only case (nothing pending) never ran the list leg. Skip
+      // window entries this leg cannot address (a port-bearing host) and
+      // count the skipped slots, so the rotation still moves on.
+      const window = await ensureWindow();
+      if (options.signal?.aborted) return { scanned, updated: 0 };
+      const pick = pickWindowEntry(
+        window.allowed,
+        repoSweepStart,
+        (selector) => portlessSelector(selector) !== undefined,
+      );
+      if (pick === undefined) {
+        // Nothing pending means no listing leg ran, and none will run for
+        // these bindings: every one of them is merged. So an unaddressable
+        // window here is permanent, whether it is empty (every host
+        // refused) or entirely port-bearing (`gh api --hostname` rejects a
+        // port). Report it either way, or the doomed placeholder lookup
+        // repeats every tick with no diagnostic at all. On the LISTING path
+        // a port-bearing window is not unresolvable — that leg serves it —
+        // and this block is unreachable there.
+        repoUnresolved = true;
+      } else {
+        fallbackRepo = pick.selector;
+        fallbackConsumed = pick.consumed;
+        repoKey ??= selectorRepoKey(pick.selector);
+        // Only numbers whose binding names this exact endpoint can resolve
+        // here; another repository's — or another port's — same-numbered PR
+        // would come back NOT_FOUND and spend a lookup that cannot answer.
+        const scoped = scopeTo(pick.selector);
+        if (scoped.length > 0) {
+          assertGenerationOpen();
+          sentIssueNumbers = scoped;
+          issuesResult = await callIssues(scoped, pick.selector);
+          if (options.signal?.aborted) return { scanned, updated: 0 };
+          issuesSelector = pick.selector;
+          if (issuesResult.kind !== 'ok') {
+            fallbackRepoFailed.push({
+              selector: pick.selector,
+              leg: 'issues',
+            });
           } else {
-            const keys = options.signal
-              ? await fetchAttributionRepoKeys(
-                  runtime.workspaceCwd,
-                  runtime.env.effectiveEnv,
-                  { signal: options.signal },
-                )
-              : await fetchAttributionRepoKeys(
-                  runtime.workspaceCwd,
-                  runtime.env.effectiveEnv,
-                );
-            if (options.signal?.aborted) return { scanned, updated: 0 };
-            lookupRepoKey = keys.resolved;
-            queriedIssueNumbers = new Set(sentIssueNumbers);
+            fallbackRepoOk.push({ selector: pick.selector, leg: 'issues' });
           }
         }
-        for (const [number, { url, issues }] of issuesResult.pullRequests) {
-          // Both queries resolve the same repository, so a number present
-          // in both names one PR; the state (if any) stays from the list
-          // query.
-          numberToFetch.set(number, {
-            ...(numberToFetch.get(number) ?? { url }),
-            issues,
-          });
-        }
-      } else if (
-        issuesResult !== undefined &&
-        (issuesResult.kind === 'cli_unavailable' ||
-          issuesResult.kind === 'not_a_repo' ||
-          issuesResult.kind === 'repo_unresolved')
-      ) {
-        convergeMerged = true;
       }
+    }
+    if (issuesResult?.kind === 'ok') {
+      if (options.signal?.aborted) return { scanned, updated: 0 };
+      convergeMerged = true;
+      lookupAnswered = true;
+      // Only a marked merged binding needs the attestation, so the extra
+      // resolution stays off the common path.
+      if (
+        pendingNumbers.some((target) =>
+          target.issueEntries.some((e) => e.merged && e.issuesDropped),
+        )
+      ) {
+        if (issuesSelector !== undefined) {
+          // The fallback lookup addressed an explicit selector in a
+          // workspace that resolves no checkout repo (`fetchAttributionRepoKeys`
+          // would return `{}` and veto retirement forever). Attest against
+          // that selector and only the numbers actually sent to it.
+          lookupRepoKey = selectorRepoKey(issuesSelector);
+          queriedIssueNumbers = new Set(sentIssueNumbers);
+        } else {
+          const keys = options.signal
+            ? await fetchAttributionRepoKeys(
+                runtime.workspaceCwd,
+                runtime.env.effectiveEnv,
+                { signal: options.signal },
+              )
+            : await fetchAttributionRepoKeys(
+                runtime.workspaceCwd,
+                runtime.env.effectiveEnv,
+              );
+          if (options.signal?.aborted) return { scanned, updated: 0 };
+          lookupRepoKey = keys.resolved;
+          queriedIssueNumbers = new Set(sentIssueNumbers);
+        }
+      }
+      for (const [number, { url, issues }] of issuesResult.pullRequests) {
+        // Both queries resolve the same repository, so a number present
+        // in both names one PR; the state (if any) stays from the list
+        // query.
+        numberToFetch.set(number, {
+          ...(numberToFetch.get(number) ?? { url }),
+          issues,
+        });
+      }
+    } else if (
+      issuesResult !== undefined &&
+      (issuesResult.kind === 'cli_unavailable' ||
+        issuesResult.kind === 'not_a_repo' ||
+        issuesResult.kind === 'repo_unresolved')
+    ) {
+      convergeMerged = true;
     }
   }
 
@@ -1470,14 +1353,12 @@ export async function refreshWorkspaceSessionPrStates(
         // a binding's badge stale. When `fetched` came only from closing-issues
         // for a beyond-window PR (`fetched.state === undefined`), fall back to
         // the watch snapshot's lifecycle state and activity as well.
-        const watchProjection = !aoneRepo
-          ? await watchProjectionForBinding(
-              entry.url,
-              options.prWatch,
-              entry.activity?.observedAt,
-              entry.activity,
-            )
-          : undefined;
+        const watchProjection = await watchProjectionForBinding(
+          entry.url,
+          options.prWatch,
+          entry.activity?.observedAt,
+          entry.activity,
+        );
         const resolvedState = fetched.state ?? watchProjection?.state;
         const resolvedActivity =
           resolvedState === undefined || resolvedState === 'open'
@@ -1509,9 +1390,6 @@ export async function refreshWorkspaceSessionPrStates(
             lookupAnswered)) &&
         !(
           entry.issuesDropped &&
-          // Aone has no closing-issues lookup at all; its converge branch
-          // exists to retire merged bindings, so the marker must not veto it.
-          aoneRepo === undefined &&
           (!lookupAnswered || !isAttestedSameRepo(entry.url, entry.number))
         )
       ) {
@@ -1540,7 +1418,7 @@ export async function refreshWorkspaceSessionPrStates(
         // repository served the sweep never consults the window and keeps the
         // pre-existing rule.
         states.set(entry.number, { url: entry.url, issues: [] });
-      } else if (!entry.merged && !aoneRepo) {
+      } else if (!entry.merged) {
         // Foreign-repo or beyond-limit GitHub PR (including when this
         // workspace's repo also has a different PR sharing the same number).
         // Propagate whatever lifecycle state the watch observed — including
@@ -1655,7 +1533,6 @@ export async function refreshWorkspaceSessionPrStates(
   return {
     scanned,
     updated,
-    aoneConsumed,
     ...(fallbackConsumed !== undefined
       ? { fallbackRepoConsumed: fallbackConsumed }
       : {}),
@@ -1972,15 +1849,8 @@ export function startSessionPrRefreshTimer(deps: {
    */
   getArchiveCoordinator?: () => SessionPrArchiveLane | undefined;
   /**
-   * Test seam: the a1 backend handed to each sweep. The daemon omits it
-   * (the sweep then uses {@link defaultAoneMrBackend}); tests substitute a
-   * fake to observe the rotating view window without a live a1.
-   */
-  aoneBackend?: AoneMrBackend;
-  /**
-   * Test seam: the clock handed to each sweep's aggregate-budget deadline.
-   * The daemon omits it (the sweep then uses Date.now); tests substitute a
-   * controllable clock to drive budget truncation at the timer level.
+   * Test seam: the clock handed to each sweep. The daemon omits it (the
+   * sweep then uses Date.now); tests substitute a controllable clock.
    */
   now?: () => number;
   /**
@@ -2026,17 +1896,10 @@ export function startSessionPrRefreshTimer(deps: {
   | undefined {
   const intervalMs = resolveSessionPrRefreshIntervalMs(deps.env ?? process.env);
   if (intervalMs === undefined) return undefined;
-  // Rotating Aone view-window offset per workspace: each sweep advances the
-  // start by however many views the sweep actually STARTED (not the fixed
-  // cap), so a pending set larger than the cap is fully refreshed over
-  // consecutive sweeps, and a budget-truncated sweep's tail is picked up by
-  // the next window instead of falling in the gap between fixed-cap
-  // windows. Kept monotonic (not mod'd here) — the sweep reduces it modulo
-  // the live set size itself, so a shrinking set never skews the rotation.
-  const aoneSweepOffsets = new Map<string, number>();
   // Rotating fallback-repository offset per workspace: a workspace that
   // resolves no repository of its own is refreshed against one bound
-  // repository per sweep, so the window advances like the Aone one.
+  // repository per sweep. Kept monotonic (not mod'd here) — the sweep
+  // reduces it modulo the live set size itself.
   const fallbackRepoOffsets = new Map<string, number>();
   // Workspaces already warned about an unresolvable repository. Cleared by a
   // sweep that resolves one, so a workspace that regains a remote warns again
@@ -2280,7 +2143,6 @@ export function startSessionPrRefreshTimer(deps: {
       for (const runtime of live) {
         if (shutdownController.signal.aborted) return;
         if (!runtime.trusted) continue;
-        const sweepStart = aoneSweepOffsets.get(runtime.workspaceCwd) ?? 0;
         try {
           const result = await refreshWorkspaceSessionPrStates(
             runtime,
@@ -2288,10 +2150,8 @@ export function startSessionPrRefreshTimer(deps: {
             {
               archiveCoordinator,
               observePrs: deps.observePrs,
-              sweepStart,
               repoSweepStart:
                 fallbackRepoOffsets.get(runtime.workspaceCwd) ?? 0,
-              aoneBackend: deps.aoneBackend,
               now: deps.now,
               daemonLog: deps.daemonLog,
               signal: shutdownController.signal,
@@ -2306,16 +2166,10 @@ export function startSessionPrRefreshTimer(deps: {
           } else {
             listedKeysByWorkspace.delete(runtime.workspaceCwd);
           }
-          // Both rotated windows report what they consumed — Aone view slots
-          // and the GitHub fallback repository — so advance that workspace's
-          // own offset by it. A path that reports nothing leaves its offset
-          // unmoved, and the next tick retries the same window.
-          if (result.aoneConsumed !== undefined) {
-            aoneSweepOffsets.set(
-              runtime.workspaceCwd,
-              sweepStart + result.aoneConsumed,
-            );
-          }
+          // The rotated fallback-repository window reports what it consumed,
+          // so advance that workspace's own offset by it. A path that reports
+          // nothing leaves its offset unmoved, and the next tick retries the
+          // same window.
           if (result.fallbackRepoConsumed !== undefined) {
             fallbackRepoOffsets.set(
               runtime.workspaceCwd,
@@ -2386,11 +2240,8 @@ export function startSessionPrRefreshTimer(deps: {
         }
       }
       // Prune per-workspace state for workspaces no longer in the registry
-      // (removed or never Aone): the daemon runs indefinitely, so an entry per
-      // ever-seen cwd would grow without bound.
-      for (const cwd of [...aoneSweepOffsets.keys()]) {
-        if (!liveCwds.has(cwd)) aoneSweepOffsets.delete(cwd);
-      }
+      // (removed): the daemon runs indefinitely, so an entry per ever-seen
+      // cwd would grow without bound.
       for (const cwd of [...fallbackRepoOffsets.keys()]) {
         if (!liveCwds.has(cwd)) fallbackRepoOffsets.delete(cwd);
       }

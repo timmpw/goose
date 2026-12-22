@@ -32,7 +32,7 @@ interface FetchDiffArgs {
   /** As yargs gave it: a repeated --out is an array, ruled by
    * `assertWritableOutPath` before any use. */
   out: unknown;
-  /** The `--host` flag, fed to platform detection (an Aone host selects a1). */
+  /** The `--host` flag, fed to platform detection. */
   host?: string;
 }
 
@@ -100,7 +100,7 @@ export const fetchDiffCommand: CommandModule = {
       .option('host', {
         type: 'string',
         describe:
-          "The host the target lives on. The canonical Aone hosts (code.alibaba-inc.com / gitlab.alibaba-inc.com) select the a1 backend — a non-canonical *.alibaba-inc.com host is a GitHub Enterprise instance and stays on gh; omitted: detected from the clone's origin, else GitHub (GH_HOST, then github.com).",
+          'The host the target lives on (e.g. a GitHub Enterprise host); omitted: GH_HOST, then github.com.',
       })
       .option('out', {
         type: 'string',

@@ -13,18 +13,12 @@ fi
 
 dmg_dir="$1"
 
-for var in APPLE_API_KEY_PATH APPLE_API_KEY APPLE_API_ISSUER; do
+for var in APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
   if [ -z "${!var:-}" ]; then
     echo "::error::${var} is required to notarize the macOS DMG." >&2
     exit 1
   fi
 done
-: "${APPLE_API_KEY_PATH:=}" "${APPLE_API_KEY:=}" "${APPLE_API_ISSUER:=}"
-
-if [ ! -f "$APPLE_API_KEY_PATH" ]; then
-  echo "::error::Notarization key file not found: $APPLE_API_KEY_PATH" >&2
-  exit 1
-fi
 
 if [ ! -d "$dmg_dir" ]; then
   echo "::error::DMG bundle directory not found: $dmg_dir" >&2
@@ -47,9 +41,9 @@ trap 'rm -f "$notary_json"' EXIT
 
 notary_exit=0
 xcrun notarytool submit "$dmg" \
-  --key "$APPLE_API_KEY_PATH" \
-  --key-id "$APPLE_API_KEY" \
-  --issuer "$APPLE_API_ISSUER" \
+  --apple-id "$APPLE_ID" \
+  --password "$APPLE_PASSWORD" \
+  --team-id "$APPLE_TEAM_ID" \
   --wait --timeout 20m \
   --output-format json > "$notary_json" || notary_exit=$?
 
@@ -73,9 +67,9 @@ if [ "$notary_exit" -ne 0 ] || [ "$notary_status" != 'Accepted' ] || [ -z "$subm
   cat "$notary_json" >&2 || true
   if [ -n "${submission_id:-}" ]; then
     xcrun notarytool log "$submission_id" \
-      --key "$APPLE_API_KEY_PATH" \
-      --key-id "$APPLE_API_KEY" \
-      --issuer "$APPLE_API_ISSUER" >&2 || true
+      --apple-id "$APPLE_ID" \
+      --password "$APPLE_PASSWORD" \
+      --team-id "$APPLE_TEAM_ID" >&2 || true
   fi
   exit 1
 fi

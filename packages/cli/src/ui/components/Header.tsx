@@ -25,7 +25,6 @@ import { formatVersionLabel } from '../../utils/version.js';
  * Simplified representation of authentication method shown to users.
  */
 export enum AuthDisplayType {
-  QWEN_OAUTH = 'qwen_oauth',
   CODING_PLAN = 'coding_plan',
   API_KEY = 'api_key',
   UNKNOWN = 'unknown',
@@ -40,8 +39,6 @@ function formatAuthDisplayType(
 
   const value = authDisplayType.trim();
   switch (value) {
-    case AuthDisplayType.QWEN_OAUTH:
-      return t('Qwen OAuth');
     case AuthDisplayType.CODING_PLAN:
       return t('Coding Plan');
     case AuthDisplayType.API_KEY:
@@ -76,7 +73,6 @@ interface HeaderProps {
   customBannerSubtitle?: string;
   version: string;
   authDisplayType?: AuthDisplayType | string;
-  subscriptionPlan?: 'plus' | 'pro';
   model: string;
   workingDirectory: string;
 }
@@ -87,7 +83,6 @@ export const Header: React.FC<HeaderProps> = ({
   customBannerSubtitle,
   version,
   authDisplayType,
-  subscriptionPlan,
   model,
   workingDirectory,
 }) => {
@@ -154,10 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
     0,
     availableInfoPanelWidth - infoPanelChromeWidth,
   );
-  const authModelText =
-    authDisplayType === 'Qwen Subscription'
-      ? `${subscriptionPlan ? `Qwen ${subscriptionPlan.charAt(0).toUpperCase() + subscriptionPlan.slice(1)} | ` : ''}[Qwen Subscription] ${model}`
-      : `${formattedAuthType} | ${model}`;
+  const authModelText = `${formattedAuthType} | ${model}`;
   const modelHintText = ' (/model to change)';
   const showModelHint =
     infoPanelContentWidth > 0 &&
@@ -221,10 +213,9 @@ export const Header: React.FC<HeaderProps> = ({
           </Text>
           <Text color={theme.text.secondary}> ({versionLabel})</Text>
         </Text>
-        {/* Subscription headers omit the default spacer, while custom subtitles remain. */}
         {customBannerSubtitle ? (
           <Text color={theme.text.secondary}>{customBannerSubtitle}</Text>
-        ) : authDisplayType === 'Qwen Subscription' ? null : (
+        ) : (
           <Text> </Text>
         )}
         {/* Auth and Model line */}

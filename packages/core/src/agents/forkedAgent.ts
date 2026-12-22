@@ -67,9 +67,6 @@ import {
 import { AuthType } from '../utils/auth-type.js';
 import { ToolNames } from '../tools/tool-names.js';
 import { getFunctionResponseParts } from '../services/compactionInputSlimming.js';
-import { estimateContentTokens } from '../services/tokenEstimation.js';
-import { supportsOpenAIPrefixCaching } from '../core/openaiContentGenerator/prefix-caching.js';
-import { isDashScopeProvider } from '../core/openaiContentGenerator/provider/dashscope-detection.js';
 import { runWithChatRecordingSuppressed } from '../utils/chat-recording-suppression-context.js';
 import { createChildAbortController } from '../utils/abortController.js';
 import type { RetryInfo } from '../utils/rateLimit.js';
@@ -226,34 +223,6 @@ const NO_TOOLS = Object.freeze({ tools: [] as const }) as Pick<
 const MAX_FORK_HISTORY_ENTRIES = 40;
 
 /**
- * A capped fork starts mid-conversation, so it shares only the system prompt
- * and tools with the parent request and writes its whole tail to the cache,
- * where no later request reads it. A full-history fork reads the parent
- * request's cached prefix instead. DashScope bills reads at 0.1x and writes at
- * 1.25x the input price, so the full history is cheaper while it stays within
- * 12.5 times the tail.
- */
-const FULL_HISTORY_MAX_TAIL_MULTIPLE = 12.5;
-
-// Only DashScope's OpenAI-compatible route is measured. On the Anthropic route
-// the fork's thinking settings differ from the parent's, and a thinking change
-// invalidates the cached messages there.
-function fullHistoryReadsParentCacheCheaper(
-  config: Config,
-  history: Content[],
-): boolean {
-  const generatorConfig = config.getContentGeneratorConfig();
-  return (
-    supportsOpenAIPrefixCaching(generatorConfig) &&
-    generatorConfig.enableCacheControl !== false &&
-    isDashScopeProvider(generatorConfig) &&
-    estimateContentTokens(history) <=
-      FULL_HISTORY_MAX_TAIL_MULTIPLE *
-        estimateContentTokens(history.slice(-MAX_FORK_HISTORY_ENTRIES))
-  );
-}
-
-/**
  * Create an isolated LlmChat that shares the main conversation's
  * generationConfig (including systemInstruction, tools, and history).
  *
@@ -266,10 +235,7 @@ export function createForkedChat(
   options: { fullHistory?: boolean; modelSelector?: string } = {},
 ): LlmChat {
   const history =
-    options.fullHistory ||
-    params.history.length <= MAX_FORK_HISTORY_ENTRIES ||
-    (options.modelSelector === params.model &&
-      fullHistoryReadsParentCacheCheaper(config, params.history))
+    options.fullHistory || params.history.length <= MAX_FORK_HISTORY_ENTRIES
       ? params.history
       : params.history.slice(-MAX_FORK_HISTORY_ENTRIES);
 

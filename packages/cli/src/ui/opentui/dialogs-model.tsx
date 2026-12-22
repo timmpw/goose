@@ -234,7 +234,6 @@ export interface OpenTuiModelEntry extends DialogListItem<string> {
   modelId: string;
   description?: string;
   isRuntime?: boolean;
-  isQwenOAuth?: boolean;
   modalities?: InputModalities;
   contextWindowSize?: number;
   baseUrl?: string;
@@ -249,7 +248,6 @@ export function formatModelOptionLabel(entry: OpenTuiModelEntry): string {
   let label = `[${entry.authType}] ${entry.label}`;
   if (entry.modelId !== entry.label) label += ` (${entry.modelId})`;
   if (entry.isRuntime) label += ' (Runtime)';
-  if (entry.isQwenOAuth && !entry.isRuntime) label += ` (${t('Discontinued')})`;
   return label;
 }
 
@@ -411,13 +409,6 @@ export function OpenTuiModelDialog(props: OpenTuiModelDialogProps) {
         !compact && (
           <box flexDirection="column" marginTop={1}>
             <text fg={C.dim}>{'─'.repeat(ruleWidth)}</text>
-            {highlightedEntry.isQwenOAuth && !highlightedEntry.isRuntime && (
-              <box marginTop={1}>
-                <text fg={C.yellow}>
-                  ⚠ {t('Discontinued — switch to Coding Plan or API Key')}
-                </text>
-              </box>
-            )}
             <DetailRow
               label={t('Modality')}
               value={formatModalities(highlightedEntry.modalities)}
@@ -426,19 +417,16 @@ export function OpenTuiModelDialog(props: OpenTuiModelDialogProps) {
               label={t('Context Window')}
               value={formatContextWindow(highlightedEntry.contextWindowSize)}
             />
-            {!highlightedEntry.isQwenOAuth &&
-              highlightedEntry.authType !== 'qwen-subscription' && (
-                <box flexDirection="column">
-                  <DetailRow
-                    label="Base URL"
-                    value={highlightedEntry.baseUrl ?? t('(default)')}
-                  />
-                  <DetailRow
-                    label="API Key"
-                    value={highlightedEntry.envKey ?? t('(not set)')}
-                  />
-                </box>
-              )}
+            <box flexDirection="column">
+              <DetailRow
+                label="Base URL"
+                value={highlightedEntry.baseUrl ?? t('(default)')}
+              />
+              <DetailRow
+                label="API Key"
+                value={highlightedEntry.envKey ?? t('(not set)')}
+              />
+            </box>
           </box>
         )}
 

@@ -5,29 +5,14 @@
  */
 
 import { createHash } from 'node:crypto';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { SUBSCRIPTION_SIGN_IN_REQUIRED_MESSAGE } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
 import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { DEFAULT_OPENAI_BASE_URL } from '@qwen-code/qwen-code-core/core/openaiContentGenerator/constants.js';
 import { modelChannelKey } from '@qwen-code/qwen-code-core/telemetry/model-channel.js';
-import {
-  ModelRegistry,
-  tryResolveModelProtocol,
-} from '@qwen-code/qwen-code-core/models/modelRegistry.js';
-import { QWEN_SUBSCRIPTION_BASE_URL } from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
-import {
-  readCachedSubscriptionCatalog,
-  SUBSCRIPTION_MODELS_UNAVAILABLE,
-} from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
-import {
-  buildSubscriptionModelProviders,
-  getSubscriptionModelConfig,
-} from '@qwen-code/serve/support/config/subscription-model-persistence.js';
+import { tryResolveModelProtocol } from '@qwen-code/qwen-code-core/models/modelRegistry.js';
 import { isImageGenerationCapable } from '@qwen-code/qwen-code-core/models/image-generation-capability.js';
 import type { ProviderModelConfig } from '@qwen-code/qwen-code-core';
 import {
-  LoadedSettings,
+  type LoadedSettings,
   SettingScope,
 } from '@qwen-code/settings/config/settings.js';
 import { getWritableScopes } from '@qwen-code/settings/config/modelProvidersScope.js';
@@ -163,7 +148,6 @@ export function getModelConfigurationKey(
 
 export function isConversationModelConfiguration(model: ProviderModelConfig) {
   return (
-    model.subscriptionChatModel !== false &&
     !model.imageOnly &&
     !model.voiceOnly &&
     !model.fastOnly &&
@@ -172,17 +156,7 @@ export function isConversationModelConfiguration(model: ProviderModelConfig) {
   );
 }
 
-export function isImageModelConfiguration(
-  model: ProviderModelConfig,
-  authType?: string,
-) {
-  if (authType === AuthType.QWEN_SUBSCRIPTION) {
-    return (
-      model.subscriptionScenes?.includes('image') === true &&
-      isImageGenerationCapable(model) &&
-      model.baseUrl === QWEN_SUBSCRIPTION_BASE_URL
-    );
-  }
+export function isImageModelConfiguration(model: ProviderModelConfig) {
   if (
     !isImageGenerationCapable(model) ||
     model.fastOnly ||
@@ -242,11 +216,8 @@ export function listModelConfigurations(loaded: LoadedSettings) {
           }
         }
       }
-      if (uniqueRoute && isImageModelConfiguration(model, authType)) {
-        imageModel =
-          authType === AuthType.QWEN_SUBSCRIPTION
-            ? `${authType}:${model.id}`
-            : `${authType}:${model.id}\0${model.baseUrl}`;
+      if (uniqueRoute && isImageModelConfiguration(model)) {
+        imageModel = `${authType}:${model.id}\0${model.baseUrl}`;
       }
       const wireApi = resolveModelWireApi(model, authType);
       return {
@@ -326,97 +297,14 @@ export function updateModelContextWindow(
   return scope === SettingScope.Workspace ? 'workspace' : 'user';
 }
 
-function getSubscriptionImageModels(loaded: LoadedSettings) {
-  const scenes = readCachedSubscriptionCatalog()?.scenes;
-  const registry = new ModelRegistry(
-    loaded.merged.modelProviders,
-    loaded.merged.providerProtocol,
-  );
-  const discovered = new Set(scenes?.image?.map(({ id }) => id));
-  return registry
-    .getModelsForAuthType(AuthType.QWEN_SUBSCRIPTION)
-    .filter(
-      (model) =>
-        (!scenes || discovered.has(model.id)) &&
-        isImageModelConfiguration(
-          getSubscriptionModelConfig(model)!,
-          model.authType,
-        ),
-    );
-}
-
-export function listImageModelConfigurations(
-  loaded: LoadedSettings,
-  includeSubscription = true,
-) {
-  const configured = listModelConfigurations(loaded).filter(
-    (model) =>
-      model.imageModel && model.authType !== AuthType.QWEN_SUBSCRIPTION,
-  );
-  if (!includeSubscription || !new QwenSubscriptionSession().isSignedIn())
-    return configured;
-  const subscription = getSubscriptionImageModels(loaded).map((model) => ({
-    key: `${model.authType}:${model.id}`,
-    authType: model.authType,
-    modelId: model.id,
-    name: model.label,
-    baseUrl: model.baseUrl,
-    channelKey: modelChannelKey(
-      model.authType,
-      model.id,
-      model.baseUrl,
-      undefined,
-    ),
-    contextWindowSize: model.contextWindowSize,
-    canEditContextWindow: false,
-    purpose: 'image' as const,
-    imageModel: `${model.authType}:${model.id}`,
-  }));
-  return [...subscription, ...configured];
+export function listImageModelConfigurations(loaded: LoadedSettings) {
+  return listModelConfigurations(loaded).filter((model) => model.imageModel);
 }
 
 export function buildImageModelSettingsWrites(
-  loaded: LoadedSettings,
+  _loaded: LoadedSettings,
   scope: SettingScope,
   value: unknown,
 ) {
-  const writes = [{ scope, key: 'imageModel', value }];
-  if (
-    typeof value !== 'string' ||
-    !value.startsWith(`${AuthType.QWEN_SUBSCRIPTION}:`)
-  )
-    return writes;
-  // User settings are process-global; the primary workspace may be unrelated
-  // to the workspace whose picker initiated this write.
-  if (scope === SettingScope.User)
-    loaded = new LoadedSettings(
-      loaded.system,
-      loaded.systemDefaults,
-      loaded.user,
-      loaded.workspace,
-      false,
-      new Set(),
-    );
-  if (!new QwenSubscriptionSession().isSignedIn())
-    throw new SubscriptionOAuthError(
-      'session_changed',
-      401,
-      SUBSCRIPTION_SIGN_IN_REQUIRED_MESSAGE,
-    );
-  const model = getSubscriptionImageModels(loaded).find(
-    (model) => `${model.authType}:${model.id}` === value,
-  );
-  if (!model) throw new Error(SUBSCRIPTION_MODELS_UNAVAILABLE);
-  return [
-    {
-      scope,
-      key: `modelProviders.${AuthType.QWEN_SUBSCRIPTION}`,
-      value: buildSubscriptionModelProviders(
-        loaded,
-        getSubscriptionModelConfig(model)!,
-        scope,
-      ),
-    },
-    ...writes,
-  ];
+  return [{ scope, key: 'imageModel', value }];
 }

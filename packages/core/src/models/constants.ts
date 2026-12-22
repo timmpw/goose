@@ -4,10 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { DEFAULT_QWEN_MODEL, MAINLINE_CODER_MODEL } from '../config/models.js';
-import { QWEN_SUBSCRIPTION_MODEL } from '../qwen/oauth-config.js';
-
-import type { ModelConfig } from './types.js';
+import { TENROUTER_ENV_KEY } from '../providers/tenrouter.js';
 
 type AuthType = import('../core/contentGenerator.js').AuthType;
 type ContentGeneratorConfig =
@@ -97,9 +94,9 @@ export const AUTH_ENV_MAPPINGS = {
     model: ['OPENAI_MODEL', 'QWEN_MODEL'],
   },
   anthropic: {
-    apiKey: ['ANTHROPIC_API_KEY'],
-    baseUrl: ['ANTHROPIC_BASE_URL'],
-    model: ['ANTHROPIC_MODEL'],
+    apiKey: [TENROUTER_ENV_KEY],
+    baseUrl: [],
+    model: ['TENROUTER_MODEL', 'QWEN_MODEL'],
   },
   gemini: {
     apiKey: ['GEMINI_API_KEY'],
@@ -123,30 +120,4 @@ export const AUTH_ENV_MAPPINGS = {
   },
 } as const satisfies Record<AuthType, AuthEnvMapping>;
 
-export const DEFAULT_MODELS = {
-  openai: MAINLINE_CODER_MODEL,
-  'qwen-oauth': DEFAULT_QWEN_MODEL,
-  'qwen-subscription': QWEN_SUBSCRIPTION_MODEL,
-} as Partial<Record<AuthType, string>>;
-
-/**
- * Hard-coded Qwen OAuth models that are always available.
- * These cannot be overridden by user configuration.
- */
-export const QWEN_OAUTH_MODELS: ModelConfig[] = [
-  {
-    id: 'coder-model',
-    name: 'coder-model',
-    description:
-      'Qwen 3.7 Max — efficient hybrid model with leading coding performance',
-    capabilities: { vision: true },
-  },
-];
-
-/**
- * Derive allowed models from QWEN_OAUTH_MODELS for authorization.
- * This ensures single source of truth (SSOT).
- */
-export const QWEN_OAUTH_ALLOWED_MODELS = QWEN_OAUTH_MODELS.map(
-  (model) => model.id,
-) as readonly string[];
+export const DEFAULT_MODELS: Partial<Record<AuthType, string>> = {};

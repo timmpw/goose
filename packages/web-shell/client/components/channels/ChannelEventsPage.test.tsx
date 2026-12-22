@@ -304,14 +304,14 @@ describe('ChannelEventsPage', () => {
 
   it('keeps targets of non-GitHub or unknown channels as plain text', async () => {
     channelsState.current = {
-      'ding-bot': { config: { type: 'dingtalk' } },
+      'mail-bot': { config: { type: 'email' } },
     };
     eventsState.current.data = {
       truncated: false,
       events: [
         {
           at: '2026-11-02T02:00:00.000Z',
-          channel: 'ding-bot',
+          channel: 'mail-bot',
           type: 'inbound',
           outcome: 'accepted',
           repository: 'owner/repo',
@@ -480,11 +480,11 @@ describe('ChannelEventsPage', () => {
     channelsState.current = {};
     eventsState.current.data = {
       truncated: false,
-      channelLinkMeta: { 'ding-bot': { type: 'dingtalk' } },
+      channelLinkMeta: { 'mail-bot': { type: 'email' } },
       events: [
         {
           at: '2026-11-02T02:00:00.000Z',
-          channel: 'ding-bot',
+          channel: 'mail-bot',
           type: 'inbound',
           outcome: 'accepted',
           repository: 'owner/repo',

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { TENROUTER_ENV_KEY } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import {
   normalizeReasoningEffort,
   REASONING_EFFORT_TIERS,
@@ -39,7 +40,7 @@ const AUTH_ENV_MODEL_VARS: Record<AuthType, string[]> = {
   [AuthType.USE_OPENAI_RESPONSES]: ['OPENAI_MODEL', 'QWEN_MODEL'],
   [AuthType.USE_GEMINI]: ['GEMINI_MODEL'],
   [AuthType.USE_VERTEX_AI]: ['GOOGLE_MODEL'],
-  [AuthType.USE_ANTHROPIC]: ['ANTHROPIC_MODEL'],
+  [AuthType.USE_ANTHROPIC]: ['TENROUTER_MODEL', 'QWEN_MODEL'],
   [AuthType.QWEN_OAUTH]: [],
   [AuthType.QWEN_SUBSCRIPTION]: [],
 };
@@ -229,41 +230,7 @@ export interface ResolvedCliGenerationConfig {
 export function getAuthTypeFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): AuthType | undefined {
-  if (env['QWEN_OAUTH']) {
-    return AuthType.QWEN_OAUTH;
-  }
-
-  const wantsResponses =
-    env['OPENAI_WIRE_API']?.trim().toLowerCase() === 'responses';
-  if (
-    env['OPENAI_API_KEY'] &&
-    (env['OPENAI_MODEL'] || env['QWEN_MODEL']) &&
-    (env['OPENAI_BASE_URL'] || wantsResponses)
-  ) {
-    return wantsResponses ? AuthType.USE_OPENAI_RESPONSES : AuthType.USE_OPENAI;
-  }
-
-  if (env['GEMINI_API_KEY'] && env['GEMINI_MODEL']) {
-    return AuthType.USE_GEMINI;
-  }
-
-  if (env['GOOGLE_API_KEY'] && env['GOOGLE_MODEL']) {
-    return AuthType.USE_VERTEX_AI;
-  }
-
-  if (env['GOOGLE_CLOUD_PROJECT'] && env['GOOGLE_MODEL']) {
-    return AuthType.USE_VERTEX_AI;
-  }
-
-  if (
-    env['ANTHROPIC_API_KEY'] &&
-    env['ANTHROPIC_MODEL'] &&
-    env['ANTHROPIC_BASE_URL']
-  ) {
-    return AuthType.USE_ANTHROPIC;
-  }
-
-  return undefined;
+  return env[TENROUTER_ENV_KEY]?.trim() ? AuthType.USE_ANTHROPIC : undefined;
 }
 
 /**
@@ -272,11 +239,8 @@ export function getAuthTypeFromEnv(
  * Model precedence (all auth types):
  * - argv.model > settings.model.name > auth-specific env model vars
  *
- * Env var mapping by auth type (mirrors core's AUTH_ENV_MAPPINGS):
- * - USE_OPENAI / USE_OPENAI_RESPONSES: OPENAI_MODEL, QWEN_MODEL
- * - USE_GEMINI: GEMINI_MODEL
- * - USE_VERTEX_AI: GOOGLE_MODEL
- * - USE_ANTHROPIC: ANTHROPIC_MODEL
+ * Env var mapping by auth type mirrors core's AUTH_ENV_MAPPINGS
+ * (USE_ANTHROPIC: TENROUTER_MODEL, QWEN_MODEL).
  *
  * When model is resolved from argv or settings, all model env vars are stripped
  * from the env passed to core's resolveModelConfig to prevent incorrect overrides.

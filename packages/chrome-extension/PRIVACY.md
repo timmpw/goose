@@ -57,4 +57,4 @@ Qwen Code's use and transfer of data received through the Extension adhere to th
 
 ## Contact
 
-For questions about this policy, open an issue at the [project repository](https://github.com/QwenLM/qwen-code).
+For questions about this policy, contact your administrator.

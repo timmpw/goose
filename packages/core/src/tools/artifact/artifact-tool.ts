@@ -122,7 +122,7 @@ class ArtifactToolInvocation extends BaseToolInvocation<
     const remoteOpenSuffix = this.shouldAutoOpen
       ? ' and opens the shareable link in your browser'
       : '';
-    // Remote backends (host/oss) upload the HTML to a server and hand back a
+    // Remote backends (host) upload the HTML to a server and hand back a
     // shareable link — say so in the prompt so the user knows the page leaves
     // their machine before they approve.
     const prompt =
@@ -312,7 +312,7 @@ class ArtifactToolInvocation extends BaseToolInvocation<
 /**
  * The Artifact tool: publishes a self-contained HTML fragment as an interactive
  * page and opens it. The backend is pluggable via {@link ArtifactPublisher}
- * (local file://, a custom upload command, or native OSS).
+ * (local file:// or a custom upload command).
  */
 export class ArtifactTool extends BaseDeclarativeTool<
   ArtifactToolParams,

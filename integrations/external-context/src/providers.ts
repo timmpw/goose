@@ -22,12 +22,10 @@ import type {
   ExternalMemoryWriter,
   GenericHttpProviderConfig,
   Mem0CompatibleProviderConfig,
-  Mem0ProviderConfig,
   ProviderConfig,
   RememberResult,
 } from './types.js';
 
-const MEM0_BASE_URL = new URL('https://api.mem0.ai/');
 const MAX_PROVIDER_ITEMS = 5;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,8 +35,6 @@ export function createProvider(
   config: ProviderConfig,
 ): ExternalContextProvider {
   switch (config.type) {
-    case 'mem0-platform-v3':
-      return new Mem0PlatformV3Adapter(config);
     case 'mem0':
       return new Mem0CompatibleAdapter(config);
     case 'generic-http-search-v1':
@@ -51,8 +47,6 @@ export function createMemoryWriter(
   config: ProviderConfig,
 ): ExternalMemoryWriter | undefined {
   switch (config.type) {
-    case 'mem0-platform-v3':
-      return new Mem0PlatformV3Adapter(config);
     case 'mem0':
       return getMem0Preset(config.preset).write === undefined
         ? undefined
@@ -86,39 +80,6 @@ export class GenericHttpSearchV1Adapter implements ExternalContextProvider {
       signal: input.signal,
     });
     return parseGenericItems(response);
-  }
-}
-
-export class Mem0PlatformV3Adapter
-  implements ExternalContextProvider, ExternalMemoryWriter
-{
-  private readonly delegate: Mem0CompatibleAdapter;
-
-  constructor(config: Mem0ProviderConfig, baseUrl: URL = MEM0_BASE_URL) {
-    const origin = validateConfiguredBaseUrl(baseUrl.toString());
-    this.delegate = new Mem0CompatibleAdapter({
-      type: 'mem0',
-      preset: 'mem0-platform-v3',
-      endpoint: { origin: origin.toString(), basePath: '' },
-      credentialEnv: config.apiKeyEnv,
-      credential: config.apiKey,
-      scope: { appId: config.appId },
-    });
-  }
-
-  async search(input: {
-    query: string;
-    limit: number;
-    signal: AbortSignal;
-  }): Promise<readonly ExternalContextItem[]> {
-    return this.delegate.search(input);
-  }
-
-  async remember(input: {
-    content: string;
-    signal: AbortSignal;
-  }): Promise<RememberResult> {
-    return this.delegate.remember(input);
   }
 }
 
@@ -409,7 +370,7 @@ function parseDirectImportContent(content: string): string {
       return messages[0]['content'];
     }
   } catch {
-    // Older PolarDB direct imports can return plain text.
+    // Older direct imports can return plain text.
   }
   return content;
 }

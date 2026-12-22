@@ -46,7 +46,7 @@ const VIDEO_8MIN: RecognizedMedia = {
 describe('byte guard', () => {
   it('uses the default 1 GiB when unset or non-positive', () => {
     // Assert the literal, not the exported constant: settingsSchema.ts
-    // hardcodes 1073741824 as the documented default (the DashScope
+    // hardcodes 1073741824 as the documented default (the upload
     // temporary-upload per-file cap), so a drifted constant must fail here
     // rather than ship green by comparing the implementation to itself.
     expect(effectiveMaxUploadFileBytes(cfg({}))).toBe(1024 * 1024 * 1024);

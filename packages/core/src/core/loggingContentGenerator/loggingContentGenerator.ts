@@ -49,7 +49,6 @@ import type {
   InputModalities,
 } from '../contentGenerator.js';
 import { OpenAIContentConverter } from '../openaiContentGenerator/converter.js';
-import { isDashScopeProvider } from '../openaiContentGenerator/provider/dashscope-detection.js';
 import { openaiRequestCaptureContext } from '../openaiContentGenerator/requestCaptureContext.js';
 import type { RequestContext } from '../openaiContentGenerator/types.js';
 import { OpenAILogger } from '../../utils/openaiLogger.js';
@@ -192,10 +191,7 @@ export class LoggingContentGenerator implements ContentGenerator {
     this.splitToolMedia = generatorConfig.splitToolMedia;
     this.toolResultContentFormat = generatorConfig.toolResultContentFormat;
     this.generatorAuthType = generatorConfig.authType;
-    this.genAiProviderName = resolveGenAiProviderName(
-      generatorConfig,
-      process.env['DASHSCOPE_PROXY_BASE_URL'],
-    );
+    this.genAiProviderName = resolveGenAiProviderName(generatorConfig);
     this.genAiOperationName = resolveGenAiOperationName(
       generatorConfig.authType,
     );
@@ -1522,7 +1518,7 @@ export class LoggingContentGenerator implements ContentGenerator {
       // request actually sent. Opt out via generationConfig.splitToolMedia = false.
       splitToolMedia: this.splitToolMedia ?? true,
       toolResultContentFormat: this.toolResultContentFormat ?? 'parts',
-      useAudioDataUri: isDashScopeProvider(this.generatorConfig),
+      useAudioDataUri: false,
       startTime: 0,
     };
   }

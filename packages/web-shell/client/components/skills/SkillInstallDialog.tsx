@@ -33,7 +33,7 @@ import {
 import { Spinner } from '../ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 
-type InstallSource = 'github' | 'folder' | 'zip';
+type InstallSource = 'folder' | 'zip';
 const MAX_SKILL_ZIP_BYTES = 7_864_071;
 
 function installErrorMessage(
@@ -95,8 +95,6 @@ function installErrorMessage(
     );
   if (code === 'invalid_skill_folder')
     return withDetail(t('skills.install.error.invalidFolder'));
-  if (code === 'github_api_failed' || code === 'github_skill_download_failed')
-    return withDetail(t('skills.install.error.githubFailed'));
   if (code === 'skill_not_found')
     return withDetail(t('skills.install.error.notFound'));
   if (code === 'token_required')
@@ -148,8 +146,7 @@ export function SkillInstallDialog({
   const { t } = useI18n();
   const [name, setName] = useState('');
   const [scope, setScope] = useState<DaemonSkillScope>('workspace');
-  const [source, setSource] = useState<InstallSource>('github');
-  const [githubUrl, setGithubUrl] = useState('');
+  const [source, setSource] = useState<InstallSource>('folder');
   const [folderPath, setFolderPath] = useState('');
   const [zip, setZip] = useState<File | null>(null);
   const [installing, setInstalling] = useState(false);
@@ -162,8 +159,7 @@ export function SkillInstallDialog({
   function reset() {
     setName('');
     setScope('workspace');
-    setSource('github');
-    setGithubUrl('');
+    setSource('folder');
     setFolderPath('');
     setZip(null);
     setError(null);
@@ -243,11 +239,7 @@ export function SkillInstallDialog({
     try {
       if (!name.trim()) throw new Error(t('skills.install.error.nameRequired'));
       let installSource: DaemonSkillInstallRequest['source'];
-      if (source === 'github') {
-        if (!githubUrl.trim())
-          throw new Error(t('skills.install.error.githubRequired'));
-        installSource = { type: 'github', url: githubUrl.trim() };
-      } else if (source === 'folder') {
+      if (source === 'folder') {
         if (!folderPath.trim())
           throw new Error(t('skills.install.error.folderRequired'));
         installSource = { type: 'folder', path: folderPath.trim() };
@@ -406,13 +398,7 @@ export function SkillInstallDialog({
             value={source}
             onValueChange={(value) => setSource(value as InstallSource)}
           >
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger
-                value="github"
-                disabled={installing || pending !== null}
-              >
-                GitHub
-              </TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger
                 value="folder"
                 disabled={installing || pending !== null}
@@ -426,18 +412,6 @@ export function SkillInstallDialog({
                 ZIP
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="github" className="pt-3">
-              <label className="grid gap-2 text-sm font-medium">
-                {t('skills.install.githubUrl')}
-                <Input
-                  type="url"
-                  value={githubUrl}
-                  onChange={(event) => setGithubUrl(event.target.value)}
-                  placeholder="https://github.com/owner/repo/blob/main/skill/SKILL.md"
-                  disabled={installing || pending !== null}
-                />
-              </label>
-            </TabsContent>
             <TabsContent value="folder" className="pt-3">
               <label className="grid gap-2 text-sm font-medium">
                 {t('skills.install.folderPath')}

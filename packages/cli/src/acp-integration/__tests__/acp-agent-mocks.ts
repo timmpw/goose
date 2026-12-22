@@ -305,14 +305,9 @@ vi.mock('@qwen-code/qwen-code-core', async (importOriginal) => ({
         core.DEFAULT_TRUNCATE_TOOL_OUTPUT_LINES,
       DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD:
         core.DEFAULT_TRUNCATE_TOOL_OUTPUT_THRESHOLD,
-      DEFAULT_WEB_SEARCH_MAX_PER_SESSION:
-        core.DEFAULT_WEB_SEARCH_MAX_PER_SESSION,
-      DEFAULT_WEB_SEARCH_TIMEOUT_MS: core.DEFAULT_WEB_SEARCH_TIMEOUT_MS,
       FatalConfigError: core.FatalConfigError,
       GOAL_MAX_ACTIVE_MINUTES_CAP: core.GOAL_MAX_ACTIVE_MINUTES_CAP,
       GOAL_MAX_TURNS_CAP: core.GOAL_MAX_TURNS_CAP,
-      MAX_WEB_SEARCH_MAX_PER_SESSION: core.MAX_WEB_SEARCH_MAX_PER_SESSION,
-      MAX_WEB_SEARCH_TIMEOUT_MS: core.MAX_WEB_SEARCH_TIMEOUT_MS,
       OutputFormat: core.OutputFormat,
       SENSITIVE_SPAN_ATTRIBUTE_MAX_LENGTH_LIMIT:
         core.SENSITIVE_SPAN_ATTRIBUTE_MAX_LENGTH_LIMIT,
@@ -384,11 +379,6 @@ vi.mock('@qwen-code/qwen-code-core', async (importOriginal) => ({
   emptyGoalSnapshot: (
     await importOriginal<typeof import('@qwen-code/qwen-code-core')>()
   ).emptyGoalSnapshot,
-  // The real predicate: the auth preflight cell must agree with the session
-  // validators on what counts as a configured Vertex project.
-  hasVertexProjectConfigured: (
-    await importOriginal<typeof import('@qwen-code/qwen-code-core')>()
-  ).hasVertexProjectConfigured,
   // The real class: `acpAgent` narrows on it with `instanceof`, so a stand-in
   // would make the goal get/clear fallbacks untestable.
   GoalPersistenceUnavailableError: (

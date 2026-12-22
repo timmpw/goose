@@ -158,7 +158,7 @@ function getQuotaMessage(error: unknown): string | null {
  * the caller should fast-fail and surface the reset time instead of hanging
  * the session through the full retry budget with no output.
  *
- * Matches e.g. the Bailian token-plan error surfaced via the OpenAI SDK:
+ * Matches e.g. a token-plan quota error surfaced via the OpenAI SDK:
  *   "429 Your token-plan 1-week quota has been exhausted. The quota will
  *    reset at 07-27 09:25:00 UTC."
  *

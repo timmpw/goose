@@ -4,15 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { QWEN_SUBSCRIPTION_BASE_URL } from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
-import {
-  SUBSCRIPTION_MODELS_CACHED,
-  SUBSCRIPTION_MODELS_UNAVAILABLE,
-} from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
-import { isSubscriptionSessionExpired } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
 import { MCPOAuthProvider } from '@qwen-code/qwen-code-core/mcp/oauth-provider.js';
-import { filterModelEntriesForDisplay } from '../utils/model-display-order.js';
 import * as baseUrlLayers from './base-url-layers.js';
 import { handleChapterTitle } from './chapter-title.js';
 import {
@@ -38,14 +30,11 @@ import {
   type ModelWireApi,
   resolveModelProtocol,
   tryResolveModelProtocol,
-  resolveModelSelectionAuthType,
-  hasVertexProjectConfigured,
   BTW_MAX_INPUT_LENGTH,
   ALL_PROVIDERS,
   applyProviderInstallPlan,
   buildInstallPlan,
   getModelsForProviderProtocol,
-  clearCachedCredentialFile,
   createDebugLogger,
   findProviderById,
   getAllMemoryFilenames,
@@ -55,8 +44,6 @@ import {
   getDefaultModelIds,
   getScopedEnvContents,
   hasSessionWriterFence,
-  QwenOAuth2Event,
-  qwenOAuth2Events,
   resolveBaseUrl,
   MCP_BUDGET_WARN_FRACTION,
   MCPServerConfig,
@@ -145,7 +132,6 @@ import {
   type Config,
   type ConfigParameters,
   type ConfigInitializeOptions,
-  type DeviceAuthorizationData,
   type DiscoveredMCPPrompt,
   type DiscoveredMCPResource,
   type McpBudgetEvent,
@@ -258,7 +244,10 @@ import type {
   SetSessionModeRequest,
   SetSessionModeResponse,
 } from '@agentclientprotocol/sdk';
-import { pickAuthMethodsForAuthRequired } from './authMethods.js';
+import {
+  pickAuthMethodsForAuthRequired,
+  TENROUTER_AUTH_METHOD_ID,
+} from './authMethods.js';
 import { AcpFileSystemService } from './service/filesystem.js';
 import {
   DAEMON_ACP_NDJSON_LIMITS,
@@ -326,7 +315,6 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { LoadedSettings } from '../config/settings.js';
-import { getSubscriptionStartupFallbackModel } from '../config/modelProvidersScope.js';
 import {
   getOperatorTrustSettings,
   loadSettings,
@@ -399,7 +387,6 @@ import {
 } from '../utils/conversation-directory-identity.js';
 import { OverlayDirectoryPin } from '@qwen-code/serve/support/utils/overlay-directory-pin.js';
 import type { ApprovalModeValue } from './session/types.js';
-import { z } from 'zod';
 import type { CliArgs } from '../config/config.js';
 import {
   buildDisabledSkillNamesProvider,
@@ -429,10 +416,7 @@ import { Session, registerCreateSubSessionTool } from './session/Session.js';
 import { registerDesktopProjectTool } from './session/desktop-project-tool.js';
 import { acpModRowSites } from './session/acp-mod-session.js';
 import { restoreSessionModelThenAuthenticate } from './session-model-persistence.js';
-import {
-  copyModelPreferences,
-  getModelPreferenceKey,
-} from '@qwen-code/qwen-code-core/models/model-preferences.js';
+import { copyModelPreferences } from '@qwen-code/qwen-code-core/models/model-preferences.js';
 import { modelChannelKeyForCatalogModel } from '@qwen-code/qwen-code-core/telemetry/model-channel.js';
 import { applyRestoredSessionApprovalMode } from './session-approval-mode-persistence.js';
 import { HistoryReplayer } from './session/history-replayer.js';
@@ -456,7 +440,6 @@ import {
   buildModelReasoningRoutePreview,
   clearReasoningRequestOverrides,
   getConfiguredModelReasoning,
-  getThinkingStrengthForConfig,
   getReasoningEffortForDisplay,
   getDefaultReasoningConfig,
   getGptReasoningOverrideState,
@@ -653,7 +636,6 @@ import {
   REQUESTED_SESSION_ID_META_KEY,
   SESSION_INITIALIZATION_DEADLINE_META_KEY,
   SESSION_INITIALIZATION_TIMEOUT_ERROR_KIND,
-  SESSION_STARTUP_SUBSCRIPTION_MODEL_META_KEY,
   SESSION_MODEL_PERSIST_DEFAULT_META_KEY,
   TODO_STOP_GUARD_QUEUE_RELEASE_METHOD,
   isValidTrustedModelPrompt,
@@ -1549,6 +1531,8 @@ function hasFailedDisplayStatus(
  * surface). Keep in sync if a new provider is added there. Any auth method
  * not listed here surfaces as `status: 'unknown'` on the cell rather than
  * a false `auth_env_error` — full validation happens at session start.
+ * 10Router only supports the Anthropic protocol; every other auth type is
+ * waived because session start rejects it outright.
  *
  * Drift detection: `AUTH_PREFLIGHT_AUDITED_AUTH_TYPES` below lists every
  * `AuthType` enum value that has been triaged for this map (either keyed
@@ -1560,11 +1544,7 @@ function hasFailedDisplayStatus(
 export const AUTH_PREFLIGHT_ENV_KEYS: Readonly<
   Record<string, readonly string[]>
 > = {
-  openai: ['OPENAI_API_KEY'],
-  'openai-responses': ['OPENAI_API_KEY'],
-  anthropic: ['ANTHROPIC_API_KEY'],
-  gemini: ['GEMINI_API_KEY'],
-  'vertex-ai': ['GOOGLE_API_KEY'],
+  anthropic: ['TENROUTER_API_KEY'],
 };
 
 /**
@@ -1573,8 +1553,12 @@ export const AUTH_PREFLIGHT_ENV_KEYS: Readonly<
  * waived rather than a missing entry.
  */
 export const AUTH_PREFLIGHT_WAIVED_AUTH_TYPES: ReadonlySet<string> = new Set([
+  'openai',
+  'openai-responses',
   'qwen-oauth',
   'qwen-subscription',
+  'gemini',
+  'vertex-ai',
 ]);
 
 type QwenMemorySettings = {
@@ -6093,80 +6077,30 @@ class QwenAgent implements Agent {
   }
 
   async authenticate({ methodId }: AuthenticateRequest): Promise<void> {
-    const method = z.nativeEnum(AuthType).parse(methodId);
-    const enforcedAuthType = this.settings.merged.security?.auth?.enforcedType;
-    if (enforcedAuthType && method !== enforcedAuthType) {
+    if (methodId !== TENROUTER_AUTH_METHOD_ID) {
       throw RequestError.invalidParams(
-        { errorKind: 'auth_type_enforced' },
-        'Authentication is restricted by policy.',
+        undefined,
+        `Auth method "${methodId}" is not supported in 10Router.`,
       );
     }
-    const currentAuthType =
-      this.config.getCurrentAuthType?.() ?? this.config.getAuthType?.();
-    // The wire resolver throws on a hand-edited invalid `wireApi` anywhere in
-    // modelProviders; re-authentication is the repair path, so tolerate the
-    // failure instead of rejecting it outright. The fallback must preserve
-    // the wire the session is actually on — falling back to the requested
-    // method could re-authenticate onto a wire that holds no models.
-    let authType = method;
-    if (method === AuthType.USE_OPENAI) {
-      const seeded =
-        !enforcedAuthType && currentAuthType === AuthType.USE_OPENAI_RESPONSES
-          ? currentAuthType
-          : method;
-      try {
-        authType = resolveModelSelectionAuthType(
-          seeded,
-          this.config.getModel(),
-          this.settings.merged.modelProviders,
-          this.settings.merged.providerProtocol,
-          this.config.getCurrentModelRegistryBaseUrl?.(),
-        );
-      } catch {
-        authType = seeded;
-      }
-    }
+    const authType = AuthType.USE_ANTHROPIC;
+    const enforcedAuthType = this.settings.merged.security?.auth?.enforcedType;
     if (enforcedAuthType && authType !== enforcedAuthType) {
       throw RequestError.invalidParams(
         { errorKind: 'auth_type_enforced' },
         'Authentication is restricted by policy.',
       );
     }
-
-    let authUri: string | undefined;
-    const authUriHandler = (deviceAuth: DeviceAuthorizationData) => {
-      authUri = deviceAuth.verification_uri_complete;
-      void this.connection.extNotification('authenticate/update', {
-        _meta: { authUri },
-      });
-    };
-
-    if (method === AuthType.QWEN_OAUTH) {
-      qwenOAuth2Events.once(QwenOAuth2Event.AuthUri, authUriHandler);
-    }
-
-    await clearCachedCredentialFile();
-    try {
-      await this.refreshAuthWithPersistedReasoning(
-        this.config,
-        this.settings,
-        authType,
-      );
-      this.settings.setValue(
-        SettingScope.User,
-        'security.auth.selectedType',
-        !enforcedAuthType &&
-          method === AuthType.USE_OPENAI &&
-          this.settings.forScope(SettingScope.User).settings.security?.auth
-            ?.selectedType === AuthType.USE_OPENAI_RESPONSES
-          ? AuthType.USE_OPENAI_RESPONSES
-          : method,
-      );
-    } finally {
-      if (method === AuthType.QWEN_OAUTH) {
-        qwenOAuth2Events.off(QwenOAuth2Event.AuthUri, authUriHandler);
-      }
-    }
+    await this.refreshAuthWithPersistedReasoning(
+      this.config,
+      this.settings,
+      authType,
+    );
+    this.settings.setValue(
+      SettingScope.User,
+      'security.auth.selectedType',
+      authType,
+    );
   }
 
   private hasHostedSessionId(sessionId: string): boolean {
@@ -6343,31 +6277,6 @@ class QwenAgent implements Agent {
             const settings = profiler.timeSync('settings_load', () =>
               loadSessionSettings(this.config.getTargetDir(), cwd),
             );
-            const startupModel =
-              params._meta?.[SESSION_STARTUP_SUBSCRIPTION_MODEL_META_KEY];
-            const allowSubscriptionStartupFallback =
-              this.canUseSubscriptionStartupFallback(
-                executionEngine,
-                sessionSource,
-              );
-            const startupSubscriptionModel =
-              typeof startupModel === 'string' &&
-              this.isTrustedManagedParent() &&
-              settings.isTrusted &&
-              allowSubscriptionStartupFallback
-                ? startupModel
-                : undefined;
-            const enforcedAuth = settings.merged.security?.auth?.enforcedType;
-            if (
-              startupSubscriptionModel &&
-              enforcedAuth &&
-              enforcedAuth !== AuthType.QWEN_SUBSCRIPTION
-            ) {
-              throw RequestError.invalidParams(
-                { errorKind: 'auth_type_enforced' },
-                'Authentication is restricted by policy.',
-              );
-            }
             this.adoptRequestSettings(settings, cwd);
             const { initialWorkingDir, initializeOptions } =
               await initialCwd.resolveNewSessionCwdOptions(
@@ -6391,7 +6300,6 @@ class QwenAgent implements Agent {
                 undefined,
                 undefined,
                 executionEngine,
-                startupSubscriptionModel,
                 initialWorkingDir,
                 automaticMemory,
               ),
@@ -6401,12 +6309,7 @@ class QwenAgent implements Agent {
               initializationDeadline?.signal.throwIfAborted();
               if (!provisionalStandalone) {
                 await profiler.time('auth', () =>
-                  this.ensureAuthenticated(
-                    config,
-                    settings,
-                    !startupSubscriptionModel &&
-                      allowSubscriptionStartupFallback,
-                  ),
+                  this.ensureAuthenticated(config, settings),
                 );
                 initializationDeadline?.signal.throwIfAborted();
                 profiler.timeSync('file_system_setup', () =>
@@ -6805,7 +6708,6 @@ class QwenAgent implements Agent {
           undefined,
           restoreOptions,
           executionEngine,
-          undefined,
           initialWorkingDir,
         ),
       );
@@ -6813,23 +6715,12 @@ class QwenAgent implements Agent {
         config.suppressRestorableAskUserQuestionPreservation();
       }
       const projection = config.consumeSessionRestoreProjection?.();
-      const allowSubscriptionStartupFallback =
-        this.canUseSubscriptionStartupFallback(executionEngine, sessionSource);
       const restoreModel = () =>
         profiler.time('restore_session_model', () =>
-          this.restoreSessionModel(
-            config,
-            settings,
-            projection,
-            () =>
-              profiler.time('auth', () =>
-                this.ensureAuthenticated(
-                  config,
-                  settings,
-                  allowSubscriptionStartupFallback,
-                ),
-              ),
-            allowSubscriptionStartupFallback,
+          restoreSessionModelThenAuthenticate(config, projection, () =>
+            profiler.time('auth', () =>
+              this.ensureAuthenticated(config, settings),
+            ),
           ),
         );
       const fileDerivedApprovalMode = config.getApprovalMode();
@@ -7305,7 +7196,6 @@ class QwenAgent implements Agent {
           undefined,
           RESUME_RESTORE_OPTIONS,
           executionEngine,
-          undefined,
           initialWorkingDir,
         ),
       );
@@ -7313,23 +7203,12 @@ class QwenAgent implements Agent {
         config.suppressRestorableAskUserQuestionPreservation();
       }
       const projection = config.consumeSessionRestoreProjection?.();
-      const allowSubscriptionStartupFallback =
-        this.canUseSubscriptionStartupFallback(executionEngine, sessionSource);
       const restoreModel = () =>
         profiler.time('restore_session_model', () =>
-          this.restoreSessionModel(
-            config,
-            settings,
-            projection,
-            () =>
-              profiler.time('auth', () =>
-                this.ensureAuthenticated(
-                  config,
-                  settings,
-                  allowSubscriptionStartupFallback,
-                ),
-              ),
-            allowSubscriptionStartupFallback,
+          restoreSessionModelThenAuthenticate(config, projection, () =>
+            profiler.time('auth', () =>
+              this.ensureAuthenticated(config, settings),
+            ),
           ),
         );
       const fileDerivedApprovalMode = config.getApprovalMode();
@@ -9442,21 +9321,13 @@ class QwenAgent implements Agent {
 
   private buildWorkspaceProvidersStatus(
     config: Config,
-    workspaceModelPreferences: boolean,
+    _workspaceModelPreferences: boolean,
   ): ServeWorkspaceProvidersStatus {
     try {
       const workspaceCwd = liveWorkspaceCwd(config);
       // Sole caller passes the daemon-level config, so both coordinates would
       // be the same directory: the guard could never take its foreign branch.
       const settings = loadSettingsCached(workspaceCwd);
-      const preferences =
-        workspaceModelPreferences &&
-        settings.isTrusted &&
-        this.isTrustedManagedParent() &&
-        !this.conversationsRuntimeProvenance &&
-        this.hostExecutionEngine !== 'managed'
-          ? settings.merged.model?.preferences
-          : undefined;
       const currentAuthType = config.getAuthType?.();
       const activeRuntimeSnapshot = config.getActiveRuntimeModelSnapshot?.();
       const currentModelId = activeRuntimeSnapshot
@@ -9478,13 +9349,6 @@ class QwenAgent implements Agent {
         ]),
       );
       const allModelOptions = buildAcpModelOptions(models);
-      const discovered = config.getSubscriptionModelIds?.();
-      const modelOptions = allModelOptions.filter(
-        ({ model }) =>
-          model.authType !== AuthType.QWEN_SUBSCRIPTION ||
-          !discovered ||
-          discovered.includes(model.id),
-      );
       const reasoningSnapshot = captureReasoningSnapshot(
         models.map((model) => ({
           ...model,
@@ -9509,7 +9373,7 @@ class QwenAgent implements Agent {
         : undefined;
       const providers = new Map<string, ServeWorkspaceProviderStatus>();
 
-      for (const option of filterModelEntriesForDisplay(modelOptions)) {
+      for (const option of allModelOptions) {
         const { model, effectiveModelId, modelId } = option;
         const authType = String(model.authType);
         let provider = providers.get(authType);
@@ -9535,16 +9399,6 @@ class QwenAgent implements Agent {
           reasoningSnapshot,
           reasoningRouteBaseUrl: model.registryBaseUrl ?? null,
         };
-        const savedReasoning =
-          model.authType === AuthType.QWEN_SUBSCRIPTION && !model.visionOnly
-            ? preferences?.[
-                getModelPreferenceKey(
-                  authType,
-                  model.id,
-                  QWEN_SUBSCRIPTION_BASE_URL,
-                )
-              ]?.reasoning
-            : undefined;
         const configOptions = model.isRuntimeModel
           ? undefined
           : buildModelReasoningRoutePreview(
@@ -9552,8 +9406,6 @@ class QwenAgent implements Agent {
               resolveReasoningForModel(undefined, generation),
               settings.merged.model?.reasoningEffort,
               modelId.startsWith(ACP_ROUTE_ID_PREFIX),
-              savedReasoning,
-              model.thinkingStrength,
             );
         const providerModel: ServeWorkspaceProviderModel = {
           purpose: getModelConfigurationPurpose(model),
@@ -9666,11 +9518,10 @@ class QwenAgent implements Agent {
    * provider envKey from settings.env, and CLI flags into a single value).
    *
    * Deliberately does NOT call `validateAuthMethod` from `cli/config/auth.ts`:
-   * that helper has side effects (reloads `.env` from disk via
-   * `loadEnvironment`, writes `process.env['GOOGLE_GENAI_USE_VERTEXAI']` for
-   * Vertex auth) which would let a read-only `GET /workspace/preflight`
-   * mutate daemon state and produce torn snapshots when racing
-   * `GET /workspace/env`. Full validation still happens at session start.
+   * that helper reloads `.env` from disk via `loadEnvironment`, which would
+   * let a read-only `GET /workspace/preflight` mutate daemon state and produce
+   * torn snapshots when racing `GET /workspace/env`. Full validation still
+   * happens at session start.
    */
   private buildAuthPreflightCell(config: Config): ServePreflightCell {
     try {
@@ -9680,7 +9531,7 @@ class QwenAgent implements Agent {
           status: 'warning',
           errorKind: 'auth_env_error',
           error: 'No auth method configured.',
-          hint: 'Run `qwen` and complete the auth flow, or set a provider env var.',
+          hint: 'Run `qwen` and enter your 10Router API key, or set TENROUTER_API_KEY.',
           detail: { source: 'none', hasToken: false },
         });
       }
@@ -9700,27 +9551,16 @@ class QwenAgent implements Agent {
           hasToken = true;
         }
       }
-      // Keyless Vertex: a configured project selects the ADC path, but it is
-      // routing configuration, not evidence that a usable credential exists.
-      // Report indeterminate rather than a confirmed token and let the session
-      // boot settle it.
-      if (
-        !hasToken &&
-        authType === AuthType.USE_VERTEX_AI &&
-        hasVertexProjectConfigured()
-      ) {
+      if (authType !== AuthType.USE_ANTHROPIC) {
         return this.acpCell('auth', {
-          status: 'unknown',
-          hint: 'Vertex AI is configured for Application Default Credentials; whether they resolve is only known at session start.',
-          detail: {
-            source: String(authType),
-            hasToken: 'unknown' as const,
-            envVarCandidates: apiKeyVars,
-          },
+          status: 'error',
+          errorKind: 'auth_env_error',
+          error: `Auth type "${authType}" is not supported in 10Router.`,
+          hint: 'Run `qwen` and enter your 10Router API key, or set TENROUTER_API_KEY.',
+          detail: { source: String(authType), hasToken: false },
         });
       }
-      // No env-var registration → either OAuth-style auth (qwen-oauth) or
-      // a custom provider whose key is sourced from settings rather than
+      // No env-var registration → a key sourced from settings rather than
       // env. If the resolved generation config already contains an apiKey
       // we can report 'ok'; otherwise surface 'unknown' so the SDK
       // consumer defers to the `/session` boot for definitive validation.
@@ -11932,10 +11772,7 @@ class QwenAgent implements Agent {
           // cancel, so the idle-only reload paths below reach it.
           // A passive loop wakeup also counts as non-idle. With no turn to
           // cancel, allSettled absorbs the rejection and the wakeup stays armed.
-          if (
-            params['tightening'] === true &&
-            params['subscriptionSignedOut'] !== true
-          ) {
+          if (params['tightening'] === true) {
             await Promise.allSettled(
               [...this.sessions.values()]
                 .filter((session) => !session.isIdle())
@@ -11999,23 +11836,10 @@ class QwenAgent implements Agent {
               );
               break;
             case 'modelProviders': {
-              const result = await this.extMethodInternal(
+              await this.extMethodInternal(
                 SERVE_CONTROL_EXT_METHODS.workspaceModelProvidersReload,
-                {
-                  cwd: changeCwd,
-                  ...(params['subscriptionSignedOut'] === true
-                    ? { subscriptionSignedOut: true }
-                    : {}),
-                },
+                { cwd: changeCwd },
               );
-              if (
-                params['subscriptionSignedOut'] === true &&
-                Number(result['configsFailed']) > 0
-              ) {
-                throw new Error(
-                  'Subscription logout did not reach every connection.',
-                );
-              }
               break;
             }
             case 'skills': {
@@ -16648,56 +16472,6 @@ class QwenAgent implements Agent {
         const reloadRevision = ++this.modelProviderReloadRevision;
         const merged = this.settings.merged;
         const reloadedLayers = baseUrlLayers.syncHost(this);
-        if (params['subscriptionSignedOut'] === true) {
-          let configsRefreshed = 0;
-          let configsFailed = 0;
-          baseUrlLayers.syncAgent(this, reloadedLayers);
-          if (
-            this.config.getAuthType() === AuthType.QWEN_SUBSCRIPTION ||
-            merged.security?.auth?.selectedType === AuthType.QWEN_SUBSCRIPTION
-          ) {
-            this.config.setSubscriptionPlan(undefined);
-            configsRefreshed++;
-          }
-          for (const config of this.initializingConfigs) {
-            if (
-              config !== this.config &&
-              config.getAuthType() === AuthType.QWEN_SUBSCRIPTION
-            ) {
-              config.setSubscriptionPlan(undefined);
-              configsRefreshed++;
-            }
-          }
-          for (const session of this.sessions.values()) {
-            if (
-              session.getConfig().getAuthType() !== AuthType.QWEN_SUBSCRIPTION
-            )
-              continue;
-            try {
-              if (!session.isTurnIdle()) await session.cancelPendingPrompt();
-              await session.reloadModelProvidersFromDisk({
-                subscriptionSignedOut: true,
-              });
-              configsRefreshed++;
-            } catch {
-              configsFailed++;
-            }
-          }
-          return { configsRefreshed, configsFailed };
-        }
-        const subscriptionModels = merged.modelProviders?.[
-          AuthType.QWEN_SUBSCRIPTION
-        ]
-          ?.filter(
-            (model) =>
-              model.subscriptionChatModel !== false &&
-              !model.imageOnly &&
-              !model.voiceOnly &&
-              !model.fastOnly &&
-              !model.visionOnly &&
-              !model.realtimeOnly,
-          )
-          .map((model) => model.id);
         // `cwd` is request-supplied, so enforce the boundary here rather than
         // trusting every reload route to pass a daemon-own cwd.
         reloadWorkspaceEnvironment(
@@ -16711,42 +16485,6 @@ class QwenAgent implements Agent {
         const providerProtocol = merged.providerProtocol ?? {};
         let configsRefreshed = 0;
         let configsFailed = 0;
-        let modelCatalogWarning: string | undefined;
-        let subscriptionCatalogAvailable = false;
-        const subscriptionSession = new QwenSubscriptionSession();
-        const refreshModels =
-          params['refreshModels'] === true && subscriptionSession.isSignedIn();
-        const subscriptionIdentity = subscriptionSession.getIdentity();
-        const canCopyCatalog = () =>
-          refreshModels &&
-          reloadRevision === this.modelProviderReloadRevision &&
-          subscriptionSession.getIdentity() === subscriptionIdentity;
-        if (refreshModels) {
-          try {
-            const catalog = await this.config.refreshSubscriptionModels();
-            subscriptionCatalogAvailable = true;
-            if (catalog.cached)
-              modelCatalogWarning = SUBSCRIPTION_MODELS_CACHED;
-          } catch {
-            modelCatalogWarning = SUBSCRIPTION_MODELS_UNAVAILABLE;
-            debugLogger.debug(
-              'Subscription catalog refresh failed during model selection',
-            );
-          }
-          if (
-            reloadRevision !== this.modelProviderReloadRevision ||
-            subscriptionSession.getIdentity() !== subscriptionIdentity
-          )
-            return { configsRefreshed: 0, configsFailed: 1 };
-        }
-
-        const updateSubscriptionCatalog = (config: Config) => {
-          if (!canCopyCatalog()) return;
-          if (!subscriptionCatalogAvailable)
-            config.invalidateSubscriptionModels();
-          else config.copySubscriptionModelsFrom(this.config);
-        };
-
         const reloadConfig = async (config: Config, id: string) => {
           if (reloadRevision !== this.modelProviderReloadRevision) return;
           try {
@@ -16755,7 +16493,6 @@ class QwenAgent implements Agent {
               providerProtocol,
             );
             config.setBaseUrlOverrideLayers?.(reloadedLayers);
-            if (config !== this.config) updateSubscriptionCatalog(config);
             config.setFastModel?.(merged.fastModel);
             config.setCompactionModel?.(merged.compactionModel);
             await config.setImageModel(merged.imageModel);
@@ -16767,27 +16504,6 @@ class QwenAgent implements Agent {
         };
 
         await reloadConfig(this.config, 'bootstrap');
-        if (
-          reloadRevision === this.modelProviderReloadRevision &&
-          merged.security?.auth?.selectedType === AuthType.QWEN_SUBSCRIPTION &&
-          subscriptionModels?.includes(
-            merged.model?.name ?? this.config.getModel(),
-          ) &&
-          (!merged.security.auth.enforcedType ||
-            merged.security.auth.enforcedType === AuthType.QWEN_SUBSCRIPTION)
-        ) {
-          try {
-            this.config.syncModelSelection(
-              AuthType.QWEN_SUBSCRIPTION,
-              merged.model?.name ?? this.config.getModel(),
-              QWEN_SUBSCRIPTION_BASE_URL,
-            );
-            await this.config.refreshAuth(AuthType.QWEN_SUBSCRIPTION);
-          } catch {
-            configsFailed += 1;
-            debugLogger.warn('Subscription bootstrap activation failed');
-          }
-        }
         for (const config of this.initializingConfigs) {
           if (config !== this.config) {
             await reloadConfig(config, `initializing:${config.getSessionId()}`);
@@ -16797,7 +16513,6 @@ class QwenAgent implements Agent {
           try {
             await session.reloadModelProvidersFromDisk();
             session.getConfig().setBaseUrlOverrideLayers?.(reloadedLayers);
-            updateSubscriptionCatalog(session.getConfig());
             configsRefreshed += 1;
           } catch {
             configsFailed += 1;
@@ -16805,11 +16520,7 @@ class QwenAgent implements Agent {
           }
         }
 
-        return {
-          configsRefreshed,
-          configsFailed,
-          ...(modelCatalogWarning ? { modelCatalogWarning } : {}),
-        };
+        return { configsRefreshed, configsFailed };
       }
       case SERVE_CONTROL_EXT_METHODS.workspaceReload: {
         if (params['modelPreferencesOnly'] === true) {
@@ -17641,7 +17352,6 @@ class QwenAgent implements Agent {
     chatRecording?: boolean,
     restoreOptions?: SelectiveSessionRestoreOptions,
     executionEngine?: SessionExecutionEngine,
-    startupSubscriptionModel?: string,
     initialWorkingDir?: string,
     automaticMemory?: SessionAutomaticMemoryPolicy,
   ): Promise<Config> {
@@ -17681,7 +17391,6 @@ class QwenAgent implements Agent {
             restoreOptions,
             sessionIdGenerated,
             executionEngine,
-            startupSubscriptionModel,
             initialWorkingDir,
             automaticMemory,
           );
@@ -17725,7 +17434,6 @@ class QwenAgent implements Agent {
     restoreOptions?: SelectiveSessionRestoreOptions,
     sessionIdGenerated?: boolean,
     executionEngine?: SessionExecutionEngine,
-    startupSubscriptionModel?: string,
     initialWorkingDir?: string,
     automaticMemory?: SessionAutomaticMemoryPolicy,
   ): Promise<Config> {
@@ -17860,12 +17568,6 @@ class QwenAgent implements Agent {
           };
     const argvForSession = {
       ...this.argv,
-      ...(startupSubscriptionModel
-        ? {
-            authType: AuthType.QWEN_SUBSCRIPTION,
-            model: startupSubscriptionModel,
-          }
-        : {}),
       ...(provisionalWorkspace || agentHostReadOnly
         ? { experimentalLsp: false }
         : {}),
@@ -18281,11 +17983,7 @@ class QwenAgent implements Agent {
           currentAuthType,
         });
         if (model?.authType && model.authType !== currentAuthType) {
-          await config.switchModel(model.authType, model.modelId, {
-            requireCachedCredentials:
-              model.authType === AuthType.QWEN_OAUTH &&
-              model.authType !== currentAuthType,
-          });
+          await config.switchModel(model.authType, model.modelId);
         } else if (model) {
           await config.setModel(model.modelId, { reason: 'workspace-agent' });
         }
@@ -18396,17 +18094,8 @@ class QwenAgent implements Agent {
     authType: AuthType,
     isInitialAuth?: boolean,
     sessionSelection?: ReasoningSelection,
-    subscriptionFallbackModel?: string,
   ): Promise<void> {
-    if (subscriptionFallbackModel === undefined) {
-      await config.refreshAuth(authType, isInitialAuth);
-    } else {
-      await config.refreshAuth(
-        authType,
-        isInitialAuth,
-        subscriptionFallbackModel,
-      );
-    }
+    await config.refreshAuth(authType, isInitialAuth);
     const selection =
       sessionSelection ??
       (config.hasWorkspaceModelReasoningPreference?.()
@@ -18444,96 +18133,9 @@ class QwenAgent implements Agent {
     }
   }
 
-  private async restoreSessionModel(
-    config: Config,
-    settings: LoadedSettings,
-    projection: SessionRestoreProjection | undefined,
-    authenticate: () => Promise<void>,
-    allowSubscriptionStartupFallback = false,
-  ): Promise<void> {
-    const subscriptionFallbackModel = allowSubscriptionStartupFallback
-      ? getSubscriptionStartupFallbackModel(
-          settings,
-          config.getModelsConfig().getCurrentAuthType(),
-          config,
-        )
-      : undefined;
-    try {
-      await restoreSessionModelThenAuthenticate(
-        config,
-        projection,
-        authenticate,
-        subscriptionFallbackModel,
-        settings.merged.security?.auth?.enforcedType,
-        this.clientCapabilities?.auth?.terminal,
-      );
-    } catch (error) {
-      const auth = settings.merged.security?.auth;
-      if (
-        auth?.selectedType !== AuthType.QWEN_SUBSCRIPTION ||
-        !(error instanceof Error && isSubscriptionSessionExpired(error.cause))
-      ) {
-        throw error;
-      }
-
-      // A signed-out workspace subscription can shadow a saved user model.
-      // Only recover with that selection if the workspace can still use its route.
-      const user = settings.user.settings;
-      const selectedType = user.security?.auth?.selectedType;
-      const modelId = user.model?.name;
-      const baseUrl = user.model?.baseUrl;
-      if (
-        !selectedType ||
-        selectedType === AuthType.QWEN_SUBSCRIPTION ||
-        selectedType === AuthType.QWEN_OAUTH ||
-        !modelId
-      ) {
-        throw error;
-      }
-      try {
-        const authType = resolveModelSelectionAuthType(
-          selectedType,
-          modelId,
-          settings.merged.modelProviders,
-          settings.merged.providerProtocol,
-          baseUrl,
-        );
-        if (
-          (!auth.enforcedType || auth.enforcedType === authType) &&
-          config.getResolvedModelConfig(authType, modelId, baseUrl)
-        ) {
-          await config.switchModel(authType, modelId, { baseUrl });
-          await authenticate();
-          return;
-        }
-      } catch (fallbackError) {
-        debugLogger.debug(
-          'Could not restore with saved user model',
-          fallbackError,
-        );
-      }
-      throw error;
-    }
-  }
-
-  private canUseSubscriptionStartupFallback(
-    executionEngine: SessionExecutionEngine | undefined,
-    sessionSource: SessionSource | undefined,
-  ): boolean {
-    return (
-      executionEngine !== 'managed' &&
-      sessionSource?.sourceType !== AGENT_SESSION_SOURCE_TYPE &&
-      sessionSource?.sourceType !== AGENT_HOST_SESSION_SOURCE_TYPE &&
-      !isReservedStandaloneSessionSourceType(sessionSource?.sourceType) &&
-      this.argv.model === undefined &&
-      this.argv.authType === undefined
-    );
-  }
-
   private async ensureAuthenticated(
     config: Config,
     settings: LoadedSettings,
-    allowSubscriptionStartupFallback = false,
   ): Promise<void> {
     const enforcedType = settings.merged.security?.auth?.enforcedType;
     const selectedType = config.getModelsConfig().getCurrentAuthType();
@@ -18556,10 +18158,6 @@ class QwenAgent implements Agent {
         settings,
         selectedType,
         true,
-        undefined,
-        allowSubscriptionStartupFallback
-          ? getSubscriptionStartupFallbackModel(settings, selectedType, config)
-          : undefined,
       );
     } catch (e) {
       debugLogger.error(`Authentication failed: ${e}`);
@@ -19319,9 +18917,7 @@ class QwenAgent implements Agent {
     );
 
     const currentBaseUrl = config.getContentGeneratorConfig?.()?.baseUrl;
-    const mappedAvailableModels = filterModelEntriesForDisplay(
-      modelOptions,
-    ).map(({ model, modelId }) => ({
+    const mappedAvailableModels = modelOptions.map(({ model, modelId }) => ({
       modelId,
       name: model.label,
       description: model.description ?? null,
@@ -19405,14 +19001,12 @@ class QwenAgent implements Agent {
       options: modeOptions,
     };
 
-    const configModelOptions = filterModelEntriesForDisplay(modelOptions).map(
-      ({ model, modelId }) => ({
-        value: modelId,
-        name: model.label,
-        description: model.description ?? '',
-        _meta: { channelKey: catalogChannelKey(config, model) },
-      }),
-    );
+    const configModelOptions = modelOptions.map(({ model, modelId }) => ({
+      value: modelId,
+      name: model.label,
+      description: model.description ?? '',
+      _meta: { channelKey: catalogChannelKey(config, model) },
+    }));
 
     const modelConfigOption: SessionConfigOption = {
       id: 'model',
@@ -19467,7 +19061,6 @@ class QwenAgent implements Agent {
     if (
       activeRuntimeSnapshot ||
       (currentModelId.startsWith(ACP_ROUTE_ID_PREFIX) &&
-        currentAuthType !== AuthType.QWEN_SUBSCRIPTION &&
         !modelReasoning?.profile &&
         !deepSeekState &&
         !hasTieredManifestReasoning(reasoningModel)) ||
@@ -19576,7 +19169,6 @@ class QwenAgent implements Agent {
             thinkingMandatory,
           },
           modelReasoning,
-          getThinkingStrengthForConfig(config),
         )
       : undefined) ?? {
       id: 'reasoning_effort',
@@ -19656,20 +19248,7 @@ class QwenAgent implements Agent {
   }
 
   private buildSelectableModelOptions(config: Config) {
-    const currentAuthType = config.getAuthType();
-    const discovered = config.getSubscriptionModelIds?.();
-    return buildAcpModelOptions(
-      config
-        .getAllConfiguredModels()
-        .filter(
-          (model) =>
-            (model.authType !== AuthType.QWEN_OAUTH ||
-              currentAuthType === AuthType.QWEN_OAUTH) &&
-            (model.authType !== AuthType.QWEN_SUBSCRIPTION ||
-              !discovered ||
-              discovered.includes(model.id)),
-        ),
-    );
+    return buildAcpModelOptions(config.getAllConfiguredModels());
   }
 }
 

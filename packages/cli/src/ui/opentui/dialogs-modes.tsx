@@ -66,10 +66,8 @@ import {
 import { C } from './theme.js';
 import {
   getReasoningEffortsForConfig,
-  getThinkingStrengthForConfig,
   getReasoningEffortForDisplay,
 } from '../../acp-integration/model-configuration.js';
-import { formatReasoningEffortBudget } from '../../utils/reasoning-display.js';
 
 interface LabeledItem<T> extends DialogListItem<T> {
   label: string;
@@ -620,18 +618,12 @@ export function OpenTuiEffortDialog(props: {
   const currentEffort = config
     ? getReasoningEffortForDisplay(config)
     : undefined;
-  const thinkingStrength = config
-    ? getThinkingStrengthForConfig(config)
-    : undefined;
   const configuredIndex = currentEffort ? tiers.indexOf(currentEffort) : -1;
-  const items: Array<LabeledItem<ReasoningEffort>> = tiers.map((tier) => {
-    const budget = formatReasoningEffortBudget(tier, thinkingStrength);
-    return {
-      key: tier,
-      value: tier,
-      label: `${tier} — ${t(EFFORT_DESCRIPTIONS[tier])}${budget ? ` (${budget})` : ''}`,
-    };
-  });
+  const items: Array<LabeledItem<ReasoningEffort>> = tiers.map((tier) => ({
+    key: tier,
+    value: tier,
+    label: `${tier} — ${t(EFFORT_DESCRIPTIONS[tier])}`,
+  }));
   // The frame (4) and the margin rows under the title, the note and the
   // footer hint are the rows no run can wrap into; the title — measured
   // through the two-run dialogTitleRows measurement, since the subtitle

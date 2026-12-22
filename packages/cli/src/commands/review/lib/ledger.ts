@@ -369,8 +369,7 @@ export interface Ledger {
  * emits. The parser drops a field that fails this rather than the ledger —
  * the findings are still a work list even when the anchor is garbage — and
  * `fetch-pr --since` additionally validates the anchor against the fetched
- * history — existence always; ancestry except on Aone, where AGit-Flow
- * amends orphan the cached head (design D7) — before scoping to it (in the
+ * history — existence and ancestry — before scoping to it (in the
  * CLI; the orchestrator never runs git against an anchor). The published
  * scope is joined against the CR's own diff either way, so a tampered sha
  * costs a full-range review, never a mis-scoped one.

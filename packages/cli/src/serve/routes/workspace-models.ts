@@ -5,13 +5,6 @@
  */
 
 import * as os from 'node:os';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { subscriptionErrorMessage } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
-import {
-  SUBSCRIPTION_MODELS_CACHED,
-  SUBSCRIPTION_MODELS_UNAVAILABLE,
-} from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
 import {
   requireTrustedWorkspaceRuntime,
   resolveWorkspaceRuntimeFromParam,
@@ -203,62 +196,17 @@ export function registerWorkspaceModelsRoutes(
     environment: Readonly<NodeJS.ProcessEnv>,
     assertOpen: () => void,
   ) => {
-    const controller = new AbortController();
-    res.once('close', () => {
-      if (!res.writableEnded) controller.abort();
-    });
     try {
       assertOpen();
-      const session = new QwenSubscriptionSession();
-      const identity = session.getIdentity();
-      let modelCatalogWarning: string | undefined;
-      let includeSubscription = true;
-      if (identity) {
-        try {
-          const result = await session.getScenes(controller.signal);
-          if (result.cached) modelCatalogWarning = SUBSCRIPTION_MODELS_CACHED;
-        } catch (error) {
-          controller.signal.throwIfAborted();
-          if (
-            error instanceof SubscriptionOAuthError &&
-            (error.stage || !error.status || error.status < 500)
-          ) {
-            includeSubscription = false;
-            modelCatalogWarning = subscriptionErrorMessage(error);
-          } else {
-            modelCatalogWarning = SUBSCRIPTION_MODELS_UNAVAILABLE;
-          }
-        }
-      }
-      assertOpen();
-      if (session.getIdentity() !== identity) {
-        includeSubscription = false;
-        modelCatalogWarning = subscriptionErrorMessage(
-          new SubscriptionOAuthError('session_changed', 401),
-        );
-      }
       const loaded = readSettingsSnapshot(cwd, {
         environment,
         workspaceTrusted: trusted !== false,
         tolerateUnsupportedVersion: true,
       });
-      res.json({
-        models: listImageModelConfigurations(loaded, includeSubscription),
-        ...(modelCatalogWarning ? { modelCatalogWarning } : {}),
-      });
+      res.json({ models: listImageModelConfigurations(loaded) });
     } catch (error) {
-      if (controller.signal.aborted || sendGenerationClosedError(res, error))
-        return;
-      res
-        .status(
-          error instanceof SubscriptionOAuthError ? (error.status ?? 401) : 500,
-        )
-        .json({
-          error:
-            error instanceof SubscriptionOAuthError
-              ? subscriptionErrorMessage(error)
-              : SUBSCRIPTION_MODELS_UNAVAILABLE,
-        });
+      if (sendGenerationClosedError(res, error)) return;
+      res.status(500).json({ error: 'Image models are unavailable.' });
     }
   };
   app.get('/workspace/image-models', (_req, res) => {
@@ -1050,7 +998,7 @@ export function registerWorkspaceModelsRoutes(
                 (key === 'voiceModel'
                   ? true
                   : key === 'imageModel'
-                    ? isImageModelConfiguration(model, authType)
+                    ? isImageModelConfiguration(model)
                     : key === 'fastModel'
                       ? !model.imageOnly &&
                         !model.voiceOnly &&

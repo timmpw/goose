@@ -17,7 +17,6 @@ const ghApiMock = vi.hoisted(() => vi.fn((_path: string): unknown => null));
 const ghRawMock = vi.hoisted(() => vi.fn((..._args: string[]) => ''));
 const ghViewMock = vi.hoisted(() => vi.fn((..._args: string[]) => ''));
 const currentUserMock = vi.hoisted(() => vi.fn(() => 'qwen-bot'));
-const aoneSubmitMock = vi.hoisted(() => vi.fn());
 
 vi.mock('./lib/gh.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./lib/gh.js')>();
@@ -29,15 +28,6 @@ vi.mock('./lib/gh.js', async (importOriginal) => {
     gh: ghViewMock,
     currentUser: currentUserMock,
     setGhHost: vi.fn(),
-  };
-});
-
-vi.mock('./lib/platform/aone.js', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('./lib/platform/aone.js')>();
-  return {
-    ...actual,
-    submitAoneReview: aoneSubmitMock,
   };
 });
 

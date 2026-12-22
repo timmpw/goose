@@ -3368,8 +3368,9 @@ export const ZH: Messages = {
   'command.hidden': '该命令不可用。',
   'help.shortcut.approvals': '切换审批模式',
   'help.shortcut.cancel': '关闭弹窗或取消操作',
+  'bug.noReportUrl': (v) =>
+    `未配置 Bug 报告地址。请将以下报告发送给管理员：\n\n${v?.['report'] ?? ''}`,
   'bug.failed': '加载系统信息失败，无法提交 Bug 报告。',
-  'bug.popupBlocked': '弹窗被拦截，请允许弹窗后重试。',
   'bug.submitted': 'Bug 报告已在新标签页中打开。',
   'clear.blocked': '流式输出中无法清屏 — 先按 Esc 取消。',
   'error.unknown': '未知错误',
@@ -4219,7 +4220,7 @@ export const ZH: Messages = {
   'auth.purpose.imageHint':
     '支持 DashScope 或 MiniMax 兼容生图接口，请使用不含查询参数或片段的 HTTPS 地址。添加后保留当前对话模型。',
   'auth.purpose.voiceHint':
-    '请选择 OpenAI Chat Completions API，使用 qwen3-asr-flash、qwen3-asr-flash-realtime、fun-asr-realtime 或 paraformer-realtime 等受支持的转写模型。添加后保留当前对话模型。',
+    '请选择 OpenAI Chat Completions API，使用 qwen3-asr-flash 或 qwen3-asr-flash-realtime 等受支持的转写模型。添加后保留当前对话模型。',
   'model.setAdvisor': '设置顾问模型',
   'model.setImage': '设置生图模型',
   'model.useMain': '使用主模型',
@@ -4277,7 +4278,6 @@ export const ZH: Messages = {
     `已安装，但运行时激活失败：${v?.detail ?? ''}`,
   'skills.install.error.authentication': '上传技能需要身份认证。',
   'skills.install.error.folderRequired': '请输入文件夹路径。',
-  'skills.install.error.githubRequired': '请输入 GitHub SKILL.md 地址。',
   'skills.install.error.invalidName':
     '请输入仅含英文字母、数字、点、下划线或连字符的名称，例如 my-skill。',
   'skills.install.error.manifestMissing':
@@ -4297,8 +4297,6 @@ export const ZH: Messages = {
   'skills.install.error.tooManyFiles': '技能包文件过多（最多 2000 个）。',
   'skills.install.error.zipTooLarge': 'ZIP 文件不能超过 7,864,071 字节。',
   'skills.install.error.invalidFolder': '请输入有效的本地技能文件夹路径。',
-  'skills.install.error.githubFailed':
-    '无法从 GitHub 下载技能，请检查地址或认证信息后重试。',
   'skills.install.error.invalidScope': '请选择工作区或全局安装位置。',
   'skills.install.error.invalidSource':
     '当前 daemon 无法识别这种上传来源，请重启已更新的 daemon 后重试。',
@@ -4308,7 +4306,6 @@ export const ZH: Messages = {
   'skills.install.failed': '上传技能失败。',
   'skills.install.folder': '本地文件夹',
   'skills.install.folderPath': '文件夹路径',
-  'skills.install.githubUrl': 'SKILL.md 地址',
   'skills.install.name': '技能名称',
   'skills.install.scope': '安装位置',
   'skills.install.scope.global': '全局',
@@ -5203,22 +5200,7 @@ export const ZH: Messages = {
   'channels.platform.available': '已开放',
   'channels.platform.configure': '配置',
   'channels.platform.add': '添加连接',
-  'channels.platform.name.dingtalk': '钉钉',
-  'channels.platform.name.feishu': '飞书',
-  'channels.platform.name.wecom': '企业微信',
   'channels.platform.name.generic-webhook': '通用 Webhook',
-  'channels.method.title': (v) => `选择${v?.platform ?? '此频道'}的连接方式`,
-  'channels.method.description': (v) =>
-    `选择此频道连接${v?.platform ?? '平台'}的方式。`,
-  'channels.method.applicationBot': '应用机器人',
-  'channels.method.applicationBot.description':
-    '通过应用机器人接收消息并回复。',
-  'channels.method.intelligentBot': '智能机器人',
-  'channels.method.intelligentBot.description':
-    '通过智能机器人接收消息并回复。',
-  'channels.method.webhook': 'Webhook（仅发送）',
-  'channels.method.webhook.description':
-    '通过自定义机器人 Webhook，向配置的群发送通知。',
   'channels.status.readyToSend': '可发送',
   'channels.statusDescription.readyToSend':
     '本地已就绪，远程凭证会在发送时验证。',
@@ -5245,7 +5227,7 @@ export const ZH: Messages = {
   'channels.loadError.title': '无法加载频道',
   'channels.empty.title': '尚未配置支持的频道',
   'channels.empty.description':
-    '配置微信、钉钉、企业微信、飞书、GitHub、GitLab 或 Email，让当前工作区接收消息。',
+    '配置 GitHub、GitLab 或 Email，让当前工作区接收消息。',
   'channels.runtimeError': '频道运行时错误',
   'channels.action.back': '返回',
   'channels.action.refresh': '刷新',
@@ -5302,24 +5284,17 @@ export const ZH: Messages = {
   'channels.editor.field.sessionScope.option.single': '整个频道共享',
   'channels.qrLogin.title': '扫码绑定',
   'channels.qrLogin.description':
-    '用手机 QQ 扫码绑定机器人。密钥只保留在本机。',
+    '用平台手机应用扫码绑定机器人。密钥只保留在本机。',
   'channels.qrLogin.start': '扫码绑定',
   'channels.qrLogin.refresh': '换一张码',
   'channels.qrLogin.waiting': '正在生成二维码…',
-  'channels.qrLogin.scanHint': '在手机上打开 QQ 扫描此二维码。',
-  'channels.qrLogin.imageAlt': 'QQ 机器人绑定二维码',
+  'channels.qrLogin.scanHint': '在手机上打开平台应用扫描此二维码。',
+  'channels.qrLogin.imageAlt': '机器人绑定二维码',
   'channels.qrLogin.bound': '已绑定机器人,渠道将使用新凭据。',
   'channels.qrLogin.failed': '绑定失败',
   'channels.qrLogin.expired': '二维码已过期,请重新获取。',
   'channels.qrLogin.cancelled': '已取消绑定。',
   'channels.qrLogin.error': '无法完成扫码绑定。',
-  'channels.editor.field.dingtalk.clientId': 'Client ID（原 AppKey）',
-  'channels.editor.field.webhook.webhookUrl': 'Webhook 地址',
-  'channels.editor.field.webhook.webhookUrl.description':
-    '自定义机器人的私密 Webhook 地址。',
-  'channels.editor.field.webhook.signingSecret': '加签密钥',
-  'channels.editor.field.webhook.signingSecret.description':
-    '自定义机器人启用加签验证时需填写。',
   'channels.editor.field.genericWebhook.webhookUrl': 'Webhook 地址',
   'channels.editor.field.genericWebhook.webhookUrl.description':
     '接收服务的 HTTPS 端点。本地或私网端点需要开启下方的高级设置。',
@@ -5332,45 +5307,6 @@ export const ZH: Messages = {
     '此端点的网络访问设置。',
   'channels.editor.field.genericWebhook.allowPrivateNetwork.description':
     '允许此端点使用本地或私网地址，包括 HTTP。localhost 指 Qwen Code daemon 所在的主机或容器。公网端点仍需使用 HTTPS。',
-  'channels.editor.field.dingtalk.clientSecret':
-    'Client Secret（原 AppSecret）',
-  'channels.editor.field.weixin.groupPolicy': '群聊策略',
-  'channels.editor.field.weixin.groupPolicy.description':
-    '微信 iLink Bot 只支持私聊，因此群聊始终禁用。',
-  'channels.editor.field.weixin.groupPolicy.option.disabled': '禁用',
-  'channels.editor.field.weixin.allowedUsers': '预先放行的用户（可留空）',
-  'channels.editor.field.weixin.allowedUsers.description':
-    '建议留空，改在下方「待处理的配对请求」里批准用户——批准一次就会记住。只有在你已经拿到对方的平台用户 ID（形如 oAbCd…@im.wechat）时才填这里。填微信号或昵称不会生效，且不会有任何报错。',
-  'channels.weixin.title': '微信账号',
-  'channels.weixin.description':
-    '使用微信扫码登录。该账号由此 daemon 上的所有微信 channel 共享。',
-  'channels.weixin.loggedIn': '已登录',
-  'channels.weixin.loggedOut': '未登录',
-  'channels.weixin.login': '扫码登录',
-  'channels.weixin.relogin': '重新登录',
-  'channels.weixin.logout': '退出登录',
-  'channels.weixin.refresh': '刷新二维码',
-  'channels.weixin.waiting': '请用微信扫描二维码。',
-  'channels.weixin.preparing': '正在生成新的二维码…',
-  'channels.weixin.scanned': '已扫描，请在手机上确认。',
-  'channels.weixin.ready': '微信已连接。',
-  'channels.weixin.expired': '二维码已过期，请刷新重试。',
-  'channels.weixin.error': '微信登录失败，请重试。',
-  'channels.weixin.credentialsError':
-    '微信已连接，但 daemon 无法保存凭据。请确认其 home 目录可写后重试。',
-  'channels.weixin.unsupported':
-    '当前 daemon 不支持微信登录。请升级 daemon，或在主机上运行「qwen channel configure-weixin」。',
-  'channels.weixin.restartHint':
-    '已在运行的 channel 仍使用旧账号，需重启后才会切换到新账号。',
-  'channels.weixin.userId': (v) => `用户 ID：${v?.id ?? ''}`,
-  'channels.weixin.savedAt': (v) => `登录时间：${v?.time ?? ''}`,
-  'channels.weixin.qrAlt': '微信登录二维码',
-  'channels.weixin.openUrl': '打开登录链接',
-  'channels.editor.field.wecom.botId': 'Bot ID',
-  'channels.editor.field.wecom.secret': 'Bot Secret',
-  'channels.editor.field.wecom.wsUrl': 'WebSocket URL',
-  'channels.editor.field.feishu.clientId': 'App ID',
-  'channels.editor.field.feishu.clientSecret': 'App Secret',
   'channels.editor.field.github.token': '个人访问令牌',
   'channels.editor.field.github.token.description':
     '可选。填写具有 "notifications" 权限的经典 PAT；优先于本地 gh 认证',
@@ -5597,9 +5533,6 @@ export const ZH: Messages = {
   'channels.editor.field.shared.outputMode.option.per_response': '按回复',
   'channels.editor.field.shared.outputMode.option.per_turn': '按轮（默认）',
   'channels.editor.field.shared.privatePolicy': '私聊策略',
-  'channels.editor.field.dws.privatePolicy': '私聊策略',
-  'channels.editor.field.dws.privatePolicy.description':
-    '控制哪些用户可以通过私聊、文档通知和原生待办启动任务。',
   'channels.editor.field.shared.privatePolicy.description':
     '选择哪些用户可以通过私聊使用此频道。',
   'channels.editor.field.shared.privatePolicy.option.disabled': '禁用',

@@ -1,16 +1,13 @@
-import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createWriteStream, promises as fs } from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { PassThrough, Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { promisify } from 'node:util';
 
 import type { Config } from '@qwen-code/qwen-code-core';
+import { REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE } from '@qwen-code/qwen-code-core/extension/remote-sources.js';
 import { SkillManager } from '@qwen-code/qwen-code-core/skills/skill-manager.js';
 import { Storage } from '@qwen-code/qwen-code-core/config/storage.js';
-import { sanitizeChildEnv } from '@qwen-code/qwen-code-core/utils/sanitize-child-env.js';
 import {
   fromBuffer,
   open as openZipFile,
@@ -77,11 +74,9 @@ const MAX_PATH_LENGTH = 512;
 const MAX_PATH_DEPTH = 16;
 // GitHub returns at most 1000 entries per Contents API listing and silently
 // truncates larger directories, so a page-sized listing is re-read via git.
-const GITHUB_CONTENTS_PAGE_LIMIT = 1000;
 const PACKAGE_TOO_MANY = 'Skill package has too many files (max 2000)';
 const ZIP_TOO_MANY = 'Skill ZIP contains too many files (max 2000)';
 export const MAX_WORKSPACE_SKILL_NAME_LENGTH = 256;
-const execFileAsync = promisify(execFile);
 
 // Live staging and backup directories owned by in-flight installs. The orphan
 // sweep in removeInstallArtifacts must reclaim crashed runs without deleting a
@@ -141,6 +136,13 @@ export class WorkspaceSkillRecoveryError extends WorkspaceSkillManagementError {
     );
     this.cause = cause;
   }
+}
+
+function remoteSkillSourceDisabled(): WorkspaceSkillManagementError {
+  return new WorkspaceSkillManagementError(
+    'remote_skill_source_disabled',
+    REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE,
+  );
 }
 
 function skillError(code: string, message: string, statusCode = 400): never {
@@ -341,431 +343,6 @@ async function prepareTarget(
   assertGenerationOpen?.();
   await stageWrite(() => fs.mkdir(path.dirname(target), { recursive: true }));
   assertGenerationOpen?.();
-}
-
-function githubRequestError(
-  code: 'github_api_failed' | 'github_skill_download_failed',
-  status: number,
-  resource: 'Skill path' | 'Skill file',
-): WorkspaceSkillManagementError {
-  const message =
-    status === 404
-      ? `GitHub ${resource} was not found; check the repository URL, branch, and path`
-      : status === 401
-        ? 'GitHub authentication failed; check GH_TOKEN or GITHUB_TOKEN'
-        : status === 403
-          ? 'GitHub access was denied; the repository may be private or API rate-limited'
-          : status === 429
-            ? 'GitHub API rate limit exceeded; try again later or configure GH_TOKEN'
-            : `GitHub request failed (HTTP ${status})`;
-  return new WorkspaceSkillManagementError(
-    code,
-    message,
-    status === 404 ? 404 : 502,
-  );
-}
-
-function githubHeaders(githubToken?: string): Record<string, string> {
-  return {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'qwen-code',
-    ...(githubToken ? { Authorization: `Bearer ${githubToken}` } : {}),
-  };
-}
-
-async function writeGitHubFile(
-  url: string,
-  staged: StagedFile,
-  state: PackageState,
-  githubToken: string | undefined,
-  assertGenerationOpen?: () => void,
-): Promise<void> {
-  const response = await fetch(url, { headers: githubHeaders(githubToken) });
-  if (!response.ok) {
-    throw githubRequestError(
-      'github_skill_download_failed',
-      response.status,
-      'Skill file',
-    );
-  }
-  const declared = Number(response.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > MAX_FILE_BYTES) {
-    await response.body?.cancel().catch(() => undefined);
-    skillError('skill_package_too_large', 'Skill file is too large', 413);
-  }
-  if (
-    Number.isFinite(declared) &&
-    state.totalBytes + declared > MAX_PACKAGE_BYTES
-  ) {
-    await response.body?.cancel().catch(() => undefined);
-    skillError(
-      'skill_package_too_large',
-      'Skill package exceeds the allowed size',
-      413,
-    );
-  }
-  if (!response.body) {
-    await prepareTarget(staged.target, assertGenerationOpen);
-    await stageWrite(() => fs.writeFile(staged.target, ''));
-    commitStagedFile(staged.normalized, 0, state);
-    return;
-  }
-  let handle: Awaited<ReturnType<typeof fs.open>>;
-  try {
-    await prepareTarget(staged.target, assertGenerationOpen);
-    handle = await stageWrite(() => fs.open(staged.target, 'w'));
-  } catch (error) {
-    await response.body.cancel().catch(() => undefined);
-    throw error;
-  }
-  const reader = response.body.getReader();
-  let size = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (
-        size > MAX_FILE_BYTES ||
-        state.totalBytes + size > MAX_PACKAGE_BYTES
-      ) {
-        await reader.cancel().catch(() => undefined);
-        skillError(
-          'skill_package_too_large',
-          size > MAX_FILE_BYTES
-            ? 'Skill file is too large'
-            : 'Skill package exceeds the allowed size',
-          413,
-        );
-      }
-      let offset = 0;
-      while (offset < value.byteLength) {
-        const result = await stageWrite(() =>
-          handle.write(value.subarray(offset)),
-        );
-        if (result.bytesWritten <= 0) {
-          throw new Error('Failed to write Skill file');
-        }
-        offset += result.bytesWritten;
-      }
-    }
-  } finally {
-    await reader.cancel().catch(() => undefined);
-    reader.releaseLock();
-    await stageWrite(() => handle.close());
-  }
-  commitStagedFile(staged.normalized, size, state);
-}
-
-async function downloadGitHubDirectory(
-  owner: string,
-  repo: string,
-  ref: string,
-  directory: string,
-  staging: string,
-  state: PackageState,
-  githubToken?: string,
-  assertGenerationOpen?: () => void,
-  relativeRoot = '',
-  depth = 0,
-): Promise<void> {
-  if (depth > MAX_PATH_DEPTH)
-    skillError('invalid_skill_package', 'GitHub Skill is nested too deeply');
-  const encodedDirectory = directory
-    .split('/')
-    .filter(Boolean)
-    .map(encodeURIComponent)
-    .join('/');
-  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents${encodedDirectory ? `/${encodedDirectory}` : ''}?ref=${encodeURIComponent(ref)}`;
-  const response = await fetch(apiUrl, { headers: githubHeaders(githubToken) });
-  if (!response.ok) {
-    throw githubRequestError(
-      'github_api_failed',
-      response.status,
-      'Skill path',
-    );
-  }
-  const items = (await response.json()) as unknown;
-  if (!Array.isArray(items))
-    skillError('invalid_skill_source', 'GitHub URL must point to SKILL.md');
-  if (items.length >= GITHUB_CONTENTS_PAGE_LIMIT) {
-    throw new WorkspaceSkillManagementError(
-      'github_api_failed',
-      'GitHub directory listing reached the API page limit; retrying with git',
-      502,
-    );
-  }
-  for (const item of items) {
-    if (!item || typeof item !== 'object') continue;
-    const record = item as Record<string, unknown>;
-    const itemName = typeof record['name'] === 'string' ? record['name'] : '';
-    const itemPath = typeof record['path'] === 'string' ? record['path'] : '';
-    const itemType = typeof record['type'] === 'string' ? record['type'] : '';
-    const relativePath = relativeRoot
-      ? `${relativeRoot}/${itemName}`
-      : itemName;
-    if (isPlatformMetadataPath(relativePath)) continue;
-    if (itemType === 'dir') {
-      await downloadGitHubDirectory(
-        owner,
-        repo,
-        ref,
-        itemPath,
-        staging,
-        state,
-        githubToken,
-        assertGenerationOpen,
-        relativePath,
-        depth + 1,
-      );
-    } else if (itemType === 'file') {
-      const downloadUrl = record['download_url'];
-      if (typeof downloadUrl !== 'string') continue;
-      const parsedDownloadUrl = new URL(downloadUrl);
-      if (
-        parsedDownloadUrl.protocol !== 'https:' ||
-        parsedDownloadUrl.hostname !== 'raw.githubusercontent.com'
-      ) {
-        skillError(
-          'github_skill_download_failed',
-          'GitHub returned an invalid Skill file URL',
-          502,
-        );
-      }
-      const staged = beginStagedFile(
-        staging,
-        relativePath,
-        state,
-        PACKAGE_TOO_MANY,
-      );
-      if (!staged) continue;
-      await writeGitHubFile(
-        downloadUrl,
-        staged,
-        state,
-        githubToken,
-        assertGenerationOpen,
-      );
-    }
-  }
-}
-
-async function downloadGitHubDirectoryWithGit(
-  owner: string,
-  repo: string,
-  ref: string,
-  directory: string,
-  staging: string,
-  state: PackageState,
-  assertGenerationOpen?: () => void,
-): Promise<void> {
-  assertGenerationOpen?.();
-  const checkout = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-skill-git-'));
-  try {
-    await execFileAsync(
-      'git',
-      [
-        'clone',
-        '--depth',
-        '1',
-        '--filter=blob:none',
-        '--sparse',
-        '--branch',
-        ref,
-        `https://github.com/${owner}/${repo}.git`,
-        checkout,
-      ],
-      {
-        timeout: 60_000,
-        maxBuffer: 1024 * 1024,
-        env: { ...sanitizeChildEnv(), GIT_TERMINAL_PROMPT: '0' },
-      },
-    );
-    if (directory) {
-      await execFileAsync(
-        'git',
-        ['-C', checkout, 'sparse-checkout', 'set', '--cone', directory],
-        {
-          timeout: 30_000,
-          maxBuffer: 1024 * 1024,
-          env: { ...sanitizeChildEnv(), GIT_TERMINAL_PROMPT: '0' },
-        },
-      );
-    } else {
-      await execFileAsync(
-        'git',
-        ['-C', checkout, 'sparse-checkout', 'disable'],
-        {
-          timeout: 30_000,
-          maxBuffer: 1024 * 1024,
-          env: { ...sanitizeChildEnv(), GIT_TERMINAL_PROMPT: '0' },
-        },
-      );
-    }
-    assertGenerationOpen?.();
-    await copyFolder(
-      path.join(checkout, directory),
-      staging,
-      state,
-      assertGenerationOpen,
-    );
-  } catch (error) {
-    if (error instanceof WorkspaceSkillManagementError) throw error;
-    if (
-      error instanceof Error &&
-      error.name === 'WorkspaceGenerationClosedError'
-    ) {
-      throw error;
-    }
-    throw new WorkspaceSkillManagementError(
-      'github_skill_download_failed',
-      `Failed to download GitHub Skill: ${error instanceof Error ? error.message : String(error)}`,
-      502,
-    );
-  } finally {
-    await fs.rm(checkout, { recursive: true, force: true });
-  }
-}
-
-type GitHubSkillPlan =
-  | { kind: 'raw'; url: string }
-  | {
-      kind: 'tree';
-      owner: string;
-      repo: string;
-      ref: string;
-      directory: string;
-    };
-
-function resolveGitHubSkill(sourceUrl: string): GitHubSkillPlan {
-  let url: URL;
-  try {
-    url = new URL(sourceUrl);
-  } catch {
-    skillError('invalid_skill_source', 'Invalid GitHub Skill URL');
-  }
-  if (url.protocol !== 'https:')
-    skillError('invalid_skill_source', 'GitHub URL must use HTTPS');
-  if (url.hostname === 'raw.githubusercontent.com') {
-    if (!url.pathname.endsWith('/SKILL.md')) {
-      skillError('invalid_skill_source', 'GitHub URL must point to SKILL.md');
-    }
-    return { kind: 'raw', url: url.toString() };
-  }
-  if (url.hostname !== 'github.com') {
-    skillError('invalid_skill_source', 'Only GitHub Skill URLs are supported');
-  }
-  let segments: string[];
-  try {
-    segments = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
-  } catch {
-    skillError('invalid_skill_source', 'Invalid GitHub Skill URL');
-  }
-  if (
-    segments.length < 5 ||
-    segments[2] !== 'blob' ||
-    segments.at(-1) !== 'SKILL.md'
-  ) {
-    skillError(
-      'invalid_skill_source',
-      'GitHub URL must point to a repository SKILL.md file',
-    );
-  }
-  const [owner, repo, , ref, ...filePath] = segments;
-  if (
-    !owner ||
-    !repo ||
-    !ref ||
-    ref.startsWith('-') ||
-    !/^[A-Za-z0-9._/+-]+$/.test(ref) ||
-    !/^[A-Za-z0-9._-]+$/.test(owner) ||
-    !/^[A-Za-z0-9._-]+$/.test(repo)
-  ) {
-    skillError('invalid_skill_source', 'Invalid GitHub Skill URL');
-  }
-  const directory = filePath.slice(0, -1).join('/');
-  const directorySegments = directory.split('/');
-  if (
-    directory &&
-    (directory.length > MAX_PATH_LENGTH ||
-      directory.includes('\\') ||
-      directory.startsWith('/') ||
-      directorySegments.length > MAX_PATH_DEPTH ||
-      directorySegments.some(
-        (segment) => !segment || segment === '.' || segment === '..',
-      ))
-  ) {
-    skillError('invalid_skill_source', 'Invalid GitHub Skill URL path');
-  }
-  return { kind: 'tree', owner, repo, ref, directory };
-}
-
-async function downloadGitHubSkill(
-  sourceUrl: string,
-  staging: string,
-  state: PackageState,
-  githubToken?: string,
-  assertGenerationOpen?: () => void,
-): Promise<void> {
-  const plan = resolveGitHubSkill(sourceUrl);
-  if (plan.kind === 'raw') {
-    const staged = beginStagedFile(
-      staging,
-      'SKILL.md',
-      state,
-      PACKAGE_TOO_MANY,
-    );
-    if (!staged) {
-      skillError(
-        'invalid_skill_package',
-        'Skill package has an invalid file count',
-      );
-    }
-    await writeGitHubFile(
-      plan.url,
-      staged,
-      state,
-      githubToken,
-      assertGenerationOpen,
-    );
-    return;
-  }
-  try {
-    await downloadGitHubDirectory(
-      plan.owner,
-      plan.repo,
-      plan.ref,
-      plan.directory,
-      staging,
-      state,
-      githubToken,
-      assertGenerationOpen,
-    );
-  } catch (error) {
-    if (
-      !(error instanceof WorkspaceSkillManagementError) ||
-      error.code !== 'github_api_failed' ||
-      error.statusCode === 404
-    ) {
-      throw error;
-    }
-    for (const entry of await fs.readdir(staging)) {
-      assertGenerationOpen?.();
-      await fs.rm(path.join(staging, entry), { recursive: true, force: true });
-    }
-    state.count = 0;
-    state.totalBytes = 0;
-    state.paths.clear();
-    await downloadGitHubDirectoryWithGit(
-      plan.owner,
-      plan.repo,
-      plan.ref,
-      plan.directory,
-      staging,
-      state,
-      assertGenerationOpen,
-    );
-  }
 }
 
 function openZip(content: Buffer | string): Promise<ZipFile> {
@@ -1157,13 +734,7 @@ async function stageSkillSource(
   const state: PackageState = { count: 0, totalBytes: 0, paths: new Set() };
   try {
     if (source.type === 'github') {
-      await downloadGitHubSkill(
-        source.url,
-        staging,
-        state,
-        githubToken,
-        assertGenerationOpen,
-      );
+      throw remoteSkillSourceDisabled();
     } else if (source.type === 'folder') {
       await copyFolder(source.path, staging, state, assertGenerationOpen);
     } else {
@@ -1187,16 +758,12 @@ async function stageSkillSource(
     ) {
       throw error;
     }
-    const code =
-      source.type === 'github'
-        ? 'github_skill_download_failed'
-        : source.type === 'folder'
-          ? 'invalid_skill_folder'
-          : 'invalid_skill_package';
     throw new WorkspaceSkillManagementError(
-      code,
+      source.type === 'folder'
+        ? 'invalid_skill_folder'
+        : 'invalid_skill_package',
       error instanceof Error ? error.message : String(error),
-      source.type === 'github' ? 502 : 400,
+      400,
     );
   }
 }
@@ -1298,7 +865,7 @@ export async function installWorkspaceSkill(
   ) {
     skillError('invalid_skill_folder', 'Skill folder path must be absolute');
   }
-  if (request.source.type === 'github') resolveGitHubSkill(request.source.url);
+  if (request.source.type === 'github') throw remoteSkillSourceDisabled();
   if (request.source.type === 'zip') {
     assertBase64Shape(request.source.contentBase64);
   }

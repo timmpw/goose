@@ -307,10 +307,10 @@ describe('bundled Mem0 settings', () => {
     expect(() => createBundledMem0Server(settings, process.cwd())).toThrow();
   });
 
-  it('allows explicit plain HTTP for a trusted PolarDB endpoint', () => {
+  it('allows explicit plain HTTP for a trusted Mem0 endpoint', () => {
     const server = createBundledMem0Server(
       {
-        baseUrl: 'http://polardb.example:8080',
+        baseUrl: 'http://mem0.internal:8080',
         allowInsecureHttp: true,
         scope: { userId: 'chosen-user', agentId: 'chosen-agent' },
       },

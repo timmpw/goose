@@ -11,7 +11,7 @@ import {
 } from './estimation.js';
 import type { RecognizedMedia } from './recognition.js';
 
-/** Default per-file upload ceiling: 1 GiB (DashScope instant-upload cap). */
+/** Default per-file upload ceiling: 1 GiB (upload channel cap). */
 export const DEFAULT_OMNI_MAX_UPLOAD_FILE_BYTES = 1024 * 1024 * 1024;
 
 /** Thrown when a transport guard rejects an input. Fail closed: callers

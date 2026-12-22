@@ -100,7 +100,6 @@ function makeConfig(overrides: Record<string, unknown> = {}) {
       .mockResolvedValue({ models: ['qwen3.8-max'], cached: false }),
     copySubscriptionModelsFrom: vi.fn(),
     invalidateSubscriptionModels: vi.fn(),
-    setSubscriptionPlan: vi.fn<Config['setSubscriptionPlan']>(),
     syncModelSelection: vi.fn<Config['syncModelSelection']>(),
     setImageModel: vi.fn(),
     refreshAuth: vi.fn().mockResolvedValue(undefined),

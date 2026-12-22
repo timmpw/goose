@@ -113,7 +113,7 @@ describe.skipIf(process.platform === 'win32')(
       expect(headSha()).not.toBe(preHead);
       expect(lastLog('%s')).toBe('feature');
       expect(lastLog('%B')).toContain(
-        'Co-authored-by: Qwen-Coder <qwen-coder@alibabacloud.com>',
+        'Co-authored-by: Qwen-Coder <coauthor@example.com>',
       );
     }
 
@@ -193,7 +193,7 @@ describe.skipIf(process.platform === 'win32')(
           commit: true,
           pr: true,
           name: 'Qwen-Coder',
-          email: 'qwen-coder@alibabacloud.com',
+          email: 'coauthor@example.com',
         }),
         getCommitAttributionService: vi
           .fn()

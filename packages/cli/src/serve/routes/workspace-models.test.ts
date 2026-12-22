@@ -24,9 +24,6 @@ import {
   type WorkspaceRuntime,
   type WorkspaceRegistry,
 } from '../workspace-registry.js';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { getQwenOAuthConfig } from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
 import * as jsoncEditor from '@qwen-code/settings/utils/jsonc-editor.js';
 
 // The DELETE route resolves the User-scope selection env from the real home
@@ -901,7 +898,7 @@ describe('DELETE /workspace/models', () => {
     });
   });
 
-  it.each(['settings', 'runtime env'])(
+  it.each(['settings'])(
     'keeps the active API selection from %s when deleting its sibling',
     async (source) => {
       const baseUrl = 'https://api.example/v1';
@@ -1115,8 +1112,8 @@ describe('DELETE /workspace/models', () => {
     });
     const { app } = makeApp({
       env: {
-        ANTHROPIC_API_KEY: 'sk-ant',
-        ANTHROPIC_MODEL: 'gpt-4o',
+        TENROUTER_API_KEY: 'sk-ant',
+        TENROUTER_MODEL: 'gpt-4o',
         ANTHROPIC_BASE_URL: baseUrl,
       },
     });
@@ -1144,8 +1141,8 @@ describe('DELETE /workspace/models', () => {
       const { app } = makeApp({
         baseEnv: {},
         env: {
-          ANTHROPIC_API_KEY: 'test-only-key',
-          ANTHROPIC_MODEL: modelId,
+          TENROUTER_API_KEY: 'test-only-key',
+          TENROUTER_MODEL: modelId,
           ANTHROPIC_BASE_URL: baseUrl,
         },
       });
@@ -1181,7 +1178,7 @@ describe('DELETE /workspace/models', () => {
     const baseUrl = 'https://api.example/v1';
     writeUserSettings({
       modelProviders: {
-        anthropic: [{ id: 'gpt-4o', baseUrl, envKey: 'ANTHROPIC_API_KEY' }],
+        anthropic: [{ id: 'gpt-4o', baseUrl, envKey: 'TENROUTER_API_KEY' }],
         openai: [{ id: 'gpt-4o', baseUrl }],
       },
       model: { name: 'gpt-4o', baseUrl },
@@ -1198,7 +1195,7 @@ describe('DELETE /workspace/models', () => {
     expect(readUserSettings()).toMatchObject({
       model: { name: 'gpt-4o', baseUrl },
       modelProviders: {
-        anthropic: [{ id: 'gpt-4o', baseUrl, envKey: 'ANTHROPIC_API_KEY' }],
+        anthropic: [{ id: 'gpt-4o', baseUrl, envKey: 'TENROUTER_API_KEY' }],
         openai: [],
       },
     });
@@ -1671,8 +1668,8 @@ describe('DELETE /workspace/models', () => {
     const { app, broadcastSettingsChanged } = makeApp({
       baseEnv: {},
       env: {
-        ANTHROPIC_API_KEY: 'test-only-key',
-        ANTHROPIC_MODEL: 'claude-other',
+        TENROUTER_API_KEY: 'test-only-key',
+        TENROUTER_MODEL: 'claude-other',
         ANTHROPIC_BASE_URL: 'https://api.example/v1',
       },
     });
@@ -2117,151 +2114,7 @@ describe('model configuration routes', () => {
 });
 
 describe('image model catalog', () => {
-  function saveCatalog(ids: string[]) {
-    fs.writeFileSync(
-      path.join(home, 'subscription_credentials.json'),
-      JSON.stringify({
-        ...getQwenOAuthConfig(),
-        revision: 'account',
-        tokens: {
-          access_token: 'test',
-          refresh_token: 'refresh',
-          token_type: 'Bearer',
-          scope: 'model:invoke',
-          expires_in: 3600,
-          expiresAt: Date.now() + 3600000,
-        },
-        scenes: { image: ids.map((id) => ({ id })) },
-      }),
-    );
-  }
   afterEach(() => vi.restoreAllMocks());
-  it('refreshes only on the image picker route and preserves API-key candidates', async () => {
-    saveCatalog([]);
-    writeUserSettings({
-      modelProviders: {
-        openai: [
-          {
-            id: 'image-api',
-            imageOnly: true,
-            baseUrl: 'https://image.example/v1',
-            envKey: 'IMAGE_KEY',
-          },
-        ],
-      },
-    });
-    const refresh = vi
-      .spyOn(QwenSubscriptionSession.prototype, 'getScenes')
-      .mockImplementation(async () => {
-        saveCatalog(['qwen-image-3.0']);
-        return { scenes: { image: [{ id: 'qwen-image-3.0' }] }, cached: false };
-      });
-    const { app } = makeApp();
-    await request(app).get('/workspace/models').expect(200);
-    expect(refresh).not.toHaveBeenCalled();
-    for (let i = 0; i < 2; i++) {
-      const response = await request(app)
-        .get('/workspace/image-models')
-        .expect(200);
-      expect(
-        response.body.models.map(
-          (model: { imageModel: string }) => model.imageModel,
-        ),
-      ).toEqual([
-        'qwen-subscription:qwen-image-3.0',
-        'openai:image-api\0https://image.example/v1',
-      ]);
-    }
-    expect(refresh).toHaveBeenCalledTimes(2);
-    expect(readUserSettings()['modelProviders']).not.toHaveProperty(
-      'qwen-subscription',
-    );
-  });
-  it('does not refresh logged-out accounts', async () => {
-    const refresh = vi.spyOn(QwenSubscriptionSession.prototype, 'getScenes');
-    const { app } = makeApp();
-    await request(app).get('/workspace/image-models').expect(200);
-    expect(refresh).not.toHaveBeenCalled();
-  });
-  it('retains cached candidates with the existing warning after a transient failure', async () => {
-    saveCatalog(['cached-image']);
-    vi.spyOn(QwenSubscriptionSession.prototype, 'getScenes').mockRejectedValue(
-      new Error('network'),
-    );
-    const { app } = makeApp();
-    const response = await request(app)
-      .get('/workspace/image-models')
-      .expect(200);
-    expect(response.body.modelCatalogWarning).toBeTruthy();
-    expect(response.body.models[0].imageModel).toBe(
-      'qwen-subscription:cached-image',
-    );
-  });
-  it.each([401, 403])(
-    'reports auth failure %s while preserving API-key candidates',
-    async (status) => {
-      saveCatalog(['cached-image']);
-      writeUserSettings({
-        modelProviders: {
-          openai: [
-            {
-              id: 'image-api',
-              imageOnly: true,
-              baseUrl: 'https://image.example/v1',
-              envKey: 'IMAGE_KEY',
-            },
-          ],
-        },
-      });
-      vi.spyOn(
-        QwenSubscriptionSession.prototype,
-        'getScenes',
-      ).mockRejectedValue(
-        new SubscriptionOAuthError('session_changed', status),
-      );
-      const { app } = makeApp();
-      const response = await request(app)
-        .get('/workspace/image-models')
-        .expect(200);
-      expect(response.body.modelCatalogWarning).toBeTruthy();
-      expect(
-        response.body.models.map(
-          (model: { imageModel: string }) => model.imageModel,
-        ),
-      ).toEqual(['openai:image-api\0https://image.example/v1']);
-    },
-  );
-  it('rejects a result when the workspace closes during refresh', async () => {
-    saveCatalog([]);
-    let closed = false;
-    vi.spyOn(QwenSubscriptionSession.prototype, 'getScenes').mockImplementation(
-      async () => {
-        closed = true;
-        return { scenes: {}, cached: false };
-      },
-    );
-    const { app } = makeApp({
-      captureGenerationAssertion: () => () => {
-        if (closed) throw new WorkspaceGenerationClosedError();
-      },
-    });
-    await request(app).get('/workspace/image-models').expect(503);
-  });
-  it('rejects a result after account identity changes', async () => {
-    saveCatalog([]);
-    vi.spyOn(QwenSubscriptionSession.prototype, 'getScenes').mockImplementation(
-      async () => {
-        fs.unlinkSync(path.join(home, 'subscription_credentials.json'));
-        return { scenes: {}, cached: false };
-      },
-    );
-    const { app } = makeApp();
-    const response = await request(app)
-      .get('/workspace/image-models')
-      .expect(200);
-    expect(response.body.models).toEqual([]);
-    expect(response.body.modelCatalogWarning).toBeTruthy();
-  });
   it('uses the selected workspace and rejects unknown or untrusted targets', async () => {
     const secondaryCwd = path.join(home, 'secondary');
     fs.mkdirSync(path.join(secondaryCwd, '.qwen'), { recursive: true });

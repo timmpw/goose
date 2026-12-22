@@ -60,16 +60,8 @@ export interface AutoRecallConfig {
 }
 
 export type ProviderConfig =
-  | Mem0ProviderConfig
   | Mem0CompatibleProviderConfig
   | GenericHttpProviderConfig;
-
-export interface Mem0ProviderConfig {
-  type: 'mem0-platform-v3';
-  apiKeyEnv: string;
-  apiKey: string;
-  appId: string;
-}
 
 export const MEM0_PRESET_IDS = [
   'mem0-v2',
@@ -77,7 +69,6 @@ export const MEM0_PRESET_IDS = [
   'mem0-oss-2026-08',
   'mem0-platform-v3',
   'mem0-oss-rest-2026-08',
-  'aliyun-polardb-mysql-2026-08',
 ] as const;
 
 export type Mem0PresetId = (typeof MEM0_PRESET_IDS)[number];

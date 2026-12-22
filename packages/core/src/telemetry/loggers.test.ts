@@ -8,7 +8,6 @@ import { logs } from '@opentelemetry/api-logs';
 import { UsageHistory } from './usage-history.js';
 import { SemanticAttributes } from '@opentelemetry/semantic-conventions';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import type { Mock } from 'vitest';
 import type { Config } from '../config/config.js';
 import type {
   AnyToolInvocation,
@@ -95,7 +94,6 @@ import {
 } from './loggers.js';
 import * as metrics from './metrics.js';
 import { apiActivityTracker } from './api-activity-tracker.js';
-import { QwenLogger } from './qwen-logger/qwen-logger.js';
 import * as sdk from './sdk.js';
 import * as tokenUsageService from '../services/tokenUsageService.js';
 import { ToolCallDecision } from './tool-call-decision.js';
@@ -271,24 +269,6 @@ describe('loggers', () => {
   describe('logChatCompression', () => {
     beforeEach(() => {
       vi.spyOn(metrics, 'recordChatCompressionMetrics');
-      vi.spyOn(QwenLogger.prototype, 'logChatCompressionEvent');
-    });
-
-    it('logs the chat compression event to QwenLogger', () => {
-      const mockConfig = makeFakeConfig({ sessionId: 'test-session-id' });
-
-      const event = makeChatCompressionEvent({
-        tokens_before: 9001,
-        tokens_after: 9000,
-        cache_sharing_attempted: true,
-        cache_sharing_used: false,
-      });
-
-      logChatCompression(mockConfig, event);
-
-      expect(QwenLogger.prototype.logChatCompressionEvent).toHaveBeenCalledWith(
-        event,
-      );
     });
 
     it('records the chat compression event to OTEL', () => {
@@ -310,9 +290,8 @@ describe('loggers', () => {
   });
 
   describe('logProtocolTagSanitized', () => {
-    it('emits a privacy-safe handled event to QwenLogger and OpenTelemetry', () => {
+    it('emits a privacy-safe handled event to OpenTelemetry', () => {
       const config = makeFakeConfig({ sessionId: 'test-session-id' });
-      vi.spyOn(QwenLogger.prototype, 'logProtocolTagSanitizedEvent');
       const event = new ProtocolTagSanitizedEvent({
         model: 'test-model',
         promptId: 'prompt-id',
@@ -323,9 +302,6 @@ describe('loggers', () => {
 
       logProtocolTagSanitized(config, event);
 
-      expect(
-        QwenLogger.prototype.logProtocolTagSanitizedEvent,
-      ).toHaveBeenCalledWith(event);
       expectEmitted(
         'Suppressed a standalone closing think tag and preserved 2 tool call(s).',
         EVENT_PROTOCOL_TAG_SANITIZED,
@@ -720,36 +696,19 @@ describe('loggers', () => {
   });
 
   describe('logLoopDetected', () => {
-    // Runs `check` with QwenLogger.getInstance stubbed, restoring it after.
-    const withLoopSink = (
-      check: (sink: Mock, event: LoopDetectedEvent, config: Config) => void,
-    ) => {
+    it('sends the event to the log exporter', () => {
       const config = makeFakeConfig({ sessionId: 'test-session-id' });
-      const logLoopDetectedEvent = vi.fn();
-      const getInstanceSpy = vi
-        .spyOn(QwenLogger, 'getInstance')
-        .mockReturnValue({ logLoopDetectedEvent } as unknown as QwenLogger);
       const event = new LoopDetectedEvent(
         LoopType.TURN_TOOL_CALL_CAP,
         'prompt-id',
       );
-      try {
-        check(logLoopDetectedEvent, event, config);
-      } finally {
-        getInstanceSpy.mockRestore();
-      }
-    };
+      logLoopDetected(config, event);
 
-    it('sends the event to QwenLogger and the log exporter', () =>
-      withLoopSink((sink, event, config) => {
-        logLoopDetected(config, event);
-
-        expect(sink).toHaveBeenCalledWith(event);
-        expect(mockLogger.emit).toHaveBeenCalledWith({
-          body: `Loop detected. Type: ${LoopType.TURN_TOOL_CALL_CAP}.`,
-          attributes: { 'session.id': 'test-session-id', ...event },
-        });
-      }));
+      expect(mockLogger.emit).toHaveBeenCalledWith({
+        body: `Loop detected. Type: ${LoopType.TURN_TOOL_CALL_CAP}.`,
+        attributes: { 'session.id': 'test-session-id', ...event },
+      });
+    });
   });
 
   describe('logUserPrompt', () => {
@@ -1223,7 +1182,6 @@ describe('loggers', () => {
     });
 
     beforeEach(() => {
-      vi.spyOn(QwenLogger.prototype, 'logGoalStateEvent');
       vi.spyOn(metrics, 'recordGoalStateMetrics');
     });
 
@@ -1249,16 +1207,13 @@ describe('loggers', () => {
         turn_count: 20,
         tokens_used: 1_234,
       });
-      expect(QwenLogger.prototype.logGoalStateEvent).toHaveBeenCalledWith(
-        event,
-      );
       expect(metrics.recordGoalStateMetrics).toHaveBeenCalledWith(
         mockConfig,
         event,
       );
     });
 
-    it('still reaches the analytics sink when the OpenTelemetry SDK is off', () => {
+    it('emits nothing when the OpenTelemetry SDK is off', () => {
       vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(false);
       const event = makeGoalStateEvent({
         cause: 'create',
@@ -1268,22 +1223,13 @@ describe('loggers', () => {
 
       logGoalState(mockConfig, event);
 
-      expect(QwenLogger.prototype.logGoalStateEvent).toHaveBeenCalledWith(
-        event,
-      );
       expect(mockLogger.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('logRipgrepFallback', () => {
-    beforeEach(() => {
-      vi.spyOn(QwenLogger.prototype, 'logRipgrepFallbackEvent');
-    });
-
     const expectFallbackLogged = (error: string) => {
       logRipgrepFallback(cfg(), new RipgrepFallbackEvent(false, false, error));
-
-      expect(QwenLogger.prototype.logRipgrepFallbackEvent).toHaveBeenCalled();
 
       const emittedEvent = mockLogger.emit.mock.calls[0][0];
       expect(emittedEvent.body).toBe('Switching to grep as fallback.');
@@ -1306,10 +1252,6 @@ describe('loggers', () => {
   describe('logRipgrepRuntimeRecovery', () => {
     const mockConfig = cfg();
 
-    beforeEach(() => {
-      vi.spyOn(QwenLogger.prototype, 'logRipgrepRuntimeRecoveryEvent');
-    });
-
     it('logs privacy-safe runtime recovery fields', () => {
       const event = new RipgrepRuntimeRecoveryEvent({
         selection_mode: 'builtin',
@@ -1320,9 +1262,6 @@ describe('loggers', () => {
 
       logRipgrepRuntimeRecovery(mockConfig, event);
 
-      expect(
-        QwenLogger.prototype.logRipgrepRuntimeRecoveryEvent,
-      ).toHaveBeenCalledWith(event);
       const emittedEvent = mockLogger.emit.mock.calls[0][0];
       expect(emittedEvent.body).toBe('Ripgrep runtime recovery: eagain.');
       expect(emittedEvent.attributes).toEqual(
@@ -1344,18 +1283,10 @@ describe('loggers', () => {
   describe('logSkillLaunch', () => {
     const mockConfig = cfg();
 
-    beforeEach(() => {
-      vi.spyOn(QwenLogger.prototype, 'logSkillLaunchEvent');
-    });
-
-    it('forwards the event to QwenLogger and emits an OTLP record', () => {
+    it('emits an OTLP record', () => {
       const event = new SkillLaunchEvent('test-skill', true, 'prompt-id-42');
 
       logSkillLaunch(mockConfig, event);
-
-      expect(QwenLogger.prototype.logSkillLaunchEvent).toHaveBeenCalledWith(
-        event,
-      );
 
       const emittedEvent = mockLogger.emit.mock.calls[0][0];
       expect(emittedEvent.body).toBe(
@@ -1372,15 +1303,12 @@ describe('loggers', () => {
       );
     });
 
-    it('forwards to QwenLogger even when OTLP SDK is not initialized', () => {
+    it('emits nothing when OTLP SDK is not initialized', () => {
       vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(false);
       const event = new SkillLaunchEvent('another-skill', false, 'prompt-id-7');
 
       logSkillLaunch(mockConfig, event);
 
-      expect(QwenLogger.prototype.logSkillLaunchEvent).toHaveBeenCalledWith(
-        event,
-      );
       expect(mockLogger.emit).not.toHaveBeenCalled();
     });
   });
@@ -1438,9 +1366,6 @@ describe('loggers', () => {
       vi.spyOn(metrics, 'recordToolExecutionMetrics').mockImplementation(
         mockMetrics.recordToolExecutionMetrics,
       );
-      vi.spyOn(QwenLogger.prototype, 'logToolCallEvent').mockImplementation(
-        () => undefined,
-      );
       mockLogger.emit.mockReset();
     });
 
@@ -1473,10 +1398,7 @@ describe('loggers', () => {
         config,
         { execution_status, tool_type: 'native' },
       );
-    const expectQwenAndUiEvents = (normalized: unknown) => {
-      expect(QwenLogger.prototype.logToolCallEvent).toHaveBeenCalledWith(
-        normalized,
-      );
+    const expectUiEvents = (normalized: unknown) => {
       expect(mockUiEvent.addEvent).toHaveBeenCalledWith(
         normalized,
         'test-session-id',
@@ -1613,7 +1535,7 @@ describe('loggers', () => {
         error: 'failed',
         error_type: ToolErrorType.UNKNOWN,
       });
-      expectQwenAndUiEvents(normalized);
+      expectUiEvents(normalized);
       expect(recordUiTelemetryEvent).toHaveBeenCalledWith(normalized);
       expect(mockLogger.emit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1748,11 +1670,12 @@ describe('loggers', () => {
         }),
       );
 
-      expect(QwenLogger.prototype.logToolCallEvent).toHaveBeenCalledWith(
+      expect(mockUiEvent.addEvent).toHaveBeenCalledWith(
         expect.objectContaining({
           error_type: ToolErrorType.EXECUTION_FAILED,
           execution_status: 'unknown',
         }),
+        'test-session-id',
       );
       expect(mockLogger.emit.mock.calls[0][0].attributes).toMatchObject({
         error_type: ToolErrorType.EXECUTION_FAILED,
@@ -1775,10 +1698,11 @@ describe('loggers', () => {
       logToolCall(configWithRecording, event);
 
       expectExecutionMetric(configWithRecording, 'unknown');
-      expect(QwenLogger.prototype.logToolCallEvent).toHaveBeenCalledWith(
+      expect(mockUiEvent.addEvent).toHaveBeenCalledWith(
         expect.objectContaining({
           execution_status: 'unknown',
         }),
+        'test-session-id',
       );
     });
 
@@ -1801,8 +1725,7 @@ describe('loggers', () => {
           }),
         );
 
-        const normalizedEvent = vi.mocked(QwenLogger.prototype.logToolCallEvent)
-          .mock.calls[0][0];
+        const normalizedEvent = mockUiEvent.addEvent.mock.calls[0][0];
         expect(normalizedEvent).toMatchObject({
           status,
           success: expectedSuccess,
@@ -1834,7 +1757,7 @@ describe('loggers', () => {
         }),
       );
 
-      expectQwenAndUiEvents(
+      expectUiEvents(
         expect.objectContaining({
           function_name: 'unknown_tool',
           status: 'error',
@@ -1850,12 +1773,6 @@ describe('loggers', () => {
 
     it('isolates every tool-call telemetry sink failure', () => {
       const chatSink = vi.fn(throwing('chat sink failed'));
-      const qwenSink = vi.fn(throwing('qwen sink failed'));
-      const qwenLoggerSpy = vi
-        .spyOn(QwenLogger, 'getInstance')
-        .mockReturnValue({
-          logToolCallEvent: qwenSink,
-        } as unknown as QwenLogger);
       mockUiEvent.addEvent.mockImplementationOnce(throwing('ui sink failed'));
       mockLogger.emit.mockImplementationOnce(throwing('otel sink failed'));
       mockMetrics.recordToolCallMetrics.mockImplementationOnce(
@@ -1878,11 +1795,9 @@ describe('loggers', () => {
       expect(() => logToolCall(config, event)).not.toThrow();
       expect(mockUiEvent.addEvent).toHaveBeenCalled();
       expect(chatSink).toHaveBeenCalled();
-      expect(qwenSink).toHaveBeenCalled();
       expect(mockLogger.emit).toHaveBeenCalled();
       expect(mockMetrics.recordToolCallMetrics).toHaveBeenCalled();
       expectExecutionMetric(config, 'success');
-      qwenLoggerSpy.mockRestore();
     });
 
     it('should log a tool call with all fields', () => {
@@ -2089,19 +2004,12 @@ describe('loggers', () => {
   });
 
   describe('logMalformedJsonResponse', () => {
-    beforeEach(() => {
-      vi.spyOn(QwenLogger.prototype, 'logMalformedJsonResponseEvent');
-    });
-
-    it('logs the event to Clearcut and OTEL', () => {
+    it('logs the event to OTEL', () => {
       const mockConfig = makeFakeConfig({ sessionId: 'test-session-id' });
       const event = new MalformedJsonResponseEvent('test-model');
 
       logMalformedJsonResponse(mockConfig, event);
 
-      expect(
-        QwenLogger.prototype.logMalformedJsonResponseEvent,
-      ).toHaveBeenCalledWith(event);
       expectEmitted(
         'Malformed JSON response from test-model.',
         EVENT_MALFORMED_JSON_RESPONSE,
@@ -2231,12 +2139,8 @@ describe('loggers', () => {
     ],
   ] as const)(
     '%s',
-    (_name, verb, method, makeEvent, log, body, eventName, attributes) => {
+    (_name, verb, _method, makeEvent, log, body, eventName, attributes) => {
       const mockConfig = cfg();
-
-      beforeEach(() => {
-        vi.spyOn(QwenLogger.prototype, method);
-      });
 
       afterEach(() => {
         vi.resetAllMocks();
@@ -2247,62 +2151,13 @@ describe('loggers', () => {
 
         log(mockConfig, event as never);
 
-        expect(QwenLogger.prototype[method]).toHaveBeenCalledWith(event);
         expectEmitted(body, eventName, attributes);
       });
     },
   );
 
   describe('logHookCall', () => {
-    const mockConfig = cfg(TELEMETRY_GETTERS);
-    const mockQwenLogger = { logHookCallEvent: vi.fn() };
-
-    beforeEach(() => {
-      vi.spyOn(QwenLogger, 'getInstance').mockReturnValue(
-        mockQwenLogger as unknown as QwenLogger,
-      );
-      mockQwenLogger.logHookCallEvent.mockClear();
-    });
-
-    const expectHookLogged = (
-      ...args: ConstructorParameters<typeof HookCallEvent>
-    ) => {
-      const event = new HookCallEvent(...args);
-      logHookCall(mockConfig, event);
-      expect(mockQwenLogger.logHookCallEvent).toHaveBeenCalledWith(event);
-    };
-
-    it('should log a successful hook call to QwenLogger', () =>
-      expectHookLogged(
-        'UserPromptSubmit',
-        'command',
-        'check-secrets.sh',
-        { prompt: 'test prompt' },
-        150,
-        true,
-        { output: 'success' },
-        0,
-        'stdout message',
-        'stderr message',
-      ));
-
-    it('should log a failed hook call with error', () =>
-      expectHookLogged(
-        'Stop',
-        'command',
-        'cleanup.sh',
-        { last_assistant_message: 'final message' },
-        200,
-        false,
-        undefined,
-        1,
-        'stdout message',
-        'stderr message',
-        'Error occurred',
-      ));
-
-    it('should handle when QwenLogger is not available', () => {
-      vi.spyOn(QwenLogger, 'getInstance').mockReturnValue(undefined);
+    it('does not emit hook calls anywhere', () => {
       const event = new HookCallEvent(
         'UserPromptSubmit',
         'command',
@@ -2312,121 +2167,14 @@ describe('loggers', () => {
         true,
       );
 
-      expect(() => logHookCall(mockConfig, event)).not.toThrow();
-    });
-
-    it('should log hook call with all optional fields', () =>
-      expectHookLogged(
-        'PreToolUse',
-        'command',
-        'validator.sh',
-        { tool_name: 'read_file', path: '/test/file.txt' },
-        250,
-        true,
-        { decision: 'allow', reason: 'validated' },
-        0,
-        'validation passed',
-        '',
-      ));
-
-    it('should log hook call with minimal fields', () =>
-      expectHookLogged('SessionStart', 'command', 'init.sh', {}, 10, true));
-
-    it('should log hook call with exit code', () =>
-      expectHookLogged(
-        'PostToolUseFailure',
-        'command',
-        'error-handler.sh',
-        { tool_name: 'shell' },
-        50,
-        false,
-        undefined,
-        1,
-        '',
-        'error output',
-        'Command failed with exit code 1',
-      ));
-
-    it('should log hook call with zero exit code on success', () =>
-      expectHookLogged(
-        'PostToolUse',
-        'command',
-        'success-handler.sh',
-        { tool_name: 'write_file' },
-        100,
-        true,
-        { result: 'ok' },
-        0,
-        'done',
-        '',
-      ));
-
-    it('should log hook call with non-zero exit code on failure', () =>
-      expectHookLogged(
-        'PostToolUseFailure',
-        'command',
-        'failure-handler.sh',
-        { tool_name: 'shell' },
-        75,
-        false,
-        undefined,
-        127,
-        '',
-        'command not found',
-        'Hook command not found',
-      ));
-
-    it('should log all hook event types', () => {
-      const eventTypes = [
-        'PreToolUse',
-        'PostToolUse',
-        'PostToolUseFailure',
-        'Notification',
-        'UserPromptSubmit',
-        'SessionStart',
-        'SessionEnd',
-        'Stop',
-        'SubagentStart',
-        'SubagentStop',
-        'PreCompact',
-        'PermissionRequest',
-      ];
-
-      for (const eventType of eventTypes) {
-        mockQwenLogger.logHookCallEvent.mockClear();
-        expectHookLogged(eventType, 'command', 'test-hook.sh', {}, 100, true);
-      }
-    });
-
-    it('should pass the exact event object to QwenLogger', () => {
-      const event = new HookCallEvent(
-        'PreToolUse',
-        'command',
-        'test-hook.sh',
-        { tool_name: 'read_file' },
-        100,
-        true,
-      );
-
-      logHookCall(mockConfig, event);
-
-      expect(mockQwenLogger.logHookCallEvent).toHaveBeenCalledTimes(1);
-      const passedEvent = mockQwenLogger.logHookCallEvent.mock.calls[0][0];
-      expect(passedEvent).toBe(event);
+      expect(() => logHookCall(cfg(TELEMETRY_GETTERS), event)).not.toThrow();
+      expect(mockLogger.emit).not.toHaveBeenCalled();
     });
   });
 
   // Phase 4b — logApiRetry: HTTP-status retry telemetry from retryWithBackoff.
   describe('logApiRetry (Phase 4b)', () => {
-    const mockQwenLogger = {
-      logApiRetryEvent: vi.fn(),
-    };
-
     beforeEach(() => {
-      vi.spyOn(QwenLogger, 'getInstance').mockReturnValue(
-        mockQwenLogger as unknown as QwenLogger,
-      );
-      mockQwenLogger.logApiRetryEvent.mockClear();
       vi.spyOn(metrics, 'recordApiRetry');
     });
 
@@ -2453,14 +2201,12 @@ describe('loggers', () => {
       expect(history.snapshot().usageHistory.minutes[0].retry).toBe(1);
     });
 
-    it('fans out to all 3 sinks: QwenLogger, OTel log, and metric counter', () => {
+    it('fans out to the OTel log and metric counter', () => {
       const mockConfig = makeFakeConfig({ sessionId: 'test-session-id' });
       const event = buildEvent();
       logApiRetry(mockConfig, event);
 
-      // 1. QwenLogger RUM
-      expect(mockQwenLogger.logApiRetryEvent).toHaveBeenCalledWith(event);
-      // 2. OTel log signal — picked up by LogToSpanProcessor to bridge as span
+      // OTel log signal — picked up by LogToSpanProcessor to bridge as span
       expect(mockLogger.emit).toHaveBeenCalledTimes(1);
       const logRecord = mockLogger.emit.mock.calls[0][0];
       expect(logRecord.body).toContain('API retry attempt 2');
@@ -2471,7 +2217,7 @@ describe('loggers', () => {
       expect(logRecord.attributes['retry_delay_ms']).toBe(1500);
       expect(logRecord.attributes['status_code']).toBe(429);
       expect(logRecord.attributes['model']).toBe('qwen3');
-      // 3. Metric counter — tagged with {model}
+      // Metric counter — tagged with {model}
       expect(metrics.recordApiRetry).toHaveBeenCalledWith(mockConfig, {
         model: 'qwen3',
       });
@@ -2486,13 +2232,12 @@ describe('loggers', () => {
       expect(logRecord.attributes['subagent_name']).toBe('explore-agent');
     });
 
-    it('skips logger.emit and metric counter when SDK is not initialized (QwenLogger still called)', () => {
+    it('skips logger.emit and metric counter when SDK is not initialized', () => {
       vi.spyOn(sdk, 'isTelemetrySdkInitialized').mockReturnValue(false);
       const mockConfig = makeFakeConfig({ sessionId: 'test-session-id' });
       const event = buildEvent();
       logApiRetry(mockConfig, event);
 
-      expect(mockQwenLogger.logApiRetryEvent).toHaveBeenCalledWith(event);
       expect(mockLogger.emit).not.toHaveBeenCalled();
       expect(metrics.recordApiRetry).not.toHaveBeenCalled();
     });

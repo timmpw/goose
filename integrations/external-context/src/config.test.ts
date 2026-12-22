@@ -19,6 +19,14 @@ import { ConfigurationError, loadConfig } from './config.js';
 
 const temporaryDirectories: string[] = [];
 
+const mem0Provider = {
+  type: 'mem0',
+  preset: 'mem0-v3',
+  endpoint: { origin: 'https://memory.example.com', basePath: '' },
+  credentialEnv: 'MEM0_API_KEY',
+  scope: { appId: 'shared-repository' },
+};
+
 afterEach(async () => {
   await Promise.all(
     temporaryDirectories
@@ -32,11 +40,7 @@ describe('loadConfig', () => {
     const fixture = await createFixture();
     await writeConfig(fixture, {
       version: 1,
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     const config = await loadConfig({
@@ -47,10 +51,12 @@ describe('loadConfig', () => {
     expect(config.timeoutMs).toBe(5000);
     expect(config.version).toBe(1);
     expect(config.provider).toMatchObject({
-      type: 'mem0-platform-v3',
-      apiKeyEnv: 'MEM0_API_KEY',
-      apiKey: 'secret-value',
-      appId: 'shared-repository',
+      type: 'mem0',
+      preset: 'mem0-v3',
+      endpoint: { origin: 'https://memory.example.com', basePath: '' },
+      credentialEnv: 'MEM0_API_KEY',
+      credential: 'secret-value',
+      scope: { appId: 'shared-repository' },
     });
     expect(config).not.toHaveProperty('write');
   });
@@ -60,11 +66,7 @@ describe('loadConfig', () => {
     await writeConfig(fixture, {
       version: 1,
       write: { enabled: true },
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -75,14 +77,14 @@ describe('loadConfig', () => {
     ).resolves.toMatchObject({
       version: 1,
       write: { enabled: true },
-      provider: { type: 'mem0-platform-v3' },
+      provider: { type: 'mem0' },
     });
   });
 
   describe('versioned Mem0 provider', () => {
     const provider = {
       type: 'mem0',
-      preset: 'aliyun-polardb-mysql-2026-08',
+      preset: 'mem0-v2',
       endpoint: {
         origin: 'https://mem0.example.com:8443',
         basePath: '',
@@ -104,7 +106,7 @@ describe('loadConfig', () => {
         version: 1,
         provider: {
           type: 'mem0',
-          preset: 'aliyun-polardb-mysql-2026-08',
+          preset: 'mem0-v2',
           endpoint: {
             origin: 'https://mem0.example.com:8443',
             basePath: '',
@@ -206,6 +208,29 @@ describe('loadConfig', () => {
     });
   });
 
+  it.each([
+    {
+      type: 'mem0-platform-v3',
+      apiKeyEnv: 'MEM0_API_KEY',
+      appId: 'shared-repository',
+    },
+    {
+      ...mem0Provider,
+      preset: 'aliyun-polardb-mysql-2026-08',
+      scope: { userId: 'fixed-user' },
+    },
+  ])('rejects the removed Mem0 provider configuration %#', async (provider) => {
+    const fixture = await createFixture();
+    await writeConfig(fixture, { version: 1, provider });
+
+    await expect(
+      loadConfig({
+        QWEN_EXTERNAL_CONTEXT_CONFIG: fixture.config,
+        MEM0_API_KEY: 'secret-value',
+      }),
+    ).rejects.toThrow('External context config is invalid.');
+  });
+
   it('rejects writes for Generic HTTP and v2 configurations', async () => {
     const fixture = await createFixture();
     await writeConfig(fixture, {
@@ -237,11 +262,7 @@ describe('loadConfig', () => {
       version: 2,
       write: { enabled: true },
       autoRecall: { repositoryRoot: fixture.root },
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
     await expect(
       loadConfig({
@@ -258,11 +279,7 @@ describe('loadConfig', () => {
       await writeConfig(fixture, {
         version: 1,
         write,
-        provider: {
-          type: 'mem0-platform-v3',
-          apiKeyEnv: 'MEM0_API_KEY',
-          appId: 'shared-repository',
-        },
+        provider: mem0Provider,
       });
 
       await expect(
@@ -278,11 +295,7 @@ describe('loadConfig', () => {
     const fixture = await createFixture();
     await writeConfig(fixture, {
       version: 3,
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -334,11 +347,7 @@ describe('loadConfig', () => {
       await writeConfig(fixture, {
         version: 2,
         autoRecall: { repositoryRoot: repositoryLink },
-        provider: {
-          type: 'mem0-platform-v3',
-          apiKeyEnv: 'MEM0_API_KEY',
-          appId: 'shared-repository',
-        },
+        provider: mem0Provider,
       });
 
       await expect(
@@ -361,11 +370,7 @@ describe('loadConfig', () => {
     await writeConfig(fixture, {
       version: 2,
       autoRecall: { repositoryRoot },
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -385,11 +390,7 @@ describe('loadConfig', () => {
       await writeConfig(fixture, {
         version: 2,
         autoRecall: { repositoryRoot },
-        provider: {
-          type: 'mem0-platform-v3',
-          apiKeyEnv: 'MEM0_API_KEY',
-          appId: 'shared-repository',
-        },
+        provider: mem0Provider,
       });
 
       await expect(
@@ -409,11 +410,7 @@ describe('loadConfig', () => {
         repositoryRoot: fixture.root,
         timeoutMs,
       },
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -432,11 +429,7 @@ describe('loadConfig', () => {
         repositoryRoot: fixture.root,
         timeoutMs,
       },
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -457,11 +450,7 @@ describe('loadConfig', () => {
         repositoryRoot: fixture.root,
         extra: true,
       },
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -477,11 +466,7 @@ describe('loadConfig', () => {
     await writeConfig(fixture, {
       version: 1,
       extra: true,
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(
@@ -605,11 +590,7 @@ describe('loadConfig', () => {
     await writeConfig(fixture, {
       version: 1,
       timeoutMs: 30_001,
-      provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'shared-repository',
-      },
+      provider: mem0Provider,
     });
 
     await expect(

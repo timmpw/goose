@@ -9,10 +9,6 @@ import { getErrorMessage } from '../../utils/errors.js';
 import { writeStdoutLine, writeStderrLine } from '../../utils/stdioHelpers.js';
 import { ExtensionManager } from '@qwen-code/qwen-code-core/extension/extensionManager.js';
 import {
-  resolveExtensionTelemetryProxy,
-  resolveUsageStatisticsEnabled,
-} from '@qwen-code/qwen-code-core/telemetry/config.js';
-import {
   requestConsentNonInteractive,
   requestConsentOrFail,
 } from './consent.js';
@@ -45,10 +41,6 @@ export async function handleUninstall(args: UninstallArgs) {
         requestConsentNonInteractive,
       ),
       isWorkspaceTrusted: isWorkspaceTrusted(settings).isTrusted === true,
-      usageStatisticsEnabled: resolveUsageStatisticsEnabled(
-        settings.privacy?.usageStatisticsEnabled,
-      ),
-      proxy: resolveExtensionTelemetryProxy(settings.proxy),
     });
     await extensionManager.refreshCache();
     let result;

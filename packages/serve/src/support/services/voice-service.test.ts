@@ -5,8 +5,6 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
-import { QWEN_SUBSCRIPTION_BASE_URL } from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
 import { modelChannelKey } from '@qwen-code/qwen-code-core/telemetry/model-channel.js';
 import {
   LoadedSettings,
@@ -61,63 +59,7 @@ function expectWorkspaceVoiceError(action: () => unknown, code: string): void {
 }
 
 describe('voice service', () => {
-  it.each([SettingScope.User, SettingScope.Workspace])(
-    'keeps provider placeholders and inherited routes in voice writes to %s',
-    (scope) => {
-      const rawModel = {
-        id: 'saved-main',
-        baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-        subscriptionChatModel: true,
-        generationConfig: {
-          customHeaders: { 'X-Private': '${VOICE_PRIVATE_HEADER}' },
-        },
-      };
-      const settings = makeSettings({
-        user: { modelProviders: { 'qwen-subscription': [rawModel] } },
-      });
-      settings.user.settings.modelProviders![
-        'qwen-subscription'
-      ]![0]!.generationConfig!.customHeaders!['X-Private'] =
-        'private-voice-fixture';
-      settings.recomputeMerged();
-      const writes = buildWorkspaceVoiceSettingsWrites(
-        settings,
-        { voiceModel: 'qwen-subscription:new-asr' },
-        {
-          scopeOverride: scope,
-          modelSource: {
-            getAllConfiguredModels: () => [
-              {
-                id: 'new-asr',
-                label: 'New ASR',
-                authType: AuthType.QWEN_SUBSCRIPTION,
-                baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-                subscriptionScenes: ['voice'],
-                voiceOnly: true,
-                subscriptionChatModel: false,
-              },
-            ],
-          },
-        },
-      );
-      const providerWrite = writes.find(
-        (write) => write.key === 'modelProviders.qwen-subscription',
-      )!;
-      expect(providerWrite.scope).toBe(scope);
-      expect(JSON.stringify(providerWrite.value)).toContain(
-        '${VOICE_PRIVATE_HEADER}',
-      );
-      expect(JSON.stringify(providerWrite.value)).not.toContain(
-        'private-voice-fixture',
-      );
-      expect(providerWrite.value).toEqual([
-        expect.objectContaining({ id: 'saved-main' }),
-        expect.objectContaining({ id: 'new-asr' }),
-      ]);
-    },
-  );
-
-  it.each(['openai:', 'qwen-subscription:'])(
+  it.each(['openai:'])(
     'treats malformed selector %s as an unknown voice model',
     (selector) => {
       const settings = makeSettings({});
@@ -130,13 +72,13 @@ describe('voice service', () => {
       );
     },
   );
-  const originalDashscopeKey = process.env['DASHSCOPE_API_KEY'];
+  const originalDashscopeKey = process.env['VOICE_API_KEY'];
 
   afterEach(() => {
     if (originalDashscopeKey === undefined) {
-      delete process.env['DASHSCOPE_API_KEY'];
+      delete process.env['VOICE_API_KEY'];
     } else {
-      process.env['DASHSCOPE_API_KEY'] = originalDashscopeKey;
+      process.env['VOICE_API_KEY'] = originalDashscopeKey;
     }
   });
 
@@ -148,7 +90,7 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },
@@ -307,11 +249,11 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },
-        env: { DASHSCOPE_API_KEY: 'sk-secret' },
+        env: { VOICE_API_KEY: 'sk-secret' },
       },
     });
 
@@ -329,12 +271,12 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },
         providerProtocol: { 'internal-asr': 'openai' },
-        env: { DASHSCOPE_API_KEY: 'sk-secret' },
+        env: { VOICE_API_KEY: 'sk-secret' },
       },
     });
 
@@ -355,7 +297,7 @@ describe('voice service', () => {
               baseUrl:
                 'https://private-user:private-password@voice.example/v1?token=private-query#private-fragment',
               voiceOnly: true,
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
               generationConfig: { contextWindowSize: 65536 },
             },
           ],
@@ -374,7 +316,7 @@ describe('voice service', () => {
           'openai',
           'qwen3-asr-flash',
           'https://private-user:private-password@voice.example/v1?token=private-query#private-fragment',
-          'DASHSCOPE_API_KEY',
+          'VOICE_API_KEY',
         ),
         transport: 'qwen-asr-chat',
       },
@@ -391,7 +333,7 @@ describe('voice service', () => {
         user: {
           modelProviders: {
             openai: [
-              { id: 'qwen3-asr-flash', baseUrl, envKey: 'DASHSCOPE_API_KEY' },
+              { id: 'qwen3-asr-flash', baseUrl, envKey: 'VOICE_API_KEY' },
             ],
           },
         },
@@ -411,12 +353,12 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
             {
               id: 'gpt-4o-mini',
@@ -465,7 +407,7 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },
@@ -479,7 +421,7 @@ describe('voice service', () => {
   });
 
   it('uses the supplied runtime environment for validation and transcription', async () => {
-    process.env['DASHSCOPE_API_KEY'] = 'process-secret';
+    process.env['VOICE_API_KEY'] = 'process-secret';
     const settings = makeSettings({
       user: {
         modelProviders: {
@@ -487,13 +429,13 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },
       },
     });
-    const runtimeEnv = { DASHSCOPE_API_KEY: undefined };
+    const runtimeEnv = { VOICE_API_KEY: undefined };
 
     expectWorkspaceVoiceError(
       () =>
@@ -513,7 +455,7 @@ describe('voice service', () => {
         mimeType: 'audio/wav',
         env: runtimeEnv,
       }),
-    ).rejects.toThrow('requires DASHSCOPE_API_KEY');
+    ).rejects.toThrow('requires VOICE_API_KEY');
   });
 
   it('rejects realtime-only models for batch daemon transcription', async () => {
@@ -524,11 +466,11 @@ describe('voice service', () => {
             {
               id: 'qwen3-asr-flash-realtime',
               baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-              envKey: 'DASHSCOPE_API_KEY',
+              envKey: 'VOICE_API_KEY',
             },
           ],
         },
-        env: { DASHSCOPE_API_KEY: 'sk-secret' },
+        env: { VOICE_API_KEY: 'sk-secret' },
       },
     });
 

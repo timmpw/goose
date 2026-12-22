@@ -63,10 +63,6 @@ import {
   listWorkspaceSessionsForResponse,
 } from '../server/session-list.js';
 import {
-  SetupGithubError,
-  type SetupGithubResult,
-} from '@qwen-code/serve/support/services/setup-github.js';
-import {
   MAX_READ_BYTES,
   MAX_TEXT_CURSOR_CHARS,
   type ResolvedPath,
@@ -117,10 +113,6 @@ const stdioMocks = vi.hoisted(() => ({
   writeStderrLine: vi.fn(),
 }));
 
-const setupGithubMocks = vi.hoisted(() => ({
-  setupGithub: vi.fn(),
-}));
-
 vi.mock('@qwen-code/serve/support/utils/stdioHelpers.js', async () => {
   const actual = await vi.importActual<
     typeof import('@qwen-code/serve/support/utils/stdioHelpers.js')
@@ -128,16 +120,6 @@ vi.mock('@qwen-code/serve/support/utils/stdioHelpers.js', async () => {
   return {
     ...actual,
     writeStderrLine: stdioMocks.writeStderrLine,
-  };
-});
-
-vi.mock('@qwen-code/serve/support/services/setup-github.js', async () => {
-  const actual = await vi.importActual<
-    typeof import('@qwen-code/serve/support/services/setup-github.js')
-  >('@qwen-code/serve/support/services/setup-github.js');
-  return {
-    ...actual,
-    setupGithub: setupGithubMocks.setupGithub,
   };
 });
 
@@ -1193,17 +1175,6 @@ describe('ACP Streamable HTTP transport (over the wire)', () => {
     runtimeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-acp-archive-'));
     process.env['QWEN_RUNTIME_DIR'] = runtimeDir;
     stdioMocks.writeStderrLine.mockClear();
-    setupGithubMocks.setupGithub.mockReset();
-    setupGithubMocks.setupGithub.mockResolvedValue({
-      kind: 'github_setup',
-      workspaceCwd: TEST_WORKSPACE,
-      gitRepoRoot: TEST_WORKSPACE,
-      releaseTag: 'v1.2.3',
-      readmeUrl: 'https://github.com/QwenLM/qwen-code-action',
-      workflows: [],
-      gitignore: { path: '.gitignore', status: 'unchanged' },
-      warnings: [],
-    });
     bridge = new FakeBridge();
     const app = express();
     app.use(express.json());
@@ -1578,18 +1549,6 @@ describe('ACP Streamable HTTP transport (over the wire)', () => {
     );
     expect(result.agentCapabilities._meta.qwen.methods).toContain(
       '_qwen/workspace/session_groups/delete',
-    );
-  });
-
-  it('initialize advertises _qwen/workspace/setup-github', async () => {
-    const { body } = await initializeRaw();
-    const result = body['result'] as {
-      agentCapabilities: {
-        _meta: { qwen: { methods: string[] } };
-      };
-    };
-    expect(result.agentCapabilities._meta.qwen.methods).toContain(
-      '_qwen/workspace/setup-github',
     );
   });
 
@@ -9556,164 +9515,6 @@ describe('ACP Streamable HTTP transport (over the wire)', () => {
     setSpy.mockRestore();
   });
 
-  it('dispatches _qwen/workspace/setup-github', async () => {
-    await restartServer({
-      fsFactory: makeFileFsFactory({}),
-      daemonEnv: { HTTPS_PROXY: 'http://runtime-proxy.example:8080' },
-    });
-    const connId = await initialize();
-    const connStream = await openStream(connId);
-    const got = takeFrames(connStream, 1);
-    await new Promise((r) => setTimeout(r, 50));
-    await post(connId, {
-      jsonrpc: '2.0',
-      id: 221,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-    const frames = (await got) as Array<{ id: number; result?: unknown }>;
-
-    expect(frames[0]).toMatchObject({
-      id: 221,
-      result: {
-        kind: 'github_setup',
-        workspaceCwd: TEST_WORKSPACE,
-        releaseTag: 'v1.2.3',
-      },
-    });
-    expect(setupGithubMocks.setupGithub).toHaveBeenCalledWith(
-      expect.objectContaining({
-        cwd: TEST_WORKSPACE,
-        workspaceRoot: TEST_WORKSPACE,
-        proxy: 'http://runtime-proxy.example:8080',
-        abortSignal: expect.any(AbortSignal),
-        fileOps: expect.any(Object),
-      }),
-    );
-    expect(bridge.workspaceEvents).toContainEqual(
-      expect.objectContaining({
-        type: 'github_setup_completed',
-        data: expect.objectContaining({ releaseTag: 'v1.2.3' }),
-      }),
-    );
-  });
-
-  it('rejects _qwen/workspace/setup-github without consent', async () => {
-    await restartServer({ fsFactory: makeFileFsFactory({}) });
-    const connId = await initialize();
-    const connStream = await openStream(connId);
-    const got = takeFrames(connStream, 1);
-    await new Promise((r) => setTimeout(r, 50));
-    await post(connId, {
-      jsonrpc: '2.0',
-      id: 222,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: false },
-    });
-    const frames = (await got) as Array<{
-      id: number;
-      error?: { code: number; data?: { errorKind?: string } };
-    }>;
-
-    expect(frames[0]).toMatchObject({
-      id: 222,
-      error: {
-        code: -32602,
-        data: { errorKind: 'github_setup_consent_required' },
-      },
-    });
-    expect(setupGithubMocks.setupGithub).not.toHaveBeenCalled();
-  });
-
-  it('maps _qwen/workspace/setup-github without fsFactory to an internal error', async () => {
-    const connId = await initialize();
-    const connStream = await openStream(connId);
-    const got = takeFrames(connStream, 1);
-    await new Promise((r) => setTimeout(r, 50));
-    await post(connId, {
-      jsonrpc: '2.0',
-      id: 222,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-    const frames = (await got) as Array<{
-      id: number;
-      error?: { code: number; data?: { errorKind?: string } };
-    }>;
-
-    expect(frames[0]).toMatchObject({
-      id: 222,
-      error: { code: -32603, data: { errorKind: 'internal_error' } },
-    });
-    expect(setupGithubMocks.setupGithub).not.toHaveBeenCalled();
-  });
-
-  it('includes partial setup-github results in ACP errors', async () => {
-    await restartServer({ fsFactory: makeFileFsFactory({}) });
-    const partial: SetupGithubResult = {
-      kind: 'github_setup',
-      workspaceCwd: TEST_WORKSPACE,
-      gitRepoRoot: TEST_WORKSPACE,
-      releaseTag: 'v1.2.3',
-      readmeUrl: 'https://github.com/QwenLM/qwen-code-action',
-      workflows: [
-        {
-          sourcePath: 'qwen-invoke.yml',
-          path: '.github/workflows/qwen-invoke.yml',
-          status: 'failed',
-          error: `ENOSPC: open ${path.join(TEST_WORKSPACE, '.github', 'workflows', 'qwen-invoke.yml')}`,
-        },
-      ],
-      gitignore: { path: '.gitignore', status: 'created' },
-      warnings: [],
-      partial: true,
-    };
-    setupGithubMocks.setupGithub.mockRejectedValueOnce(
-      new SetupGithubError(
-        'github_workflow_write_failed',
-        'Unable to write .github/workflows/qwen-invoke.yml.',
-        500,
-        partial,
-      ),
-    );
-
-    const connId = await initialize();
-    const connStream = await openStream(connId);
-    const got = takeFrames(connStream, 1);
-    await new Promise((r) => setTimeout(r, 50));
-    await post(connId, {
-      jsonrpc: '2.0',
-      id: 222,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-    const frames = (await got) as Array<{
-      id: number;
-      error?: { code: number; data?: unknown };
-    }>;
-    const sanitizedPartial = {
-      ...partial,
-      workflows: [
-        {
-          ...partial.workflows[0],
-          error: `ENOSPC: open <workspace>${path.sep}.github${path.sep}workflows${path.sep}qwen-invoke.yml`,
-        },
-      ],
-    };
-
-    expect(frames[0]).toMatchObject({
-      id: 222,
-      error: {
-        code: -32603,
-        data: {
-          errorKind: 'github_workflow_write_failed',
-          partial: true,
-          result: sanitizedPartial,
-        },
-      },
-    });
-  });
-
   it('translateEvent: stream_error + client_evicted → _qwen/notify with kind', async () => {
     const connId = await initialize();
     await newSession(connId);
@@ -15185,32 +14986,6 @@ describe('ACP WebSocket transport security', () => {
       id: 2,
       result: { enabled: false },
     });
-    expect(tiers).toEqual(['mutation']);
-    ws.close();
-  });
-
-  it('classifies _qwen/workspace/setup-github as a WS mutation method', async () => {
-    const tiers: string[] = [];
-    await startServer({
-      checkRate: (_key, tier) => {
-        tiers.push(tier);
-        return true;
-      },
-    });
-    const ws = await wsConnect();
-    await sendRpc(ws, {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'initialize',
-      params: {},
-    });
-    await sendRpc(ws, {
-      jsonrpc: '2.0',
-      id: 2,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-
     expect(tiers).toEqual(['mutation']);
     ws.close();
   });

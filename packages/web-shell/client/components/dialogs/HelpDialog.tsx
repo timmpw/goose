@@ -63,7 +63,6 @@ const BUILT_IN_COMMANDS = new Set([
   'resume',
   'rewind',
   'settings',
-  'setup-github',
   'skills',
   'stats',
   'status',

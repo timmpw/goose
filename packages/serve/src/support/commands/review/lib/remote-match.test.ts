@@ -10,8 +10,6 @@ import {
   matchRemotes,
   normalizeSegment,
   hostsEquivalent,
-  isAoneCanonicalHost,
-  isAoneHostFamily,
 } from './remote-match.js';
 
 describe('parseRemoteUrl', () => {
@@ -103,10 +101,10 @@ describe('parseRemoteUrl', () => {
       want: { host: 'github.com', owner: 'b', repo: 'c', groupPath: 'a/b/c' },
     },
     {
-      name: 'an Aone nested-group clone collapses and is matchable',
-      url: 'git@gitlab.alibaba-inc.com:group/subgroup/odps_src.git',
+      name: 'a GitLab nested-group clone collapses and is matchable',
+      url: 'git@gitlab.example.com:group/subgroup/odps_src.git',
       want: {
-        host: 'gitlab.alibaba-inc.com',
+        host: 'gitlab.example.com',
         owner: 'subgroup',
         repo: 'odps_src',
         groupPath: 'group/subgroup/odps_src',
@@ -331,27 +329,17 @@ describe('matchRemotes', () => {
     expect(matched).toEqual([]);
   });
 
-  it('matches an Aone CR-URL web host against a git-host remote', () => {
-    // A CR URL uses code.alibaba-inc.com (web); the clone's remote uses
-    // gitlab.alibaba-inc.com (git). They are the same platform.
-    const { matched } = matchRemotes(
-      'origin\tgit@gitlab.alibaba-inc.com:maxcompute/odps_src.git (fetch)\n',
-      { owner: 'maxcompute', repo: 'odps_src', host: 'code.alibaba-inc.com' },
-    );
-    expect(matched).toEqual(['origin']);
-  });
-
   it("a nested-group target does NOT match a different group's same-named repo", () => {
     // The owner/repo collapse is non-injective: groupA/frontend/app and
     // groupB/frontend/app share their last two segments. With the full
     // group path carried, the match compares every segment and refuses the
     // wrong group — the review-one-repo-post-to-another hazard.
     const remoteV =
-      'origin\tgit@gitlab.alibaba-inc.com:groupB/frontend/app.git (fetch)\n';
+      'origin\tgit@gitlab.example.com:groupB/frontend/app.git (fetch)\n';
     const { matched } = matchRemotes(remoteV, {
       owner: 'frontend',
       repo: 'app',
-      host: 'code.alibaba-inc.com',
+      host: 'gitlab.example.com',
       groupPath: 'groupA/frontend/app',
     });
     expect(matched).toEqual([]);
@@ -359,11 +347,11 @@ describe('matchRemotes', () => {
 
   it("a nested-group target matches its own group's remote", () => {
     const remoteV =
-      'origin\tgit@gitlab.alibaba-inc.com:groupA/frontend/app.git (fetch)\n';
+      'origin\tgit@gitlab.example.com:groupA/frontend/app.git (fetch)\n';
     const { matched } = matchRemotes(remoteV, {
       owner: 'frontend',
       repo: 'app',
-      host: 'code.alibaba-inc.com',
+      host: 'gitlab.example.com',
       groupPath: 'groupA/frontend/app',
     });
     expect(matched).toEqual(['origin']);
@@ -374,11 +362,11 @@ describe('matchRemotes', () => {
     // comparison remains, so a nested-group remote still matches its last
     // two segments.
     const remoteV =
-      'origin\tgit@gitlab.alibaba-inc.com:groupB/frontend/app.git (fetch)\n';
+      'origin\tgit@gitlab.example.com:groupB/frontend/app.git (fetch)\n';
     const { matched } = matchRemotes(remoteV, {
       owner: 'frontend',
       repo: 'app',
-      host: 'code.alibaba-inc.com',
+      host: 'gitlab.example.com',
     });
     expect(matched).toEqual(['origin']);
   });
@@ -387,12 +375,11 @@ describe('matchRemotes', () => {
     // A two-segment remote can never BE the nested target's repo — the
     // fallback must not lend it the match (reverse direction of the
     // same-tail hazard).
-    const remoteV =
-      'origin\tgit@gitlab.alibaba-inc.com:frontend/app.git (fetch)\n';
+    const remoteV = 'origin\tgit@gitlab.example.com:frontend/app.git (fetch)\n';
     const { matched } = matchRemotes(remoteV, {
       owner: 'frontend',
       repo: 'app',
-      host: 'code.alibaba-inc.com',
+      host: 'gitlab.example.com',
       groupPath: 'groupA/frontend/app',
     });
     expect(matched).toEqual([]);
@@ -402,11 +389,11 @@ describe('matchRemotes', () => {
     // The CR URL pins an exact two-segment repo; a nested remote sharing
     // its tail is a different project.
     const remoteV =
-      'origin\tgit@gitlab.alibaba-inc.com:groupB/frontend/app.git (fetch)\n';
+      'origin\tgit@gitlab.example.com:groupB/frontend/app.git (fetch)\n';
     const { matched } = matchRemotes(remoteV, {
       owner: 'frontend',
       repo: 'app',
-      host: 'code.alibaba-inc.com',
+      host: 'gitlab.example.com',
       groupPath: 'frontend/app',
     });
     expect(matched).toEqual([]);
@@ -418,86 +405,13 @@ describe('hostsEquivalent', () => {
     expect(hostsEquivalent('github.com', 'github.com')).toBe(true);
   });
 
-  it('Aone web and git hosts are one equivalence class', () => {
-    expect(
-      hostsEquivalent('code.alibaba-inc.com', 'gitlab.alibaba-inc.com'),
-    ).toBe(true);
-    expect(
-      hostsEquivalent('gitlab.alibaba-inc.com', 'code.alibaba-inc.com'),
-    ).toBe(true);
-  });
-
-  it('different non-Aone hosts are not equivalent', () => {
-    expect(hostsEquivalent('github.com', 'gitlab.alibaba-inc.com')).toBe(false);
+  it('different hosts are not equivalent', () => {
+    expect(hostsEquivalent('github.com', 'gitlab.example.com')).toBe(false);
     expect(hostsEquivalent('a.com', 'b.com')).toBe(false);
   });
 
-  it('equates the alias across spelling variants (port, dot, case)', () => {
-    // The CR-URL grammar keeps `(?::\d+)?` inside the host capture, so a
-    // review recorded from `code.alibaba-inc.com:443` must still bind a
-    // submission carrying the skill-mandated `gitlab.alibaba-inc.com` —
-    // raw spelling equality died at the gate after the whole review ran.
-    expect(
-      hostsEquivalent('code.alibaba-inc.com:443', 'gitlab.alibaba-inc.com'),
-    ).toBe(true);
-    expect(
-      hostsEquivalent('CODE.ALIBABA-INC.COM', 'gitlab.alibaba-inc.com.'),
-    ).toBe(true);
-    // Same-host spellings with variants are identical too.
+  it('equates spelling variants (port, dot, case)', () => {
     expect(hostsEquivalent('github.com:443', 'GITHUB.COM')).toBe(true);
-  });
-});
-
-describe('isAoneCanonicalHost', () => {
-  it('accepts only the canonical Aone web/git pair', () => {
-    expect(isAoneCanonicalHost('code.alibaba-inc.com')).toBe(true);
-    expect(isAoneCanonicalHost('gitlab.alibaba-inc.com')).toBe(true);
-  });
-
-  it('normalizes port, trailing dot and case like the family predicate', () => {
-    expect(isAoneCanonicalHost('CODE.ALIBABA-INC.COM')).toBe(true);
-    expect(isAoneCanonicalHost('gitlab.alibaba-inc.com:443')).toBe(true);
-    expect(isAoneCanonicalHost('code.alibaba-inc.com.')).toBe(true);
-  });
-
-  it('REJECTS the family wildcard — a GHE host is not Aone', () => {
-    // The `.alibaba-inc.com` suffix also names GitHub Enterprise
-    // instances; a write must not select a1 on a family resemblance.
-    expect(isAoneCanonicalHost('ghe.alibaba-inc.com')).toBe(false);
-    expect(isAoneCanonicalHost('github.alibaba-inc.com')).toBe(false);
-  });
-
-  it('rejects non-Aone and empty hosts', () => {
-    expect(isAoneCanonicalHost('github.com')).toBe(false);
-    expect(isAoneCanonicalHost(undefined)).toBe(false);
-    expect(isAoneCanonicalHost('')).toBe(false);
-  });
-});
-
-describe('isAoneHostFamily', () => {
-  it('accepts both canonical Aone hosts', () => {
-    expect(isAoneHostFamily('gitlab.alibaba-inc.com')).toBe(true);
-    expect(isAoneHostFamily('code.alibaba-inc.com')).toBe(true);
-  });
-
-  it('normalizes the spelling variants through the shared helper', () => {
-    // Same three spellings `hostsEquivalent` and `isAoneCanonicalHost`
-    // admit: case, a port kept inside the CR-URL host capture, and the
-    // FQDN trailing dot.
-    expect(isAoneHostFamily('CODE.ALIBABA-INC.COM')).toBe(true);
-    expect(isAoneHostFamily('code.alibaba-inc.com:443')).toBe(true);
-    expect(isAoneHostFamily('code.alibaba-inc.com.')).toBe(true);
-  });
-
-  it('accepts the wider .alibaba-inc.com family', () => {
-    // Family detection is deliberately wider than the write router: a GHE
-    // instance must still be recognised as Aone here.
-    expect(isAoneHostFamily('ghe.alibaba-inc.com')).toBe(true);
-  });
-
-  it('rejects non-Aone and empty hosts', () => {
-    expect(isAoneHostFamily('github.com')).toBe(false);
-    expect(isAoneHostFamily(undefined)).toBe(false);
-    expect(isAoneHostFamily('')).toBe(false);
+    expect(hostsEquivalent('github.com.', 'github.com')).toBe(true);
   });
 });

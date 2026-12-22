@@ -964,8 +964,7 @@ export default {
   'Manage installed extensions': '管理已安装的扩展',
   'Disable an extension': '禁用扩展',
   'Enable an extension': '启用扩展',
-  'Install an extension from a git repo or local path':
-    '从 Git 仓库或本地路径安装扩展',
+  'Install an extension from a local path': '从本地路径安装扩展',
   'Uninstall an extension': '卸载扩展',
   'No extensions installed.': '未安装扩展。',
   'Extension "{{name}}" not found.': '未找到扩展 "{{name}}"。',
@@ -1020,25 +1019,10 @@ export default {
   'Installation cancelled for "{{name}}".': '已取消安装 "{{name}}"。',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     '您正在安装来自 {{originSource}} 的扩展。某些功能可能无法完美兼容 Qwen Code。',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref 和 --auto-update 不适用于市场扩展。',
   'Extension "{{name}}" installed successfully and enabled.':
     '扩展 "{{name}}" 安装成功并已启用。',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    '要安装的扩展的 GitHub URL、本地路径或市场源（marketplace-url:plugin-name）。',
-  'The git ref to install from.': '要安装的 Git 引用。',
-  '--registry is only applicable for npm extensions.':
-    '--registry 仅适用于 npm 扩展。',
-  'Custom npm registry URL (only for npm extensions).':
-    '自定义 npm registry URL（仅适用于 npm 扩展）。',
-  '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).':
-    '--ref 不适用于 npm 扩展。请改用 @version 后缀（例如 @scope/package@1.2.0）。',
-  'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).':
-    '从 Git 仓库 URL、本地路径、带作用域的 npm 包（@scope/name）或 Claude 市场源（marketplace-url:plugin-name）安装扩展。',
   Description: '描述',
   'Delete Session': '删除会话',
-  'Enable auto-update for this extension.': '为此扩展启用自动更新。',
-  'Enable pre-release versions for this extension.': '为此扩展启用预发布版本。',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     '确认安装扩展的安全风险并跳过确认提示。',
   'The source argument must be provided.': '必须提供来源参数。',
@@ -1868,13 +1852,9 @@ export default {
   'For individual developers \u00B7 Pay per model call \u00B7 5-hour/weekly quotas':
     '适合个人开发场景 \u00B7 按模型调用次数计费 \u00B7 每 5 小时/每周限额',
   Subscribe: '订阅计划',
-  'Paid subscription plans from Alibaba Cloud ModelStudio':
-    'Alibaba Cloud ModelStudio 付费订阅计划',
   'Select Subscription Plan': '选择订阅计划',
   'Alibaba Cloud Coding Plan': '阿里云百炼 Coding Plan',
   'Alibaba Cloud Token Plan': '阿里云百炼 Token Plan',
-  'Pay-as-you-go tokens \u00B7 Configure ModelStudio standard API key':
-    '按 Token 付费 \u00B7 配置 ModelStudio 标准 API Key',
   'For individuals \u00B7 Pay-as-you-go tokens \u00B7 Dedicated Token Plan endpoint':
     '适合个人 \u00B7 按 Token 付费 \u00B7 使用独立 Token Plan Endpoint',
   'For teams/companies \u00B7 Credits deducted by token usage \u00B7 Dedicated API key and base URL':
@@ -1887,12 +1867,8 @@ export default {
     '认证方式被强制设置为 {{enforcedType}}，但您当前使用的是 {{currentType}}',
   'Qwen Subscription': 'Qwen Subscription',
   'Qwen Account with Subscription': 'Qwen 会员账号',
-  'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai':
-    '在 chat.qwen.ai 订阅 Plus/Pro，解锁 Qwen Code 和 Agent 能力',
   'Your login credentials are no longer valid. Run /auth to sign in again.':
     '登录凭证已失效，请运行 /auth 重新登录。',
-  'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.':
-    '正在浏览器中打开 chat.qwen.ai… 请在那里登录以连接 Qwen Code。',
   "If the browser didn't open, visit:": '如果浏览器未打开，请访问：',
   'Waiting for sign-in…': '正在等待登录…',
   'c to copy link · Esc to cancel': '按 c 复制链接 · 按 Esc 取消',
@@ -2305,18 +2281,6 @@ export default {
   'TOML format will continue to work for now, but migration is recommended.':
     'TOML 格式目前仍可使用，但建议迁移。',
 
-  // ============================================================================
-  // Extensions - Explore Command
-  // ============================================================================
-  'Open extensions page in your browser': '在浏览器中打开扩展市场页面',
-  'Unknown extensions source: {{source}}.': '未知的扩展来源：{{source}}。',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    '将在浏览器中打开扩展页面：{{url}}（测试环境中已跳过）',
-  'View available extensions at {{url}}': '在 {{url}} 查看可用扩展',
-  'Opening extensions page in your browser: {{url}}':
-    '正在浏览器中打开扩展页面：{{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    '打开浏览器失败。请访问扩展市场：{{url}}',
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     '将于 {{seconds}} 秒后重试…（第 {{attempt}}/{{maxRetries}} 次）',
   'Press Ctrl+Y to retry': '按 Ctrl+Y 重试。',
@@ -2461,7 +2425,6 @@ export default {
   'Failed to authenticate with Coding Plan: {{error}}':
     'Coding Plan 认证失败：{{error}}',
   Global: '全球',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': '选择 Coding Plan 区域：',
   'Enter your Coding Plan API key: ': '请输入您的 Coding Plan API Key：',
   'Select authentication method:': '选择认证方式：',

@@ -9,12 +9,12 @@ import path from 'node:path';
 
 /**
  * Backend-agnostic contract for publishing an artifact. The local backend
- * writes to disk and returns a file:// URL; the host/oss backends upload to a
+ * writes to disk and returns a file:// URL; the host backend uploads to a
  * configured destination and return an https://
  * link. The {@link ArtifactTool} depends only on this interface so backends are
  * swappable without touching the tool.
  */
-export type ArtifactPublisherKind = 'local' | 'host' | 'oss';
+export type ArtifactPublisherKind = 'local' | 'host';
 
 export interface ArtifactPublisher {
   /** Backend identifier, e.g. 'local'. */
@@ -62,24 +62,6 @@ export interface ArtifactHostConfig {
   urlTemplate: string;
   /** Remote key prefix (default `artifacts`). Key = `{prefix}/{id}/index.html`. */
   keyPrefix?: string;
-}
-
-/**
- * Config for the native Aliyun OSS publisher (zero-dependency). The
- * artifact is uploaded with a self-signed PUT Object request. Credentials come
- * from the environment (OSS_* / ALIBABA_CLOUD_*), never from settings.
- */
-export interface ArtifactOssConfig {
-  /** Bucket name. */
-  bucket: string;
-  /** OSS endpoint host, e.g. `oss-cn-hangzhou.aliyuncs.com`. */
-  endpoint: string;
-  /** Remote key prefix (default `artifacts`). Key = `{prefix}/{id}/index.html`. */
-  keyPrefix?: string;
-  /** Object ACL (default `public-read` so the link is shareable). */
-  acl?: string;
-  /** Optional CDN / custom domain base for the returned URL (upload still uses endpoint). */
-  publicBaseUrl?: string;
 }
 
 /**

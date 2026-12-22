@@ -454,15 +454,6 @@ const CASES: Case[] = [
     },
   },
   {
-    name: 'prose before an Aone CR URL never steals the target',
-    raw: '重新评审 https://code.alibaba-inc.com/group/repo/codereview/12345',
-    expect: {
-      targetType: 'pr-url',
-      extraTokens: ['重新评审'],
-      warningCount: 1,
-    },
-  },
-  {
     name: 'two different numbers with prose: the first PR-shaped wins, the rest disclosed',
     raw: '有更新 6711 6712',
     expect: {
@@ -670,7 +661,7 @@ describe('parseReviewArgs', () => {
     expect(got.target).toEqual({ type: 'pr-number', number: 6711 });
     expect(
       got.warnings.some(
-        (w) => w.includes('Unrecognized URL') && w.includes('not a PR/CR URL'),
+        (w) => w.includes('Unrecognized URL') && w.includes('not a PR URL'),
       ),
     ).toBe(true);
     expect(got.warnings.some((w) => w.includes('Ignoring extra'))).toBe(false);
@@ -684,7 +675,7 @@ describe('parseReviewArgs', () => {
     expect(reversed.target).toEqual({ type: 'pr-number', number: 6711 });
     expect(
       reversed.warnings.some(
-        (w) => w.includes('Unrecognized URL') && w.includes('not a PR/CR URL'),
+        (w) => w.includes('Unrecognized URL') && w.includes('not a PR URL'),
       ),
     ).toBe(true);
     expect(reversed.warnings.some((w) => w.includes('Ignoring extra'))).toBe(
@@ -797,67 +788,12 @@ describe('parseReviewArgs', () => {
     expect(got.target).toMatchObject({ type: 'pr-url', number: 42 });
   });
 
-  it('an Aone codereview URL is a pr-url target keyed on the global MR id', () => {
-    const got = parseReviewArgs(
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/29295886',
-    );
-    expect(got.target).toMatchObject({
-      type: 'pr-url',
-      host: 'code.alibaba-inc.com',
-      owner: 'maxcompute',
-      repo: 'odps_src',
-      number: 29295886,
-    });
-  });
-
-  it('an Aone codereview URL with a trailing query still parses', () => {
-    const got = parseReviewArgs(
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/123?tab=files',
-    );
-    expect(got.target).toMatchObject({ type: 'pr-url', number: 123 });
-  });
-
-  it('an Aone codereview URL with a nested group keeps the last two segments', () => {
-    const got = parseReviewArgs(
-      'https://code.alibaba-inc.com/sub/maxcompute/odps_src/codereview/123',
-    );
-    expect(got.target).toMatchObject({
-      type: 'pr-url',
-      owner: 'maxcompute',
-      repo: 'odps_src',
-      number: 123,
-      // The FULL path rides the target — the identity gates compare it
-      // against nested-group remotes (the collapse is non-injective).
-      groupPath: 'sub/maxcompute/odps_src',
-    });
-    // The canonicalized URL keeps the full path too — a collapsed spelling
-    // would name a different repo to anything that re-reads it.
-    expect((got.target as { url: string }).url).toBe(
-      'https://code.alibaba-inc.com/sub/maxcompute/odps_src/codereview/123',
-    );
-  });
-
-  it('a two-segment Aone codereview URL carries its exact path too', () => {
-    // The URL pins an exact repo: the gates must not match it against a
-    // nested remote sharing the tail (reverse direction of the hazard).
-    const got = parseReviewArgs(
-      'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/5',
-    );
-    expect(got.target).toMatchObject({
-      type: 'pr-url',
-      groupPath: 'maxcompute/odps_src',
-    });
-  });
-
-  it('a codereview URL on a NON-Aone host is refused, not a live target', () => {
-    // Unlike …/pull/<n> (any GHE host legitimately serves it), /codereview/
-    // is Aone-only — on any other host it must hit the fail-closed
-    // invalid-url refusal, not become a live PR target.
+  it('a non-/pull/ URL is refused, not a live target', () => {
     const got = parseReviewArgs(
       'https://github.com/QwenLM/qwen-code/codereview/123',
     );
     expect(got.target).toEqual({ type: 'local' });
-    expect(got.warnings[0]).toContain('not a PR/CR URL');
+    expect(got.warnings[0]).toContain('not a PR URL');
   });
 
   it('--deadline warnings say what happened to the value', () => {
@@ -908,50 +844,11 @@ describe('parseReviewArgs', () => {
     expect(emptyBeside.warnings).toHaveLength(1);
   });
 
-  it('a /pull/ URL on an AONE host is refused — Aone serves no /pull/ pages', () => {
-    // The Aone CR grammar is …/codereview/<global-id>; a /pull/<n> URL on
-    // an Aone host is a fabrication and must fail closed, not become a live
-    // target routed at the Aone host.
-    const got = parseReviewArgs(
-      'https://code.alibaba-inc.com/maxcompute/odps_src/pull/123',
-    );
-    expect(got.target).toEqual({ type: 'local' });
-    expect(got.warnings[0]).toContain('not a PR/CR URL');
-  });
-
-  it('the trailing-dot FQDN spelling of an Aone host is refused too', () => {
-    // `code.alibaba-inc.com.` is DNS-identical to the plain host and the
-    // URL grammar admits the dot — isAoneHost normalizes it, so the /pull/
-    // refusal and the CR-form refusal treat both spellings alike.
-    const got = parseReviewArgs(
-      'https://code.alibaba-inc.com./maxcompute/odps_src/pull/5',
-    );
-    expect(got.target).toEqual({ type: 'local' });
-    expect(got.warnings[0]).toContain('not a PR/CR URL');
-  });
-
-  it('a /codereview/ URL on a family-only (GHE) host is refused — fail closed', () => {
-    // `ghe.alibaba-inc.com` serves no /codereview/ grammar; accepting it
-    // as a live target would let detection route the explicit GHE host to
-    // GitHub and aim fetch/submit at GHE PR #123 — a target the supplied
-    // URL never named as a valid GHE resource.
-    const got = parseReviewArgs(
-      'https://ghe.alibaba-inc.com/group/repo/codereview/123',
-    );
-    expect(got.target).toEqual({ type: 'local' });
-    expect(got.warnings[0]).toContain('not a PR/CR URL');
-  });
-
-  it('a /pull/ URL on a family-only (GHE) host is a real GHE PR target', () => {
-    // The mirror arm: GHE instances legitimately serve /pull/ pages, so
-    // the family host must parse as a pr-url (and its explicit host then
-    // routes to the GitHub reader — pinned in registry.test.ts).
-    const got = parseReviewArgs(
-      'https://ghe.alibaba-inc.com/group/repo/pull/123',
-    );
+  it('a /pull/ URL on a GHE host is a real GHE PR target', () => {
+    const got = parseReviewArgs('https://ghe.example.com/group/repo/pull/123');
     expect(got.target).toMatchObject({
       type: 'pr-url',
-      host: 'ghe.alibaba-inc.com',
+      host: 'ghe.example.com',
       number: 123,
     });
   });
@@ -964,7 +861,7 @@ describe('parseReviewArgs', () => {
     expect(got.extraTokens).toEqual([
       'https://github.com/QwenLM/qwen-code/pull/42oops',
     ]);
-    expect(got.warnings[0]).toContain('not a PR/CR URL');
+    expect(got.warnings[0]).toContain('not a PR URL');
   });
 
   it('last explicit effort wins when repeated', () => {
@@ -1135,30 +1032,17 @@ describe('parseReviewArgs — --severity-floor (the convergence posture knob)', 
     }
   });
 
-  it('same-id CR URLs from DIFFERENT nested groups are ambiguous', () => {
-    // The global MR id collides across repos; the rescue pool once deduped
-    // these on the collapsed owner/repo + number key (both collapse to
-    // `maxcompute/odps_src`… here: shared tail `sub/app`) and silently
-    // reviewed the first. The full group path keeps them distinct.
-    const got = parseReviewArgs(
-      '--severity-floor https://code.alibaba-inc.com/groupA/sub/app/codereview/7 ' +
-        '--effort https://code.alibaba-inc.com/groupB/sub/app/codereview/7',
-    );
-    expect(got.target).toEqual({ type: 'local' });
-    expect(got.warnings.some((w) => w.includes('Ambiguous target'))).toBe(true);
-  });
-
-  it('a bare number beside a same-number CR URL never wins — in any order', () => {
-    // The CR URL is the only carrier of host/platform identity: when both
+  it('a bare number beside a same-number PR URL never wins — in any order', () => {
+    // The PR URL is the only carrier of host/repo identity: when both
     // spellings of one PR arrive, the URL must be the target regardless of
     // token order — a bare-number target flips detection onto the cwd
     // fallback and silently reviews the cwd clone's same-number PR.
-    const url = 'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/7';
+    const url = 'https://github.com/maxcompute/odps_src/pull/7';
     for (const args of [`7 ${url}`, `${url} 7`]) {
       const got = parseReviewArgs(args);
       expect(got.target).toMatchObject({
         type: 'pr-url',
-        host: 'code.alibaba-inc.com',
+        host: 'github.com',
         owner: 'maxcompute',
         repo: 'odps_src',
         number: 7,
@@ -1166,10 +1050,10 @@ describe('parseReviewArgs — --severity-floor (the convergence posture knob)', 
     }
   });
 
-  it('flag-rescued spellings prefer the CR URL over the bare number too', () => {
+  it('flag-rescued spellings prefer the PR URL over the bare number too', () => {
     // The rescue pool's one-PR subsumption must pick the repo-qualified
     // spelling whichever order the invalid flag values arrived in.
-    const url = 'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/7';
+    const url = 'https://github.com/maxcompute/odps_src/pull/7';
     for (const args of [
       `--severity-floor 7 --effort ${url}`,
       `--severity-floor ${url} --effort 7`,
@@ -1177,20 +1061,20 @@ describe('parseReviewArgs — --severity-floor (the convergence posture knob)', 
       const got = parseReviewArgs(args);
       expect(got.target).toMatchObject({
         type: 'pr-url',
-        host: 'code.alibaba-inc.com',
+        host: 'github.com',
         number: 7,
       });
     }
   });
 
-  it('MIXED shapes: a positional bare number never outranks a flag-rescued same-number CR URL', () => {
+  it('MIXED shapes: a positional bare number never outranks a flag-rescued same-number PR URL', () => {
     // The round-12 witness: the invariant "the URL never loses to a
     // same-number bare spelling" was gated on !hasValidCandidate, and a
     // POSITIONAL bare number satisfied it — the URL (the only carrier of
     // host/platform identity) was discarded as an effort typo and the run
     // retargeted onto the cwd clone's same-number PR. A DIFFERENT number
     // typed positionally still outranks (control at the end).
-    const url = 'https://code.alibaba-inc.com/maxcompute/odps_src/codereview/7';
+    const url = 'https://github.com/maxcompute/odps_src/pull/7';
     for (const args of [
       `--effort ${url} 7`,
       `7 --effort ${url}`,
@@ -1199,7 +1083,7 @@ describe('parseReviewArgs — --severity-floor (the convergence posture knob)', 
       const got = parseReviewArgs(args);
       expect(got.target).toMatchObject({
         type: 'pr-url',
-        host: 'code.alibaba-inc.com',
+        host: 'github.com',
         number: 7,
       });
     }
@@ -1211,15 +1095,15 @@ describe('parseReviewArgs — --severity-floor (the convergence posture knob)', 
   });
 
   it('records the --host flag verbatim for the write gate', () => {
-    expect(parseReviewArgs('123 --host gitlab.alibaba-inc.com').host).toBe(
-      'gitlab.alibaba-inc.com',
+    expect(parseReviewArgs('123 --host ghe.example.com').host).toBe(
+      'ghe.example.com',
     );
-    expect(parseReviewArgs('123 --host=code.alibaba-inc.com').host).toBe(
-      'code.alibaba-inc.com',
+    expect(parseReviewArgs('123 --host=ghe2.example.com').host).toBe(
+      'ghe2.example.com',
     );
     expect(parseReviewArgs('123').host).toBeUndefined();
     // The value is consumed — it never leaks into the target tokens.
-    const got = parseReviewArgs('123 --host gitlab.alibaba-inc.com');
+    const got = parseReviewArgs('123 --host ghe.example.com');
     expect(got.target).toMatchObject({ type: 'pr-number', number: 123 });
     expect(got.extraTokens).toEqual([]);
   });

@@ -13,7 +13,7 @@ import {
   APPROVAL_MODE_INFO,
   ApprovalMode,
 } from '@qwen-code/qwen-code-core/config/approval-mode.js';
-import { Config } from '@qwen-code/qwen-code-core/config/config.js';
+import type { Config } from '@qwen-code/qwen-code-core/config/config.js';
 import {
   GOAL_MAX_ACTIVE_MINUTES_CAP,
   GOAL_MAX_TURNS_CAP,
@@ -48,7 +48,6 @@ import {
 } from './config.js';
 import { parseArguments } from './parse-arguments.js';
 import type { Settings } from '@qwen-code/settings/config/settings.js';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
 import {
   getTrustFileDecisionBelowIdeRoot,
   isWorkspaceTrusted,
@@ -102,8 +101,6 @@ vi.mock('@qwen-code/serve/support/serve/ssh-workspace-store.js', () => ({
 
 const mockWriteStderrLine = vi.hoisted(() => vi.fn());
 const mockWriteStdoutLine = vi.hoisted(() => vi.fn());
-const mockUpdateHandler = vi.hoisted(() => vi.fn());
-const mockBatchHandler = vi.hoisted(() => vi.fn());
 const mockMemoryHandler = vi.hoisted(() => vi.fn());
 vi.mock('../commands/memory.js', () => ({
   memoryCommand: {
@@ -139,27 +136,6 @@ vi.mock('@qwen-code/serve/support/utils/stdioHelpers.js', () => ({
   writeStderrLine: mockWriteStderrLine,
   writeStdoutLine: mockWriteStdoutLine,
   clearScreen: vi.fn(),
-}));
-
-vi.mock('../commands/update.js', () => ({
-  updateCommand: {
-    command: 'update',
-    describe: 'mock update command',
-    handler: mockUpdateHandler,
-  },
-}));
-
-// The real handler resolves credentials and calls the Batch API, so leaving it
-// unmocked would turn the `batch` exit-list case into a live HTTPS request on
-// any machine with OPENAI_API_KEY + model + base URL set.
-vi.mock('../commands/batch.js', () => ({
-  batchCommand: {
-    command: 'batch',
-    describe: 'mock batch command',
-    builder: (parser: import('yargs').Argv) =>
-      parser.command({ command: 'status [id]', handler: mockBatchHandler }),
-    handler: () => {},
-  },
 }));
 
 const createNativeLspServiceInstance = () => ({
@@ -729,54 +705,6 @@ describe('parseArguments', () => {
     expect(argv.promptInteractive).toBeUndefined();
   });
 
-  it('accepts OpenAI Responses as an auth type', async () => {
-    process.argv = [
-      'node',
-      'script.js',
-      '--auth-type',
-      AuthType.USE_OPENAI_RESPONSES,
-    ];
-
-    const argv = await parseArguments();
-
-    expect(argv.authType).toBe(AuthType.USE_OPENAI_RESPONSES);
-  });
-
-  it('registers update as an exiting subcommand', async () => {
-    process.argv = ['node', 'script.js', 'update'];
-    mockUpdateHandler.mockResolvedValue(undefined);
-    const mockExit = vi.spyOn(process, 'exit').mockImplementation(() => {
-      throw new Error('process.exit called');
-    });
-
-    await expect(parseArguments()).rejects.toThrow('process.exit called');
-
-    expect(mockUpdateHandler).toHaveBeenCalled();
-    expect(mockExit).toHaveBeenCalledWith(0);
-    mockExit.mockRestore();
-  });
-
-  it('propagates non-zero exitCode from the update handler', async () => {
-    process.argv = ['node', 'script.js', 'update'];
-    mockUpdateHandler.mockImplementation(() => {
-      process.exitCode = 1;
-    });
-    const mockExit = vi.spyOn(process, 'exit').mockImplementation(() => {
-      throw new Error('process.exit called');
-    });
-
-    try {
-      await expect(parseArguments()).rejects.toThrow('process.exit called');
-
-      expect(mockUpdateHandler).toHaveBeenCalled();
-      expect(mockExit).toHaveBeenCalledWith(1);
-    } finally {
-      mockExit.mockRestore();
-      mockUpdateHandler.mockReset();
-      process.exitCode = undefined;
-    }
-  });
-
   it('should allow --prompt-interactive without --prompt', async () => {
     process.argv = [
       'node',
@@ -1242,30 +1170,6 @@ describe('parseArguments', () => {
     mockExit.mockRestore();
   });
 
-  it('exits after a `batch` subcommand instead of falling through to the main flow', async () => {
-    // Falling through would reach the memory relaunch, whose child parses argv
-    // again and would submit (and bill) a second batch job.
-    process.argv = ['node', 'script.js', 'batch', 'status', 'batch_x'];
-    mockBatchHandler.mockResolvedValue(undefined);
-
-    const mockExit = vi.spyOn(process, 'exit').mockImplementation(() => {
-      throw new Error('process.exit called');
-    });
-
-    try {
-      await expect(parseArguments()).rejects.toThrow('process.exit called');
-
-      expect(mockBatchHandler).toHaveBeenCalled();
-      expect(mockExit).toHaveBeenCalledWith(0);
-    } finally {
-      mockExit.mockRestore();
-      mockBatchHandler.mockReset();
-      // `run()` in the batch command assigns this before exiting; a leaked 1
-      // would change the exit code of every later test on this worker.
-      process.exitCode = undefined;
-    }
-  });
-
   it('should reject --json-schema with no prompt source when stdin is a TTY', async () => {
     // True interactive invocation with no prompt anywhere → fail fast.
     process.argv = ['node', 'script.js', '--json-schema', '{"type":"object"}'];
@@ -1630,28 +1534,6 @@ describe('loadCliConfig', () => {
     resetMcpApprovalsForTesting();
     vi.restoreAllMocks();
   });
-
-  it.each(['imageModel', 'voiceModel'] as const)(
-    'does not fetch subscription catalogs at startup for a saved %s without cache',
-    async (key) => {
-      vi.spyOn(QwenSubscriptionSession.prototype, 'isSignedIn').mockReturnValue(
-        true,
-      );
-      const scenes = vi
-        .spyOn(Config.prototype, 'refreshSubscriptionScenes')
-        .mockResolvedValue({ scenes: {}, cached: false });
-      const models = vi
-        .spyOn(Config.prototype, 'refreshSubscriptionModels')
-        .mockResolvedValue({ models: ['chat'], cached: false });
-      process.argv = ['node', 'script.js'];
-      const argv = await parseArguments();
-
-      await loadCliConfig({ [key]: 'qwen-subscription:saved-model' }, argv);
-
-      expect(scenes).not.toHaveBeenCalled();
-      expect(models).not.toHaveBeenCalled();
-    },
-  );
 
   it('H03 forwards only an explicitly supplied workflow ancestor provider', async () => {
     process.argv = ['node', 'script.js'];
@@ -2415,7 +2297,7 @@ describe('loadCliConfig', () => {
 
   describe('usage statistics', () => {
     it.each<[string, string | undefined, boolean | undefined, boolean]>([
-      ['defaults to enabled', undefined, undefined, true],
+      ['defaults to disabled', undefined, undefined, false],
       ['uses a disabled setting', undefined, false, false],
       ['lets true override a disabled setting', 'true', false, true],
       ['lets 1 override a disabled setting', '1', false, true],
@@ -2435,25 +2317,6 @@ describe('loadCliConfig', () => {
       expect(config.getUsageStatisticsEnabled()).toBe(expected);
     });
   });
-
-  it.each([undefined, false, true])(
-    'passes the model catalog refresh setting to Config: %s',
-    async (catalogRefresh) => {
-      process.argv = ['node', 'script.js'];
-      const argv = await parseArguments();
-
-      await loadCliConfig(
-        catalogRefresh === undefined ? {} : { model: { catalogRefresh } },
-        argv,
-      );
-
-      expect(mockConfigConstructorParams).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          modelCatalogRefreshEnabled: catalogRefresh,
-        }),
-      );
-    },
-  );
 
   describe('model.goalTokenBudget', () => {
     it('carries the setting into the Goal budget grant', async () => {
@@ -2698,16 +2561,10 @@ describe('loadCliConfig', () => {
     process.argv = [
       'node',
       'script.js',
-      '--auth-type',
-      'openai',
       '--model',
       'runtime-advisor',
       '--advisor',
       'runtime-advisor',
-      '--openai-api-key',
-      'test-key',
-      '--openai-base-url',
-      'https://example.com/v1',
     ];
     const argv = await parseArguments();
 
@@ -4652,219 +4509,6 @@ describe('loadCliConfig', () => {
       expect(config.getProxy()).toBe('http://localhost:7890');
     });
   });
-
-  describe('web search settings resolution', () => {
-    const loadWithSettings = async (settings: Settings) => {
-      process.argv = ['node', 'script.js'];
-      const argv = await parseArguments();
-      return loadCliConfig(settings, argv);
-    };
-
-    it('returns undefined when neither settings nor env configure web search', async () => {
-      // `undefined` means "derive the backend from the active provider" —
-      // it must not be confused with an explicit opt-out.
-      const config = await loadWithSettings({});
-      expect(config.getWebSearchSettings()).toBeUndefined();
-    });
-
-    it('passes tools.webSearch through from settings', async () => {
-      const config = await loadWithSettings({
-        tools: { webSearch: { enabled: true, model: 'qwen3.6-plus' } },
-      });
-      expect(config.getWebSearchSettings()).toEqual({
-        enabled: true,
-        model: 'qwen3.6-plus',
-      });
-    });
-
-    it('lets ENABLE_WEB_SEARCH override the settings flag', async () => {
-      vi.stubEnv('ENABLE_WEB_SEARCH', 'false');
-      const config = await loadWithSettings({
-        tools: { webSearch: { enabled: true, model: 'qwen3.6-plus' } },
-      });
-      expect(config.getWebSearchSettings()?.enabled).toBe(false);
-    });
-
-    it('treats a set-but-empty ENABLE_WEB_SEARCH as unset', async () => {
-      vi.stubEnv('ENABLE_WEB_SEARCH', '');
-      const config = await loadWithSettings({
-        tools: { webSearch: { enabled: true, model: 'qwen3.6-plus' } },
-      });
-      expect(config.getWebSearchSettings()?.enabled).toBe(true);
-    });
-
-    it('lets WEB_SEARCH_MODEL and WEB_SEARCH_EXTRACTOR override settings', async () => {
-      vi.stubEnv('WEB_SEARCH_MODEL', 'env-model');
-      vi.stubEnv('WEB_SEARCH_EXTRACTOR', 'false');
-      const config = await loadWithSettings({
-        tools: {
-          webSearch: { enabled: true, model: 'settings-model' },
-        },
-      });
-      expect(config.getWebSearchSettings()).toEqual({
-        enabled: true,
-        model: 'env-model',
-        webExtractor: false,
-      });
-    });
-
-    it('resolves WEB_SEARCH_BASE_URL with the DASHSCOPE_API_KEY fallback', async () => {
-      vi.stubEnv(
-        'WEB_SEARCH_BASE_URL',
-        'https://dashscope.aliyuncs.com/api/v2',
-      );
-      const config = await loadWithSettings({});
-      expect(config.getWebSearchSettings()).toEqual({
-        baseUrl: 'https://dashscope.aliyuncs.com/api/v2',
-        apiKeyEnv: 'DASHSCOPE_API_KEY',
-      });
-    });
-
-    it('selects WEB_SEARCH_API_KEY when it is non-empty', async () => {
-      vi.stubEnv(
-        'WEB_SEARCH_BASE_URL',
-        'https://dashscope.aliyuncs.com/api/v2',
-      );
-      vi.stubEnv('WEB_SEARCH_API_KEY', 'sk-live');
-      const config = await loadWithSettings({});
-      expect(config.getWebSearchSettings()?.apiKeyEnv).toBe(
-        'WEB_SEARCH_API_KEY',
-      );
-    });
-
-    it('treats a whitespace-only WEB_SEARCH_API_KEY as unset', async () => {
-      vi.stubEnv(
-        'WEB_SEARCH_BASE_URL',
-        'https://dashscope.aliyuncs.com/api/v2',
-      );
-      vi.stubEnv('WEB_SEARCH_API_KEY', '   ');
-      const config = await loadWithSettings({});
-      expect(config.getWebSearchSettings()?.apiKeyEnv).toBe(
-        'DASHSCOPE_API_KEY',
-      );
-    });
-
-    it('lets WEB_SEARCH_TIMEOUT_MS override tools.webSearch.timeoutMs', async () => {
-      vi.stubEnv('WEB_SEARCH_TIMEOUT_MS', '90000');
-      const config = await loadWithSettings({
-        tools: { webSearch: { timeoutMs: 30000 } },
-      });
-      expect(config.getWebSearchSettings()?.timeoutMs).toBe(90000);
-    });
-
-    it('ignores an empty, non-numeric or non-positive WEB_SEARCH_TIMEOUT_MS', async () => {
-      for (const raw of ['', 'abc', '-5', '0']) {
-        vi.stubEnv('WEB_SEARCH_TIMEOUT_MS', raw);
-        const config = await loadWithSettings({
-          tools: { webSearch: { timeoutMs: 30000 } },
-        });
-        expect(config.getWebSearchSettings()?.timeoutMs).toBe(30000);
-      }
-    });
-
-    it('passes a budget-only setting through without other web search keys', async () => {
-      // Core still treats this as the automatic path: only model or an
-      // env-declared backend make the configuration explicit.
-      const config = await loadWithSettings({
-        tools: { webSearch: { timeoutMs: 45000 } },
-      });
-      expect(config.getWebSearchSettings()).toEqual({ timeoutMs: 45000 });
-    });
-
-    it('lets WEB_SEARCH_MAX_PER_SESSION override tools.webSearch.maxPerSession', async () => {
-      vi.stubEnv('WEB_SEARCH_MAX_PER_SESSION', '50');
-      const config = await loadWithSettings({
-        tools: { webSearch: { maxPerSession: 10 } },
-      });
-      expect(config.getWebSearchSettings()?.maxPerSession).toBe(50);
-    });
-
-    it('ignores an empty, non-numeric, fractional or non-positive WEB_SEARCH_MAX_PER_SESSION', async () => {
-      for (const raw of ['', 'abc', '1.5', '-5', '0']) {
-        vi.stubEnv('WEB_SEARCH_MAX_PER_SESSION', raw);
-        const config = await loadWithSettings({
-          tools: { webSearch: { maxPerSession: 10 } },
-        });
-        expect(config.getWebSearchSettings()?.maxPerSession).toBe(10);
-      }
-    });
-
-    it('passes a cap-only setting through without other web search keys', async () => {
-      const config = await loadWithSettings({
-        tools: { webSearch: { maxPerSession: 10 } },
-      });
-      expect(config.getWebSearchSettings()).toEqual({ maxPerSession: 10 });
-    });
-
-    it('lets WEB_SEARCH_ALLOWED_HOSTS override tools.webSearch.allowedHosts', async () => {
-      vi.stubEnv(
-        'WEB_SEARCH_ALLOWED_HOSTS',
-        ' gw.example.com , other.example.net ,',
-      );
-      const config = await loadWithSettings({
-        tools: { webSearch: { allowedHosts: ['settings.example.com'] } },
-      });
-      expect(config.getWebSearchSettings()?.allowedHosts).toEqual([
-        'gw.example.com',
-        'other.example.net',
-      ]);
-    });
-
-    it('falls back to tools.webSearch.allowedHosts when the env var is empty', async () => {
-      vi.stubEnv('WEB_SEARCH_ALLOWED_HOSTS', '   ');
-      const config = await loadWithSettings({
-        tools: { webSearch: { allowedHosts: ['settings.example.com'] } },
-      });
-      expect(config.getWebSearchSettings()?.allowedHosts).toEqual([
-        'settings.example.com',
-      ]);
-    });
-
-    it('passes an allowedHosts-only setting through without other web search keys', async () => {
-      const config = await loadWithSettings({
-        tools: { webSearch: { allowedHosts: ['gw.example.com'] } },
-      });
-      expect(config.getWebSearchSettings()).toEqual({
-        allowedHosts: ['gw.example.com'],
-      });
-    });
-
-    // Both modes must turn the tool off explicitly: leaving the settings
-    // undefined would let the registry derive a backend from the provider.
-    it('disables web search in safe mode', async () => {
-      process.argv = ['node', 'script.js', '--safe-mode'];
-      const argv = await parseArguments();
-      const config = await loadCliConfig(
-        { tools: { webSearch: { enabled: true, model: 'qwen3.6-plus' } } },
-        argv,
-      );
-      expect(config.getWebSearchSettings()).toEqual({ enabled: false });
-    });
-
-    it('disables web search in safe mode even when nothing is configured', async () => {
-      process.argv = ['node', 'script.js', '--safe-mode'];
-      const argv = await parseArguments();
-      const config = await loadCliConfig({}, argv);
-      expect(config.getWebSearchSettings()).toEqual({ enabled: false });
-    });
-
-    it('disables web search in bare mode', async () => {
-      process.argv = ['node', 'script.js', '--bare'];
-      const argv = await parseArguments();
-      const config = await loadCliConfig(
-        { tools: { webSearch: { enabled: true, model: 'qwen3.6-plus' } } },
-        argv,
-      );
-      expect(config.getWebSearchSettings()).toEqual({ enabled: false });
-    });
-
-    it('disables web search in bare mode even when nothing is configured', async () => {
-      process.argv = ['node', 'script.js', '--bare'];
-      const argv = await parseArguments();
-      const config = await loadCliConfig({}, argv);
-      expect(config.getWebSearchSettings()).toEqual({ enabled: false });
-    });
-  });
 });
 
 describe('loadCliConfig telemetry', () => {
@@ -6275,14 +5919,7 @@ describe('loadCliConfig model selection', () => {
   });
 
   it('always prefers model from argvs', async () => {
-    process.argv = [
-      'node',
-      'script.js',
-      '--auth-type',
-      'openai',
-      '--model',
-      'qwen3-coder-plus',
-    ];
+    process.argv = ['node', 'script.js', '--model', 'qwen3-coder-plus'];
     const argv = await parseArguments();
     const config = await loadCliConfig(
       {
@@ -6299,14 +5936,7 @@ describe('loadCliConfig model selection', () => {
   });
 
   it('selects the model from argvs if provided', async () => {
-    process.argv = [
-      'node',
-      'script.js',
-      '--auth-type',
-      'openai',
-      '--model',
-      'qwen3-coder-plus',
-    ];
+    process.argv = ['node', 'script.js', '--model', 'qwen3-coder-plus'];
     const argv = await parseArguments();
     const config = await loadCliConfig(
       {
@@ -9100,13 +8730,6 @@ describe('loadCliConfig omni settings key validation', () => {
     const argv = await parseArguments();
     const settings: Settings = {
       omni: {
-        delivery: {
-          upload: {
-            baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-            apiKeyEnv: 'DASHSCOPE_API_KEY',
-            model: 'qwen3.5-omni-plus',
-          },
-        },
         storage: { retentionDays: 7, maxTotalBytes: 1024 * 1024 * 1024 },
         memory: { recall: { mode: 'active' } },
         processing: {

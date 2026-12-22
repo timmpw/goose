@@ -12,12 +12,6 @@ import type { LoadedSettings } from '../config/settings.js';
 import { preconnectApi } from '../utils/apiPreconnect.js';
 import { AppEvent, appEvents } from '../utils/events.js';
 import { recordStartupEvent } from '../utils/startupProfiler.js';
-import {
-  CUSTOM_SANDBOX_IMAGE_ENV_VAR,
-  HOST_UPDATE_RELAUNCH_ENV_VAR,
-  SKIP_UPDATE_CHECK_ENV_VAR,
-  requestUpdateOnExit,
-} from '../utils/processUtils.js';
 
 const debugLogger = createDebugLogger('STARTUP_PREFETCH');
 
@@ -136,8 +130,6 @@ export function startEarlyStartupPrefetches(config: Config): void {
   }
 }
 
-export const UPDATE_CHECK_DELAY_MS = 3_000;
-
 /**
  * Starts post-render startup prefetches for ordinary interactive TUI sessions.
  *
@@ -153,99 +145,6 @@ export function startPostRenderPrefetches(
 ): void {
   if (postRenderStarted.has(config)) return;
   postRenderStarted.add(config);
-
-  if (
-    settings.merged.general?.enableAutoUpdate !== false &&
-    process.env[SKIP_UPDATE_CHECK_ENV_VAR] !== 'true' &&
-    !process.env[CUSTOM_SANDBOX_IMAGE_ENV_VAR]
-  ) {
-    runDeferredTask('update_check', async () => {
-      // The check spawns npm (a second Node process); keep it off the
-      // window where the session is still starting up.
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, UPDATE_CHECK_DELAY_MS).unref?.();
-      });
-      const [
-        { checkForUpdatesDetailed, describeUpdateCheckFailure },
-        { handleAutoUpdate },
-        { getInstallationInfo },
-        { updateEventEmitter },
-        { t },
-      ] = await Promise.all([
-        import('../ui/utils/updateCheck.js'),
-        import('../ui/handleAutoUpdate.js'),
-        import('../utils/installationInfo.js'),
-        import('../utils/updateEventEmitter.js'),
-        import('../i18n/index.js'),
-      ]);
-      // The startup check is best-effort background work: surface failures as
-      // a soft warning with the concrete reason instead of an alarming error
-      // (#7049), while keeping the failure visible (#6857).
-      const updateCheckSkippedMessage = (error: unknown) =>
-        t('Update check skipped ({{reason}}) — run /update to retry.', {
-          reason: describeUpdateCheckFailure(error),
-        });
-      try {
-        const result = await checkForUpdatesDetailed();
-        if (result.status === 'update') {
-          const projectRoot = config.getProjectRoot();
-          const hostUpdateRelaunch = process.env[HOST_UPDATE_RELAUNCH_ENV_VAR];
-          if (hostUpdateRelaunch === 'true') {
-            updateEventEmitter.emit('update-info', {
-              message: `${result.info.message}\n${t(
-                'Run /update to install the update on the host.',
-              )}`,
-            });
-            return;
-          }
-          if (hostUpdateRelaunch === 'false') {
-            updateEventEmitter.emit('update-info', {
-              message: `${result.info.message}\n${t(
-                'Update Qwen Code on the host, then restart the sandbox.',
-              )}`,
-            });
-            return;
-          }
-          const installationInfo = getInstallationInfo(projectRoot, true);
-          if (installationInfo.packageManager === 'npm') {
-            void handleAutoUpdate(result.info, settings, projectRoot);
-            return;
-          }
-          if (
-            installationInfo.updateCommand ||
-            (installationInfo.isStandalone && installationInfo.standaloneDir)
-          ) {
-            if (requestUpdateOnExit()) {
-              updateEventEmitter.emit('update-info', {
-                message: `${result.info.message}\n${t(
-                  'The update will be installed after you exit this session.',
-                )}`,
-              });
-            } else {
-              updateEventEmitter.emit('update-info', {
-                message: `${result.info.message}\n${t(
-                  'Run /update to install the update.',
-                )}`,
-              });
-            }
-          } else {
-            void handleAutoUpdate(result.info, settings, projectRoot);
-          }
-        } else if (result.status === 'error') {
-          updateEventEmitter.emit('update-failed', {
-            message: updateCheckSkippedMessage(result.error),
-            severity: 'warning',
-          });
-        }
-      } catch (error) {
-        updateEventEmitter.emit('update-failed', {
-          message: updateCheckSkippedMessage(error),
-          severity: 'warning',
-        });
-        throw error;
-      }
-    });
-  }
 
   if (options.connectIde && config.getIdeMode()) {
     runDeferredTask('ide_connect', async () => {
@@ -276,38 +175,6 @@ export function startPostRenderPrefetches(
 
   if (options.initializeTelemetry) {
     runDeferredTask('telemetry_init', () => initializeTelemetry(config));
-  }
-
-  if (
-    config.isInteractive() &&
-    settings.merged.general?.batchAutoCollect !== false
-  ) {
-    // Collects `/batch-api` tasks of this project as they finish (and any
-    // that finished while no session was open). HTTP only, no model call;
-    // results arrive as info notices through the update-notice channel,
-    // which defers them while a response is streaming.
-    runDeferredTask('batch_auto_collect', async () => {
-      const [
-        { startBatchAutoCollect },
-        { resolveEndpoint },
-        { updateEventEmitter },
-      ] = await Promise.all([
-        import('../commands/batch-auto-collect.js'),
-        import('../commands/batch.js'),
-        import('../utils/updateEventEmitter.js'),
-      ]);
-      startBatchAutoCollect({
-        projectRoot: config.getWorkingDir(),
-        notify: (message) =>
-          updateEventEmitter.emit('update-info', { message }),
-        resolveEndpoint: () =>
-          resolveEndpoint(process.env, {
-            settings: settings.merged,
-            warn: (message) => debugLogger.debug(message),
-          }),
-        log: (message) => debugLogger.debug(message),
-      });
-    });
   }
 
   if (config.isInteractive()) {

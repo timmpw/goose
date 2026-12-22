@@ -26,13 +26,8 @@ import {
   type ClaudePluginConfig,
 } from './claude-converter.js';
 import { convertGeminiToQwenConfig } from './gemini-converter.js';
-import {
-  cloneFromGit,
-  downloadFromArchiveUrl,
-  downloadFromGitHubRelease,
-  extractArchiveFile,
-} from './github.js';
-import { downloadFromNpmRegistry } from './npm.js';
+import { extractArchiveFile } from './github.js';
+import { remoteExtensionSourcesDisabled } from './remote-sources.js';
 import {
   MAX_ARCHIVE_ENTRIES,
   MAX_ARCHIVE_EXPANDED_BYTES,
@@ -874,6 +869,14 @@ export async function prepareManagedExtensionPackage(
   manifest: ManagedPackageManifest;
   sourceRevision: string;
 }> {
+  if (
+    source.type === 'git' ||
+    source.type === 'npm' ||
+    source.type === 'github-release' ||
+    source.type === 'archive-url'
+  ) {
+    throw remoteExtensionSourcesDisabled(source.source);
+  }
   if (['local', 'link', 'snapshot'].includes(source.type)) {
     const isDirectory = (await fs.stat(source.source)).isDirectory();
     const installed =
@@ -894,32 +897,9 @@ export async function prepareManagedExtensionPackage(
   );
   const root = path.join(temporary, 'package');
   await fs.mkdir(root);
-  let sourceRevision = source.ref ?? '';
+  const sourceRevision = source.ref ?? '';
   try {
-    if (source.type === 'git')
-      sourceRevision = await cloneFromGit(source, root, options.signal);
-    else if (source.type === 'npm') {
-      const result = await downloadFromNpmRegistry(
-        { ...source },
-        root,
-        options.signal,
-        { enforceResourceLimits: true },
-      );
-      sourceRevision = result.version;
-    } else if (source.type === 'github-release') {
-      const result = await downloadFromGitHubRelease(
-        source,
-        root,
-        options.signal,
-        options.target,
-        { enforceResourceLimits: true },
-      );
-      sourceRevision = result.tagName;
-    } else if (source.type === 'archive-url')
-      await downloadFromArchiveUrl(source, root, options.signal, {
-        enforceResourceLimits: true,
-      });
-    else if (/\.(?:zip|tar\.gz)$/i.test(source.source))
+    if (/\.(?:zip|tar\.gz)$/i.test(source.source))
       await extractArchiveFile(source.source, root, options.signal, {
         enforceResourceLimits: true,
       });

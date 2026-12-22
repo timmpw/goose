@@ -18,7 +18,7 @@ export function createSessionListDensityScenario() {
         {
           number: 52484,
           state: 'open',
-          url: 'https://github.com/QwenLM/qwen-code/pull/52484',
+          url: 'https://github.com/example-org/example-repo/pull/52484',
         },
       ],
     },

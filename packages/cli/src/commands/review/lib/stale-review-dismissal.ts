@@ -28,7 +28,6 @@ export interface StaleReviewDismissalEligibilityInput {
   cappedBy: string[];
   scopeUnproven: boolean;
   dimensionGapsAreDepthOnly: boolean;
-  aoneWrite: boolean;
   commentOnly: boolean;
 }
 
@@ -41,7 +40,7 @@ const ANSI_SGR_RE = /\x1b\[[0-9;]*m/g;
 export function isEligibleForStaleReviewDismissal(
   input: StaleReviewDismissalEligibilityInput,
 ): boolean {
-  if (input.aoneWrite || input.commentOnly) return false;
+  if (input.commentOnly) return false;
   if (input.event !== 'COMMENT') return false;
   if (input.baseEvent !== 'APPROVE' && input.baseEvent !== 'COMMENT') {
     return false;

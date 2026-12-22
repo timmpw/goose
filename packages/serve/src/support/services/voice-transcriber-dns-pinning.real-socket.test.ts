@@ -25,7 +25,6 @@ import {
   transcribeVoiceAudio,
 } from './voice-transcriber.js';
 import { openQwenAsrRealtimeStream } from '../ui/voice/qwen-asr-realtime-session.js';
-import { openVoiceStream } from '../ui/voice/voice-stream-session.js';
 
 const PROXY_ENV_KEYS = [
   'http_proxy',
@@ -265,16 +264,8 @@ describeRealSocket('voice-transcriber DNS pinning (real sockets)', () => {
     );
     expect(await realtimeSession.finish()).toBe('pinned-real-qwen-ws-ok');
 
-    const taskSession = await openVoiceStream(
-      { baseUrl, model: 'paraformer-realtime-v2', apiKey: 'sk-real-socket' },
-      {},
-      { lookup },
-    );
-    expect(await taskSession.finish()).toBe('pinned-real-paraformer-ws-ok');
-
-    expect(wsRequests).toHaveLength(2);
+    expect(wsRequests).toHaveLength(1);
     expect(wsRequests[0]?.host).toBe(`rebind-real.invalid:${asrPort}`);
-    expect(wsRequests[1]?.host).toBe(`rebind-real.invalid:${asrPort}`);
   });
 
   it('tunnels through HTTP_PROXY, settings.proxy, and config.getProxy(), and still pins direct NO_PROXY bypasses', async () => {

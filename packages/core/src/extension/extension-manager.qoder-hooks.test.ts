@@ -34,7 +34,6 @@ describe('installed Qoder command hooks', () => {
     manager = new ExtensionManager({
       workspaceDir: root,
       isWorkspaceTrusted: true,
-      usageStatisticsEnabled: false,
       extensionStore: new ExtensionStore({
         extensionsDir: path.join(root, 'with spaces $HOME & $&', 'extensions'),
         storeDir: path.join(root, 'store'),

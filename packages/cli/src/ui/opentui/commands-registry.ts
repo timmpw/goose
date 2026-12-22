@@ -226,12 +226,6 @@ export interface CommandRouteSpec {
  * command tree.
  */
 export const OPEN_TUI_COMMAND_ROUTES: readonly CommandRouteSpec[] = [
-  { name: 'upgrade', results: ['message'] },
-  {
-    name: 'logout',
-    results: ['message', 'dialog'],
-    dialogs: ['auth'],
-  },
   { name: 'status', altNames: ['about'], results: ['none', 'message'] },
   {
     name: 'agents',
@@ -283,7 +277,6 @@ export const OPEN_TUI_COMMAND_ROUTES: readonly CommandRouteSpec[] = [
   { name: 'copy', results: ['message'] },
   { name: 'diff', results: ['dialog', 'message'], dialogs: ['diff'] },
   { name: 'delete', results: ['dialog'], dialogs: ['delete'] },
-  { name: 'docs', results: ['message'] },
   { name: 'doctor', results: ['message'] },
   { name: 'directory', altNames: ['dir'], results: ['message'] },
   { name: 'editor', results: ['dialog'], dialogs: ['editor'] },
@@ -372,9 +365,7 @@ export const OPEN_TUI_COMMAND_ROUTES: readonly CommandRouteSpec[] = [
   { name: 'tools', results: ['none'] },
   { name: 'settings', results: ['dialog'], dialogs: ['settings'] },
   { name: 'vim', results: ['message'] },
-  { name: 'update', results: ['message'] },
   { name: 'voice', results: ['message'] },
-  { name: 'setup-github', results: ['tool'] },
   { name: 'terminal-setup', results: ['message'] },
   { name: 'insight', results: ['message', 'stream_messages'] },
   {

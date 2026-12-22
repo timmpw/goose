@@ -61,7 +61,6 @@ export function parseHostedModelConfig(
       AuthType.USE_OPENAI,
       AuthType.USE_OPENAI_RESPONSES,
       AuthType.USE_ANTHROPIC,
-      AuthType.USE_GEMINI,
     ].includes(config['protocol'] as AuthType)
   ) {
     throw new HostedModelUnavailableError();
@@ -126,8 +125,6 @@ export function parseHostedModelConfig(
   }
   return {
     authType: config['protocol'] as AuthType,
-    // The Gemini SDK otherwise inherits the host's Vertex/Enterprise mode.
-    ...(config['protocol'] === AuthType.USE_GEMINI ? { vertexai: false } : {}),
     model: text('model', 512),
     apiKey: text('api_key', 4096),
     baseUrl,

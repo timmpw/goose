@@ -66,16 +66,6 @@ for (const [file, original] of originalManifests) {
   }
 }
 
-// 5. Keep published extension manifests aligned with their packages.
-for (const manifestPath of [
-  'integrations/external-context-mem0/qwen-extension.json',
-]) {
-  const manifest = readJson(manifestPath);
-  manifest.version = newVersion;
-  writeJson(manifestPath, manifest);
-  run(`npx prettier --experimental-cli --write ${manifestPath}`);
-}
-
 // 6. Update the sandboxImageUri in the root package.json
 const rootPackageJson = readJson(rootPackageJsonPath);
 if (rootPackageJson.config?.sandboxImageUri) {

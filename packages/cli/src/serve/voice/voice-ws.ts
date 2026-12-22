@@ -7,8 +7,6 @@
 import type { IncomingMessage } from 'node:http';
 import type { RawData, WebSocket } from 'ws';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { subscriptionErrorMessage } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
 import {
   loadDaemonVoiceContext,
   type DaemonVoiceContext,
@@ -18,7 +16,6 @@ import {
   resolveVoiceStreamConfig,
   transcribeVoiceAudio,
 } from '@qwen-code/serve/support/services/voice-transcriber.js';
-import { openVoiceStream } from '@qwen-code/serve/support/ui/voice/voice-stream-session.js';
 import { openQwenAsrRealtimeStream } from '@qwen-code/serve/support/ui/voice/qwen-asr-realtime-session.js';
 import { openVoiceStreamWithRetry } from '@qwen-code/serve/support/ui/voice/voice-stream-retry.js';
 import {
@@ -136,10 +133,7 @@ async function defaultOpenStream(
     );
     const streamDeps = { abortSignal, ...(lookup ? { lookup } : {}) };
     return await openVoiceStreamWithRetry(
-      () =>
-        cfg.transport === 'qwen-asr-realtime'
-          ? openQwenAsrRealtimeStream(cfg, callbacks, streamDeps)
-          : openVoiceStream(cfg, callbacks, streamDeps),
+      () => openQwenAsrRealtimeStream(cfg, callbacks, streamDeps),
       { abortSignal },
     );
   } catch (error) {
@@ -168,7 +162,6 @@ function transcribeWav(
     debugLogger.debug(
       `[voice-ws] batch transcription error: ${errMessage(error)}`,
     );
-    if (error instanceof SubscriptionOAuthError) throw error;
     throw new Error(GENERIC_TRANSCRIPTION_ERROR);
   });
 }
@@ -196,8 +189,6 @@ function voiceLeaseCloseReason(signal: AbortSignal): string {
 }
 
 function voiceConfigErrorMessage(error: unknown): string {
-  if (error instanceof SubscriptionOAuthError)
-    return subscriptionErrorMessage(error);
   const message = errMessage(error);
   return message === NO_VOICE_MODEL_ERROR
     ? message

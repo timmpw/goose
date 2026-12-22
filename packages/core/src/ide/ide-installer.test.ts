@@ -107,9 +107,10 @@ describe('ide-installer', () => {
         },
       );
 
-      it('installs the extension using code cli', async () => {
+      it('installs the bundled VSIX using code cli', async () => {
         const { installer } = setup({
           platform: 'linux',
+          existsResult: true,
         });
         await installer.install();
 
@@ -121,11 +122,21 @@ describe('ide-installer', () => {
           expectedCommand,
           [
             '--install-extension',
-            'qwenlm.qwen-code-vscode-ide-companion',
+            expect.stringMatching(/qwen-code-vscode-ide-companion\.vsix$/),
             '--force',
           ],
           { stdio: 'pipe', shell: isActuallyWindows },
         );
+      });
+
+      it('does not install from the marketplace when no VSIX is bundled', async () => {
+        vi.mocked(child_process.spawnSync).mockClear();
+        const { installer } = setup({ platform: 'linux' });
+        const result = await installer.install();
+
+        expect(result.success).toBe(false);
+        expect(result.message).toContain('not bundled with this build');
+        expect(child_process.spawnSync).not.toHaveBeenCalled();
       });
 
       it.each([
@@ -142,7 +153,7 @@ describe('ide-installer', () => {
       ])(
         'returns that the cli was installed successfully',
         async ({ ide, expectedMessage }) => {
-          const { installer } = setup({ ide });
+          const { installer } = setup({ ide, existsResult: true });
           const result = await installer.install();
           expect(result.success).toBe(true);
           expect(result.message).toContain(expectedMessage);

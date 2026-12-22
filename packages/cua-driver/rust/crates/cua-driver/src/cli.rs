@@ -99,25 +99,6 @@ pub enum Command {
         pretty: bool,
         doc_type: String,
     },
-    Update {
-        apply: bool,
-        json: bool,
-    },
-    /// `qwen-cua-driver check-update [--json] [--no-cache]` — pure check verb.
-    /// Never installs; the apply path stays on `update --apply` so the
-    /// "did anything change on disk?" question is unambiguous from argv.
-    /// Mirror of the `check_for_update` MCP tool — both routes share
-    /// `crate::version_check::check_update_state`.
-    CheckUpdate {
-        json: bool,
-        no_cache: bool,
-    },
-    /// Persist or inspect the stable/nightly release preference.
-    Channel {
-        subcommand: String,
-        value: Option<String>,
-        json: bool,
-    },
     Doctor {
         json: bool,
     },
@@ -169,10 +150,8 @@ pub enum Command {
     /// installs or updates the qwen-cua-driver skill pack into their agent
     /// dirs (Claude Code / Codex / Prime Agent / OpenClaw / OpenCode); the install
     /// scripts never touch ~/.claude/skills/ etc. directly. `install`
-    /// fetches the matching versioned release asset
-    /// (`cua-driver-rs-v<v>-skills.tar.gz` — the asset filename keeps
-    /// the legacy `-rs` for backward-compat with pinned URLs) from
-    /// GitHub, places it under `<HomeDir>/skills/cua-driver/`, and
+    /// copies the skill pack bundled next to the binary, places it under
+    /// `<HomeDir>/skills/cua-driver/`, and
     /// symlinks into each detected agent's `skills/` dir. See
     /// `crates/cua-driver/src/skills.rs`.
     Skills {
@@ -298,9 +277,6 @@ fn finite_command_name_from_args(args: &[String]) -> Option<&'static str> {
         Some("sessions") => Some("sessions"),
         Some("recording") => Some("recording"),
         Some("dump-docs") => Some("dump_docs"),
-        Some("update") => Some("update"),
-        Some("check-update") => Some("check_update"),
-        Some("channel") => Some("channel"),
         Some("doctor") => Some("doctor"),
         Some("diagnose") => Some("diagnose"),
         Some("permissions") => Some("permissions"),
@@ -392,13 +368,6 @@ fn finite_operation_from_args(args: &[String]) -> &'static str {
             "path" => "path",
             _ => "other",
         },
-        Some("update") if args.iter().any(|arg| arg == "--apply") => "apply",
-        Some("update") => "check_only",
-        Some("channel") => match subcommand.unwrap_or("status") {
-            "status" => "status",
-            "set" => "set",
-            _ => "other",
-        },
         _ => "not_applicable",
     }
 }
@@ -471,7 +440,7 @@ pub fn parse_command() -> Command {
             env!("CARGO_PKG_VERSION")
         );
         println!("Usage: {cli_name} [SUBCOMMAND] [OPTIONS]");
-        println!("Subcommands: mcp, list-tools, describe, call, serve, stop, revoke, status, config, telemetry, recording, update, check-update, doctor, diagnose, permissions, autostart, skills, manifest, channel, cursor-theme, sessions");
+        println!("Subcommands: mcp, list-tools, describe, call, serve, stop, revoke, status, config, telemetry, recording, doctor, diagnose, permissions, autostart, skills, manifest, cursor-theme, sessions");
         println!();
         println!("permissions options (macOS):");
         println!("  {cli_name} permissions status   Report Accessibility + Screen Recording status. Read-only (no prompt).");
@@ -483,19 +452,6 @@ pub fn parse_command() -> Command {
         println!("                                  direct-capture consent, then verify live capture. This is the correct");
         println!("                                  way to grant; the read-only status command never triggers that probe.");
         println!();
-        println!("Updating {cli_name}:");
-        println!("  {cli_name} check-update         Ask GitHub whether a newer release is available. Read-only.");
-        println!("                                  Default output is human-friendly text.");
-        println!("    --json                        Emit a machine-readable JSON payload (same shape as the");
-        println!("                                  check_for_update MCP tool). Hermes branches on update_available.");
-        println!("    --no-cache                    Skip the 20h on-disk cache and force a fresh GitHub round-trip.");
-        println!("  {cli_name} update               Same check as above, then suggest --apply if outdated.");
-        println!("    --apply                       Download + install the latest release via the canonical installer.");
-        println!("    --json                        Emit the structured check payload (does not change --apply behaviour).");
-        println!("  {cli_name} channel status      Show the saved stable/nightly update channel.");
-        println!("  {cli_name} channel set <name>  Save stable or nightly; run update --apply to switch binaries.");
-        println!("    --json                        Emit machine-readable channel state.");
-        println!();
         println!("autostart options (Windows-only today):");
         println!("  qwen-cua-driver autostart enable     Register a logon Scheduled Task so serve starts at every interactive logon.");
         println!("  qwen-cua-driver autostart disable    Remove the autostart entry. No-op if not registered.");
@@ -503,14 +459,14 @@ pub fn parse_command() -> Command {
         println!("  qwen-cua-driver autostart kick       Start the entry now without re-logging.");
         println!();
         println!("skills options (agent skill-pack management, opt-in):");
-        println!("  {cli_name} skills install       Fetch the versioned skill pack from GitHub Releases and symlink it");
+        println!("  {cli_name} skills install       Copy the bundled skill pack and symlink it");
         println!("                                  into each detected agent's skills/ dir (Claude Code, Codex, Prime Agent,");
         println!("                                  OpenClaw, OpenCode). Idempotent. Never overwrites existing user links.");
-        println!("  {cli_name} skills update        Re-fetch the skill pack from GitHub, refreshing the local copy + links.");
+        println!("  {cli_name} skills update        Re-copy the bundled skill pack, refreshing the local copy + links.");
         println!("  {cli_name} skills uninstall     Remove the agent symlinks. Add --all to also delete the local copy.");
         println!("  {cli_name} skills status        Report local install state + per-agent link state. Read-only.");
         println!("  {cli_name} skills path          Print where the local skill pack lives.");
-        println!("  --from main                     (install only) Fetch latest from main branch instead of the tagged release.");
+        println!("  --from <dir>                    (install/update) Copy from a local skill-pack directory instead.");
         println!();
         println!("agent authorization (serve only):");
         println!("  --permission-mode <mode>        standard (default), bounded, or unrestricted.");
@@ -787,37 +743,10 @@ pub fn parse_command() -> Command {
         }
         Some("manifest") => {
             // Default to compact output to match other JSON-emitting commands
-            // (`check-update --json`, `doctor --json`); `--pretty` is opt-in for
+            // (`doctor --json`); `--pretty` is opt-in for
             // shell-debug use.
             let pretty = args.iter().any(|a| a == "--pretty" || a == "-p");
             Command::Manifest { pretty }
-        }
-        Some("update") => {
-            let apply = args.iter().any(|a| a == "--apply");
-            let json = args.iter().any(|a| a == "--json");
-            Command::Update { apply, json }
-        }
-        Some("check-update") => {
-            let json = args.iter().any(|a| a == "--json");
-            let no_cache = args.iter().any(|a| a == "--no-cache");
-            Command::CheckUpdate { json, no_cache }
-        }
-        Some("channel") => {
-            let subcommand = pos.next().unwrap_or("status").to_owned();
-            let value = pos.next().map(str::to_owned);
-            if !matches!(subcommand.as_str(), "status" | "set") {
-                eprintln!("Unknown channel subcommand '{subcommand}'. Valid: status, set");
-                process::exit(64);
-            }
-            if subcommand == "set" && value.is_none() {
-                eprintln!("Usage: qwen-cua-driver channel set <stable|nightly>");
-                process::exit(64);
-            }
-            Command::Channel {
-                subcommand,
-                value,
-                json: args.iter().any(|arg| arg == "--json"),
-            }
         }
         Some("doctor") => {
             // `--json` switches to machine-readable output for scripting.
@@ -925,12 +854,16 @@ pub fn parse_command() -> Command {
             // skills` is a read-only probe — won't ever modify user state.
             let subcommand = pos.next().unwrap_or("status").to_string();
             // Pass through any other flags / args after the subcommand for
-            // the verb's own parsing (e.g. `--force`, `--from main`,
+            // the verb's own parsing (e.g. `--force`, `--from <dir>`,
             // `--agent claude-code`, `--local`, `--all`). Collect from `pos`
             // and dotted long-form flags from the raw args too.
             let mut flags: Vec<String> = pos.map(str::to_owned).collect();
-            for a in &args {
-                if a.starts_with("--") && !flags.contains(a) {
+            for (index, a) in args.iter().enumerate() {
+                if a == "--from" {
+                    if let Some(value) = args.get(index + 1) {
+                        flags.push(format!("--from={value}"));
+                    }
+                } else if a.starts_with("--") && !flags.contains(a) {
                     flags.push(a.clone());
                 }
             }
@@ -1523,25 +1456,6 @@ pub fn build_manifest() -> serde_json::Value {
               "args": [
                   { "name": "--pretty", "type": "flag", "description": "Pretty-print." },
                   { "name": "--type", "type": "string", "description": "Output type." }
-              ] },
-            { "name": "update",
-              "description": "Check GitHub for a newer release; with --apply, download and install via the canonical installer.",
-              "args": [
-                  { "name": "--apply", "type": "flag", "description": "Apply the update." },
-                  { "name": "--json", "type": "flag", "description": "Emit the structured check payload." }
-              ] },
-            { "name": "check-update",
-              "description": "Read-only release-check verb (mirror of the check_for_update MCP tool).",
-              "args": [
-                  { "name": "--json", "type": "flag", "description": "Emit the structured check payload." },
-                  { "name": "--no-cache", "type": "flag", "description": "Force a fresh GitHub round-trip." }
-              ] },
-            { "name": "channel",
-              "description": "Inspect or persist the stable/nightly release channel.",
-              "args": [
-                  { "name": "subcommand", "type": "positional-string", "description": "status | set. Default: status." },
-                  { "name": "channel", "type": "positional-string", "description": "stable | nightly (required for set)." },
-                  { "name": "--json", "type": "flag", "description": "Emit machine-readable channel state." }
               ] },
             { "name": "doctor",
               "description": "Self-diagnose probes for runtime prerequisites (permissions, accessibility, capture, etc.).",
@@ -2299,195 +2213,6 @@ fn run_recording_render(args: &[String]) {
     }
 }
 
-/// `qwen-cua-driver update [--apply]` — check for a newer release and optionally apply it.
-///
-/// Shares the GitHub releases fetch with the startup banner via
-/// [`crate::version_check::fetch_latest_version`] so both code paths agree on
-/// tag filtering and HTTP semantics. `--apply` delegates to the canonical
-/// installer script — see [`crate::updater`] for why we go through the script
-/// instead of re-implementing the asset resolution + atomic swap + GC in Rust.
-pub fn run_update_cmd(apply: bool, json: bool) {
-    if apply && crate::bundle::is_local_installation() {
-        eprintln!(
-            "qwen-cua-driver-local is managed by scripts/install-local.sh (or install-local.ps1); \
-             refusing to run the release installer from the local product."
-        );
-        process::exit(2);
-    }
-    let apply_started_at = std::time::Instant::now();
-    let daemon_was_running = apply && crate::updater::daemon_is_running();
-    // `--json` short-circuits the text path entirely so scripted callers
-    // get a parseable payload regardless of `--apply`. The check itself
-    // routes through the same `check_update_state` the `check-update`
-    // verb and the MCP tool use, so all three surfaces agree.
-    if json {
-        let state = crate::version_check::check_update_state(false);
-        let val = serde_json::to_value(&state).unwrap_or_else(|_| serde_json::json!({}));
-        let pretty = serde_json::to_string_pretty(&val).unwrap_or_else(|_| val.to_string());
-        println!("{pretty}");
-        // `--apply` still installs when JSON is on — the JSON is just the
-        // pre-install snapshot. Returning here when apply is false keeps
-        // the existing "check + suggest" behaviour off the JSON path.
-        if !apply {
-            crate::version_check::capture_update_state(
-                &state,
-                crate::telemetry::UpdateCheckSource::Cli,
-            );
-            return;
-        }
-    }
-
-    let current = env!("CARGO_PKG_VERSION");
-    let selected_channel = crate::release_channel::selected().unwrap_or_else(|error| {
-        eprintln!("Cannot read release channel: {error}");
-        eprintln!(
-            "Repair it with `qwen-cua-driver channel set stable` or `qwen-cua-driver channel set nightly`."
-        );
-        process::exit(1);
-    });
-    let current_channel = crate::release_channel::ReleaseChannel::from_version(current);
-    if !json {
-        println!("Current version: {current}");
-        println!("Checking for updates…");
-    }
-
-    let latest = crate::version_check::fetch_latest_version();
-    match latest {
-        Err(e) => {
-            crate::telemetry::capture_update_checked(
-                crate::telemetry::UpdateCheckSource::Cli,
-                crate::telemetry::UpdateCheckOutcome::Unavailable,
-                None,
-                false,
-            );
-            if apply {
-                crate::telemetry::capture_update_apply_completed(
-                    None,
-                    crate::telemetry::UpdateApplyOutcome::Failed,
-                    crate::telemetry::UpdateFailureClass::CheckFailed,
-                    daemon_was_running,
-                    apply_started_at.elapsed(),
-                );
-            }
-            // The shared helper returns a human-readable error string for
-            // the CLI surface — pass it through so the user can see why
-            // (timeout, parse error, etc.) instead of just "unreachable".
-            tracing::debug!(target: "cua_driver::update", "fetch failed: {e}");
-            if !json {
-                println!("Could not reach GitHub — check your connection and try again.");
-            }
-            process::exit(1);
-        }
-        Ok(v)
-            if !crate::version_check::update_is_available(
-                &v,
-                current,
-                current_channel,
-                selected_channel,
-            ) =>
-        {
-            crate::telemetry::capture_update_checked(
-                crate::telemetry::UpdateCheckSource::Cli,
-                crate::telemetry::UpdateCheckOutcome::UpToDate,
-                Some(&v),
-                false,
-            );
-            if apply {
-                crate::telemetry::capture_update_apply_completed(
-                    Some(&v),
-                    crate::telemetry::UpdateApplyOutcome::AlreadyCurrent,
-                    crate::telemetry::UpdateFailureClass::None,
-                    daemon_was_running,
-                    apply_started_at.elapsed(),
-                );
-            }
-            if !json {
-                println!("Already up to date.");
-            }
-        }
-        Ok(v) => {
-            crate::telemetry::capture_update_checked(
-                crate::telemetry::UpdateCheckSource::Cli,
-                crate::telemetry::UpdateCheckOutcome::Available,
-                Some(&v),
-                false,
-            );
-            if !json {
-                println!("New version available: {v}");
-            }
-
-            if !apply {
-                if !json {
-                    println!();
-                    println!("Run with --apply to download and install it:");
-                    println!("  qwen-cua-driver update --apply");
-                    println!();
-                    println!("Or reinstall directly:");
-                    println!("  {}", crate::updater::manual_install_one_liner());
-                }
-                return;
-            }
-
-            if !json {
-                println!("Downloading and installing qwen-cua-driver {v}…");
-            }
-            crate::telemetry::capture_update_apply_started(&v, daemon_was_running);
-            match crate::updater::run_install_script(&v) {
-                Ok(s) if s.success() => {
-                    crate::telemetry::capture_update_apply_completed(
-                        Some(&v),
-                        crate::telemetry::UpdateApplyOutcome::Installed,
-                        crate::telemetry::UpdateFailureClass::None,
-                        daemon_was_running,
-                        apply_started_at.elapsed(),
-                    );
-                    if !json {
-                        println!("Installed qwen-cua-driver {v}.");
-                    }
-                    if daemon_was_running {
-                        // The atomic swap (symlink retarget / junction flip)
-                        // means the running daemon kept executing the old
-                        // binary — restart picks up the new one.
-                        println!();
-                        println!("A daemon was running before the install. Restart it to pick up the new binary:");
-                        println!("  qwen-cua-driver stop && qwen-cua-driver serve");
-                    }
-                }
-                Ok(s) => {
-                    crate::telemetry::capture_update_apply_completed(
-                        Some(&v),
-                        crate::telemetry::UpdateApplyOutcome::Failed,
-                        crate::telemetry::UpdateFailureClass::InstallerExit,
-                        daemon_was_running,
-                        apply_started_at.elapsed(),
-                    );
-                    eprintln!(
-                        "Installation failed (exit {}). Re-run install manually:",
-                        s.code().unwrap_or(1)
-                    );
-                    eprintln!("  {}", crate::updater::manual_install_one_liner());
-                    process::exit(s.code().unwrap_or(1));
-                }
-                Err(e) => {
-                    crate::telemetry::capture_update_apply_completed(
-                        Some(&v),
-                        crate::telemetry::UpdateApplyOutcome::Failed,
-                        crate::telemetry::UpdateFailureClass::InstallerLaunch,
-                        daemon_was_running,
-                        apply_started_at.elapsed(),
-                    );
-                    eprintln!("Failed to launch installer: {e}");
-                    #[cfg(windows)]
-                    eprintln!("  (is powershell.exe on PATH?)");
-                    #[cfg(not(windows))]
-                    eprintln!("  (is bash + curl on PATH?)");
-                    process::exit(1);
-                }
-            }
-        }
-    }
-}
-
 /// `qwen-cua-driver permissions status|grant`.
 pub fn run_permissions_cmd(subcommand: &str, json: bool) {
     match subcommand {
@@ -2977,116 +2702,6 @@ fn run_permissions_grant() {
     }
 }
 
-/// `qwen-cua-driver check-update [--json] [--no-cache]` — pure check, never installs.
-///
-/// Mirror of the `check_for_update` MCP tool. Both routes call into
-/// [`crate::version_check::check_update_state`] so the CLI and MCP
-/// surfaces never disagree on which release is "latest".
-///
-/// Exit codes (mirror `brew outdated` / `npm outdated`):
-///   * `0` — the check itself succeeded (regardless of `update_available`)
-///   * `1` — the check failed (network down, parse error, GitHub 5xx)
-///
-/// We deliberately do NOT use a non-zero exit to mean "outdated" — that
-/// would conflict with every shell script's "non-zero means error"
-/// assumption. Hermes parses JSON; humans read text; the signal lives in
-/// the payload.
-pub fn run_check_update_cmd(json: bool, no_cache: bool) {
-    let state = crate::version_check::check_update_state(no_cache);
-    crate::version_check::capture_update_state(&state, crate::telemetry::UpdateCheckSource::Cli);
-
-    if json {
-        let val = serde_json::to_value(&state).unwrap_or_else(|_| serde_json::json!({}));
-        let pretty = serde_json::to_string_pretty(&val).unwrap_or_else(|_| val.to_string());
-        println!("{pretty}");
-    } else {
-        println!("Current: {}", state.current_version);
-        match (&state.latest_version, &state.error) {
-            (Some(latest), _) => {
-                println!("Latest:  {latest}");
-                if state.update_available {
-                    println!();
-                    println!("Update available. Run `qwen-cua-driver update --apply` to install.");
-                    if let Some(url) = &state.release_notes_url {
-                        println!("Release notes: {url}");
-                    }
-                } else {
-                    println!();
-                    println!("You're on the latest release.");
-                }
-            }
-            (None, Some(err)) => {
-                println!("Latest:  <unavailable>");
-                println!();
-                println!("Could not reach GitHub: {err}");
-            }
-            (None, None) => {
-                // Network failed AND no cache existed — `error` should be set;
-                // fall through with a generic message in case it isn't.
-                println!("Latest:  <unavailable>");
-            }
-        }
-    }
-
-    if state.error.is_some() && state.latest_version.is_none() {
-        process::exit(1);
-    }
-}
-
-/// Inspect or persist the release channel. Selection never installs by itself;
-/// replacement remains explicit through `qwen-cua-driver update --apply`.
-pub fn run_channel_cmd(subcommand: &str, value: Option<&str>, json: bool) {
-    let result = match subcommand {
-        "status" => crate::release_channel::selected(),
-        "set" => {
-            let channel = value
-                .unwrap_or_default()
-                .parse::<crate::release_channel::ReleaseChannel>()
-                .unwrap_or_else(|error| {
-                    eprintln!("{error}");
-                    process::exit(64);
-                });
-            if let Err(error) = crate::release_channel::set(channel) {
-                eprintln!("Failed to save release channel: {error}");
-                process::exit(1);
-            }
-            Ok(channel)
-        }
-        _ => unreachable!("validated by parse_command"),
-    };
-
-    let selected = result.unwrap_or_else(|error| {
-        eprintln!("Failed to read release channel: {error}");
-        eprintln!(
-            "Repair it with `qwen-cua-driver channel set stable` or `qwen-cua-driver channel set nightly`."
-        );
-        process::exit(1);
-    });
-    let current = crate::release_channel::ReleaseChannel::from_version(env!("CARGO_PKG_VERSION"));
-
-    if json {
-        println!(
-            "{}",
-            serde_json::json!({
-                "selected_channel": selected.as_str(),
-                "current_channel": current.map(|channel| channel.as_str()),
-                "current_version": env!("CARGO_PKG_VERSION"),
-            })
-        );
-    } else {
-        println!("Selected channel: {selected}");
-        match current {
-            Some(channel) => println!("Current channel:  {channel}"),
-            None => println!("Current channel:  development"),
-        }
-        if subcommand == "set" && current != Some(selected) {
-            println!(
-                "Run `qwen-cua-driver update --apply` to install the latest {selected} release."
-            );
-        }
-    }
-}
-
 fn cli_docs_json() -> serde_json::Value {
     let cli_name = crate::bundle::cli_name();
     let app_name = crate::bundle::app_name();
@@ -3300,42 +2915,6 @@ fn cli_docs_json() -> serde_json::Value {
                 ]
             },
             {
-                "name": "check-update",
-                "abstract": "Check whether a newer qwen-cua-driver release is available.",
-                "discussion": "Read-only. Uses the same update-state payload as the check_for_update MCP tool.",
-                "arguments": no_args,
-                "options": no_options,
-                "flags": [
-                    {"name":"json","short_name":null,"help":"Emit a machine-readable JSON payload.","default_value":false},
-                    {"name":"no-cache","short_name":null,"help":"Skip the 20-hour on-disk cache and force a GitHub request.","default_value":false}
-                ],
-                "subcommands": no_subcommands
-            },
-            {
-                "name": "update",
-                "abstract": "Check for an update and optionally apply it.",
-                "discussion": "The apply path delegates to the canonical platform installer scripts.",
-                "arguments": no_args,
-                "options": no_options,
-                "flags": [
-                    {"name":"apply","short_name":null,"help":"Download and install the latest release when one is available.","default_value":false},
-                    {"name":"json","short_name":null,"help":"Emit the structured update-state payload.","default_value":false}
-                ],
-                "subcommands": no_subcommands
-            },
-            {
-                "name": "channel",
-                "abstract": "Inspect or change the stable/nightly update channel.",
-                "discussion": "Selection is persistent but never installs by itself; use qwen-cua-driver update --apply after changing it.",
-                "arguments": no_args,
-                "options": no_options,
-                "flags": no_flags,
-                "subcommands": [
-                    {"name":"status","abstract":"Show selected and current release channels.","discussion":"","arguments":[],"options":[],"flags":[{"name":"json","short_name":null,"help":"Emit machine-readable channel state.","default_value":false}],"subcommands":[]},
-                    {"name":"set","abstract":"Save stable or nightly as the update channel.","discussion":"","arguments":[{"name":"channel","help":"stable or nightly","type":"String","is_optional":false}],"options":[],"flags":[{"name":"json","short_name":null,"help":"Emit machine-readable channel state.","default_value":false}],"subcommands":[]}
-                ]
-            },
-            {
                 "name": "doctor",
                 "abstract": "Run platform-aware diagnostic probes.",
                 "discussion": "Exit code is non-zero when any probe is an error.",
@@ -3375,7 +2954,7 @@ fn cli_docs_json() -> serde_json::Value {
                 "options": no_options,
                 "flags": no_flags,
                 "subcommands": [
-                    {"name":"install","abstract":"Fetch the versioned skill pack and link detected agents.","discussion":"","arguments":[],"options":[{"name":"agent","short_name":null,"help":"Restrict linking to one agent.","type":"String","default_value":null,"is_optional":true},{"name":"from","short_name":null,"help":"Fetch from a source such as main instead of the tagged release.","type":"String","default_value":null,"is_optional":true}],"flags":[{"name":"all-platforms","short_name":null,"help":"Keep platform-specific skill files for every platform.","default_value":false}],"subcommands":[]},
+                    {"name":"install","abstract":"Copy the bundled skill pack and link detected agents.","discussion":"","arguments":[],"options":[{"name":"agent","short_name":null,"help":"Restrict linking to one agent.","type":"String","default_value":null,"is_optional":true},{"name":"from","short_name":null,"help":"Copy from a local skill-pack directory instead of the bundled one.","type":"String","default_value":null,"is_optional":true}],"flags":[{"name":"all-platforms","short_name":null,"help":"Keep platform-specific skill files for every platform.","default_value":false}],"subcommands":[]},
                     {"name":"update","abstract":"Refresh the local skill pack and links.","discussion":"","arguments":[],"options":[],"flags":[],"subcommands":[]},
                     {"name":"uninstall","abstract":"Remove agent skill links.","discussion":"","arguments":[],"options":[],"flags":[{"name":"all","short_name":null,"help":"Also delete the local skill-pack copy.","default_value":false}],"subcommands":[]},
                     {"name":"status","abstract":"Report local skill-pack and per-agent link state.","discussion":"","arguments":[],"options":[],"flags":[],"subcommands":[]},
@@ -4112,16 +3691,6 @@ mod tests {
         assert_eq!(
             finite_operation_from_args(&args(&["sessions", "private-value"])),
             "other"
-        );
-        assert_eq!(
-            finite_operation_from_args(&args(&["update", "--apply"])),
-            "apply"
-        );
-        assert_eq!(finite_operation_from_args(&args(&["update"])), "check_only");
-        assert_eq!(finite_operation_from_args(&args(&["channel"])), "status");
-        assert_eq!(
-            finite_operation_from_args(&args(&["channel", "set", "private-value"])),
-            "set"
         );
         assert_eq!(
             finite_operation_from_args(&args(&["doctor", "private-value"])),

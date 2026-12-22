@@ -5,7 +5,6 @@
  */
 
 import type { Argv, CommandModule } from 'yargs';
-import { t } from '../i18n/index.js';
 import { authCommandMetadata } from './auth-command-metadata.js';
 import { commandMetadata } from './command-metadata.js';
 
@@ -14,13 +13,6 @@ interface RegistrationMetadata {
   describe: string;
   aliases?: readonly string[];
 }
-
-const updateMetadata = {
-  ...commandMetadata.update,
-  get describe() {
-    return t(commandMetadata.update.describe);
-  },
-};
 
 export async function registerTopLevelCommands(
   parser: Argv,
@@ -87,12 +79,6 @@ export async function registerTopLevelCommands(
   );
   await register(commandMetadata.agents, () =>
     import('./agents.js').then((module) => module.agentsCommand),
-  );
-  await register(commandMetadata.batch, () =>
-    import('./batch.js').then((module) => module.batchCommand),
-  );
-  await register(updateMetadata, () =>
-    import('./update.js').then((module) => module.updateCommand),
   );
   await register(commandMetadata.sandbox, () =>
     import('./sandbox.js').then((module) => module.sandboxCommand),

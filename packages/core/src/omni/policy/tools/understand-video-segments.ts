@@ -37,16 +37,16 @@ export const OMNI_UNDERSTAND_VIDEO_SEGMENTS_TOOL_NAME =
   ToolNames.OMNI_UNDERSTAND_VIDEO_SEGMENTS;
 
 /**
- * Backend defaults (design doc §3.3): the same DashScope
+ * Backend defaults (design doc §3.3): the same operator-configured
  * OpenAI-compatible omni endpoint the other model-call tools use, with
  * the same override surfaces. `segmentSeconds` is the doc's 默认 30s
  * (5000–60000ms → 5–60s); `maxParallelSegments` is the doc's 锁定 8;
- * `maxSegmentBytes` is the doc's 锁定 10MB (DashScope inline ceiling).
+ * `maxSegmentBytes` is the doc's 锁定 10MB (provider inline ceiling).
  */
 export const UNDERSTAND_VIDEO_SEGMENTS_DEFAULTS = {
   model: 'qwen3.5-omni-plus',
-  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-  apiKeyEnv: 'DASHSCOPE_API_KEY',
+  baseUrl: '',
+  apiKeyEnv: '',
   segmentSeconds: 30,
   maxParallelSegments: 8,
   maxSegmentBytes: 10 * 1024 * 1024,
@@ -101,12 +101,12 @@ const TUNABLE_SCHEMA_PROPERTIES = {
   baseUrl: {
     type: 'string',
     description:
-      'OpenAI-compatible endpoint base URL the requests are sent to. Defaults to the DashScope compatible-mode endpoint.',
+      'OpenAI-compatible endpoint base URL the requests are sent to. Required; there is no default endpoint.',
   },
   apiKeyEnv: {
     type: 'string',
     description:
-      "Environment variable holding the API key for the endpoint. Default 'DASHSCOPE_API_KEY'.",
+      'Environment variable holding the API key for the endpoint. Required.',
   },
   segmentSeconds: {
     type: 'number',
@@ -244,6 +244,12 @@ class UnderstandVideoSegmentsInvocation extends BaseMediaPolicyToolInvocation<Un
 
     try {
       const { inputSizeBytes } = await assertMediaPolicyIo(this.params);
+      if (!baseUrl || !apiKeyEnv) {
+        return mediaPolicyToolError(
+          'no endpoint is configured (set baseUrl and apiKeyEnv in the policy tool settings)',
+        );
+      }
+
       const apiKey = process.env[apiKeyEnv];
       if (!apiKey) {
         return mediaPolicyToolError(

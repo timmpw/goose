@@ -40,15 +40,6 @@ import {
   isBlockerBody,
   findRootId,
 } from './pr-context.js';
-import { detectPlatformKind } from './lib/platform/registry.js';
-import { ensureAoneAuthenticated } from './lib/platform/aone-client.js';
-import {
-  aoneAccountName,
-  aoneWhoami,
-  getMrAuthorAndHead,
-  listMrComments,
-  type AoneMrComment,
-} from './lib/platform/aone.js';
 
 /** Inline review comment, as listed by `GET /pulls/{n}/comments`. */
 export interface RawStatusComment {
@@ -177,10 +168,7 @@ export function buildThreadStatuses(
     const participants = [
       ...new Set([root, ...replies].map((c) => c.user?.login ?? 'unknown')),
     ];
-    // The pipeline's own review summary posts as a pathless global comment:
-    // Aone's flat comment list carries it into this index, while a GitHub
-    // review body is not an inline comment, so only the Aone path can hand
-    // one in. Compose renders its body-listed Criticals with the literal
+    // A pathless own-account root is the pipeline's own review summary. Compose renders its body-listed Criticals with the literal
     // **[Critical]** prefix, which carriesBlockerSignal's ungated channel
     // promotes — but a pathless thread never goes outdated and gives Step 6
     // no location to re-read, so the re-check can never rule it fixed: a
@@ -387,45 +375,8 @@ interface StatusRunFacts {
   resolveMe: () => string;
 }
 
-/**
- * One `a1 repo mr comment list` entry mapped into the GitHub-shaped input
- * the pure classification core reads. The two shape differences that matter:
- * a1 comments carry NO commit anchor (code facts degrade to `unknown` — the
- * probe is never handed a SHA), and a1's explicit `outdated` flag IS
- * GitHub's `line: null` (the anchor no longer maps to the live head's
- * diff). A pathless comment is an MR-level one (summaries ride the same
- * flat list) — file-level in the report's vocabulary, so it never reads as
- * outdated. A path-bearing comment with no line that the platform does NOT
- * call outdated is file-scoped the same way: the core derives `outdated`
- * from a null line on non-file-level threads, so letting it ride `line`
- * would fabricate a rewrite the platform never reported.
- */
-export function aoneCommentToStatusComment(c: AoneMrComment): RawStatusComment {
-  const line = typeof c.line === 'number' ? c.line : null;
-  return {
-    id: c.id,
-    user: { login: aoneAccountName(c.author) },
-    body: c.note ?? c.body ?? '',
-    path: c.path,
-    line: c.outdated === true ? null : line,
-    original_line: line,
-    commit_id: undefined,
-    original_commit_id: undefined,
-    in_reply_to_id: c.parentNoteId ?? undefined,
-    created_at:
-      typeof c.createdAt === 'string'
-        ? c.createdAt
-        : typeof c.created_at === 'string'
-          ? c.created_at
-          : '',
-    subject_type:
-      c.path && (line !== null || c.outdated === true) ? 'line' : 'file',
-  };
-}
-
 /** Shared report tail: worktree/drift facts, the identity gate, thread
- *  classification, and the write + warnings. Both platform runners feed it
- *  the same shape, so the report contract has one implementation. */
+ *  classification, and the write + warnings. */
 function writeCommentStatusReport(
   args: { pr_number: string; owner_repo: string; out: string },
   facts: StatusRunFacts,
@@ -723,68 +674,6 @@ async function runCommentStatus(args: CommentStatusArgs): Promise<void> {
   }
 }
 
-/** The Aone runner. Same report contract and degradation harness as the
- *  GitHub path; the platform differences are the data source (a1), the
- *  comment mapping (no commit anchors, explicit `outdated`), and the
- *  identity lookup (`a1 auth whoami`). */
-async function runCommentStatusAone(args: CommentStatusArgs): Promise<void> {
-  const { pr_number: prNumber, owner_repo: ownerRepo } = args;
-  if (ownerRepo.indexOf('/') < 0) {
-    throw new Error('owner_repo must look like "owner/repo"');
-  }
-  // Validate the raw token BEFORE coercing, with the same grammar fetch-pr
-  // uses: Number() alone accepts '012'/'1e3'/' 12'/'12.0' and would query a
-  // different MR than the caller's label (and the worktree path) carries.
-  // The skill path rides parse-args' digit grammar; this is the direct-CLI
-  // surface.
-  if (!/^[1-9]\d*$/.test(prNumber)) {
-    throw new Error(
-      'pr_number must be a positive integer (the Aone global MR id)',
-    );
-  }
-  const mrId = Number(prNumber);
-
-  try {
-    // The gate doubles as the account read (presubmit's twin consumes it
-    // the same way): a SECOND whoami wired into the identity gate would
-    // re-run the lookup after the MR fetch, where a transient a1 outage
-    // throws and discards a fully fetched index over a query already
-    // answered. The truthy form keeps the gate's legitimate empty-string
-    // answer falling back to a fresh whoami.
-    const gateAccount = ensureAoneAuthenticated();
-
-    // The same two-sample race detection as the GitHub path: `sourceBranch`
-    // IS the head under AGit-Flow, and an amend landing between the sample
-    // and the comment list pairs anchor facts with a stale drift comparison.
-    const before = getMrAuthorAndHead(mrId, ownerRepo);
-    const prAuthor = before.author;
-    const liveHeadBefore = before.headSha;
-
-    const comments = listMrComments(mrId, ownerRepo).map(
-      aoneCommentToStatusComment,
-    );
-
-    let liveHeadAfter = liveHeadBefore;
-    try {
-      liveHeadAfter =
-        getMrAuthorAndHead(mrId, ownerRepo).headSha || liveHeadBefore;
-    } catch {
-      // Race-detection sample unavailable; liveHeadBefore is a usable fallback.
-    }
-
-    writeCommentStatusReport(args, {
-      prAuthor,
-      liveHeadBefore,
-      liveHeadAfter,
-      comments,
-      resolveMe: gateAccount ? () => gateAccount : aoneWhoami,
-    });
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    writeDegradedCommentStatusReport(args, msg);
-  }
-}
-
 export const commentStatusCommand: CommandModule = {
   command: 'comment-status <pr_number> <owner_repo>',
   describe:
@@ -809,14 +698,10 @@ export const commentStatusCommand: CommandModule = {
       .option('host', {
         type: 'string',
         describe:
-          "The host the target lives on. An Aone host (*.alibaba-inc.com) selects the a1 backend; omitted: detected from the clone's origin, else GitHub (GH_HOST, then github.com).",
+          'The host the target lives on (e.g. a GitHub Enterprise host); omitted: GH_HOST, then github.com.',
       }),
   handler: async (argv) => {
     const host = (argv as { host?: string }).host;
-    if (detectPlatformKind({ host }) === 'aone') {
-      await runCommentStatusAone(argv as unknown as CommentStatusArgs);
-      return;
-    }
     setGhHost(host);
     await runCommentStatus(argv as unknown as CommentStatusArgs);
   },

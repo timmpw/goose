@@ -53,7 +53,7 @@ describe('bugCommand', () => {
     expect(bugCommand.canRunDuringStreaming).toBe(true);
   });
 
-  it('should generate the default GitHub issue URL', async () => {
+  it('prints the report instead of opening a URL when none is configured', async () => {
     const mockContext = createMockCommandContext({
       services: {
         config: {
@@ -65,35 +65,19 @@ describe('bugCommand', () => {
     if (!bugCommand.action) throw new Error('Action is not defined');
     await bugCommand.action(mockContext, 'A test bug');
 
-    const qwenCodeLine =
-      GIT_COMMIT_INFO && !['N/A'].includes(GIT_COMMIT_INFO)
-        ? `Qwen Code: 0.1.0 (${GIT_COMMIT_INFO})`
-        : 'Qwen Code: 0.1.0';
-    const expectedInfo = `${qwenCodeLine}
-Runtime: Node.js v20.0.0 / npm 10.0.0
-IDE Client: VSCode
-OS: test-platform x64 (22.0.0)
-Model: qwen3-coder-plus
-Fast Model: qwen3-coder-plus
-Session ID: test-session-id
-Sandbox: test
-Proxy: no proxy
-Memory Usage: 100 MB`;
-    const expectedUrl =
-      'https://github.com/QwenLM/qwen-code/issues/new?template=bug_report.yml&title=A%20test%20bug&info=%0A' +
-      encodeURIComponent(expectedInfo) +
-      '%0A';
-
     expect(mockContext.ui.addItem).toHaveBeenCalledWith(
       {
         type: 'info',
-        text: 'To submit your bug report, please open the following URL in your browser:',
-        linkUrl: expectedUrl,
-        linkText: 'Open GitHub bug report form',
+        text: expect.stringContaining(
+          'No bug report URL is configured (bugCommand.urlTemplate).',
+        ),
       },
       expect.any(Number),
     );
-    expect(mockOpenBrowserSecurely).toHaveBeenCalledWith(expectedUrl);
+    const text = vi.mocked(mockContext.ui.addItem).mock.calls[0][0].text;
+    expect(text).toContain('A test bug\n\n');
+    expect(text).toContain('Session ID: test-session-id');
+    expect(mockOpenBrowserSecurely).not.toHaveBeenCalled();
   });
 
   it('should use a custom URL template from config if provided', async () => {
@@ -133,7 +117,7 @@ Memory Usage: 100 MB`;
         type: 'info',
         text: 'To submit your bug report, please open the following URL in your browser:',
         linkUrl: expectedUrl,
-        linkText: 'Open GitHub bug report form',
+        linkText: 'Open bug report form',
       },
       expect.any(Number),
     );
@@ -164,7 +148,9 @@ Memory Usage: 100 MB`;
     const mockContext = createMockCommandContext({
       services: {
         config: {
-          getBugCommand: () => undefined,
+          getBugCommand: () => ({
+            urlTemplate: 'https://bugs.example/new?title={title}&info={info}',
+          }),
         },
       },
     });
@@ -189,7 +175,7 @@ Sandbox: test
 Proxy: no proxy
 Memory Usage: 100 MB`;
     const expectedUrl =
-      'https://github.com/QwenLM/qwen-code/issues/new?template=bug_report.yml&title=OpenAI%20bug&info=%0A' +
+      'https://bugs.example/new?title=OpenAI%20bug&info=%0A' +
       encodeURIComponent(expectedInfo) +
       '%0A';
 
@@ -198,7 +184,7 @@ Memory Usage: 100 MB`;
         type: 'info',
         text: 'To submit your bug report, please open the following URL in your browser:',
         linkUrl: expectedUrl,
-        linkText: 'Open GitHub bug report form',
+        linkText: 'Open bug report form',
       },
       expect.any(Number),
     );
@@ -210,7 +196,9 @@ Memory Usage: 100 MB`;
     const mockContext = createMockCommandContext({
       services: {
         config: {
-          getBugCommand: () => undefined,
+          getBugCommand: () => ({
+            urlTemplate: 'https://bugs.example/new?title={title}&info={info}',
+          }),
         },
       },
     });

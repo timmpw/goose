@@ -27,7 +27,6 @@ import {
 import { tokenizeArgs } from '../../utils/shell-args.js';
 import { operatorReviewSettings } from './lib/review-settings.js';
 import { bundleStalenessNotices } from './lib/stale-bundle.js';
-import { isAoneCanonicalHost } from './lib/remote-match.js';
 import {
   ensureReviewTmpDir,
   lastReviewEffortPath,
@@ -69,16 +68,6 @@ export type ReviewTarget =
       host: string;
       owner: string;
       repo: string;
-      /**
-       * The FULL group path (`group/subgroup/project`) when the URL grammar
-       * carries one — Aone nested-group repos. owner/repo collapse to the
-       * last two segments, which is non-injective: identity gates
-       * (match-remote, fetchDiff's origin guard) compare every segment when
-       * both sides carry a path, so a same-named repo in a different group
-       * can never pass as the target. Absent when the grammar holds exactly
-       * two segments (GitHub).
-       */
-      groupPath?: string;
       number: number;
     }
   | { type: 'file'; path: string }
@@ -265,25 +254,6 @@ export const TOPOLOGIES: ReadonlySet<string> = new Set([
 const PR_URL_RE =
   /^(https?):\/\/([A-Za-z0-9.-]+(?::\d+)?)\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/pull\/(\d+)(?=$|[/?#])/i;
 
-// Aone Code CR URLs: `https://code.alibaba-inc.com/<group>[/subgroup…]/<project>/codereview/<global-id>`.
-// The trailing number is the global MR id (what the Aone refspec and `a1 mr
-// view` key on), carried as the target's `number` exactly like a GitHub PR
-// number; when this host is passed on to the subcommands as `--host`, it
-// decides the platform (the hint beats the cwd probe) — only WITHOUT a hint
-// does detection fall back to the clone's origin remote.
-// The group path may be nested (`group/subgroup/project`) — the repo identity
-// keeps the last two segments, mirroring aone.parseRemoteUrl. Unlike
-// `…/pull/<n>` (which any GHE host legitimately serves), the host is
-// constrained to a REAL Aone subdomain: `(?:[A-Za-z0-9-]+\.)+alibaba-inc.com`
-// requires a dot boundary, so lookalikes (`evilalibaba-inc.com`,
-// `notalibaba-inc.com`) hit the fail-closed invalid-url refusal instead of
-// becoming live targets. The family capture is shape-first only — the
-// classifier additionally gates the match on the CANONICAL pair
-// (isAoneCanonicalHost), so a family-only GHE host's `/codereview/` URL
-// stays `invalid-url` instead of becoming a misrouted live target.
-const AONE_CR_URL_RE =
-  /^(https?):\/\/((?:[A-Za-z0-9-]+\.)+alibaba-inc\.com(?::\d+)?)\/((?:[A-Za-z0-9_.-]+\/)+[A-Za-z0-9_.-]+)\/codereview\/(\d+)(?=$|[/?#])/i;
-
 /**
  * Case-insensitive: `--effort High` has exactly one plausible meaning, and
  * classifying `High` as a file-path target (as a case-sensitive match once
@@ -361,56 +331,12 @@ function classifyToken(token: string): ReviewTarget | 'invalid-url' | null {
   if (urlMatch) {
     const [, scheme, host, owner, repo, num] = urlMatch;
     const lowerHost = host.toLowerCase();
-    // Aone serves no `/pull/` pages — a `/pull/<n>` URL on a CANONICAL Aone
-    // host is a fabrication (the Aone CR grammar is `…/codereview/<id>`,
-    // keyed on the global MR id). Refuse it fail-closed, mirroring the
-    // Aone-only constraint on `/codereview/` (a non-Aone host there is
-    // refused too). The canonical pair only: a `*.alibaba-inc.com` GHE
-    // instance (`ghe.alibaba-inc.com`) legitimately serves `/pull/` pages,
-    // and the family wildcard once refused its real PR URLs.
-    if (isAoneCanonicalHost(lowerHost)) return 'invalid-url';
     return {
       type: 'pr-url',
       url: `${scheme.toLowerCase()}://${lowerHost}/${owner}/${repo}/pull/${Number(num)}`,
       host: lowerHost,
       owner,
       repo,
-      number: Number(num),
-    };
-  }
-  const aoneMatch = AONE_CR_URL_RE.exec(token);
-  if (aoneMatch) {
-    const [, scheme, host, groupPath, num] = aoneMatch;
-    const lowerHost = host.toLowerCase();
-    // A `/codereview/` page exists only on the CANONICAL Aone pair. The
-    // grammar above deliberately captures the whole family (shape-first),
-    // but a family-only host is a GHE instance: accepting its
-    // `/codereview/` URL as a live target would let detection route the
-    // explicit GHE host to GitHub and aim fetch/submit at GHE PR #<id> —
-    // a target the supplied URL never named as a valid GHE resource.
-    // Fail closed, mirroring the `/pull/`-on-Aone refusal above.
-    if (!isAoneCanonicalHost(lowerHost)) return 'invalid-url';
-    // Nested-group repos collapse to the last two segments (mirroring
-    // aone.parseRemoteUrl), so `…/sub/maxcompute/odps_src/codereview/N`
-    // yields owner `maxcompute`, repo `odps_src`.
-    const segs = groupPath.split('/').filter(Boolean);
-    const owner = segs[segs.length - 2];
-    const repo = segs[segs.length - 1];
-    return {
-      type: 'pr-url',
-      // The canonicalized URL keeps the FULL path — a collapsed spelling
-      // would name a different (possibly nonexistent) repo to anything
-      // that re-reads it.
-      url: `${scheme.toLowerCase()}://${lowerHost}/${segs.join('/')}/codereview/${Number(num)}`,
-      host: lowerHost,
-      owner,
-      repo,
-      // Aone targets carry the FULL path — even two-segment ones: the
-      // URL pins an exact repo, and the identity gates must compare it
-      // against nested-group remotes in BOTH directions (a two-segment
-      // target must not match a three-segment remote sharing its tail,
-      // nor the reverse).
-      groupPath: segs.join('/'),
       number: Number(num),
     };
   }
@@ -770,11 +696,7 @@ export function parseReviewArgs(
     if (shape === null || shape === 'invalid-url') return `raw:${token}`;
     if (shape.type === 'pr-number') return `pr:${shape.number}`;
     if (shape.type === 'pr-url')
-      // The FULL group path, not the collapsed owner/repo: two nested-group
-      // CR URLs that share their last two segments and the global id
-      // (`groupA/sub/app` vs `groupB/sub/app`, same N) are DIFFERENT
-      // targets and must not dedupe into one.
-      return `pr:${shape.number}@${shape.host}/${shape.groupPath ?? `${shape.owner}/${shape.repo}`}`;
+      return `pr:${shape.number}@${shape.host}/${shape.owner}/${shape.repo}`;
     return `raw:${token}`;
   };
   const prShapedKeys = [
@@ -947,7 +869,7 @@ export function parseReviewArgs(
     // generic extra-argument line (review nit on #15998).
     if (classified === 'invalid-url') {
       warnings.push(
-        `Unrecognized URL ${JSON.stringify(tok)} — not a PR/CR URL (expected …/pull/<number> or …/codereview/<id>); refusing to guess a target from it.`,
+        `Unrecognized URL ${JSON.stringify(tok)} — not a PR URL (expected …/pull/<number>); refusing to guess a target from it.`,
       );
       extraTokens.push(tok);
       continue;

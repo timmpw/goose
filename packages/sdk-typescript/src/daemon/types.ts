@@ -4742,10 +4742,7 @@ export interface DaemonModelDeleteResult {
 
 export type DaemonVoiceMode = 'hold' | 'tap';
 
-export type DaemonVoiceTransport =
-  | 'qwen-asr-chat'
-  | 'qwen-asr-realtime'
-  | 'dashscope-task-realtime';
+export type DaemonVoiceTransport = 'qwen-asr-chat' | 'qwen-asr-realtime';
 
 export interface DaemonVoiceModelDescriptor {
   name?: string;
@@ -6034,7 +6031,7 @@ export interface DaemonAuthProviderCatalog {
   workspaceCwd: string;
   providers: DaemonAuthProviderDescriptor[];
   groups: Array<{
-    id: 'qwencloud' | 'alibaba' | 'third-party' | 'custom';
+    id: 'tenrouter';
     label: string;
     description: string;
     providerIds: string[];

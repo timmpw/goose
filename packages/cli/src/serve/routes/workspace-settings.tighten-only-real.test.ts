@@ -91,7 +91,6 @@ describe('tighten-only clear against the real settings loader', () => {
       updateSiblingSessionWorkflows: vi.fn().mockResolvedValue(undefined),
       broadcastSettingsChanged: vi.fn(),
       parseAndValidateClientId: () => undefined,
-      includeLiveVoice: true,
     });
     return { app, persistSetting };
   }

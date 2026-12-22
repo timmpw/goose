@@ -4,9 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Config } from '../config/config.js';
 import { DefaultOpenAICompatibleProvider } from '../core/openaiContentGenerator/provider/default.js';
@@ -23,20 +20,16 @@ import { computeThresholds } from '../services/chatCompressionService.js';
 import { resolveModelConfig } from './modelConfigResolver.js';
 import bundled from './generated/model-registry.json' with { type: 'json' };
 import {
-  getModelCatalogCachePath,
   invalidateModelCatalog,
   isModelCatalogKey,
   loadModelCatalog,
   lookupModelCatalog,
   MODEL_CATALOG_PROJECTION_VERSION,
-  MODEL_CATALOG_URL_ENV,
-  MODELS_DEV_URL,
   parseModelCatalog,
   versionSpellingAlias,
 } from './model-catalog.js';
 
 const FAR_FUTURE = '9999-01-01T00:00:00.000Z';
-const LONG_AGO = '2000-01-01T00:00:00.000Z';
 
 function restoreEnv(name: string, value: string | undefined): void {
   if (value === undefined) {
@@ -46,44 +39,25 @@ function restoreEnv(name: string, value: string | undefined): void {
   }
 }
 
-function writeJson(filePath: string, content: unknown): void {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(
-    filePath,
-    typeof content === 'string' ? content : JSON.stringify(content),
-  );
-}
-
 describe('model catalog', () => {
-  let tempDir: string;
-  let previousHome: string | undefined;
   let previousSwitch: string | undefined;
-  let previousUrl: string | undefined;
   const [bundledId, bundledEntry] = Object.entries(bundled.models)[0] as [
     string,
     Record<string, unknown>,
   ];
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'model-catalog-'));
-    previousHome = process.env['QWEN_HOME'];
     previousSwitch = process.env['QWEN_CODE_MODELS_DEV'];
-    previousUrl = process.env[MODEL_CATALOG_URL_ENV];
-    process.env['QWEN_HOME'] = path.join(tempDir, '.qwen');
     delete process.env['QWEN_CODE_MODELS_DEV'];
-    delete process.env[MODEL_CATALOG_URL_ENV];
     invalidateModelCatalog();
   });
 
   afterEach(() => {
-    restoreEnv('QWEN_HOME', previousHome);
     restoreEnv('QWEN_CODE_MODELS_DEV', previousSwitch);
-    restoreEnv(MODEL_CATALOG_URL_ENV, previousUrl);
     invalidateModelCatalog();
-    fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('serves the bundled snapshot when no cache exists', () => {
+  it('serves the bundled snapshot', () => {
     expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
     expect(lookupModelCatalog(bundledId)).toEqual(bundledEntry);
   });
@@ -95,81 +69,6 @@ describe('model catalog', () => {
   it('is switched off by QWEN_CODE_MODELS_DEV=off', () => {
     process.env['QWEN_CODE_MODELS_DEV'] = 'off';
     expect(lookupModelCatalog(bundledId)).toBeUndefined();
-  });
-
-  it('prefers a cache newer than the bundled snapshot', () => {
-    writeJson(getModelCatalogCachePath(), {
-      source: MODELS_DEV_URL,
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { 'cached-model': { context: 123, output: 45 } },
-    });
-    expect(lookupModelCatalog('cached-model')).toEqual({
-      context: 123,
-      output: 45,
-    });
-    expect(lookupModelCatalog(bundledId)).toBeUndefined();
-  });
-
-  it('ignores a newer cache from a different configured source', () => {
-    process.env[MODEL_CATALOG_URL_ENV] = 'https://mirror.example/api.json';
-    writeJson(getModelCatalogCachePath(), {
-      source: MODELS_DEV_URL,
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { 'cached-model': { context: 123 } },
-    });
-    invalidateModelCatalog();
-
-    expect(lookupModelCatalog('cached-model')).toBeUndefined();
-    expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
-  });
-
-  it.each([
-    undefined,
-    0,
-    MODEL_CATALOG_PROJECTION_VERSION - 1,
-    MODEL_CATALOG_PROJECTION_VERSION + 1,
-  ])('ignores a newer cache from another projection (%s)', (projection) => {
-    writeJson(getModelCatalogCachePath(), {
-      source: MODELS_DEV_URL,
-      fetchedAt: FAR_FUTURE,
-      projection,
-      models: { 'deepseek-v4-flash': { modalities: { image: true } } },
-    });
-
-    expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
-    expect(lookupModelCatalog('deepseek-v4-flash')).toBeUndefined();
-    expect(lookupModelCatalog(bundledId)).toEqual(bundledEntry);
-  });
-
-  it('ignores a cache older than the bundled snapshot', () => {
-    writeJson(getModelCatalogCachePath(), {
-      source: 'test',
-      fetchedAt: LONG_AGO,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { 'cached-model': { context: 123 } },
-    });
-    expect(lookupModelCatalog('cached-model')).toBeUndefined();
-    expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
-  });
-
-  it('falls back to the bundled snapshot when the cache is malformed', () => {
-    writeJson(getModelCatalogCachePath(), '{not json');
-    expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
-    writeJson(getModelCatalogCachePath(), { fetchedAt: FAR_FUTURE });
-    invalidateModelCatalog();
-    expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
-    // Well-formed, but empty once every entry fails validation: the refresh
-    // side already refuses to write this shape, so a stale one must not win.
-    writeJson(getModelCatalogCachePath(), {
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { bad: { context: 'x' } },
-    });
-    invalidateModelCatalog();
-    expect(loadModelCatalog().fetchedAt).toBe(bundled.fetchedAt);
-    expect(lookupModelCatalog('qwen-flash')).toBeDefined();
   });
 
   it('uses real bundled defaults without overriding explicit model settings', () => {
@@ -269,58 +168,6 @@ describe('model catalog', () => {
     expect(lookupModelCatalog('deepseek-v3-0324')).toBeUndefined();
   });
 
-  it('drops cache keys no normalized spelling can reach', () => {
-    // A cache written before the projection's fixed-point filter can carry
-    // `deepseek-v3`; its own normalized spelling (deepseek) never reaches it,
-    // while it poisons every dated alias that resolves through the lookup.
-    writeJson(getModelCatalogCachePath(), {
-      source: 'https://models.dev/api.json',
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { 'deepseek-v3': { context: 163_840, output: 163_840 } },
-    });
-    invalidateModelCatalog();
-    expect(lookupModelCatalog('deepseek-v3')).toBeUndefined();
-    expect(tokenLimit('deepseek-v3-0324', 'output')).toBe(32_000);
-  });
-
-  it('drops lossy and generic keys from an older cache', () => {
-    writeJson(getModelCatalogCachePath(), {
-      source: MODELS_DEV_URL,
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: {
-        '32768': { modalities: { pdf: true } },
-        'model@default': { context: 123 },
-        auto: { modalities: { image: true } },
-        'valid-model': { context: 456 },
-      },
-    });
-    invalidateModelCatalog();
-    expect(lookupModelCatalog('32768')).toBeUndefined();
-    expect(lookupModelCatalog('model@default')).toBeUndefined();
-    expect(lookupModelCatalog('auto')).toBeUndefined();
-    expect(lookupModelCatalog('valid-model')).toEqual({ context: 456 });
-  });
-
-  it('keeps output pins after refresh while filling unknown model limits', () => {
-    writeJson(getModelCatalogCachePath(), {
-      source: 'https://models.dev/api.json',
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: {
-        'glm-4.7': { output: 131_072 },
-        'qwen-vl-max': { output: 8_192 },
-        'new-model': { context: 200_000, output: 8_000 },
-      },
-    });
-    invalidateModelCatalog();
-    expect(defaultOutputCeiling('glm-4.7')).toBe(16_384);
-    expect(tokenLimit('qwen-vl-max', 'output')).toBe(32_768);
-    expect(tokenLimit('new-model', 'output')).toBe(8_000);
-    expect(hasExplicitOutputLimit('new-model')).toBe(false);
-  });
-
   it('uses catalog output defaults without clipping explicit provider requests', () => {
     const previous = process.env['QWEN_CODE_MAX_OUTPUT_TOKENS'];
     try {
@@ -361,7 +208,7 @@ describe('model catalog', () => {
     }
   });
 
-  it('requires explicit Qwen PDF support for both bundled and refreshed data', () => {
+  it('requires explicit Qwen PDF support for bundled data', () => {
     const sources = {
       authType: AuthType.USE_OPENAI,
       cli: {},
@@ -373,14 +220,6 @@ describe('model catalog', () => {
       video: true,
     });
     expect(resolveModelConfig(sources).config.modalities?.pdf).toBeUndefined();
-    writeJson(getModelCatalogCachePath(), {
-      source: 'https://models.dev/api.json',
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { 'qwen3.8-max': { modalities: { image: true, pdf: true } } },
-    });
-    invalidateModelCatalog();
-    expect(resolveModelConfig(sources).config.modalities?.pdf).toBeUndefined();
     expect(
       resolveModelConfig({
         ...sources,
@@ -389,47 +228,20 @@ describe('model catalog', () => {
     ).toBe(true);
   });
 
-  it('keeps Sonnet 4.5 at its default API limit even after a refresh', () => {
+  it('keeps Sonnet 4.5 at its default API limit', () => {
     expect(lookupModelCatalog('claude-sonnet-4-5')?.context).toBe(200_000);
-    writeJson(getModelCatalogCachePath(), {
-      source: 'https://models.dev/api.json',
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: {
-        'claude-sonnet-4-5': { context: 1_000_000, output: 64_000 },
-        'claude-sonnet-4-6': { context: 1_000_000 },
-      },
-    });
-    invalidateModelCatalog();
-    expect(lookupModelCatalog('claude-sonnet-4-5')).toEqual({
-      context: 200_000,
-      output: 64_000,
-    });
-    expect(lookupModelCatalog('claude-sonnet-4-6')?.context).toBe(1_000_000);
   });
 
-  it('keeps qwen3-coder-plus at its vendor-declared 1M window even after a refresh', () => {
+  it('keeps qwen3-coder-plus at its vendor-declared 1M window', () => {
     expect(tokenLimit('qwen3-coder-plus')).toBe(1_000_000);
     expect(
       computeThresholds(tokenLimit('qwen3-coder-plus')).hard,
     ).toBeLessThanOrEqual(1_000_000);
-    writeJson(getModelCatalogCachePath(), {
-      source: 'https://models.dev/api.json',
-      fetchedAt: FAR_FUTURE,
-      projection: MODEL_CATALOG_PROJECTION_VERSION,
-      models: { 'qwen3-coder-plus': { context: 1_048_576, output: 65_536 } },
-    });
-    invalidateModelCatalog();
-    expect(lookupModelCatalog('qwen3-coder-plus')).toEqual({
-      context: 1_000_000,
-      output: 65_536,
-    });
-    expect(tokenLimit('qwen3-coder-plus')).toBe(1_000_000);
   });
 
-  // models.dev buckets each of these above the window the curated table in
-  // tokenLimits.ts and the provider presets declare, so the declared value
-  // must survive both the bundled snapshot and a newer downloaded one.
+  // The upstream catalog buckets each of these above the window the curated
+  // table in tokenLimits.ts and the provider presets declare, so the declared
+  // value must survive the bundled snapshot.
   it.each([
     ['kimi-k3', 1_000_000],
     ['kimi-k3.1-pro', 1_000_000],
@@ -439,24 +251,12 @@ describe('model catalog', () => {
     ['minimax-m2.5', 196_608],
     ['minimax-m2.5-highspeed', 196_608],
     ['glm-4.7', 202_752],
-  ])(
-    'keeps %s at its declared %i window even after a refresh',
-    (id, declared) => {
-      expect(tokenLimit(id)).toBe(declared);
-      expect(computeThresholds(tokenLimit(id)).hard).toBeLessThanOrEqual(
-        declared,
-      );
-      writeJson(getModelCatalogCachePath(), {
-        source: 'https://models.dev/api.json',
-        fetchedAt: FAR_FUTURE,
-        projection: MODEL_CATALOG_PROJECTION_VERSION,
-        models: { [id]: { context: declared + 48_576, output: 65_536 } },
-      });
-      invalidateModelCatalog();
-      expect(lookupModelCatalog(id)?.context).toBe(declared);
-      expect(tokenLimit(id)).toBe(declared);
-    },
-  );
+  ])('keeps %s at its declared %i window', (id, declared) => {
+    expect(tokenLimit(id)).toBe(declared);
+    expect(computeThresholds(tokenLimit(id)).hard).toBeLessThanOrEqual(
+      declared,
+    );
+  });
 
   it('drops malformed entries while parsing', () => {
     const parsed = parseModelCatalog({
@@ -511,8 +311,6 @@ describe('model catalog', () => {
   });
 
   it('keeps every entry of the committed snapshot parseable', () => {
-    // The bundled file is the floor every offline user starts from, so it
-    // must satisfy the same parser the downloaded cache goes through.
     const parsed = parseModelCatalog(bundled);
     expect(parsed).toBeDefined();
     expect(Object.keys(parsed!.models).sort()).toEqual(
@@ -523,24 +321,14 @@ describe('model catalog', () => {
     );
   });
 
-  it('stamps the committed snapshot with the canonical catalog URL', () => {
-    // Provenance must name where the data comes from, not the local path a
-    // maintainer happened to generate from (scripts/generate-model-catalog.ts
-    // stamps MODELS_DEV_URL for local-path inputs).
-    expect(bundled.source).toBe(MODELS_DEV_URL);
-  });
-
   it('stamps the committed snapshot with the current projection version', () => {
-    // Nothing at runtime reads this stamp: loadModelCatalog compares only the
-    // *cache*'s projection and picks between cache and bundle on fetchedAt, and
-    // the ETag reuse in model-catalog-refresh.ts reads only the cache file. So
-    // a snapshot committed at an older projection is served as-is, with no
-    // runtime signal — this test is the only thing pinning the file's version.
+    // Nothing at runtime reads this stamp, so this test is the only thing
+    // pinning the file's version.
     expect(bundled.projection).toBe(MODEL_CATALOG_PROJECTION_VERSION);
   });
 
   it('serves both spellings of a dotted version from the committed snapshot', () => {
-    // #13209: models.dev publishes one spelling per provider (alibaba lists
+    // #13209: the upstream catalog publishes one spelling per provider (alibaba lists
     // `qwen2-5-72b-instruct`), and normalize() folds the dotted minor to
     // dashes for Claude only, so the dotted qwen spelling looked up a key the
     // projection never wrote and fell through to the `/^qwen/` family rows.
@@ -601,7 +389,7 @@ describe('model catalog', () => {
     // The projection commits one entry per model under each spelling of its
     // version, but the context corrections and the DashScope pdf carve-out are
     // each written against a single id. Applied by exact key they reached only
-    // that spelling and left its twin serving models.dev's unadjusted numbers,
+    // that spelling and left its twin serving the upstream catalog's unadjusted numbers,
     // so `glm-4-7` got the 204,800 round-up the correction exists to overwrite
     // and `qwen3-8-max` got the pdf the carve-out exists to withhold.
     const raw = bundled.models as Record<string, unknown>;
@@ -631,7 +419,7 @@ describe('model catalog', () => {
 
   it('keeps a curated output pin authoritative for both spellings', () => {
     // OUTPUT_PATTERNS is written against one spelling, so the twin the
-    // projection commits fell through to models.dev's unadjusted `output` and
+    // projection commits fell through to the upstream catalog's unadjusted `output` and
     // outranked the repo's own cap: `glm-4-7` sized every request at 64,000
     // output tokens against the 16,384 `/^glm-4\.7/` pins `glm-4.7` to.
     expect(tokenLimit('glm-4-7', 'output')).toBe(16_384);
@@ -680,7 +468,7 @@ describe('model catalog', () => {
   );
 
   it('keeps a release date off the alias machinery', () => {
-    // models.dev publishes dated ids whose last dash-then-digits boundary is
+    // the upstream catalog publishes dated ids whose last dash-then-digits boundary is
     // the release date, not a minor version. Respelling it commits a spelling
     // no vendor publishes, so a date fails closed under both of its shapes:
     // the compact `MMDD` run is too long to be a minor version, and a full

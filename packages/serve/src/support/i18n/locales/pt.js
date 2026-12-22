@@ -603,8 +603,8 @@ export default {
   'Manage installed extensions': 'Gerenciar extensões instaladas',
   'Disable an extension': 'Desativar uma extensão',
   'Enable an extension': 'Ativar uma extensão',
-  'Install an extension from a git repo or local path':
-    'Instalar uma extensão de um repositório git ou caminho local',
+  'Install an extension from a local path':
+    'Instalar uma extensão de um caminho local',
   'Uninstall an extension': 'Desinstalar uma extensão',
   'No extensions installed.': 'Nenhuma extensão instalada.',
   'Extension "{{name}}" not found.': 'Extensão "{{name}}" não encontrada.',
@@ -641,17 +641,8 @@ export default {
     'Instalação cancelada para "{{name}}".',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     'Você está instalando uma extensão de {{originSource}}. Alguns recursos podem não funcionar perfeitamente com o Qwen Code.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref e --auto-update não são aplicáveis para extensões de marketplace.',
   'Extension "{{name}}" installed successfully and enabled.':
     'Extensão "{{name}}" instalada com sucesso e ativada.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    'A URL do github, caminho local ou fonte do marketplace (marketplace-url:plugin-name) da extensão para instalar.',
-  'The git ref to install from.': 'A referência git para instalar.',
-  'Enable auto-update for this extension.':
-    'Ativar atualização automática para esta extensão.',
-  'Enable pre-release versions for this extension.':
-    'Ativar versões de pré-lançamento para esta extensão.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     'Reconhecer os riscos de segurança de instalar uma extensão e pular o prompt de confirmação.',
   'The source argument must be provided.':
@@ -1750,22 +1741,6 @@ export default {
     'O formato TOML continuará a funcionar por enquanto, mas a migração é recomendada.',
 
   // ============================================================================
-  // Extensions - Explore Command
-  // ============================================================================
-  'Open extensions page in your browser':
-    'Abrir página de extensões no seu navegador',
-  'Unknown extensions source: {{source}}.':
-    'Fonte de extensões desconhecida: {{source}}.',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    'Abriria a página de extensões no seu navegador: {{url}} (pulado no ambiente de teste)',
-  'View available extensions at {{url}}':
-    'Ver extensões disponíveis em {{url}}',
-  'Opening extensions page in your browser: {{url}}':
-    'Abrindo página de extensões no seu navegador: {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    'Falha ao abrir o navegador. Confira a galeria de extensões em {{url}}',
-
-  // ============================================================================
   // Custom API Key Configuration
   // ============================================================================
   'You can configure your API key and models in settings.json':
@@ -1883,7 +1858,6 @@ export default {
     'Falha ao autenticar com Coding Plan: {{error}}',
   '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'Global',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Selecione a região para Coding Plan:',
   'Enter your Coding Plan API key: ': 'Insira sua API Key do Coding Plan: ',
   'Select authentication method:': 'Selecione o método de autenticação:',

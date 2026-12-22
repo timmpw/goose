@@ -21,7 +21,6 @@ const ghMock = vi.hoisted(() =>
 );
 const ghViewMock = vi.hoisted(() => vi.fn((..._args: string[]) => ''));
 const currentUserMock = vi.hoisted(() => vi.fn(() => 'qwen-code-review-bot'));
-const aoneSubmitMock = vi.hoisted(() => vi.fn());
 
 vi.mock('./lib/gh.js', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./lib/gh.js')>();
@@ -31,15 +30,6 @@ vi.mock('./lib/gh.js', async (importOriginal) => {
     gh: ghViewMock,
     currentUser: currentUserMock,
     setGhHost: vi.fn(),
-  };
-});
-
-vi.mock('./lib/platform/aone.js', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('./lib/platform/aone.js')>();
-  return {
-    ...actual,
-    submitAoneReview: aoneSubmitMock,
   };
 });
 
@@ -127,7 +117,6 @@ function crReview(id: number, body: string, login = 'qwen-code-review-bot') {
 function clearSpies(): void {
   ghMock.mockClear();
   ghViewMock.mockClear();
-  aoneSubmitMock.mockClear();
   writeStdoutSpy.mockClear();
   writeStderrSpy.mockClear();
 }
@@ -427,15 +416,6 @@ beforeEach(() => {
   ghMock.mockReset();
   ghViewMock.mockReset();
   currentUserMock.mockReturnValue('qwen-code-review-bot');
-  aoneSubmitMock.mockReset();
-  aoneSubmitMock.mockReturnValue({
-    inlineCommentIds: [],
-    postedInline: 0,
-    summaryPosted: true,
-    approved: false,
-    headMovedDuringPost: false,
-    webUrl: 'https://code.alibaba-inc.com/org/repo/codereview/19862',
-  });
   writeStdoutSpy.mockClear();
   writeStderrSpy.mockClear();
   process.exitCode = undefined;
@@ -636,7 +616,7 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
     expect(stderrText()).toContain('Stale review dismissal skipped: 1');
   });
 
-  it('never reads reviews or dismisses on APPROVE, REQUEST_CHANGES, --comment-only, --dry-run, Aone, unproven scope, non-depth gaps, cannot-tell, contextUnavailable, or downgraded REQUEST_CHANGES', () => {
+  it('never reads reviews or dismisses on APPROVE, REQUEST_CHANGES, --comment-only, --dry-run, unproven scope, non-depth gaps, cannot-tell, contextUnavailable, or downgraded REQUEST_CHANGES', () => {
     const planPath = coveredPlanAt(19862, 'covered1', { prevRound: 1 });
     writeFileSync(
       join(dir, '.qwen', 'tmp', 'qwen-review-pr-19862-diff.txt'),
@@ -657,7 +637,6 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
       expectedEvent: string;
       expectedPosted: boolean;
       expectedCap?: string;
-      aone?: boolean;
       buildPayload: () => Record<string, unknown>;
       extraArgs?: Record<string, unknown>;
     }> = [
@@ -716,22 +695,6 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
           },
         }),
         extraArgs: { dryRun: true },
-      },
-      {
-        name: 'Aone COMMENT',
-        expectedEvent: 'COMMENT',
-        expectedPosted: true,
-        aone: true,
-        buildPayload: () => ({
-          commit_id: 's4a',
-          comments: [],
-          state: {
-            planPath,
-            suggestionsDiscarded: 1,
-            modelId: 'deepseek-v4.1-flash',
-          },
-        }),
-        extraArgs: { host: 'code.alibaba-inc.com' },
       },
       {
         name: 'cannot-tell-existing-critical',
@@ -825,9 +788,7 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
       seedGh({ postedId: 600, reviews: staleReviews });
       writeFileSync(
         join(dir, '.qwen', 'tmp', `s-${SESSION}`, 'qwen-skill-args-review.txt'),
-        s.aone
-          ? 'https://code.alibaba-inc.com/QwenLM/qwen-code/codereview/19862 --comment\n'
-          : 'https://github.com/QwenLM/qwen-code/pull/19862 --comment\n',
+        'https://github.com/QwenLM/qwen-code/pull/19862 --comment\n',
       );
 
       runSubmit(submitArgs(s.buildPayload(), s.extraArgs), '0.30.0', {
@@ -841,8 +802,6 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
       }
       if (!s.expectedPosted) {
         expect(out.wouldPost, `${s.name} wouldPost`).toBe(true);
-      } else if (s.aone) {
-        expect(aoneSubmitMock, `${s.name} aone submit`).toHaveBeenCalledOnce();
       } else {
         expect(ghMock, `${s.name} create review`).toHaveBeenCalledOnce();
       }

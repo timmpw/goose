@@ -664,8 +664,8 @@ export default {
   'Manage installed extensions': 'Gérer les extensions installées',
   'Disable an extension': 'Désactiver une extension',
   'Enable an extension': 'Activer une extension',
-  'Install an extension from a git repo or local path':
-    'Installer une extension depuis un dépôt git ou un chemin local',
+  'Install an extension from a local path':
+    'Installer une extension depuis un chemin local',
   'Uninstall an extension': 'Désinstaller une extension',
   'No extensions installed.': 'Aucune extension installée.',
   'Extension "{{name}}" not found.': 'Extension "{{name}}" introuvable.',
@@ -704,17 +704,8 @@ export default {
     'Installation annulée pour "{{name}}".',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     'Vous installez une extension depuis {{originSource}}. Certaines fonctionnalités peuvent ne pas fonctionner parfaitement avec Qwen Code.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref et --auto-update ne sont pas applicables aux extensions du marketplace.',
   'Extension "{{name}}" installed successfully and enabled.':
     'Extension "{{name}}" installée et activée avec succès.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    "L'URL GitHub, le chemin local ou la source marketplace (marketplace-url:nom-plugin) de l'extension à installer.",
-  'The git ref to install from.': 'La référence git depuis laquelle installer.',
-  'Enable auto-update for this extension.':
-    'Activer la mise à jour automatique pour cette extension.',
-  'Enable pre-release versions for this extension.':
-    'Activer les versions pré-release pour cette extension.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     "Reconnaître les risques de sécurité liés à l'installation d'une extension et ignorer la confirmation.",
   'The source argument must be provided.':
@@ -1799,18 +1790,6 @@ export default {
   // ============================================================================
   // Extensions - Commande Explore
   // ============================================================================
-  'Open extensions page in your browser':
-    'Ouvrir la page des extensions dans votre navigateur',
-  'Unknown extensions source: {{source}}.':
-    "Source d'extensions inconnue : {{source}}.",
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    'Ouvrirait la page des extensions dans votre navigateur : {{url}} (ignoré en environnement de test)',
-  'View available extensions at {{url}}':
-    'Voir les extensions disponibles sur {{url}}',
-  'Opening extensions page in your browser: {{url}}':
-    'Ouverture de la page des extensions dans votre navigateur : {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    "Échec de l'ouverture du navigateur. Consultez la galerie d'extensions sur {{url}}",
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     'Nouvelle tentative dans {{seconds}} secondes… (tentative {{attempt}}/{{maxRetries}})',
   'Press Ctrl+Y to retry': 'Appuyez sur Ctrl+Y pour réessayer',
@@ -1931,7 +1910,6 @@ export default {
     "Échec de l'authentification avec Coding Plan : {{error}}",
   '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'Global',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Sélectionner la région pour Coding Plan :',
   'Enter your Coding Plan API key: ': 'Entrez votre Coding Plan API Key : ',
   'Select authentication method:':

@@ -25,7 +25,6 @@ import {
 } from '../voice/voice-transcriber.js';
 import { refineVoiceTranscript } from '../voice/voice-refine.js';
 import { openQwenAsrRealtimeStream } from '../voice/qwen-asr-realtime-session.js';
-import { openVoiceStream } from '../voice/voice-stream-session.js';
 import { openVoiceStreamWithRetry } from '../voice/voice-stream-retry.js';
 
 export interface PromptVoiceInputOptions {
@@ -147,13 +146,9 @@ export function usePromptVoiceInput({
       return resolveVoiceBaseUrlNetworkAllowed(streamConfig)
         .then((lookup) =>
           openVoiceStreamWithRetry(() =>
-            streamConfig.transport === 'qwen-asr-realtime'
-              ? lookup
-                ? openQwenAsrRealtimeStream(streamConfig, callbacks, { lookup })
-                : openQwenAsrRealtimeStream(streamConfig, callbacks)
-              : lookup
-                ? openVoiceStream(streamConfig, callbacks, { lookup })
-                : openVoiceStream(streamConfig, callbacks),
+            lookup
+              ? openQwenAsrRealtimeStream(streamConfig, callbacks, { lookup })
+              : openQwenAsrRealtimeStream(streamConfig, callbacks),
           ),
         )
         .then((session) => ({

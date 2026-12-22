@@ -9,11 +9,9 @@ import {
   hasLoadedEnvironmentValues,
 } from './config/environment.js';
 import { prepareFileWatchersForProcessExit } from '@qwen-code/qwen-code-core/utils/file-watcher-cleanup.js';
-import { MODEL_CATALOG_REFRESH_ENV } from '@qwen-code/qwen-code-core/models/model-catalog-refresh.js';
 import { validateExecutionSandboxSelection } from './config/execution-sandbox-settings.js';
 import { getMemoryBaseDir } from '@qwen-code/qwen-code-core/memory/paths.js';
 import {
-  AuthType,
   type ChatRecord,
   computeInitialTurnFromHistory,
   type Config,
@@ -30,7 +28,6 @@ import {
   PRIVATE_ACP_CAPABILITY_ENV,
   PRIVATE_CONVERSATIONS_RUNTIME_ENABLE,
   PRIVATE_CONVERSATIONS_RUNTIME_ENV,
-  resolveUsageStatisticsEnabled,
 } from '@qwen-code/qwen-code-core';
 import {
   EXTERNAL_TOOL_GUARD_PROVIDER_ATTACHED_VALUE,
@@ -134,7 +131,6 @@ import {
   resolveUpdateCompleteExitCode,
   superviseInProcess,
 } from './utils/processUtils.js';
-import { getInstallationInfo } from './utils/installationInfo.js';
 import { isInteractiveInvocation } from './utils/interactive-mode.js';
 import { selectNpmBunHandoff } from './utils/npm-runtime.js';
 import { createLocalWorkflowAncestorTrustProvider } from './config/trustedFolders.js';
@@ -492,7 +488,7 @@ export async function main() {
       ? EXTERNAL_TOOL_GUARD_PROVIDER_ATTACHED_VALUE
       : undefined;
   delete process.env[PRIVATE_EXTERNAL_TOOL_GUARD_PROVIDER_ENV];
-  const updateCompleteExitCode = resolveUpdateCompleteExitCode();
+  resolveUpdateCompleteExitCode();
 
   const standbyBind = await maybeAwaitAcpStandbyBind();
   if (standbyBind) {
@@ -717,19 +713,7 @@ export async function main() {
     const memoryArgs = settings.merged.advanced?.autoConfigureMemory
       ? getNodeMemoryArgs(isDebugMode)
       : [];
-    const updateProjectRoot = process.cwd();
-    const onUpdateRelaunch = async (relaunchOnFailure: boolean) => {
-      await initializeI18n(
-        resolveLanguageSetting(settings.merged.general?.language as string),
-      );
-      const { updateBeforeRelaunch } = await import('./ui/update-relaunch.js');
-      const shouldRelaunch = await updateBeforeRelaunch(
-        settings,
-        updateProjectRoot,
-        relaunchOnFailure,
-      );
-      return shouldRelaunch ? updateCompleteExitCode : 0;
-    };
+    const onUpdateRelaunch = () => 0;
     const sandboxConfig = await loadSandboxConfig(settings.merged, argv);
     const npmBunHandoff = selectNpmBunHandoff({
       interactive:
@@ -759,14 +743,7 @@ export async function main() {
       // be made to skip their in-process updater from the host.
       process.env[CUSTOM_SANDBOX_IMAGE_ENV_VAR] = containerSandbox.image;
     } else if (containerSandbox) {
-      const hostInstallationInfo = getInstallationInfo(updateProjectRoot, true);
-      process.env[HOST_UPDATE_RELAUNCH_ENV_VAR] = String(
-        Boolean(
-          hostInstallationInfo.updateCommand ||
-            (hostInstallationInfo.isStandalone &&
-              hostInstallationInfo.standaloneDir),
-        ),
-      );
+      process.env[HOST_UPDATE_RELAUNCH_ENV_VAR] = 'false';
     }
     // We intentionally omit the list of extensions here because extensions
     // should not impact auth or setting up the sandbox.
@@ -892,18 +869,6 @@ export async function main() {
       // validation above re-runs the environment load, and the accepted
       // provenance travels in `privateAcpChildEnv`, which is spread last.
       delete process.env[PRIVATE_CONVERSATIONS_RUNTIME_ENV];
-
-      // The container mounts only the user settings dir and builds its env
-      // passthrough from `process.env`, so a System-scope opt-out would never
-      // reach the sandboxed CLI and it would fetch models.dev.
-      if (
-        settings.merged.model?.catalogRefresh === false ||
-        resolveUsageStatisticsEnabled(
-          settings.merged.privacy?.usageStatisticsEnabled,
-        ) === false
-      ) {
-        process.env[MODEL_CATALOG_REFRESH_ENV] = 'off';
-      }
 
       await relaunchOnExitCode(
         () =>
@@ -1425,16 +1390,9 @@ export async function main() {
       !config.getExperimentalZedIntegration() &&
       !input &&
       !hasRemoteInput;
-    const allowSubscriptionStartupFallback =
-      !config.getExperimentalZedIntegration() &&
-      argv.model === undefined &&
-      argv.authType === undefined;
     markAcpStartup('appInitializationStart');
     const initializationResult = await initializeApp(config, settings, {
       deferIdeConnection,
-      allowSubscriptionStartupFallback,
-      allowUnlistedSubscriptionModel:
-        deferIdeConnection && allowSubscriptionStartupFallback,
     });
     markAcpStartup('appInitializationEnd');
     profileCheckpoint('after_initialize_app');
@@ -1491,12 +1449,6 @@ export async function main() {
         })),
         ...getSettingsWarnings(settings),
         ...config.getWarnings(),
-        ...(config.getModelsConfig().getCurrentAuthType() ===
-        AuthType.QWEN_OAUTH
-          ? [
-              'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan or another provider.',
-            ]
-          : []),
       ]),
     ];
     const emittedStartupWarnings = new Set(startupWarnings);
@@ -1517,9 +1469,6 @@ export async function main() {
 
     if (config.isInteractive()) {
       // Shown in the TUI only: a headless run's stderr is someone's pipeline.
-      if (initializationResult.authNotice) {
-        startupWarnings.push(initializationResult.authNotice);
-      }
       const interruptedWorkflowsNotice =
         await getInterruptedWorkflowRunsNotice(config);
       if (interruptedWorkflowsNotice) {

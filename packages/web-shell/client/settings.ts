@@ -2,7 +2,6 @@
 export const OUTPUT_LANGUAGE_SETTING_KEY = 'general.outputLanguage';
 
 const SETTING_KEYS = {
-  'setting:auto-update': 'general.enableAutoUpdate',
   'setting:session-recap': 'general.showSessionRecap',
   'setting:session-recap-away-threshold':
     'general.sessionRecapAwayThresholdMinutes',
@@ -56,11 +55,6 @@ const SETTING_KEYS = {
   'setting:fuzzy-file-search': 'context.fileFiltering.enableFuzzySearch',
   'setting:auto-compact-threshold': 'context.autoCompactThreshold',
   'setting:code-mode-only': 'tools.mode',
-  'setting:web-search': 'tools.webSearch.enabled',
-  'setting:web-search-model': 'tools.webSearch.model',
-  'setting:web-extractor': 'tools.webSearch.webExtractor',
-  'setting:web-search-timeout': 'tools.webSearch.timeoutMs',
-  'setting:web-search-limit': 'tools.webSearch.maxPerSession',
   'setting:tool-search': 'tools.toolSearch.enabled',
   'setting:tool-search-threshold': 'tools.toolSearch.threshold',
   'setting:list-directory': 'tools.listDirectory.enabled',

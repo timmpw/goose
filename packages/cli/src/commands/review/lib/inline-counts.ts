@@ -483,7 +483,7 @@ export function carriedClaimLine(body: string): string | null {
  * stacked markers, and every strip that decides what POSTS iterates them to
  * a fixpoint (`stripSeverityPrefix`) — a readback that stopped at the first
  * marker hid a carried id behind the second, so the gate saw no re-post
- * while the Aone relocate leg carried the id standing (#9940 review).
+ * while the relocate leg carried the id standing (#9940 review).
  */
 export function markerStrippedBody(body: string): string | null {
   if (severityOf({ body }) === null) return null;

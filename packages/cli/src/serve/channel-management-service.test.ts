@@ -9,7 +9,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { PairingStore } from '@qwen-code/channel-base';
 import type { CreatePairingRequestResult } from '@qwen-code/channel-base';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { registerPlugin } from '@qwen-code/serve/support/commands/channel/channel-registry.js';
 import {
   loadSettings,
   resetHomeEnvBootstrapForTesting,
@@ -43,6 +44,35 @@ vi.mock('node:os', async (importOriginal) => {
 
 const WORKSPACE = '/ws/primary';
 
+beforeAll(() => {
+  registerPlugin({
+    channelType: 'chat-bot-test',
+    displayName: 'Chat bot test',
+    requiredConfigFields: ['clientId', 'clientSecret'],
+    management: {
+      fields: [
+        {
+          key: 'clientId',
+          label: 'Client ID',
+          kind: 'string',
+          required: true,
+          envResolvable: true,
+        },
+        {
+          key: 'clientSecret',
+          label: 'Client Secret',
+          kind: 'secret',
+          required: true,
+          envResolvable: true,
+        },
+      ],
+    },
+    createChannel() {
+      throw new Error('not used');
+    },
+  });
+});
+
 function settingsSnapshot(
   overrides: Partial<ChannelSettingsSnapshot> = {},
 ): ChannelSettingsSnapshot {
@@ -50,7 +80,7 @@ function settingsSnapshot(
     revision: 'rev-1',
     channels: {
       bot: {
-        type: 'dingtalk',
+        type: 'chat-bot-test',
         clientId: 'client-id',
         clientSecret: '$BOT_SECRET',
         senderPolicy: 'open',
@@ -197,7 +227,7 @@ describe('createChannelManagementService', () => {
     expect(result.instances['bot']).toEqual({
       name: 'bot',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot-test',
         clientId: 'client-id',
         senderPolicy: 'open',
       },
@@ -279,7 +309,7 @@ describe('createChannelManagementService', () => {
     const result = await service.upsert('bot', {
       expectedRevision: 'rev-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot-test',
         clientId: 'client-id',
         senderPolicy: 'pairing',
       },
@@ -307,7 +337,7 @@ describe('createChannelManagementService', () => {
       service.upsert('bot', {
         expectedRevision: 'rev-1',
         config: {
-          type: 'dingtalk',
+          type: 'chat-bot-test',
           cwd: '../secondary',
         },
       }),
@@ -322,7 +352,7 @@ describe('createChannelManagementService', () => {
       snapshot: settingsSnapshot({
         channels: {
           bot: {
-            type: 'dingtalk',
+            type: 'chat-bot-test',
             cwd: '../secondary',
             senderPolicy: 'pairing',
           },
@@ -333,7 +363,7 @@ describe('createChannelManagementService', () => {
     await expect(
       service.upsert('bot', {
         expectedRevision: 'rev-1',
-        config: { type: 'dingtalk', senderPolicy: 'open' },
+        config: { type: 'chat-bot-test', senderPolicy: 'open' },
       }),
     ).rejects.toMatchObject({ code: 'channel_workspace_mismatch' });
 
@@ -348,7 +378,7 @@ describe('createChannelManagementService', () => {
       snapshot: settingsSnapshot({
         channels: {
           bot: {
-            type: 'dingtalk',
+            type: 'chat-bot-test',
             cwd: '../secondary',
             senderPolicy: 'pairing',
           },
@@ -406,7 +436,7 @@ describe('createChannelManagementService', () => {
         snapshot: settingsSnapshot({
           channels: {
             bot: {
-              type: 'dingtalk',
+              type: 'chat-bot-test',
               senderPolicy: 'pairing',
             },
           },
@@ -472,7 +502,7 @@ describe('createChannelManagementService', () => {
         snapshot: settingsSnapshot({
           channels: {
             bot: {
-              type: 'dingtalk',
+              type: 'chat-bot-test',
               senderPolicy: 'open',
               groupPolicy: 'pairing',
             },
@@ -569,7 +599,7 @@ describe('createChannelManagementService', () => {
     const result = await service.upsert('bot', {
       expectedRevision: 'rev-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot-test',
         clientId: 'client-id',
         senderPolicy: 'pairing',
       },
@@ -598,7 +628,7 @@ describe('createChannelManagementService', () => {
     const result = await service.upsert('bot', {
       expectedRevision: 'rev-1',
       config: {
-        type: 'dingtalk',
+        type: 'chat-bot-test',
         clientId: 'client-id',
         senderPolicy: 'pairing',
       },
@@ -662,7 +692,7 @@ describe('createChannelManagementService', () => {
       act: (service: ReturnType<typeof setup>['service']) =>
         service.upsert('bot', {
           expectedRevision: 'rev-1',
-          config: { type: 'dingtalk', clientId: 'client-id' },
+          config: { type: 'chat-bot-test', clientId: 'client-id' },
         }),
     },
     {
@@ -877,7 +907,7 @@ describe('createChannelManagementService', () => {
     const { service, store, manager } = setup({
       snapshot: settingsSnapshot({ channels: {}, startupNames: [] }),
       committedNames: ['proj'],
-      mergedChannels: { proj: { type: 'dingtalk' } },
+      mergedChannels: { proj: { type: 'chat-bot-test' } },
     });
 
     await expect(
@@ -1278,9 +1308,9 @@ describe('createChannelManagementService', () => {
       committedNames: ['first', 'second'],
       snapshot: settingsSnapshot({
         channels: {
-          first: { type: 'dingtalk' },
-          second: { type: 'dingtalk' },
-          bot: { type: 'dingtalk' },
+          first: { type: 'chat-bot-test' },
+          second: { type: 'chat-bot-test' },
+          bot: { type: 'chat-bot-test' },
         },
       }),
     });
@@ -1323,9 +1353,9 @@ describe('createChannelManagementService', () => {
     const { service, store } = setup({
       snapshot: settingsSnapshot({
         channels: {
-          first: { type: 'dingtalk' },
-          bot: { type: 'dingtalk' },
-          last: { type: 'dingtalk' },
+          first: { type: 'chat-bot-test' },
+          bot: { type: 'chat-bot-test' },
+          last: { type: 'chat-bot-test' },
         },
         startupNames: [' all '],
       }),
@@ -1448,7 +1478,7 @@ describe('createChannelManagementService', () => {
     manager.reloadWorkspace.mockRejectedValueOnce(new Error('bad config'));
     const failed = await service.upsert('bot', {
       expectedRevision: 'rev-1',
-      config: { type: 'dingtalk', clientId: 'client-id' },
+      config: { type: 'chat-bot-test', clientId: 'client-id' },
     });
     // The failed reload stopped the channel and kept its error.
     expect(failed.instance.runtime).toEqual({
@@ -1551,7 +1581,7 @@ describe('createChannelManagementService', () => {
 
     const upserted = await service.upsert('bot', {
       expectedRevision: 'rev-1',
-      config: { type: 'dingtalk', clientId: 'new-id' },
+      config: { type: 'chat-bot-test', clientId: 'new-id' },
     });
     expect(upserted.instance.config).toMatchObject({ clientId: 'new-id' });
     expect(manager.reloadWorkspace).not.toHaveBeenCalled();
@@ -1591,7 +1621,7 @@ describe('createChannelManagementService', () => {
 
     const upserted = await service.upsert('bot', {
       expectedRevision: 'rev-1',
-      config: { type: 'dingtalk', clientId: 'updated' },
+      config: { type: 'chat-bot-test', clientId: 'updated' },
     });
     expect(upserted.instance.config).toMatchObject({ clientId: 'updated' });
     expect(manager.reloadWorkspace).toHaveBeenCalledWith(WORKSPACE, 'bot');
@@ -1642,7 +1672,7 @@ describe('createChannelManagementService', () => {
     await expect(
       service.upsert('bot', {
         expectedRevision: 'rev-1',
-        config: { type: 'dingtalk', clientId: 'updated' },
+        config: { type: 'chat-bot-test', clientId: 'updated' },
       }),
     ).rejects.toMatchObject({ code: 'channel_runtime_owner_mismatch' });
 
@@ -1697,7 +1727,7 @@ describe('createChannelManagementService', () => {
         snapshot: settingsSnapshot({
           channels: {
             bot: {
-              type: 'dingtalk',
+              type: 'chat-bot-test',
               privatePolicy: 'pairing',
               senderPolicy: 'open',
               dmPolicy: 'disabled',
@@ -1718,12 +1748,16 @@ describe('createChannelManagementService', () => {
 
   it('rejects pairing operations on a channel without pairing mode', async () => {
     for (const config of [
-      { type: 'dingtalk', privatePolicy: 'open', senderPolicy: 'pairing' },
-      { type: 'dingtalk', privatePolicy: 'disabled', senderPolicy: 'pairing' },
-      { type: 'dingtalk', dmPolicy: 'disabled', senderPolicy: 'pairing' },
-      { type: 'dingtalk', senderPolicy: 'open' },
-      { type: 'dingtalk', senderPolicy: 'open', groupPolicy: 'allowlist' },
-      { type: 'dingtalk', senderPolicy: 'open', groupPolicy: 'disabled' },
+      { type: 'chat-bot-test', privatePolicy: 'open', senderPolicy: 'pairing' },
+      {
+        type: 'chat-bot-test',
+        privatePolicy: 'disabled',
+        senderPolicy: 'pairing',
+      },
+      { type: 'chat-bot-test', dmPolicy: 'disabled', senderPolicy: 'pairing' },
+      { type: 'chat-bot-test', senderPolicy: 'open' },
+      { type: 'chat-bot-test', senderPolicy: 'open', groupPolicy: 'allowlist' },
+      { type: 'chat-bot-test', senderPolicy: 'open', groupPolicy: 'disabled' },
     ]) {
       const { service } = setup({
         snapshot: settingsSnapshot({

@@ -34,7 +34,7 @@ vi.mock('../contexts/VimModeContext.js', () => ({
 }));
 import type { Config } from '@qwen-code/qwen-code-core';
 import { ApprovalMode } from '@qwen-code/qwen-code-core/config/approval-mode.js';
-import { MessageType, StreamingState } from '../types.js';
+import { StreamingState } from '../types.js';
 
 // Mock child components
 vi.mock('./LoadingIndicator.js', () => ({
@@ -626,32 +626,3 @@ describe('Composer', () => {
     });
   });
 });
-
-it.each<{ history: UIState['history'] }>([
-  { history: [] },
-  { history: [{ id: 1, type: MessageType.USER, text: '/auth' }] },
-])(
-  'keeps the subscription placeholder without the command hint row (%j)',
-  ({ history }) => {
-    const actions = createMockUIActions();
-    const ui = renderComposer(
-      createMockUIState({ history }),
-      createMockConfig({ getAuthType: () => 'qwen-subscription' }),
-      actions,
-    );
-    try {
-      expect(ui.lastFrame()).not.toContain('Try:');
-      expect(ui.lastFrame()).not.toContain(
-        '/usage  /status  /upgrade  /logout',
-      );
-      expect(ui.lastFrame()).toContain('Footer');
-      const props = vi.mocked(InputPrompt).mock.calls.at(-1)![0];
-      expect(props.placeholder).toBe('  Type your request, or /usage');
-      const options = { deferUntilIdle: true, submittedPrompt: '/usage' };
-      props.onSubmit('/usage', options);
-      expect(actions.handleFinalSubmit).toHaveBeenCalledWith('/usage', options);
-    } finally {
-      ui.unmount();
-    }
-  },
-);

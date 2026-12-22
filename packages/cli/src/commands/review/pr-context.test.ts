@@ -54,22 +54,12 @@ vi.mock('./lib/gh.js', async (importOriginal) => {
   };
 });
 
-// The spy pins the GitHub reader by default: the GitHub-path tests must
-// NOT ride detection's cwd-origin probe — from a clone whose origin is an
-// Aone host (an internal mirror, exactly the environment this PR family
-// targets) the probe reroutes them onto the REAL aoneReader and the suite
-// dies in ensureAoneAuthenticated instead of exercising the mocked gh
-// path. True-detection routing is pinned where it lives
-// (lib/platform/registry.test.ts). An Aone `--host` hint still delegates
-// to the real registry — it short-circuits before the cwd probe — and the
-// Aone suite below overrides the mock wholesale.
+// The spy pins the GitHub reader by default so the suite exercises the
+// mocked gh path; individual tests override it.
 vi.mock('./lib/platform/registry.js', async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
-  const real = actual['getPlatformReader'] as (hint?: unknown) => unknown;
-  const isAoneHost = actual['isAoneHost'] as (host?: string) => boolean;
   const { githubReader } = await import('./lib/platform/github.js');
-  const pinnedDefault = (hint?: { host?: string }) =>
-    isAoneHost(hint?.host) ? real(hint) : githubReader;
+  const pinnedDefault = () => githubReader;
   registryDefaultRef.current = pinnedDefault;
   getPlatformReaderMock.mockImplementation(pinnedDefault);
   return {
@@ -749,7 +739,7 @@ describe('buildMarkdown — a markerless maintainer blocker must not render as a
   });
 });
 
-describe('buildMarkdown — ledger carriers never self-promote (Aone summary channel)', () => {
+describe('buildMarkdown — ledger carriers never self-promote (issue channel)', () => {
   const meta = {
     title: 't',
     body: '',
@@ -763,8 +753,8 @@ describe('buildMarkdown — ledger carriers never self-promote (Aone summary cha
     '<!-- qwen-review-ledger {"v":1,"round":1,"findings":[{"id":"R1-1","sev":"C","file":"src/a.ts","title":"the guard is wrong"}]} -->';
 
   it('excludes a Critical-bearing carrier summary from blocker promotion', () => {
-    // On Aone the posted round summary is a path-less comment, so it rides
-    // the issue channel; its visible `**[Critical]**` line used to
+    // A round summary riding the issue channel has a visible
+    // `**[Critical]**` line that used to
     // self-promote it beside the ledger section and the inline roots that
     // already carry the same findings.
     const summary: RawComment = {
@@ -774,8 +764,7 @@ describe('buildMarkdown — ledger carriers never self-promote (Aone summary cha
     };
     const md = buildMarkdown('1', 'o/r', meta, [], [summary], []);
     expect(md).not.toContain('## Blockers to re-check');
-    // The summary's visible prose still settles into "Already discussed" —
-    // on Aone the thread channel is the only place it renders at all.
+    // The summary's visible prose still settles into "Already discussed".
     const discussed = md.indexOf('## Already discussed');
     expect(discussed).toBeGreaterThanOrEqual(0);
     expect(md.indexOf('Round 1 summary.')).toBeGreaterThan(discussed);
@@ -1114,9 +1103,8 @@ describe('carriesBlockerSignal', () => {
   });
 });
 
-// The issue channel's one promotion gate. On Aone this pipeline's own round
-// summaries ride it (path-less comments), and their visible `**[Critical]**`
-// lines match carriesBlockerSignal — the carrier check is what keeps them
+// The issue channel's one promotion gate. A pipeline round summary riding it
+// has visible `**[Critical]**` lines that match carriesBlockerSignal — the carrier check is what keeps them
 // out of "Blockers to re-check" (their findings are already owned by the
 // ledger section and the inline roots).
 describe('isIssueBlocker', () => {
@@ -4482,7 +4470,7 @@ describe('runPrContext pr_number guard (handler level)', () => {
   // on a fractional pr_number'); pr-context's was untested. A future edit
   // dropping the guard — or restoring a bare `Number()` check that admits
   // `0x10`/`5.`/`1e3` — lets the malformed number reach the platform
-  // reader, surfacing a confusing a1/gh error instead of the usage-class
+  // reader, surfacing a confusing gh error instead of the usage-class
   // refusal. The leading-zero and over-safe-magnitude spellings pin the
   // round-trip half: both PASS `isPositivePrNumber`, but `Number()`
   // normalizes them away from the raw string that labels the heading and
@@ -4511,285 +4499,6 @@ describe('runPrContext pr_number guard (handler level)', () => {
       }),
     ).rejects.toThrow(/pr_number must be a positive integer/);
     expect(getPlatformReaderMock).not.toHaveBeenCalled();
-  });
-});
-
-describe('prContextCommand handler — Aone routing', () => {
-  // The reader seam is stubbed at the registry: these tests pin what
-  // pr-context does with a normalized Aone context (the a1-side mapping
-  // has its own suite in lib/platform/aone.test.ts).
-  const LEDGER_MARKER =
-    '<!-- qwen-review-ledger {"v":1,"round":3,"findings":[{"id":"R3-1","sev":"C","file":"src/a.ts","line":5,"title":"the off-by-one"}]} -->';
-  const aoneContext = {
-    title: 'fix the loop bound',
-    body: 'the CR description',
-    authorLogin: 'author-a',
-    state: 'opened',
-    baseRefName: 'master',
-    headRefName: 'sha123',
-    headRefOid: 'sha123',
-    comments: [
-      {
-        id: 21,
-        author: 'reviewer-b',
-        body: 'a blocking gap in the guard',
-        createdAt: '2026-08-19T09:00:00Z',
-        path: 'src/a.ts',
-        line: 5,
-      },
-      {
-        id: 22,
-        author: 'author-a',
-        body: 'will fix',
-        createdAt: '2026-08-19T09:30:00Z',
-        path: 'src/a.ts',
-        line: 5,
-        parentId: 21,
-      },
-      {
-        id: 23,
-        author: 'review-bot',
-        body: `Round 3 summary.\n\n**[Critical]** R3-1: the off-by-one in src/a.ts:5\n\n${LEDGER_MARKER}`,
-        createdAt: '2026-08-20T09:00:00Z',
-      },
-      {
-        id: 24,
-        author: 'someone',
-        body: 'general chatter',
-        createdAt: '2026-08-20T10:00:00Z',
-      },
-      {
-        // A long NON-blocker open root — renders as a truncated snippet,
-        // which is the only shape that emits a comment-body refetch.
-        id: 25,
-        author: 'reviewer-c',
-        body: `a long observation about the loop. ${'It keeps going. '.repeat(30)}`,
-        createdAt: '2026-08-20T11:00:00Z',
-        path: 'src/b.ts',
-        line: 9,
-      },
-      {
-        // A long path-LESS issue comment — the maintainer out-of-band
-        // channel's truncation shape, and the only ISSUE-kind refetch the
-        // suite exercises: it pins the per-MR `--pr` rule's issue branch.
-        id: 26,
-        author: 'someone',
-        body: `a long general observation about the CR. ${'It keeps going. '.repeat(30)}`,
-        createdAt: '2026-08-20T12:00:00Z',
-      },
-    ],
-    verdicts: [],
-    ledgerCarriers: [
-      {
-        id: 23,
-        author: 'review-bot',
-        body: `Round 3 summary.\n\n**[Critical]** R3-1: the off-by-one in src/a.ts:5\n\n${LEDGER_MARKER}`,
-        state: 'COMMENTED',
-        submittedAt: '2026-08-20T09:00:00Z',
-      },
-      {
-        id: 24,
-        author: 'someone',
-        body: 'general chatter',
-        state: 'COMMENTED',
-        submittedAt: '2026-08-20T10:00:00Z',
-      },
-      {
-        id: 26,
-        author: 'someone',
-        body: `a long general observation about the CR. ${'It keeps going. '.repeat(30)}`,
-        state: 'COMMENTED',
-        submittedAt: '2026-08-20T12:00:00Z',
-      },
-    ],
-  };
-  const aoneStub = {
-    kind: 'aone',
-    ensureAuthenticated: vi.fn(),
-    resolveRepo: () => ({
-      host: 'gitlab.alibaba-inc.com',
-      owner: 'g',
-      repo: 'p',
-      groupPath: 'g/p',
-    }),
-    getPrMeta: () => ({ number: 7, headSha: 'sha123', webUrl: '' }),
-    getClosingIssues: () => [],
-    getIssue: () => ({
-      number: 0,
-      ownerRepo: '',
-      title: '',
-      body: '',
-      comments: [],
-    }),
-    fetchDiff: () => '',
-    getCommentBody: () => '',
-    fetchHeadRefSpec: () => 'refs/merge-requests/7/head',
-    getFetchMeta: () => ({
-      headRefOid: 'sha123',
-      baseRefName: 'master',
-      isCrossRepository: false,
-    }),
-    // vi.fn (implementations survive the beforeEach clearAllMocks) so the
-    // identity-gate test can swap the context and observe the lookup.
-    getReviewContext: vi.fn(() => structuredClone(aoneContext)),
-    getCurrentUser: vi.fn(() => 'review-bot'),
-  };
-
-  let savedGhHost: string | undefined;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    getPlatformReaderMock.mockImplementation(() => aoneStub);
-    savedGhHost = process.env['GH_HOST'];
-    delete process.env['GH_HOST'];
-  });
-
-  afterEach(() => {
-    getPlatformReaderMock.mockImplementation(registryDefaultRef.current!);
-    if (savedGhHost === undefined) delete process.env['GH_HOST'];
-    else process.env['GH_HOST'] = savedGhHost;
-  });
-
-  async function runHandler(extra: Record<string, unknown>) {
-    await (prContextCommand.handler as (a: unknown) => Promise<void>)({
-      _: [],
-      $0: 'qwen',
-      pr_number: '7',
-      owner_repo: 'g/p',
-      out: '/tmp/ctx-aone.md',
-      ...extra,
-    });
-    // The ledger side file is written BEFORE the context file — find the
-    // context by path, not by call order. The context itself lands at a
-    // `.<pid>.tmp` path first, renamed to --out.
-    const call = writeFileSyncMock.mock.calls.find((c) =>
-      String(c[0]).startsWith('/tmp/ctx-aone.md'),
-    );
-    return call?.[1] as string;
-  }
-
-  it('renders the Aone context and never touches gh', async () => {
-    const written = await runHandler({
-      host: 'gitlab.alibaba-inc.com',
-    });
-    // The routing hint is FORWARDED, not discarded: an Aone MR reviewed from
-    // a cwd whose origin is not Aone must not fall through cwd detection to
-    // githubReader (gh would then read github.com's same-named owner/repo).
-    expect(getPlatformReaderMock).toHaveBeenCalledWith({
-      host: 'gitlab.alibaba-inc.com',
-    });
-    expect(ghMock).not.toHaveBeenCalled();
-    expect(ghApiAllMock).not.toHaveBeenCalled();
-    expect(written).toContain('# PR #7 — fix the loop bound');
-    expect(written).toContain('- **Author:** @author-a');
-    expect(written).toContain('- **State:** opened');
-    expect(written).toContain('`master` ← `sha123`');
-    // Aone reports no diff stats — the line degrades instead of printing
-    // zeros (an asserted empty diff).
-    expect(written).toContain('- **Diff:** not reported by the platform');
-    expect(written).toContain('the CR description');
-    // The inline blocker promotes into the re-check section.
-    expect(written).toContain('## Blockers to re-check');
-    expect(written).toContain('a blocking gap in the guard');
-    // The thread channel renders under "Already discussed".
-    expect(written).toContain('general chatter');
-  });
-
-  it('recovers the machine ledger from a posted summary comment', async () => {
-    const written = await runHandler({
-      host: 'gitlab.alibaba-inc.com',
-    });
-    expect(written).toContain('## Previous /review round (machine ledger)');
-    expect(written).toContain('Round 3');
-    expect(written).toContain('R3-1');
-    // The carrier is this account's own (getCurrentUser === author) — the
-    // section must not read it as another account's claims.
-    expect(written).not.toContain('another account');
-    // The side file carries the recovered round. writeAtomic writes a
-    // `.<pid>.tmp` first, so match the prefix, not the exact name.
-    const sideCall = writeFileSyncMock.mock.calls.find((c) =>
-      String(c[0]).includes('qwen-review-pr-7-prev-ledger.json'),
-    );
-    expect(sideCall).toBeDefined();
-    expect(String(sideCall?.[1])).toContain('"round": 3');
-  });
-
-  it('looks up the current user when only ledger carriers exist', async () => {
-    // A repeat-round MR whose inline threads all resolved: zero inline
-    // comments, prior qwen summaries present. The identity gate keys on
-    // CARRIERS, not reviews (always empty on Aone — the platform has no
-    // review objects): reverting it to `reviews.length` skips the lookup,
-    // the recovery walks anonymous, and the account's own summary renders
-    // as another account's claims. This fixture kills that mutant.
-    (aoneStub.getReviewContext as ReturnType<typeof vi.fn>).mockReturnValueOnce(
-      {
-        ...structuredClone(aoneContext),
-        comments: structuredClone(aoneContext.comments).filter(
-          (c) => c.path === undefined,
-        ),
-      },
-    );
-    const written = await runHandler({
-      host: 'gitlab.alibaba-inc.com',
-    });
-    expect(aoneStub.getCurrentUser).toHaveBeenCalled();
-    expect(written).toContain('## Previous /review round (machine ledger)');
-    expect(written).not.toContain('another account');
-  });
-
-  it('bakes --pr and --host into EVERY emitted refetch command', async () => {
-    const written = await runHandler({
-      host: 'gitlab.alibaba-inc.com',
-    });
-    const refs = [...written.matchAll(/comment-body \d+ --kind \w+[^\n)]*/g)];
-    expect(refs.length).toBeGreaterThan(0);
-    for (const ref of refs) {
-      expect(ref[0]).toContain('--pr 7');
-      expect(ref[0]).toContain('--host gitlab.alibaba-inc.com');
-    }
-    // The issue-channel branch explicitly: Aone issue-comment ids are
-    // MR-scoped too, so a truncation there carries the same addressing. A
-    // mutant restoring the GitHub assumption (issue ids are global) emits
-    // this refetch without --pr and dies here.
-    expect(written).toContain(
-      'comment-body 26 --kind issue --pr 7 --repo g/p --host gitlab.alibaba-inc.com',
-    );
-  });
-
-  it("never promotes this pipeline's own Critical-bearing summary into the re-check section or the blocker count", async () => {
-    const written = await runHandler({
-      host: 'gitlab.alibaba-inc.com',
-    });
-    // The round-3 summary carries a visible `**[Critical]**` line AND the
-    // ledger marker; its findings are owned by the ledger section and the
-    // inline roots. Promoting the carrier as well would render the same
-    // Critical three times and spend BLOCKER_SECTION_BUDGET on the
-    // pipeline's own prose until a genuine human blocker degrades to a
-    // budget-spent snippet.
-    const section = written.indexOf('## Blockers to re-check');
-    expect(section).toBeGreaterThanOrEqual(0); // the inline blocker promotes
-    expect(written.indexOf('Round 3 summary')).toBeGreaterThan(
-      written.indexOf('## Description'),
-    );
-    // The marker JSON never renders into the context file.
-    expect(written).not.toContain('qwen-review-ledger');
-    // stdout counts the same walk the file renders from: one blocker (the
-    // inline root), not two.
-    const countLine = writeStdoutLineMock.mock.calls
-      .map((c) => String(c[0]))
-      .find((l) => l.includes('blocker(s) to re-check'));
-    expect(countLine).toContain('1 blocker(s) to re-check');
-  });
-
-  it('never bakes an ambient GH_HOST into Aone refetch commands', async () => {
-    process.env['GH_HOST'] = 'ghe.example.com';
-    const written = await runHandler({});
-    // A flagless run still forwards `{ host: undefined }` — the hint shape
-    // the detection keys on, distinct from a dropped argument.
-    expect(getPlatformReaderMock).toHaveBeenCalledWith({ host: undefined });
-    expect(written).not.toContain('--host ghe.example.com');
-    // The refetches still carry --pr (per-MR addressing is host-agnostic).
-    expect(written).toContain('--pr 7');
   });
 });
 

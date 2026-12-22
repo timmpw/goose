@@ -34,6 +34,7 @@ export interface TextInputProps {
   inputWidth?: number;
   initialCursorOffset?: number;
   ellipsizeOverflow?: boolean;
+  mask?: boolean;
 }
 
 function ellipsizeMiddle(text: string, width: number): string {
@@ -64,7 +65,9 @@ export function TextInput({
   inputWidth = 80,
   initialCursorOffset,
   ellipsizeOverflow = false,
+  mask = false,
 }: TextInputProps) {
+  const conceal = (text: string) => (mask ? '*'.repeat(cpLen(text)) : text);
   const allowMultiline = height > 1;
   const [cursorVisible, setCursorVisible] = useState(isActive);
 
@@ -204,11 +207,11 @@ export function TextInput({
               <Text color={Colors.Gray}>{placeholder}</Text>
             )
           ) : ellipsizeOverflow && stringWidth(buffer.text) > inputWidth ? (
-            <Text>{ellipsizeMiddle(buffer.text, inputWidth)}</Text>
+            <Text>{ellipsizeMiddle(conceal(buffer.text), inputWidth)}</Text>
           ) : (
             linesToRender.map((lineText, visualIdxInRenderedSet) => {
               const cursorVisualRow = cursorVisualRowAbsolute - scrollVisualRow;
-              let display = cpSlice(lineText, 0, inputWidth);
+              let display = cpSlice(conceal(lineText), 0, inputWidth);
               const currentVisualWidth = stringWidth(display);
               if (currentVisualWidth < inputWidth) {
                 display = display + ' '.repeat(inputWidth - currentVisualWidth);

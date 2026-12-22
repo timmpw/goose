@@ -31,55 +31,15 @@ export function normalizeSegment(value: string): string {
   return v.endsWith('.git') ? v.slice(0, -4) : v;
 }
 
-// Aone's CR URLs use the WEB host while a clone's remote uses the GIT host —
-// the same platform under two names. Treat them as one equivalence class so a
-// `…/codereview/<id>` target (web host) matches its clone's remote (git host).
-const AONE_HOSTS = new Set(['code.alibaba-inc.com', 'gitlab.alibaba-inc.com']);
-
 /** The ONE host spelling normalization: a port, one trailing dot (FQDN
- *  form), and case all spell the same DNS name. Both host predicates route
- *  through it so the authorisation gate and the write router can never
- *  normalize differently — the CR-URL grammar keeps `(?::\d+)?` inside the
- *  host capture, so a predicate that skipped this refused
- *  `code.alibaba-inc.com:443` against the skill-mandated
- *  `gitlab.alibaba-inc.com` after the whole review ran. */
+ *  form), and case all spell the same DNS name. */
 function normalizeHostSpelling(host: string): string {
   return host.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
 }
 
-/** Hosts compare equal when identical, or both are an Aone web/git alias. */
+/** Hosts compare equal when they spell the same DNS name. */
 export function hostsEquivalent(a: string, b: string): boolean {
-  const na = normalizeHostSpelling(a);
-  const nb = normalizeHostSpelling(b);
-  if (na === nb) return true;
-  return AONE_HOSTS.has(na) && AONE_HOSTS.has(nb);
-}
-
-/** The CANONICAL Aone hosts, normalized through the shared spelling helper
- *  — but strict: no `.alibaba-inc.com` wildcard. Write routing keys on
- *  THIS, not the family: a bare `*.alibaba-inc.com` suffix also names
- *  GitHub Enterprise instances (an org's `ghe.alibaba-inc.com`), and an
- *  irreversible public write must not select the a1 path on a family
- *  resemblance. */
-export function isAoneCanonicalHost(host: string | undefined): boolean {
-  if (!host) return false;
-  return AONE_HOSTS.has(normalizeHostSpelling(host));
-}
-
-/** Hosts that count as the Aone platform family — one canonical predicate,
- *  shared by every guard that asks "is this origin on Aone" (registry
- *  detection and aone.fetchDiff's origin guard both key on it). Normalizes
- *  the way a remote URL can spell the same DNS name: a port, one trailing
- *  dot (FQDN form), and case — so a dotted-spelling clone cannot pass
- *  detection and then be refused by a gate that normalized differently. */
-export function isAoneHostFamily(host: string | undefined): boolean {
-  if (!host) return false;
-  const h = normalizeHostSpelling(host);
-  return (
-    h === 'gitlab.alibaba-inc.com' ||
-    h === 'code.alibaba-inc.com' ||
-    h.endsWith('.alibaba-inc.com')
-  );
+  return normalizeHostSpelling(a) === normalizeHostSpelling(b);
 }
 
 /**
@@ -87,10 +47,10 @@ export function isAoneHostFamily(host: string | undefined): boolean {
  * neither of the two shapes `git remote -v` prints for a GitHub-style host —
  * `git@<host>:<owner>/<repo>(.git)` and `https://<host>/<owner>/<repo>(.git)`
  * — nor the `ssh://` spelling of the first. Two-or-more path segments collapse
- * to the LAST two (nested-group repos, e.g. Aone `group/subgroup/project`);
+ * to the LAST two (nested-group repos, e.g. `group/subgroup/project`);
  * a local path, a scheme-less name without a `host:path` shape, or a bundle
  * file is not a candidate and never matches. Host comparison at the call site
- * runs through `hostsEquivalent` (Aone web/git alias), not raw equality.
+ * runs through `hostsEquivalent` (port / case / trailing-dot tolerant).
  */
 export function parseRemoteUrl(raw: string): RemoteIdentity | null {
   const url = raw.trim();
@@ -133,7 +93,7 @@ export function parseRemoteUrl(raw: string): RemoteIdentity | null {
   if (segments.length < 2) return null;
   if (host === '') return null;
 
-  // Nested-group repos (e.g. Aone `group/subgroup/project`) collapse to the
+  // Nested-group repos (e.g. GitLab `group/subgroup/project`) collapse to the
   // last two segments for the owner/repo fields — otherwise every
   // nested-group clone fails to match and the worktree flow is unreachable.
   // GitHub remotes are always exactly two segments, so this is a no-op
@@ -154,8 +114,8 @@ export interface RemoteMatchInput {
   /** Defaults to `github.com` — a PR URL's host, or github.com for bare numbers. */
   host?: string;
   /**
-   * The target's FULL group path when its URL grammar carries one (Aone
-   * nested groups). When BOTH sides have three or more segments the match
+   * The target's FULL group path when its URL grammar carries one (nested
+   * groups). When BOTH sides have three or more segments the match
    * compares every segment — the owner/repo collapse alone is non-injective
    * and would match a different group's same-named repo.
    */

@@ -406,23 +406,7 @@ export const RU_PART6: Record<
   'channels.platform.available': 'Доступна',
   'channels.platform.configure': 'Настроить',
   'channels.platform.add': 'Добавить подключение',
-  'channels.platform.name.dingtalk': 'DingTalk',
-  'channels.platform.name.feishu': 'Feishu',
-  'channels.platform.name.wecom': 'WeCom',
   'channels.platform.name.generic-webhook': 'Generic Webhook',
-  'channels.method.title': (v) =>
-    `Выберите подключение ${v?.platform ?? 'канала'}`,
-  'channels.method.description': (v) =>
-    `Выберите, как этот канал подключается к ${v?.platform ?? 'платформе'}.`,
-  'channels.method.applicationBot': 'Бот приложения',
-  'channels.method.applicationBot.description':
-    'Принимать сообщения и отвечать через бота приложения.',
-  'channels.method.intelligentBot': 'Интеллектуальный бот',
-  'channels.method.intelligentBot.description':
-    'Принимать сообщения и отвечать через интеллектуального бота.',
-  'channels.method.webhook': 'Webhook (только отправка)',
-  'channels.method.webhook.description':
-    'Отправлять уведомления в группу, заданную webhook пользовательского бота.',
   'channels.status.readyToSend': 'Готов к отправке',
   'channels.statusDescription.readyToSend':
     'Локально готов. Удалённые учётные данные проверяются при отправке.',
@@ -456,7 +440,7 @@ export const RU_PART6: Record<
   'channels.loadError.title': 'Не удалось загрузить каналы',
   'channels.empty.title': 'Поддерживаемые каналы не настроены',
   'channels.empty.description':
-    'Настройте WeChat, DingTalk, WeCom, Feishu, GitHub, GitLab или Email, чтобы принимать сообщения в этой рабочей области.',
+    'Настройте GitHub, GitLab или Email, чтобы принимать сообщения в этой рабочей области.',
   'channels.runtimeError': 'Ошибка среды выполнения канала',
   'channels.action.back': 'Назад',
   'channels.action.refresh': 'Обновить',
@@ -516,27 +500,19 @@ export const RU_PART6: Record<
   'channels.editor.field.sessionScope.option.single': 'Одна общая сессия',
   'channels.qrLogin.title': 'Привязка по QR-коду',
   'channels.qrLogin.description':
-    'Отсканируйте в мобильном приложении QQ, чтобы привязать бота. Секрет остаётся на этой машине.',
+    'Отсканируйте в мобильном приложении платформы, чтобы привязать бота. Секрет остаётся на этой машине.',
   'channels.qrLogin.start': 'Сканировать для привязки',
   'channels.qrLogin.refresh': 'Новый код',
   'channels.qrLogin.waiting': 'Подготовка QR-кода…',
   'channels.qrLogin.scanHint':
-    'Откройте QQ на телефоне и отсканируйте этот код.',
-  'channels.qrLogin.imageAlt': 'QR-код привязки бота QQ',
+    'Откройте приложение платформы на телефоне и отсканируйте этот код.',
+  'channels.qrLogin.imageAlt': 'QR-код привязки бота',
   'channels.qrLogin.bound':
     'Бот привязан. Канал теперь использует новые учётные данные.',
   'channels.qrLogin.failed': 'Привязка не удалась',
   'channels.qrLogin.expired': 'Код истёк. Запросите новый.',
   'channels.qrLogin.cancelled': 'Привязка отменена.',
   'channels.qrLogin.error': 'Не удалось завершить привязку по QR.',
-  'channels.editor.field.dingtalk.clientId': 'Client ID (AppKey)',
-  'channels.editor.field.dingtalk.clientSecret': 'Client Secret (AppSecret)',
-  'channels.editor.field.webhook.webhookUrl': 'URL webhook',
-  'channels.editor.field.webhook.webhookUrl.description':
-    'Секретный адрес webhook вашего пользовательского бота.',
-  'channels.editor.field.webhook.signingSecret': 'Секрет подписи',
-  'channels.editor.field.webhook.signingSecret.description':
-    'Нужен, если для пользовательского бота включена проверка подписи.',
   'channels.editor.field.genericWebhook.webhookUrl': 'URL webhook',
   'channels.editor.field.genericWebhook.webhookUrl.description':
     'HTTPS-адрес принимающего сервиса. Для локальных или частных адресов включите расширенную настройку ниже.',
@@ -549,44 +525,6 @@ export const RU_PART6: Record<
     'Сетевой доступ к этой конечной точке.',
   'channels.editor.field.genericWebhook.allowPrivateNetwork.description':
     'Разрешить обращения к локальным и частным адресам, в том числе по HTTP. localhost — хост или контейнер, где работает демон Qwen Code. Для публичных адресов по-прежнему требуется HTTPS.',
-  'channels.editor.field.weixin.groupPolicy': 'Политика групп',
-  'channels.editor.field.weixin.groupPolicy.description':
-    'WeChat iLink Bot поддерживает только личные сообщения, поэтому группы остаются отключёнными.',
-  'channels.editor.field.weixin.groupPolicy.option.disabled': 'Отключено',
-  'channels.editor.field.weixin.allowedUsers':
-    'Предварительно одобренные пользователи (необязательно)',
-  'channels.editor.field.weixin.allowedUsers.description':
-    'Оставьте пустым и одобряйте людей в разделе «Ожидающие запросы» ниже — одобрение запоминается. Заполняйте только чтобы заранее одобрить того, чей идентификатор пользователя платформы у вас уже есть (вида oAbCd…@im.wechat). Имя или ник WeChat здесь не совпадут и будут молча проигнорированы.',
-  'channels.weixin.title': 'Аккаунт WeChat',
-  'channels.weixin.description':
-    'Войдите, отсканировав QR-код в WeChat. Этот аккаунт общий для всех каналов WeChat на этом демоне.',
-  'channels.weixin.loggedIn': 'Вход выполнен',
-  'channels.weixin.loggedOut': 'Вход не выполнен',
-  'channels.weixin.login': 'Войти по QR-коду',
-  'channels.weixin.relogin': 'Войти снова',
-  'channels.weixin.logout': 'Выйти',
-  'channels.weixin.refresh': 'Обновить QR-код',
-  'channels.weixin.waiting': 'Отсканируйте QR-код в WeChat.',
-  'channels.weixin.preparing': 'Подготовка нового QR-кода…',
-  'channels.weixin.scanned': 'Отсканировано. Подтвердите на телефоне.',
-  'channels.weixin.ready': 'WeChat подключён.',
-  'channels.weixin.expired': 'QR-код истёк. Обновите, чтобы повторить.',
-  'channels.weixin.error': 'Вход в WeChat не удался. Повторите попытку.',
-  'channels.weixin.credentialsError':
-    'WeChat подключён, но демон не смог сохранить учётные данные. Проверьте, что домашний каталог доступен для записи, и повторите попытку.',
-  'channels.weixin.unsupported':
-    'Этот демон не поддерживает вход в WeChat. Обновите демон или выполните «qwen channel configure-weixin» на хосте.',
-  'channels.weixin.restartHint':
-    'Уже запущенные каналы сохраняют предыдущий аккаунт, пока их не перезапустят.',
-  'channels.weixin.userId': (v) => `ID пользователя: ${v?.id ?? ''}`,
-  'channels.weixin.savedAt': (v) => `Вход выполнен в ${v?.time ?? ''}`,
-  'channels.weixin.qrAlt': 'QR-код входа в WeChat',
-  'channels.weixin.openUrl': 'Открыть URL входа',
-  'channels.editor.field.wecom.botId': 'Bot ID',
-  'channels.editor.field.wecom.secret': 'Bot Secret',
-  'channels.editor.field.wecom.wsUrl': 'URL WebSocket',
-  'channels.editor.field.feishu.clientId': 'App ID',
-  'channels.editor.field.feishu.clientSecret': 'App Secret',
   'channels.editor.field.github.token': 'Персональный токен доступа',
   'channels.editor.field.github.token.description':
     'Необязательный классический PAT с областью «notifications». Переопределяет локальную аутентификацию gh',
@@ -830,9 +768,6 @@ export const RU_PART6: Record<
   'channels.editor.field.shared.outputMode.option.per_turn':
     'За ход (по умолчанию)',
   'channels.editor.field.shared.privatePolicy': 'Политика личных сообщений',
-  'channels.editor.field.dws.privatePolicy': 'Политика личных сообщений',
-  'channels.editor.field.dws.privatePolicy.description':
-    'Определяет, какие пользователи могут запускать задачи из личных сообщений, уведомлений о документах и нативных дел.',
   'channels.editor.field.shared.privatePolicy.description':
     'Выберите, кто может начать личный диалог с этим каналом.',
   'channels.editor.field.shared.privatePolicy.option.disabled': 'Отключено',

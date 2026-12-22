@@ -37,9 +37,6 @@
   "files": [
     "dist"
   ],
-  "config": {
-    "sandboxImageUri": "ghcr.io/qwenlm/qwen-code:0.31.0"
-  },
   "dependencies": {
     "@a2a-js/sdk": "^1.1.0",
     "@agentclientprotocol/sdk": "^0.22.1",

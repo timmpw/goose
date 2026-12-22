@@ -69,19 +69,19 @@ describe('buildEnvStatusFromProcess', () => {
 
   it('can build a snapshot from an injected runtime env without reading process.env', () => {
     const status = buildEnvStatusFromEnv('/ws', false, {
-      DASHSCOPE_API_KEY: 'sk-runtime',
+      TENROUTER_API_KEY: 'sk-runtime',
       HTTPS_PROXY: 'http://user:pass@runtime-proxy.local:8080',
     });
 
     const key = status.cells.find(
-      (c) => c.kind === 'env_var' && c.name === 'DASHSCOPE_API_KEY',
+      (c) => c.kind === 'env_var' && c.name === 'TENROUTER_API_KEY',
     );
     expect(key).toMatchObject({ present: true, status: 'ok' });
     const proxy = status.cells.find(
       (c) => c.kind === 'proxy' && c.name === 'HTTPS_PROXY',
     );
     expect(proxy!.value).toBe('runtime-proxy.local:8080');
-    expect(process.env['DASHSCOPE_API_KEY']).toBeUndefined();
+    expect(process.env['TENROUTER_API_KEY']).toBeUndefined();
   });
 
   it('emits a runtime cell whose value matches the actual runtime version', () => {
@@ -237,20 +237,20 @@ describe('buildEnvStatusFromProcess', () => {
   });
 
   it('emits env_var cells presence-only — never includes a value field', () => {
-    process.env['OPENAI_API_KEY'] = 'sk-do-not-leak-1234567890';
-    process.env['ANTHROPIC_BASE_URL'] = 'https://api.anthropic.com';
+    process.env['TENROUTER_API_KEY'] = '10r_do-not-leak-1234567890';
+    process.env['TZ'] = 'UTC';
     const status = buildEnvStatusFromProcess('/ws', false);
     for (const cell of status.cells) {
       if (cell.kind !== 'env_var') continue;
       expect('value' in cell).toBe(false);
     }
     const apiKey = status.cells.find(
-      (c) => c.kind === 'env_var' && c.name === 'OPENAI_API_KEY',
+      (c) => c.kind === 'env_var' && c.name === 'TENROUTER_API_KEY',
     );
     expect(apiKey!.present).toBe(true);
     expect(apiKey!.status).toBe('ok');
     const baseUrl = status.cells.find(
-      (c) => c.kind === 'env_var' && c.name === 'ANTHROPIC_BASE_URL',
+      (c) => c.kind === 'env_var' && c.name === 'TZ',
     );
     expect(baseUrl!.present).toBe(true);
   });

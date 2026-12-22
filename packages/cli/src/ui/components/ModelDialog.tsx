@@ -5,17 +5,8 @@
  */
 
 import type React from 'react';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { subscriptionErrorMessage } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
 import process from 'node:process';
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Box, Text } from 'ink';
 import type {
   AvailableModel as CoreAvailableModel,
@@ -47,16 +38,6 @@ import { getPersistScopeForModelSelection } from '../../config/modelProvidersSco
 import { switchPrimaryModel } from '../models/primary-model-switch.js';
 import { t } from '../../i18n/index.js';
 import { publicProviderBaseUrl } from '../../utils/acpModelUtils.js';
-import {
-  filterModelEntriesForDisplay,
-  sortModelEntriesForDisplay,
-} from '../../utils/model-display-order.js';
-import { useSubscriptionSignedIn } from '../hooks/use-subscription-command-visibility.js';
-import { refreshSubscriptionCatalog } from '../../utils/refresh-subscription-catalog.js';
-import {
-  persistSubscriptionModel,
-  prepareSubscriptionModelPersistence,
-} from '../../config/subscription-model-persistence.js';
 import { formatAuxModelSelectorForDisplay } from '../../utils/aux-model-selector.js';
 import {
   formatUnsupportedVoiceModelMessage,
@@ -289,14 +270,6 @@ function handleModelSwitchSuccess({
   isRuntime,
   persistScope,
 }: HandleModelSwitchSuccessParams): void {
-  if (effectiveAuthType) {
-    persistSubscriptionModel(
-      settings,
-      config,
-      `${effectiveAuthType}:${effectiveModelId}`,
-      resolvePersistScope(settings, persistScope),
-    );
-  }
   persistModelSelection(
     settings,
     effectiveModelId,
@@ -318,15 +291,13 @@ function handleModelSwitchSuccess({
   const feedbackItem = {
     type: 'info' as const,
     text:
-      effectiveAuthType === AuthType.QWEN_SUBSCRIPTION
-        ? t('Model: {{model}}', { model: effectiveModelId }) + scopeSuffix
-        : `authType: ${effectiveAuthType ?? `(${t('none')})`}` +
-          `\n` +
-          `Using ${isRuntime ? 'runtime ' : ''}model: ${effectiveModelId}${scopeSuffix}` +
-          `\n` +
-          `Base URL: ${baseUrl}` +
-          `\n` +
-          `API key: ${maskedKey}`,
+      `authType: ${effectiveAuthType ?? `(${t('none')})`}` +
+      `\n` +
+      `Using ${isRuntime ? 'runtime ' : ''}model: ${effectiveModelId}${scopeSuffix}` +
+      `\n` +
+      `Base URL: ${baseUrl}` +
+      `\n` +
+      `API key: ${maskedKey}`,
   };
   uiState?.historyManager.addItem(feedbackItem, Date.now());
   config.getChatRecordingService?.()?.recordSlashCommand({
@@ -374,45 +345,13 @@ export function ModelDialog({
   const config = useContext(ConfigContext);
   const uiState = useContext(UIStateContext);
   const settings = useSettings();
-  const subscriptionSignedIn = useSubscriptionSignedIn();
 
   // Local error state for displaying errors within the dialog
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
-  const [catalogRevision, setCatalogRevision] = useState(0);
-  const scene = isImageModelMode
-    ? 'image'
-    : isVoiceModelMode
-      ? 'voice'
-      : isFastModelMode
-        ? 'fast'
-        : isVisionModelMode
-          ? 'vision'
-          : isCompactionModelMode
-            ? 'compaction'
-            : undefined;
-  useEffect(() => {
-    if (!config || !subscriptionSignedIn) return;
-    const controller = new AbortController();
-    void refreshSubscriptionCatalog(
-      config,
-      scene !== undefined,
-      controller.signal,
-    )
-      .then((warning) => {
-        if (controller.signal.aborted) return;
-        if (warning) setErrorMessage(warning);
-        setCatalogRevision((value) => value + 1);
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [config, subscriptionSignedIn, scene]);
-
   const authType = config?.getAuthType();
 
   const availableModelEntries = useMemo(() => {
-    // The Config identity stays stable when its catalog changes.
-    void catalogRevision;
     const allModels = config ? config.getAllConfiguredModels() : [];
     const advisorModel = config?.getAdvisorModel?.();
     const advisorContext = config ? buildModelIdContext(config) : {};
@@ -443,17 +382,6 @@ export function ModelDialog({
               isAdvisorModelEligible(m, allowAdvisorFastOnly)),
         );
     const registryModels = allModels.filter((m) => {
-      if (m.authType === AuthType.QWEN_SUBSCRIPTION) {
-        const discovered = config?.getSubscriptionModelIds?.(scene);
-        if (discovered && !discovered.includes(m.id)) return false;
-        if (
-          scene
-            ? !m.subscriptionScenes?.includes(scene)
-            : m.subscriptionChatModel === false
-        ) {
-          return false;
-        }
-      }
       const imageModelSelector = encodeAuxModelSelector(
         buildModelSelectionKey(m.authType, m.id, m.baseUrl),
       );
@@ -469,8 +397,6 @@ export function ModelDialog({
         : m.imageOnly !== true;
       return (
         !m.isRuntimeModel &&
-        (m.authType !== AuthType.QWEN_OAUTH ||
-          authType === AuthType.QWEN_OAUTH) &&
         isSelectableImageModel &&
         (isFastModelMode ||
           (isAdvisorModelMode && isAvailableAdvisorModel) ||
@@ -484,16 +410,6 @@ export function ModelDialog({
     });
 
     // Group registry models by authType
-    const sceneIds = scene
-      ? config?.getSubscriptionModelIds?.(scene)
-      : undefined;
-    if (sceneIds)
-      registryModels.sort((left, right) =>
-        left.authType === AuthType.QWEN_SUBSCRIPTION &&
-        right.authType === AuthType.QWEN_SUBSCRIPTION
-          ? sceneIds.indexOf(left.id) - sceneIds.indexOf(right.id)
-          : 0,
-      );
     const modelsByAuthTypeMap = new Map<AuthType, CoreAvailableModel[]>();
     for (const model of registryModels) {
       const authType = model.authType;
@@ -503,15 +419,10 @@ export function ModelDialog({
       modelsByAuthTypeMap.get(authType)!.push(model);
     }
 
-    // Fixed order: qwen-oauth first, then others in a stable order
     const authTypeOrder: AuthType[] = [
-      AuthType.QWEN_OAUTH,
-      AuthType.QWEN_SUBSCRIPTION,
+      AuthType.USE_ANTHROPIC,
       AuthType.USE_OPENAI,
       AuthType.USE_OPENAI_RESPONSES,
-      AuthType.USE_ANTHROPIC,
-      AuthType.USE_GEMINI,
-      AuthType.USE_VERTEX_AI,
     ];
 
     // Filter to only include authTypes that have registry models and maintain order
@@ -545,30 +456,14 @@ export function ModelDialog({
       }
     }
 
-    const visibleEntries = filterModelEntriesForDisplay(
-      result,
-      subscriptionSignedIn,
-    );
-    return isFastModelMode ||
-      isAdvisorModelMode ||
-      isVoiceModelMode ||
-      isVisionModelMode ||
-      isCompactionModelMode ||
-      isImageModelMode
-      ? visibleEntries
-      : sortModelEntriesForDisplay(visibleEntries);
+    return result;
   }, [
-    authType,
-    scene,
-    catalogRevision,
-    subscriptionSignedIn,
     config,
     isFastModelMode,
     isAdvisorModelMode,
     isImageModelMode,
     isVoiceModelMode,
     isVisionModelMode,
-    isCompactionModelMode,
   ]);
 
   const {
@@ -596,19 +491,11 @@ export function ModelDialog({
                 isAdvisorModelMode ? model.registryBaseUrl : model.baseUrl,
               );
 
-        const isQwenOAuth = t2 === AuthType.QWEN_OAUTH;
-
         const title = (
           <Text>
             <Text
               bold
-              color={
-                isQwenOAuth
-                  ? theme.status.warning
-                  : isRuntime
-                    ? theme.status.warning
-                    : theme.text.accent
-              }
+              color={isRuntime ? theme.status.warning : theme.text.accent}
             >
               [{t2}]
             </Text>
@@ -620,22 +507,14 @@ export function ModelDialog({
               </Text>
             )}
             {isRuntime && <Text color={theme.status.warning}> (Runtime)</Text>}
-            {isQwenOAuth && !isRuntime && (
-              <Text color={theme.status.warning}> ({t('Discontinued')})</Text>
-            )}
           </Text>
         );
 
-        // Include runtime / discontinued indicator in description
-        let description =
-          t2 === AuthType.QWEN_SUBSCRIPTION ? '' : model.description || '';
+        let description = model.description || '';
         if (isRuntime) {
           description = description
             ? `${description} (Runtime)`
             : 'Runtime model';
-        }
-        if (isQwenOAuth && !isRuntime) {
-          description = t('Discontinued — switch to Coding Plan or API Key');
         }
 
         return {
@@ -1061,12 +940,6 @@ export function ModelDialog({
           setErrorMessage(t('Selected Advisor model is unavailable.'));
           return;
         }
-        prepareSubscriptionModelPersistence(
-          settings,
-          config,
-          advisorModel,
-          SettingScope.User,
-        );
         selectionInFlightRef.current = true;
         let applied: boolean | undefined;
         try {
@@ -1078,13 +951,6 @@ export function ModelDialog({
           setErrorMessage(t('Advisor configuration is unavailable.'));
           return;
         }
-        if (config)
-          persistSubscriptionModel(
-            settings,
-            config,
-            advisorModel,
-            SettingScope.User,
-          );
         settings.setValue(SettingScope.User, 'advisorModel', advisorModel);
         reportAuxiliaryModelSelection({
           type: 'success',
@@ -1108,13 +974,6 @@ export function ModelDialog({
 
         const scope = resolvePersistScope(settings, persistScope);
         const persistedVoiceModel = shareableAuxSelector(voiceModel, scope);
-        if (config)
-          persistSubscriptionModel(
-            settings,
-            config,
-            persistedVoiceModel,
-            scope,
-          );
         settings.setValue(scope, 'voiceModel', persistedVoiceModel);
         const scopeSuffix =
           persistScope === 'workspace'
@@ -1141,8 +1000,6 @@ export function ModelDialog({
         // The shareable workspace file only ever receives a provably public
         // endpoint; this session's in-memory pin keeps the picked row.
         const persistedFastModel = shareableAuxSelector(fastModel, scope);
-        if (config)
-          persistSubscriptionModel(settings, config, persistedFastModel, scope);
         settings.setValue(scope, 'fastModel', persistedFastModel);
         // Sync the runtime Config so forked agents pick up the change immediately.
         config?.setFastModel(fastModel);
@@ -1181,8 +1038,6 @@ export function ModelDialog({
           return;
         }
         const scope = resolvePersistScope(settings, persistScope);
-        if (config)
-          persistSubscriptionModel(settings, config, visionModel, scope);
         settings.setValue(scope, 'visionModel', visionModel);
         // Sync runtime Config so the vision bridge picks it up without a restart.
         config?.setVisionModel(visionModel);
@@ -1218,13 +1073,6 @@ export function ModelDialog({
           compactionModelId,
           scope,
         );
-        if (config)
-          persistSubscriptionModel(
-            settings,
-            config,
-            persistedCompactionModel,
-            scope,
-          );
         settings.setValue(scope, 'compactionModel', persistedCompactionModel);
         // Sync runtime Config so the compression service picks it up immediately.
         config.setCompactionModel(compactionModelId);
@@ -1247,10 +1095,7 @@ export function ModelDialog({
           setErrorMessage(t('Selected image model is unavailable.'));
           return;
         }
-        const imageModel =
-          selectedEntry.authType === AuthType.QWEN_SUBSCRIPTION
-            ? `${AuthType.QWEN_SUBSCRIPTION}:${selectedEntry.model.id}`
-            : encodeAuxModelSelector(selected);
+        const imageModel = encodeAuxModelSelector(selected);
         const imageModelDisplay =
           parseVisionModelSetting(imageModel)?.selector ?? imageModel;
         if (!config.resolveImageGenerationModel(imageModel)) {
@@ -1263,8 +1108,6 @@ export function ModelDialog({
           return;
         }
         const scope = resolvePersistScope(settings, persistScope);
-        if (config)
-          persistSubscriptionModel(settings, config, imageModel, scope);
         settings.setValue(scope, 'imageModel', imageModel);
         selectionInFlightRef.current = true;
         try {
@@ -1283,25 +1126,6 @@ export function ModelDialog({
           text: `${t('Image Model')}: ${imageModelDisplay}${scopeSuffix}`,
         });
         onClose();
-        return;
-      }
-
-      // Block selection of discontinued qwen-oauth models
-      // (only block non-runtime OAuth; runtime OAuth models from existing
-      //  cached tokens are still allowed to work until the server rejects them)
-      const isQwenOAuthSelection =
-        selected.startsWith(`${AuthType.QWEN_OAUTH}::`) ||
-        (selected.startsWith('$runtime|') &&
-          selected.split('|')[1] === AuthType.QWEN_OAUTH);
-      const isRuntimeOAuthSelection = selected.startsWith(
-        `$runtime|${AuthType.QWEN_OAUTH}|`,
-      );
-      if (isQwenOAuthSelection && !isRuntimeOAuthSelection) {
-        setErrorMessage(
-          t(
-            'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.',
-          ),
-        );
         return;
       }
 
@@ -1341,12 +1165,6 @@ export function ModelDialog({
           selectedBaseUrl = parsed.baseUrl;
         }
 
-        prepareSubscriptionModelPersistence(
-          settings,
-          config,
-          `${selectedAuthType}:${modelId}${selectedBaseUrl ? `\0${selectedBaseUrl}` : ''}`,
-          resolvePersistScope(settings, persistScope),
-        );
         selectionInFlightRef.current = true;
         try {
           await switchPrimaryModel(
@@ -1354,13 +1172,7 @@ export function ModelDialog({
             settings,
             selectedAuthType,
             modelId,
-            {
-              ...(selectedAuthType !== authType &&
-              selectedAuthType === AuthType.QWEN_OAUTH
-                ? { requireCachedCredentials: true }
-                : {}),
-              baseUrl: selectedBaseUrl,
-            },
+            { baseUrl: selectedBaseUrl },
           );
           selectionCommittedRef.current = true;
         } finally {
@@ -1378,10 +1190,6 @@ export function ModelDialog({
         effectiveAuthType = after?.authType ?? selectedAuthType ?? authType;
         effectiveModelId = after?.model ?? modelId;
       } catch (e) {
-        if (e instanceof SubscriptionOAuthError) {
-          setErrorMessage(t(subscriptionErrorMessage(e)));
-          return;
-        }
         const baseErrorMessage = e instanceof Error ? e.message : String(e);
         // Use parsed modelId for display to avoid showing raw selection key
         // (which contains invisible \0 separator between modelId and baseUrl)
@@ -1515,14 +1323,6 @@ export function ModelDialog({
             borderRight={false}
             borderColor={theme.border.default}
           />
-          {highlightedEntry.authType === AuthType.QWEN_OAUTH &&
-            !highlightedEntry.isRuntime && (
-              <Box marginTop={1}>
-                <Text color={theme.status.warning}>
-                  ⚠ {t('Discontinued — switch to Coding Plan or API Key')}
-                </Text>
-              </Box>
-            )}
           <DetailRow
             label={t('Modality')}
             value={formatModalities(highlightedEntry.model.modalities)}
@@ -1533,19 +1333,14 @@ export function ModelDialog({
               highlightedEntry.model.contextWindowSize,
             )}
           />
-          {highlightedEntry.authType !== AuthType.QWEN_OAUTH &&
-            highlightedEntry.authType !== AuthType.QWEN_SUBSCRIPTION && (
-              <>
-                <DetailRow
-                  label="Base URL"
-                  value={highlightedEntry.model.baseUrl ?? t('(default)')}
-                />
-                <DetailRow
-                  label="API Key"
-                  value={highlightedEntry.model.envKey ?? t('(not set)')}
-                />
-              </>
-            )}
+          <DetailRow
+            label="Base URL"
+            value={highlightedEntry.model.baseUrl ?? t('(default)')}
+          />
+          <DetailRow
+            label="API Key"
+            value={highlightedEntry.model.envKey ?? t('(not set)')}
+          />
         </Box>
       )}
 

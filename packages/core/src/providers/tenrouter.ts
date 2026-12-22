@@ -1,0 +1,175 @@
+/**
+ * @license
+ * Copyright 2026 10Router
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+export const TENROUTER_BASE_URL = 'https://10r.sokolov.io';
+export const TENROUTER_HOST = new URL(TENROUTER_BASE_URL).host;
+export const TENROUTER_ENV_KEY = 'TENROUTER_API_KEY';
+export const TENROUTER_PROVIDER_ID = 'tenrouter';
+export const TENROUTER_API_KEY_PATTERN = /^10r_[A-Za-z0-9_-]{16,}$/;
+
+const VALIDATE_TIMEOUT_MS = 15_000;
+
+export function isTenrouterApiKeyFormat(key: string): boolean {
+  return TENROUTER_API_KEY_PATTERN.test(key.trim());
+}
+
+function versionSegments(rest: string): number[] {
+  return rest
+    .split(/[-.]/)
+    .filter((part) => /^\d+$/.test(part))
+    .map(Number);
+}
+
+function compareVersions(a: string, b: string, prefix: string): number {
+  const sa = versionSegments(a.slice(prefix.length));
+  const sb = versionSegments(b.slice(prefix.length));
+  const length = Math.max(sa.length, sb.length);
+  for (let i = 0; i < length; i++) {
+    const x = sa[i];
+    const y = sb[i];
+    if (x === undefined && y === undefined) break;
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    // A date stamp is not a minor version: claude-sonnet-4-20250514 is older
+    // than claude-sonnet-4-5, even though 20250514 > 5.
+    const xDate = x >= 10_000_000;
+    const yDate = y >= 10_000_000;
+    if (xDate !== yDate) return xDate ? -1 : 1;
+    if (x !== y) return x - y;
+  }
+  return a.localeCompare(b);
+}
+
+function newest(ids: string[], prefix: string): string | undefined {
+  return [...ids].sort((a, b) => compareVersions(b, a, prefix))[0];
+}
+
+/**
+ * Default model for a fresh 10Router install: the newest Claude Sonnet,
+ * else the newest GLM (non-flash), else the first listed id.
+ */
+export function pickDefaultModel(ids: string[]): string | undefined {
+  const sonnet = ids.filter(
+    (id) => id.startsWith('claude-sonnet-') && !id.includes('['),
+  );
+  if (sonnet.length > 0) return newest(sonnet, 'claude-sonnet-');
+
+  const glmVersioned = ids.filter(
+    (id) => /^glm-\d/.test(id) && !id.includes('flash'),
+  );
+  if (glmVersioned.length > 0) return newest(glmVersioned, 'glm-');
+
+  const glmAny = ids.find(
+    (id) => id.startsWith('glm') && !id.includes('flash'),
+  );
+  if (glmAny) return glmAny;
+
+  return ids[0];
+}
+
+export type TenrouterKeyValidationResult =
+  | { ok: true; models: string[]; defaultModel?: string }
+  | {
+      ok: false;
+      kind: 'invalid' | 'network' | 'server';
+      status?: number;
+      message: string;
+    };
+
+export interface ValidateTenrouterKeyOptions {
+  fetchImpl?: typeof fetch;
+  signal?: AbortSignal;
+}
+
+function readModelIds(body: unknown): string[] | undefined {
+  if (!body || typeof body !== 'object') return undefined;
+  const data = (body as { data?: unknown }).data;
+  if (!Array.isArray(data)) return undefined;
+  return data
+    .map((entry) =>
+      entry && typeof entry === 'object'
+        ? (entry as { id?: unknown }).id
+        : undefined,
+    )
+    .filter((id): id is string => typeof id === 'string' && id.length > 0);
+}
+
+export async function validateTenrouterKey(
+  key: string,
+  options: ValidateTenrouterKeyOptions = {},
+): Promise<TenrouterKeyValidationResult> {
+  const apiKey = key.trim();
+  if (!isTenrouterApiKeyFormat(apiKey)) {
+    return {
+      ok: false,
+      kind: 'invalid',
+      message: '10Router API keys start with "10r_".',
+    };
+  }
+
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const timeout = AbortSignal.timeout(VALIDATE_TIMEOUT_MS);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeout])
+    : timeout;
+
+  let response: Response;
+  try {
+    response = await fetchImpl(`${TENROUTER_BASE_URL}/v1/models?limit=1000`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'anthropic-version': '2023-06-01',
+      },
+      signal,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      kind: 'network',
+      message: `Cannot reach ${TENROUTER_HOST}: ${reason}`,
+    };
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    return {
+      ok: false,
+      kind: 'invalid',
+      status: response.status,
+      message: '10Router rejected this API key.',
+    };
+  }
+  if (!response.ok) {
+    return {
+      ok: false,
+      kind: 'server',
+      status: response.status,
+      message: `10Router returned HTTP ${response.status}.`,
+    };
+  }
+
+  let models: string[] | undefined;
+  try {
+    models = readModelIds(await response.json());
+  } catch {
+    models = undefined;
+  }
+  if (!models) {
+    return {
+      ok: false,
+      kind: 'server',
+      status: response.status,
+      message: '10Router returned an unreadable model list.',
+    };
+  }
+
+  const defaultModel = pickDefaultModel(models);
+  return defaultModel
+    ? { ok: true, models, defaultModel }
+    : { ok: true, models };
+}

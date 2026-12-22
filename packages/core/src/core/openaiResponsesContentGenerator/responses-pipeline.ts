@@ -53,10 +53,6 @@ import {
 import { reconcileMaxTokens } from '../tokenLimits.js';
 import { buildSessionAwareFetch } from '../outbound-session-id.js';
 import {
-  withDashScopeSourceConfig,
-  withoutDashScopeSourceConfig,
-} from '../dashscope-source-config.js';
-import {
   resolveResponsesWireDialect,
   type ResponsesWireDialect,
 } from './responses-dialect.js';
@@ -68,33 +64,6 @@ import { retryContext } from '../../utils/retryContext.js';
 import { filterIsolatedModelOverrides } from '../openaiContentGenerator/provider/utils.js';
 import { markRequestDispatched } from '../loggingContentGenerator/request-dispatch.js';
 import { applyResponsesPromptCaching } from './prompt-caching.js';
-
-const OSS_RESOURCE_RESOLVE_HEADER = 'x-dashscope-ossresourceresolve';
-
-function hasOssResourceUri(items: ResponsesApiInputItem[]): boolean {
-  const partHasOss = (part: unknown): boolean => {
-    if (typeof part !== 'object' || part === null) return false;
-    const rec = part as Record<string, unknown>;
-    for (const key of ['image_url', 'audio_url', 'video_url'] as const) {
-      const value = rec[key];
-      if (typeof value === 'string' && value.trim().startsWith('oss://')) {
-        return true;
-      }
-    }
-    return false;
-  };
-  for (const item of items) {
-    if (item.type === 'message' && Array.isArray(item.content)) {
-      if (item.content.some(partHasOss)) return true;
-    } else if (
-      item.type === 'function_call_output' &&
-      Array.isArray(item.output)
-    ) {
-      if (item.output.some(partHasOss)) return true;
-    }
-  }
-  return false;
-}
 
 const debugLogger = createDebugLogger('RESPONSES_PIPELINE');
 
@@ -713,9 +682,6 @@ export class ResponsesPipeline {
     apiRequest: ResponsesApiRequest,
     signal?: AbortSignal,
   ): Promise<ReadableStreamDefaultReader<Uint8Array>> {
-    // Share the dialect's baseUrl resolution so an unset baseUrl with a
-    // configured DashScope proxy routes to that proxy, keeping the wire
-    // shaping and the request target aligned (issue #18731).
     const effectiveBaseUrl = resolveResponsesBaseUrl(this.config.baseUrl);
     const baseUrl = normalizeOpenAiWireBaseUrl(effectiveBaseUrl);
     const url = `${baseUrl}/v1/responses`;
@@ -748,16 +714,6 @@ export class ResponsesPipeline {
       }
     }
 
-    // DashScope-compatible endpoints require `x-dashscope-ossresourceresolve:
-    // enable` to resolve `oss://` media URIs (mirroring DashScopeProvider).
-    const shouldSendOssResolve =
-      this.dialect.supportsOssResourceResolveHeader &&
-      (hasOssResourceUri(apiRequest.input) ||
-        Boolean(this.cliConfig.isOmniEnabled?.()));
-    if (shouldSendOssResolve && !(OSS_RESOURCE_RESOLVE_HEADER in headers)) {
-      headers[OSS_RESOURCE_RESOLVE_HEADER] = 'enable';
-    }
-
     const body = JSON.stringify(apiRequest);
     debugLogger.debug(
       `POST ${redactProxyCredentials(url)}`,
@@ -783,11 +739,7 @@ export class ResponsesPipeline {
 
     const fetchOpts: RequestInit & { dispatcher?: unknown } = {
       method: 'POST',
-      headers: withDashScopeSourceConfig(
-        headers,
-        effectiveBaseUrl,
-        this.cliConfig.getChannel?.(),
-      ),
+      headers,
       body,
       signal: connectController.signal,
     };
@@ -810,13 +762,10 @@ export class ResponsesPipeline {
     // customHeaders is resolved from live Config state on every send: /new and
     // /resume rotate it, and with outboundCorrelation.allowDynamicHeaderValues
     // off the header is dropped instead of reaching the gateway as a literal.
-    // The wrapper also adds the first-party session_id header for the
-    // allowlisted gateways -- the treatment the Chat, Anthropic and Gemini
-    // wires already get and this hand-built one was missing (issue #11936).
     const fetchFn = buildSessionAwareFetch(
       pinnedFetch,
       this.cliConfig,
-      withoutDashScopeSourceConfig(this.config.customHeaders),
+      this.config.customHeaders,
     );
 
     // Connect-phase timeout: fetch() resolves once response headers arrive, so

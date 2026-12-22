@@ -91,7 +91,7 @@ describe('learnCommand', () => {
     );
   });
 
-  it.each([AuthType.USE_OPENAI, AuthType.QWEN_OAUTH])(
+  it.each([AuthType.USE_OPENAI])(
     'submits a native video part through %s',
     async (authType) => {
       const ctx = createMockCommandContext({

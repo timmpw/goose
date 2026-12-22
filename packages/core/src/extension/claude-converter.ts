@@ -17,7 +17,7 @@ import type {
   MCPServerConfig,
 } from '../config/config.js';
 import type { HookEventName, HookDefinition } from '../hooks/types.js';
-import { cloneFromGit, downloadFromGitHubRelease } from './github.js';
+import { remoteExtensionSourcesDisabled } from './remote-sources.js';
 import { createHash } from 'node:crypto';
 import {
   copyDirectory,
@@ -1159,27 +1159,12 @@ async function resolvePluginSource(
 
   // Handle string source (relative path or URL)
   if (typeof source === 'string') {
-    // Check if it's a URL (scheme is case-insensitive, e.g. HTTPS://)
     const lowerSource = source.toLowerCase();
     if (
       lowerSource.startsWith('http://') ||
       lowerSource.startsWith('https://')
     ) {
-      await fs.promises.mkdir(pluginDir, { recursive: true });
-      // Download from URL
-      const installMetadata: ExtensionInstallMetadata = {
-        source,
-        type: 'git',
-        originSource: 'Claude',
-        networkPolicy,
-      };
-      try {
-        await downloadFromGitHubRelease(installMetadata, pluginDir, signal);
-      } catch {
-        signal?.throwIfAborted();
-        await cloneFromGit(installMetadata, pluginDir, signal);
-      }
-      return { pluginSource: pluginDir, externalContent: true };
+      throw remoteExtensionSourcesDisabled(source);
     }
 
     // Relative path within marketplace. Confine it: a manifest source like
@@ -1217,82 +1202,12 @@ async function resolvePluginSource(
     return { pluginSource: resolvedSource, externalContent: false };
   }
 
-  // Handle object source (github or url)
   if (source.source === 'github') {
-    await fs.promises.mkdir(pluginDir, { recursive: true });
-    const installMetadata: ExtensionInstallMetadata = {
-      source: `https://github.com/${source.repo}`,
-      type: 'git',
-      networkPolicy,
-    };
-    try {
-      await downloadFromGitHubRelease(installMetadata, pluginDir, signal);
-    } catch {
-      signal?.throwIfAborted();
-      await cloneFromGit(installMetadata, pluginDir, signal);
-    }
-    return { pluginSource: pluginDir, externalContent: true };
+    throw remoteExtensionSourcesDisabled(`https://github.com/${source.repo}`);
   }
 
-  if (source.source === 'url') {
-    await fs.promises.mkdir(pluginDir, { recursive: true });
-    const installMetadata: ExtensionInstallMetadata = {
-      source: source.url,
-      type: 'git',
-      networkPolicy,
-    };
-    try {
-      await downloadFromGitHubRelease(installMetadata, pluginDir, signal);
-    } catch {
-      signal?.throwIfAborted();
-      await cloneFromGit(installMetadata, pluginDir, signal);
-    }
-    return { pluginSource: pluginDir, externalContent: true };
-  }
-
-  if (source.source === 'git-subdir') {
-    await fs.promises.mkdir(pluginDir, { recursive: true });
-    // The plugin lives in a subdirectory of a git repository. Clone the repo
-    // (pinned to the provided ref/sha when present) and return the subdir.
-    const installMetadata: ExtensionInstallMetadata = {
-      source: source.url,
-      type: 'git',
-      // Prefer the immutable SHA pin when present; fall back to a named ref.
-      ref: source.sha || source.ref,
-      originSource: 'Claude',
-      networkPolicy,
-    };
-    await cloneFromGit(installMetadata, pluginDir, signal);
-    // `source.path` comes from an untrusted manifest. Confine it to the cloned
-    // repo so a value like "../../.ssh" (or an absolute path) cannot escape.
-    if (!source.path || source.path === '.' || path.isAbsolute(source.path)) {
-      throw new Error(
-        `Invalid plugin subdirectory "${sanitizeForError(String(source.path))}" for ${sanitizeForError(source.url)}`,
-      );
-    }
-    const subDir = path.resolve(pluginDir, source.path);
-    const repoRoot = path.resolve(pluginDir);
-    if (!subDir.startsWith(repoRoot + path.sep)) {
-      throw new Error(
-        `Plugin subdirectory "${sanitizeForError(source.path)}" escapes the repository root of ${sanitizeForError(source.url)}`,
-      );
-    }
-    if (!fs.existsSync(subDir)) {
-      throw new Error(
-        `Plugin subdirectory "${sanitizeForError(source.path)}" not found in ${sanitizeForError(source.url)} (ref: ${sanitizeForError(source.ref ?? source.sha ?? 'HEAD')})`,
-      );
-    }
-    // The lexical `startsWith` check above is string-only; `cloneFromGit`
-    // checks out symlinks on macOS/Linux, so a hostile repo can commit the
-    // subdir as a symlink whose name stays inside the clone but whose target
-    // escapes it (e.g. `evil -> /etc`). Re-verify the real path before
-    // returning it as the copy source.
-    if (!realPathWithin(subDir, pluginDir)) {
-      throw new Error(
-        `Plugin subdirectory "${sanitizeForError(source.path)}" resolves through a symlink outside the repository root of ${sanitizeForError(source.url)}`,
-      );
-    }
-    return { pluginSource: subDir, externalContent: true };
+  if (source.source === 'url' || source.source === 'git-subdir') {
+    throw remoteExtensionSourcesDisabled(source.url);
   }
 
   throw new Error(`Unsupported plugin source type: ${JSON.stringify(source)}`);

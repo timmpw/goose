@@ -17,8 +17,7 @@ import { getEffectiveReasoning } from './reasoning-overrides.js';
 import { AuthType } from '../utils/auth-type.js';
 
 const official = 'https://api.deepseek.com/v1';
-const maas =
-  'https://workspace.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
+const maas = 'https://my-gateway.example.com/v1';
 const config: ContentGeneratorConfig = {
   model: 'deepseek-v4.1-flash-1017',
   authType: AuthType.USE_OPENAI,
@@ -30,28 +29,7 @@ describe('built-in DeepSeek reasoning', () => {
     [official, 'thinking'],
     ['https://us.api.deepseek.com/v1', 'thinking'],
     [maas, 'enable_thinking'],
-    [
-      'https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1',
-      'enable_thinking',
-    ],
-    ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'enable_thinking'],
-    [
-      'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
-      'enable_thinking',
-    ],
-    ['https://dashscope-us.aliyuncs.com/compatible-mode/v1', 'enable_thinking'],
-    ['https://model-proxy.alibaba-inc.com/v1', 'enable_thinking'],
-    ['https://model-proxy.aliyun-inc.com/v1', 'enable_thinking'],
-    ['https://model-proxy.alicloudapi.com/v1', 'enable_thinking'],
-    [
-      'https://gateway.cn-shanghai.pai-eas.aliyuncs.com/api/predict/demo/v1',
-      'enable_thinking',
-    ],
     ['https://my-vllm.example.com:8000/v1', 'enable_thinking'],
-    [
-      'https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1',
-      'enable_thinking',
-    ],
   ])('uses the Flash contract on %s', (baseUrl, disableField) => {
     expect(getBuiltinDeepSeekReasoning({ ...config, baseUrl })).toEqual({
       profile: 'deepseek-openai',
@@ -73,17 +51,7 @@ describe('built-in DeepSeek reasoning', () => {
 
   it.each([
     'https://api.deepseek.com.evil.example/v1',
-    'https://maas.aliyuncs.com.evil.example/v1',
-    'https://notmaas.aliyuncs.com/v1',
     'https://vllm.example.com/v1',
-    'https://coding.dashscope.aliyuncs.com/v1',
-    'https://coding-intl.dashscope.aliyuncs.com/v1',
-    'https://unknown.dashscope.aliyuncs.com/compatible-mode/v1',
-    'https://model-proxy.alibaba-inc.com.evil.example/v1',
-    'https://model-proxy.aliyun-inc.com.evil.example/v1',
-    'https://model-proxy.alicloudapi.com.evil.example/v1',
-    'https://notalibaba-inc.com/v1',
-    'https://evil.example/model-proxy.alibaba-inc.com/v1',
   ])('does not infer a host-gated contract on %s', (baseUrl) => {
     expect(
       getBuiltinDeepSeekReasoning({
@@ -265,44 +233,19 @@ describe('built-in DeepSeek reasoning', () => {
     ).toBe('max');
   });
 
-  it('limits the established-route exemption to pre-PR model/host pairs', () => {
-    expect(isDeepSeekEstablishedHost(maas, 'deepseek-v4.1-flash-1017')).toBe(
-      true,
-    );
-    expect(isDeepSeekEstablishedHost(maas, 'DEEPSEEK-V4.1-FLASH-1017')).toBe(
-      true,
-    );
-    expect(isDeepSeekEstablishedHost(maas, 'deepseek-v4-pro')).toBe(true);
-    expect(isDeepSeekEstablishedHost(maas, 'deepseek-v4.1-flash-custom')).toBe(
-      false,
-    );
+  it('limits the established-route exemption to the official endpoint', () => {
+    expect(
+      isDeepSeekEstablishedHost(official, 'deepseek-v4.1-flash-1017'),
+    ).toBe(true);
     expect(
       isDeepSeekEstablishedHost(official, 'deepseek-v4.1-flash-custom'),
     ).toBe(false);
     expect(
       isDeepSeekEstablishedHost(official, 'deepseek-v4-flash-vision-exp'),
     ).toBe(true);
-    expect(
-      isDeepSeekEstablishedHost(maas, 'deepseek-v4-flash-vision-exp'),
-    ).toBe(false);
-    expect(
-      isDeepSeekEstablishedHost(
-        'https://model-proxy.alibaba-inc.com/v1',
-        'deepseek-v4.1-flash-1017',
-      ),
-    ).toBe(true);
-    expect(
-      isDeepSeekEstablishedHost(
-        'https://model-proxy.alibaba-inc.com/v1',
-        'deepseek-v4.1-flash-custom',
-      ),
-    ).toBe(false);
-    expect(
-      isDeepSeekEstablishedHost(
-        'https://gateway.example.com/v1',
-        'deepseek-v4.1-flash-1017',
-      ),
-    ).toBe(false);
+    expect(isDeepSeekEstablishedHost(maas, 'deepseek-v4.1-flash-1017')).toBe(
+      false,
+    );
   });
 
   it('stands the state normalizer down for a declared third-party route', () => {
@@ -325,12 +268,6 @@ describe('built-in DeepSeek reasoning', () => {
         ...declaration,
         profile: 'deepseek-openai',
       }),
-    ).toBeDefined();
-    expect(
-      getDeepSeekReasoningState(
-        { ...gatewayGeneration, baseUrl: maas },
-        declaration,
-      ),
     ).toBeDefined();
     expect(
       getDeepSeekReasoningState(

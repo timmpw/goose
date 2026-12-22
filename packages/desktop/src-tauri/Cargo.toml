@@ -1,7 +1,7 @@
 [package]
 name = "qwen-code-desktop"
 version = "0.0.1"
-description = "Thin desktop shell for Qwen Code Web Shell"
+description = "10Router desktop shell for the web shell"
 authors = ["Qwen Team"]
 license = "Apache-2.0"
 edition = "2021"

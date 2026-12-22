@@ -985,8 +985,8 @@ export default {
   'Manage installed extensions': 'Manage installed extensions',
   'Disable an extension': 'Disable an extension',
   'Enable an extension': 'Enable an extension',
-  'Install an extension from a git repo or local path':
-    'Install an extension from a git repo or local path',
+  'Install an extension from a local path':
+    'Install an extension from a local path',
   'Uninstall an extension': 'Uninstall an extension',
   'No extensions installed.': 'No extensions installed.',
   'Extension "{{name}}" not found.': 'Extension "{{name}}" not found.',
@@ -1047,27 +1047,10 @@ export default {
     'Installation cancelled for "{{name}}".',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref and --auto-update are not applicable for marketplace extensions.',
   'Extension "{{name}}" installed successfully and enabled.':
     'Extension "{{name}}" installed successfully and enabled.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.',
-  'The git ref to install from.': 'The git ref to install from.',
-  '--registry is only applicable for npm extensions.':
-    '--registry is only applicable for npm extensions.',
-  'Custom npm registry URL (only for npm extensions).':
-    'Custom npm registry URL (only for npm extensions).',
-  '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).':
-    '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).',
-  'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).':
-    'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).',
   Description: 'Description',
   'Delete Session': 'Delete Session',
-  'Enable auto-update for this extension.':
-    'Enable auto-update for this extension.',
-  'Enable pre-release versions for this extension.':
-    'Enable pre-release versions for this extension.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     'Acknowledge the security risks of installing an extension and skip the confirmation prompt.',
   'The source argument must be provided.':
@@ -1955,13 +1938,9 @@ export default {
   'For individual developers \u00B7 Pay per model call \u00B7 5-hour/weekly quotas':
     'For individual developers \u00B7 Pay per model call \u00B7 5-hour/weekly quotas',
   Subscribe: 'Subscribe',
-  'Paid subscription plans from Alibaba Cloud ModelStudio':
-    'Paid subscription plans from Alibaba Cloud ModelStudio',
   'Select Subscription Plan': 'Select Subscription Plan',
   'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
   'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'Pay-as-you-go tokens \u00B7 Configure ModelStudio standard API key':
-    'Pay-as-you-go tokens \u00B7 Configure ModelStudio standard API key',
   'For individuals \u00B7 Pay-as-you-go tokens \u00B7 Dedicated Token Plan endpoint':
     'For individuals \u00B7 Pay-as-you-go tokens \u00B7 Dedicated Token Plan endpoint',
   'For teams/companies \u00B7 Credits deducted by token usage \u00B7 Dedicated API key and base URL':
@@ -1974,10 +1953,6 @@ export default {
     'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.',
   'Qwen Subscription': 'Qwen Subscription',
   'Qwen Account with Subscription': 'Qwen Account with Subscription',
-  'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai':
-    'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai',
-  'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.':
-    'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.',
   "If the browser didn't open, visit:": "If the browser didn't open, visit:",
   'Waiting for sign-in…': 'Waiting for sign-in…',
   'c to copy link · Esc to cancel': 'c to copy link · Esc to cancel',
@@ -2441,21 +2416,6 @@ export default {
   'TOML format will continue to work for now, but migration is recommended.':
     'TOML format will continue to work for now, but migration is recommended.',
 
-  // ============================================================================
-  // Extensions - Explore Command
-  // ============================================================================
-  'Open extensions page in your browser':
-    'Open extensions page in your browser',
-  'Unknown extensions source: {{source}}.':
-    'Unknown extensions source: {{source}}.',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    'Would open extensions page in your browser: {{url}} (skipped in test environment)',
-  'View available extensions at {{url}}':
-    'View available extensions at {{url}}',
-  'Opening extensions page in your browser: {{url}}':
-    'Opening extensions page in your browser: {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    'Failed to open browser. Check out the extensions gallery at {{url}}',
   'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})':
     'Retrying in {{seconds}} seconds… (attempt {{attempt}}/{{maxRetries}})',
   'Press Ctrl+Y to retry': 'Press Ctrl+Y to retry',
@@ -2643,7 +2603,6 @@ export default {
     'Setting tools.approvalMode to "yolo" is blocked via /config for security reasons. Edit settings.json directly if you understand the risks.',
   '(empty)': '(empty)',
   Global: 'Global',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Select region for Coding Plan:',
   'Enter your Coding Plan API key: ': 'Enter your Coding Plan API key: ',
   'Select authentication method:': 'Select authentication method:',

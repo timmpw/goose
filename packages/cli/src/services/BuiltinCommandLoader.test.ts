@@ -96,7 +96,6 @@ vi.mock('../ui/commands/authCommand.js', () => ({ authCommand: {} }));
 vi.mock('../ui/commands/bugCommand.js', () => ({ bugCommand: {} }));
 vi.mock('../ui/commands/clearCommand.js', () => ({ clearCommand: {} }));
 vi.mock('../ui/commands/compressCommand.js', () => ({ compressCommand: {} }));
-vi.mock('../ui/commands/docsCommand.js', () => ({ docsCommand: {} }));
 vi.mock('../ui/commands/exportCommand.js', () => ({ exportCommand: {} }));
 vi.mock('../ui/commands/editorCommand.js', () => ({ editorCommand: {} }));
 vi.mock('../ui/commands/extensionsCommand.js', () => ({
@@ -153,21 +152,6 @@ describe('BuiltinCommandLoader', () => {
       kind: CommandKind.BUILT_IN,
     });
   });
-
-  it.each([undefined, 'false', 'true'])(
-    'registers subscription account commands when DEV=%s',
-    async (dev) => {
-      vi.stubEnv('DEV', false);
-      if (dev === undefined) delete process.env['DEV'];
-      else process.env['DEV'] = dev;
-      const commands = await new BuiltinCommandLoader(mockConfig).loadCommands(
-        new AbortController().signal,
-      );
-      expect(commands.map((command) => command.name)).toEqual(
-        expect.arrayContaining(['upgrade', 'logout']),
-      );
-    },
-  );
 
   it('registers /pr for interactive, headless and ACP sessions', async () => {
     const commands = await new BuiltinCommandLoader(mockConfig).loadCommands(

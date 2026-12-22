@@ -324,7 +324,7 @@ describe('ManagedSurfaceDecisionsDialog', () => {
     ).toEqual(pinned);
   });
 
-  it('renders every English reason and source issue without a backend request', async () => {
+  it('renders every English reason and source issue number without a backend request', async () => {
     await open();
     expect(portal.querySelectorAll('[data-managed-surface]')).toHaveLength(35);
     for (const surface of MANAGED_SURFACE_DECISIONS) {
@@ -333,10 +333,8 @@ describe('ManagedSurfaceDecisionsDialog', () => {
       )!;
       expect(row.textContent).toContain(surface.label[0]);
       expect(row.textContent).toContain(surface.reason[0]);
-      expect(row.querySelector('a')?.href).toBe(
-        `https://github.com/QwenLM/qwen-code/issues/${surface.issue}`,
-      );
-      expect(row.querySelector('a')?.rel).toBe('noreferrer');
+      expect(row.textContent).toContain(`#${surface.issue}`);
+      expect(row.querySelector('a')).toBeNull();
     }
     expect(
       portal.querySelector('[data-managed-surface="workspace-artifacts"]')
@@ -356,9 +354,7 @@ describe('ManagedSurfaceDecisionsDialog', () => {
       )!;
       expect(row.textContent).toContain(surface.label[1]);
       expect(row.textContent).toContain(surface.reason[1]);
-      expect(row.querySelector('a')?.href).toBe(
-        `https://github.com/QwenLM/qwen-code/issues/${surface.issue}`,
-      );
+      expect(row.textContent).toContain(`#${surface.issue}`);
     }
   });
 
@@ -463,7 +459,7 @@ describe('ManagedSurfaceDecisionsDialog', () => {
         ? 'Managed 没有 daemon 风格的通用设置面板。支持相应能力的 Managed 会话分别提供模型、审批模式、Plan 模式和权限规则控件。'
         : 'Managed has no daemon-style general Settings panel. Eligible Managed Sessions have their own model, approval, Plan and permission-rule controls.',
     );
-    expect(firstRow.querySelector('a')?.textContent).toBe(
+    expect(firstRow.querySelector('p + span')?.textContent).toBe(
       `${expected.trackedIn} #15084`,
     );
     expect(
@@ -473,35 +469,6 @@ describe('ManagedSurfaceDecisionsDialog', () => {
     expect(portal.querySelector('[role="status"]')?.textContent).toBe(
       expected.empty,
     );
-  });
-
-  it('uses the desktop opener for issue links without changing browser behavior', async () => {
-    await open();
-    const link = portal.querySelector<HTMLAnchorElement>(
-      '[data-managed-surface="workspace-identity"] a',
-    )!;
-    const browserClick = new MouseEvent('click', {
-      bubbles: true,
-      cancelable: true,
-    });
-    await act(async () => {
-      link.dispatchEvent(browserClick);
-    });
-    expect(browserClick.defaultPrevented).toBe(false);
-
-    const invoke = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal('__TAURI__', { core: { invoke } });
-    const desktopClick = new MouseEvent('click', {
-      bubbles: true,
-      cancelable: true,
-    });
-    await act(async () => {
-      link.dispatchEvent(desktopClick);
-    });
-    expect(desktopClick.defaultPrevented).toBe(true);
-    expect(invoke).toHaveBeenCalledWith('plugin:opener|open_url', {
-      url: 'https://github.com/QwenLM/qwen-code/issues/15084',
-    });
   });
 
   it('uses locale-independent casing for inventory search', async () => {

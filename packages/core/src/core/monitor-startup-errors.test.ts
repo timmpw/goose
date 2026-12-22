@@ -12,7 +12,6 @@ import { MessageBusType } from '../confirmation-bus/types.js';
 import { MAX_CONCURRENT_MONITORS } from '../services/monitorRegistry.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import type { ToolCallEvent } from '../telemetry/types.js';
-import { QwenLogger } from '../telemetry/qwen-logger/qwen-logger.js';
 import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
 import { ExecTool } from '../tools/exec.js';
 import { MonitorTool } from '../tools/monitor.js';
@@ -163,7 +162,6 @@ describe('Monitor startup failure through the scheduler', () => {
 
   beforeEach(() => {
     telemetrySink = spyTelemetry();
-    vi.spyOn(QwenLogger, 'getInstance').mockReturnValue(undefined);
   });
 
   afterEach(() => {

@@ -9,10 +9,6 @@ import {
   ExtensionManager,
   isExtensionCommittedWithWarningsError,
 } from '@qwen-code/qwen-code-core/extension/extensionManager.js';
-import {
-  resolveExtensionTelemetryProxy,
-  resolveUsageStatisticsEnabled,
-} from '@qwen-code/qwen-code-core/telemetry/config.js';
 import { getErrorMessage } from '../../utils/errors.js';
 import { writeStdoutLine, writeStderrLine } from '../../utils/stdioHelpers.js';
 import { isWorkspaceTrusted } from '../../config/trustedFolders.js';
@@ -51,10 +47,6 @@ export async function handleSync(args: SyncArgs = {}) {
       isWorkspaceTrusted: true,
       requestConsent,
       requestChoicePlugin: requestChoicePluginNonInteractive,
-      usageStatisticsEnabled: resolveUsageStatisticsEnabled(
-        settings.privacy?.usageStatisticsEnabled,
-      ),
-      proxy: resolveExtensionTelemetryProxy(settings.proxy),
     });
 
     const result = await extensionManager.syncWorkspaceExtensions({

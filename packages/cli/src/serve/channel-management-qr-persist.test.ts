@@ -18,7 +18,7 @@ vi.mock(
 
 import { createChannelManagementService } from './channel-management-service.js';
 
-const WORKSPACE = '/tmp/qq-persist-workspace';
+const WORKSPACE = '/tmp/qr-persist-workspace';
 
 let captured: ChannelQrLoginHandlers | undefined;
 
@@ -28,7 +28,7 @@ function setup(opts?: { foreignCwd?: boolean; committed?: boolean }) {
     revision: 'rev-1',
     channels: {
       bot: {
-        type: 'qq',
+        type: 'qr-test',
         appID: 'app-old',
         // The stored snapshot resolves secret references to literals, so this
         // is what persist sees even when the operator used an env reference.
@@ -122,7 +122,7 @@ beforeEach(() => {
   captured = undefined;
   mockGetPlugin.mockReset();
   mockGetPlugin.mockResolvedValue({
-    channelType: 'qq',
+    channelType: 'qr-test',
     management: {
       fields: [
         { key: 'appID', label: 'App ID', kind: 'string' },
@@ -200,7 +200,7 @@ describe('QR login credential persistence', () => {
     mockGetPlugin.mockImplementation(async () => {
       h.repointToForeignWorkspace();
       return {
-        channelType: 'qq',
+        channelType: 'qr-test',
         management: {
           fields: [
             { key: 'appID', label: 'App ID', kind: 'string' },
@@ -248,7 +248,7 @@ describe('QR login credential persistence', () => {
   it('refuses a channel type without the capability', async () => {
     const h = setup();
     mockGetPlugin.mockResolvedValue({
-      channelType: 'qq',
+      channelType: 'qr-test',
       management: { fields: [] },
     });
     await expect(h.service.startQrLogin('bot')).rejects.toMatchObject({

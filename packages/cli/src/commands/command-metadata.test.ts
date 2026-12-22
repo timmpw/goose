@@ -25,8 +25,6 @@ import { daemonCommand } from './daemon.js';
 import { attachCommand } from './attach.js';
 import { sessionsCommand } from './sessions.js';
 import { agentsCommand } from './agents.js';
-import { batchCommand } from './batch.js';
-import { updateCommand } from './update.js';
 import { sandboxCommand } from './sandbox.js';
 
 const expected = [
@@ -104,18 +102,6 @@ const expected = [
     aliases: [],
   },
   {
-    key: 'batch',
-    command: 'batch',
-    describe: 'Run many independent requests through the DashScope Batch API',
-    aliases: [],
-  },
-  {
-    key: 'update',
-    command: 'update',
-    describe: 'Check for Qwen Code updates and install if available',
-    aliases: [],
-  },
-  {
     key: 'sandbox',
     command: 'sandbox [cmd...]',
     describe:
@@ -137,13 +123,11 @@ const originals = [
   attachCommand,
   sessionsCommand,
   agentsCommand,
-  batchCommand,
-  updateCommand,
   sandboxCommand,
 ];
 
 describe('top-level command metadata contract', () => {
-  it('matches all original registrations and keeps update as a getter', async () => {
+  it('matches all original registrations', async () => {
     await initializeI18n('en');
     expect(Object.keys(commandMetadata)).toEqual(
       expected.map((row) => row.key),
@@ -158,12 +142,8 @@ describe('top-level command metadata contract', () => {
     ).toEqual(expected);
     for (const [index, command] of originals.entries()) {
       const descriptor = Object.getOwnPropertyDescriptor(command, 'describe');
-      if (expected[index].key === 'update') {
-        expect(descriptor?.get).toBeTypeOf('function');
-      } else {
-        expect(descriptor?.get).toBeUndefined();
-        expect(descriptor?.value).toBe(expected[index].describe);
-      }
+      expect(descriptor?.get).toBeUndefined();
+      expect(descriptor?.value).toBe(expected[index].describe);
       expect(command).not.toHaveProperty('deprecated');
       expect(command).not.toHaveProperty('middlewares');
     }

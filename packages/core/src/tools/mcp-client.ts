@@ -80,11 +80,7 @@ import {
 export { credentialsBindToConfiguredUrl } from '../mcp/silent-oauth-client-provider.js';
 import type { PromptRegistry } from '../prompts/prompt-registry.js';
 import type { ResourceRegistry } from '../resources/resource-registry.js';
-import {
-  getErrorMessage,
-  getErrorStatus,
-  wrapLazyModuleLoadError,
-} from '../utils/errors.js';
+import { getErrorMessage, getErrorStatus } from '../utils/errors.js';
 import {
   getOrCreateMcpDispatcher,
   loadUndici,
@@ -3273,21 +3269,6 @@ export async function connectToMcpServer(
   }
 }
 
-/**
- * Loads a Google auth provider on demand: google-auth-library would otherwise
- * ride along in every process that imports this module, MCP servers or not.
- * As a separate chunk it can be gone after a background update replaced
- * `dist`, which is reported as a restart rather than a connection error.
- */
-function loadGoogleAuthModule<T>(load: () => Promise<T>): Promise<T> {
-  return load().catch((error: unknown) => {
-    throw wrapLazyModuleLoadError(
-      error,
-      'Google authentication for MCP servers',
-    );
-  });
-}
-
 /** Visible for Testing */
 export async function createTransport(
   mcpServerName: string,
@@ -3310,63 +3291,12 @@ export async function createTransport(
 
   if (
     mcpServerConfig.authProviderType ===
-    AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION
-  ) {
-    const { ServiceAccountImpersonationProvider } = await loadGoogleAuthModule(
-      () => import('../mcp/sa-impersonation-provider.js'),
-    );
-    const provider = new ServiceAccountImpersonationProvider(mcpServerConfig);
-    const transportOptions:
-      | StreamableHTTPClientTransportOptions
-      | SSEClientTransportOptions = {
-      authProvider: provider,
-    };
-
-    if (mcpServerConfig.httpUrl) {
-      (transportOptions as StreamableHTTPClientTransportOptions).fetch =
-        createMcpStreamableHttpFetch(mcpServerName, mcpServerConfig);
-      return new StreamableHTTPClientTransport(
-        new URL(mcpServerConfig.httpUrl),
-        transportOptions,
-      );
-    } else if (mcpServerConfig.url) {
-      // Default to SSE if only url is provided
-      return new SSEClientTransport(
-        new URL(mcpServerConfig.url),
-        transportOptions,
-      );
-    }
-    throw new Error(
-      'No URL configured for ServiceAccountImpersonation MCP Server',
-    );
-  }
-
-  if (
+      AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION ||
     mcpServerConfig.authProviderType === AuthProviderType.GOOGLE_CREDENTIALS
   ) {
-    const { GoogleCredentialProvider } = await loadGoogleAuthModule(
-      () => import('../mcp/google-auth-provider.js'),
+    throw new Error(
+      `MCP auth provider '${mcpServerConfig.authProviderType}' is not supported in 10Router.`,
     );
-    const provider = new GoogleCredentialProvider(mcpServerConfig);
-    const transportOptions:
-      | StreamableHTTPClientTransportOptions
-      | SSEClientTransportOptions = {
-      authProvider: provider,
-    };
-    if (mcpServerConfig.httpUrl) {
-      (transportOptions as StreamableHTTPClientTransportOptions).fetch =
-        createMcpStreamableHttpFetch(mcpServerName, mcpServerConfig);
-      return new StreamableHTTPClientTransport(
-        new URL(mcpServerConfig.httpUrl),
-        transportOptions,
-      );
-    } else if (mcpServerConfig.url) {
-      return new SSEClientTransport(
-        new URL(mcpServerConfig.url),
-        transportOptions,
-      );
-    }
-    throw new Error('No URL configured for Google Credentials MCP server');
   }
 
   // Check if we have OAuth configuration or stored tokens

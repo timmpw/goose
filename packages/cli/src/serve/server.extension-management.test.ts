@@ -21,10 +21,11 @@ import {
 import type {
   Extension,
   ExtensionInstallMetadata,
-  PrepareExtensionInstallOptions,
 } from '@qwen-code/qwen-code-core';
+import { REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE } from '@qwen-code/qwen-code-core/extension/remote-sources.js';
 import type { ServeOptions } from './types.js';
 import {
+  localExtensionSource,
   testExtension,
   mockExtensionManagerMethods,
 } from './__tests__/server-extension-fixture.js';
@@ -34,59 +35,14 @@ import * as path from 'node:path';
 
 describe('createServeApp', () => {
   describe('read-only status routes', () => {
-    it.each(['some-package', 'some-package@beta', '@scope/ext:plugin'])(
-      'installs npm source %s with a registry override',
-      async (source) => {
-        let installMetadata: ExtensionInstallMetadata | undefined;
-        const restore = mockExtensionManagerMethods({
-          async prepareExtensionInstall(options) {
-            installMetadata = options.installMetadata;
-            return testExtension('npm-extension');
-          },
-        });
-        try {
-          const tokenOpts: ServeOptions = { ...baseOpts, token: 'secret' };
-          const bridge = fakeBridge({ knownClientIds: ['client-1'] });
-          const app = createServeApp(
-            { ...tokenOpts, workspace: WS_BOUND },
-            undefined,
-            { bridge },
-          );
-          const res = await request(app)
-            .post('/workspace/extensions/install')
-            .set('Host', `127.0.0.1:${tokenOpts.port}`)
-            .set('Authorization', 'Bearer secret')
-            .set('X-Qwen-Client-Id', 'client-1')
-            .send({
-              source,
-              registry: 'https://registry.npmjs.org',
-              consent: true,
-            });
-          expect(res.status).toBe(202);
-          await vi.waitFor(() => {
-            expect(bridge.extensionEvents.at(-1)).toMatchObject({
-              status: 'installed',
-              name: 'npm-extension',
-            });
-          });
-          expect(installMetadata).toMatchObject({
-            source: source.split(':')[0],
-            type: 'npm',
-            registryUrl: 'https://registry.npmjs.org',
-            ...(source.endsWith(':plugin') ? { pluginName: 'plugin' } : {}),
-          });
-        } finally {
-          restore();
-        }
-      },
-    );
-
     it.each([
       '@scope/ext',
-      'some-package',
       'some-package@beta',
       '@scope/ext:plugin',
-    ])('rejects npm source %s with ref before queuing', async (source) => {
+      'owner/repo',
+      'https://example.com/repo',
+      'https://example.com/extension.zip',
+    ])('rejects remote extension source %s before queuing', async (source) => {
       const tokenOpts: ServeOptions = { ...baseOpts, token: 'secret' };
       const bridge = fakeBridge({ knownClientIds: ['client-1'] });
       const app = createServeApp(
@@ -100,39 +56,10 @@ describe('createServeApp', () => {
         .set('Host', `127.0.0.1:${tokenOpts.port}`)
         .set('Authorization', 'Bearer secret')
         .set('X-Qwen-Client-Id', 'client-1')
-        .send({ source, ref: 'v1', consent: true });
+        .send({ source, consent: true });
 
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe(
-        '--ref is not applicable for npm extensions.',
-      );
-      expect(bridge.extensionEvents).toEqual([]);
-    });
-
-    it('rejects registry use for non-npm extension installs before queuing', async () => {
-      const tokenOpts: ServeOptions = { ...baseOpts, token: 'secret' };
-      const bridge = fakeBridge({ knownClientIds: ['client-1'] });
-      const app = createServeApp(
-        { ...tokenOpts, workspace: WS_BOUND },
-        undefined,
-        { bridge },
-      );
-
-      const res = await request(app)
-        .post('/workspace/extensions/install')
-        .set('Host', `127.0.0.1:${tokenOpts.port}`)
-        .set('Authorization', 'Bearer secret')
-        .set('X-Qwen-Client-Id', 'client-1')
-        .send({
-          source: 'https://example.com/repo',
-          registry: 'https://registry.example.com',
-          consent: true,
-        });
-
-      expect(res.status).toBe(400);
-      expect(res.body.error).toBe(
-        '--registry is only applicable for npm extensions.',
-      );
+      expect(res.body.error).toBe(REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE);
       expect(bridge.extensionEvents).toEqual([]);
     });
 
@@ -302,7 +229,7 @@ describe('createServeApp', () => {
             .set('Authorization', 'Bearer secret')
             .set('X-Qwen-Client-Id', 'client-1')
             .send({
-              source: `https://example.com/${name}`,
+              source: localExtensionSource(`${name}`),
               consent: true,
             });
         }
@@ -528,7 +455,7 @@ describe('createServeApp', () => {
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
           .send({
-            source: 'https://example.com/installed-ext',
+            source: localExtensionSource('installed-ext'),
             consent: true,
           });
         await vi.waitFor(() => {
@@ -1104,7 +1031,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/first-ext', consent: true });
+          .send({ source: localExtensionSource('first-ext'), consent: true });
         expect(first.status).toBe(202);
 
         await vi.waitFor(async () => {
@@ -1124,7 +1051,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/second-ext', consent: true });
+          .send({ source: localExtensionSource('second-ext'), consent: true });
         expect(second.status).toBe(202);
 
         await vi.waitFor(async () => {
@@ -1144,7 +1071,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/third-ext', consent: true });
+          .send({ source: localExtensionSource('third-ext'), consent: true });
         expect(third.status).toBe(202);
 
         const queued = await request(app)
@@ -1160,7 +1087,7 @@ describe('createServeApp extension operation states', () => {
           operationId: third.body.operationId,
           operation: 'install',
           status: 'queued',
-          source: 'https://example.com/third-ext',
+          source: localExtensionSource('third-ext'),
         });
 
         const active = await request(app)
@@ -1238,7 +1165,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/first-ext', consent: true });
+          .send({ source: localExtensionSource('first-ext'), consent: true });
         await vi.waitFor(() => expect(firstStarted).toBe(true));
 
         await request(app)
@@ -1246,7 +1173,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/second-ext', consent: true });
+          .send({ source: localExtensionSource('second-ext'), consent: true });
         await vi.waitFor(() => expect(commits).toEqual(['second-ext']));
 
         releaseFirst?.();
@@ -1286,7 +1213,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/warning-ext', consent: true });
+          .send({ source: localExtensionSource('warning-ext'), consent: true });
 
         await vi.waitFor(async () => {
           const operation = await request(app)
@@ -1332,7 +1259,7 @@ describe('createServeApp extension operation states', () => {
           .set('Host', `127.0.0.1:${tokenOpts.port}`)
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
-          .send({ source: 'https://example.com/warning-ext', consent: true });
+          .send({ source: localExtensionSource('warning-ext'), consent: true });
 
         await vi.waitFor(async () => {
           const operation = await request(app)
@@ -1375,7 +1302,7 @@ describe('createServeApp extension operation states', () => {
             .set('Authorization', 'Bearer secret')
             .set('X-Qwen-Client-Id', 'client-1')
             .send({
-              source: `https://example.com/installed-ext-${i}`,
+              source: localExtensionSource(`installed-ext-${i}`),
               consent: true,
             });
           expect(res.status).toBe(202);
@@ -1453,7 +1380,7 @@ describe('createServeApp extension operation states', () => {
             .set('Host', `127.0.0.1:${tokenOpts.port}`)
             .set('Authorization', 'Bearer secret')
             .send({
-              source: `https://example.com/extension-${index}`,
+              source: localExtensionSource(`extension-${index}`),
               consent: true,
             });
           return response.body.operationId as string;
@@ -1552,7 +1479,7 @@ describe('createServeApp extension operation states', () => {
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
           .send({
-            source: 'https://example.com/private-ext',
+            source: localExtensionSource('private-ext'),
             consent: true,
           });
 
@@ -1561,7 +1488,7 @@ describe('createServeApp extension operation states', () => {
         await vi.waitFor(() => {
           expect(bridge.extensionEvents.at(-1)).toMatchObject({
             status: 'failed',
-            source: 'https://example.com/private-ext',
+            source: localExtensionSource('private-ext'),
             refreshed: 0,
             failed: 0,
             error: 'https://***REDACTED***@example.com/private-ext failed',
@@ -1582,7 +1509,7 @@ describe('createServeApp extension operation states', () => {
           operationId: res.body.operationId,
           operation: 'install',
           status: 'failed',
-          source: 'https://example.com/private-ext',
+          source: localExtensionSource('private-ext'),
           error: 'https://***REDACTED***@example.com/private-ext failed',
         });
         expect(poll.body.error).not.toContain('secret');
@@ -1637,7 +1564,7 @@ describe('createServeApp extension operation states', () => {
           .set('Authorization', 'Bearer secret')
           .set('X-Qwen-Client-Id', 'client-1')
           .send({
-            source: 'https://example.com/installed-ext',
+            source: localExtensionSource('installed-ext'),
             consent: true,
           });
 
@@ -1646,7 +1573,7 @@ describe('createServeApp extension operation states', () => {
         await vi.waitFor(() => {
           expect(bridge.extensionEvents.at(-1)).toMatchObject({
             status: 'installed',
-            source: 'https://example.com/installed-ext',
+            source: localExtensionSource('installed-ext'),
             name: 'installed-ext',
             refreshed: 0,
             failed: 1,
@@ -1710,7 +1637,7 @@ describe('createServeApp extension operation states', () => {
             .set('Authorization', 'Bearer secret')
             .set('X-Qwen-Client-Id', 'client-1')
             .send({
-              source: 'https://example.com/installed-ext',
+              source: localExtensionSource('installed-ext'),
               consent: true,
             });
 
@@ -1963,7 +1890,7 @@ describe('createServeApp extension operation states', () => {
       }
     });
 
-    it('rejects unsupported archive URL extension installs', async () => {
+    it('rejects archive URL extension installs', async () => {
       let prepareCalled = false;
       const restore = mockExtensionManagerMethods({
         async prepareExtensionInstall() {
@@ -1990,14 +1917,8 @@ describe('createServeApp extension operation states', () => {
             consent: true,
           });
 
-        expect(res.status).toBe(202);
-        await vi.waitFor(() => {
-          expect(bridge.extensionEvents.at(-1)).toMatchObject({
-            status: 'failed',
-            error:
-              'Only GitHub, Git, npm, and absolute local path extension installs are supported over the daemon endpoint.',
-          });
-        });
+        expect(res.status).toBe(400);
+        expect(res.body.error).toBe(REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE);
         expect(prepareCalled).toBe(false);
       } finally {
         restore();
@@ -2031,14 +1952,8 @@ describe('createServeApp extension operation states', () => {
           .set('X-Qwen-Client-Id', 'client-1')
           .send({ source: relativeSource, consent: true });
 
-        expect(res.status).toBe(202);
-        await vi.waitFor(() => {
-          expect(bridge.extensionEvents.at(-1)).toMatchObject({
-            status: 'failed',
-            error:
-              'Local extension sources must be absolute daemon-host paths; relative paths are not supported over the daemon endpoint.',
-          });
-        });
+        expect(res.status).toBe(400);
+        expect(res.body.error).toBe(REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE);
         expect(prepareCalled).toBe(false);
       } finally {
         restore();
@@ -2207,75 +2122,6 @@ describe('createServeApp extension operation states', () => {
       expect(res.status).toBe(400);
       expect(res.body.error).toBe('`ref` must not start with "-"');
     });
-
-    it.each([
-      { persistence: undefined, expected: 'one_time' as const },
-      { persistence: 'stored' as const, expected: 'stored' as const },
-    ])(
-      'accepts extension source credentials with $expected persistence',
-      async ({ persistence, expected }) => {
-        let captured: PrepareExtensionInstallOptions | undefined;
-        const restore = mockExtensionManagerMethods({
-          async prepareExtensionInstall(options) {
-            captured = options;
-            return testExtension('credentialed-extension');
-          },
-        });
-        const tokenOpts: ServeOptions = { ...baseOpts, token: 'secret' };
-        const bridge = fakeBridge({ knownClientIds: ['client-1'] });
-        const app = createServeApp(
-          { ...tokenOpts, workspace: WS_BOUND },
-          undefined,
-          { bridge },
-        );
-
-        try {
-          const res = await request(app)
-            .post('/workspace/extensions/install')
-            .set('Host', `127.0.0.1:${tokenOpts.port}`)
-            .set('Authorization', 'Bearer secret')
-            .set('X-Qwen-Client-Id', 'client-1')
-            .send({
-              source:
-                'https://user:fine-grained-token@example.com/repository.git',
-              consent: true,
-              ...(persistence ? { credentialPersistence: persistence } : {}),
-            });
-
-          expect(res.status).toBe(202);
-          await vi.waitFor(() => expect(captured).toBeDefined());
-          expect(captured).toMatchObject({
-            installMetadata: {
-              source: 'https://example.com/repository.git',
-              type: 'git',
-            },
-            gitCredential: {
-              username: 'user',
-              password: 'fine-grained-token',
-              persistence: expected,
-            },
-          });
-          expect(captured?.installMetadata).not.toHaveProperty('networkPolicy');
-          await vi.waitFor(() =>
-            expect(bridge.extensionEvents.at(-1)).toMatchObject({
-              status: 'installed',
-              credentialPersistence: expected,
-              ...(expected === 'one_time'
-                ? {}
-                : { source: 'https://example.com/repository.git' }),
-            }),
-          );
-          expect(JSON.stringify(bridge.extensionEvents)).not.toContain(
-            'fine-grained-token',
-          );
-          if (expected === 'one_time') {
-            expect(bridge.extensionEvents.at(-1)).not.toHaveProperty('source');
-          }
-        } finally {
-          restore();
-        }
-      },
-    );
 
     it('rejects credential persistence without URL credentials', async () => {
       const tokenOpts: ServeOptions = { ...baseOpts, token: 'secret' };

@@ -98,214 +98,35 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     await agentPromise;
   });
 
-  it.each([
-    {
-      label: 'canonical Responses only',
-      userAuthType: undefined,
-      providerId: 'openai',
-      initialAuthType: AuthType.USE_OPENAI,
-      withChat: false,
-      methodId: AuthType.USE_OPENAI,
-      expected: AuthType.USE_OPENAI_RESPONSES,
-    },
-    {
-      label: 'Responses with a Chat sibling',
-      userAuthType: undefined,
-      providerId: 'openai',
-      initialAuthType: AuthType.USE_OPENAI_RESPONSES,
-      withChat: true,
-      methodId: AuthType.USE_OPENAI,
-      expected: AuthType.USE_OPENAI_RESPONSES,
-    },
-    {
-      label: 'selected Chat with a Responses sibling',
-      userAuthType: undefined,
-      providerId: 'gateway',
-      initialAuthType: AuthType.USE_OPENAI,
-      withChat: true,
-      methodId: AuthType.USE_OPENAI,
-      expected: AuthType.USE_OPENAI,
-    },
-    {
-      label: 'explicit legacy Responses method',
-      userAuthType: undefined,
-      providerId: 'openai',
-      initialAuthType: AuthType.USE_OPENAI,
-      withChat: true,
-      methodId: AuthType.USE_OPENAI_RESPONSES,
-      expected: AuthType.USE_OPENAI_RESPONSES,
-    },
-    {
-      label: 'User Responses preserved',
-      userAuthType: AuthType.USE_OPENAI_RESPONSES,
-      providerId: 'openai',
-      initialAuthType: AuthType.USE_OPENAI_RESPONSES,
-      withChat: true,
-      methodId: AuthType.USE_OPENAI,
-      expected: AuthType.USE_OPENAI_RESPONSES,
-    },
-    {
-      label: 'Workspace Responses does not leak to User Chat',
-      userAuthType: AuthType.USE_OPENAI,
-      providerId: 'openai',
-      initialAuthType: AuthType.USE_OPENAI_RESPONSES,
-      withChat: true,
-      methodId: AuthType.USE_OPENAI,
-      expected: AuthType.USE_OPENAI_RESPONSES,
-    },
-    {
-      label: 'Workspace Chat does not overwrite User Responses',
-      userAuthType: AuthType.USE_OPENAI_RESPONSES,
-      providerId: 'openai',
-      initialAuthType: AuthType.USE_OPENAI,
-      withChat: true,
-      methodId: AuthType.USE_OPENAI,
-      expected: AuthType.USE_OPENAI,
-    },
-  ])(
-    'authenticate preserves API routing for $label',
-    async ({
-      initialAuthType,
-      userAuthType,
-      providerId,
-      withChat,
-      methodId,
-      expected,
-    }) => {
-      const actual = await vi.importActual<
-        typeof import('@qwen-code/qwen-code-core')
-      >('@qwen-code/qwen-code-core');
-      const baseUrl = 'https://api.example/v1';
-      const modelProviders = {
-        [providerId]: [
-          ...(withChat
-            ? [{ id: 'same', baseUrl, wireApi: 'chat-completions' as const }]
-            : []),
-          { id: 'same', baseUrl, wireApi: 'responses' as const },
-        ],
-      };
-      const providerProtocol = { gateway: 'openai' as const };
-      const models = new actual.ModelsConfig({
-        initialAuthType,
-        generationConfig: { model: 'same', baseUrl },
-        modelProvidersConfig: modelProviders,
-        providerProtocolConfig: providerProtocol,
-      });
-      const refreshAuth = vi.fn(async (authType: AuthType) => {
-        models.syncAfterAuthRefresh(authType, models.getModel());
-      });
-      setMockConfig({
-        ...mockConfig,
-        getModel: () => models.getModel(),
-        getAuthType: () => undefined,
-        getCurrentAuthType: () => models.getCurrentAuthType(),
-        getCurrentModelRegistryBaseUrl: () =>
-          models.getCurrentRegistryBaseUrl(),
-        refreshAuth,
-      } as unknown as Config);
-      const settings = {
-        ...makeSessionSettings({ modelProviders, providerProtocol }),
-        forScope: vi.fn((scope: SettingScope) => ({
-          settings: {
-            security: {
-              auth: {
-                selectedType:
-                  scope === SettingScope.User ? userAuthType : initialAuthType,
-              },
-            },
-          },
-        })),
-        setValue: vi.fn(),
-      } as unknown as LoadedSettings;
-      const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
-      try {
-        expect(
-          await agent.initialize({ clientCapabilities: {} }),
-        ).toMatchObject({
-          authMethods: [
-            {
-              id: AuthType.USE_OPENAI,
-              name: 'Use OpenAI API key',
-              _meta: { args: ['--auth-type=openai'] },
-            },
-          ],
-        });
-        await agent.authenticate({ methodId });
-        expect(refreshAuth).toHaveBeenCalledWith(expected, undefined);
-        expect(models.getCurrentAuthType()).toBe(expected);
-        expect(settings.setValue).toHaveBeenCalledWith(
-          SettingScope.User,
-          'security.auth.selectedType',
-          userAuthType === AuthType.USE_OPENAI_RESPONSES
-            ? userAuthType
-            : methodId,
-        );
-      } finally {
-        mockConnectionState.resolve();
-        await agentPromise;
-      }
-    },
-  );
-
-  it('authenticate tolerates an invalid api elsewhere in modelProviders and stays on the session wire', async () => {
-    const actual = await vi.importActual<
-      typeof import('@qwen-code/qwen-code-core')
-    >('@qwen-code/qwen-code-core');
-    const baseUrl = 'https://api.example/v1';
-    // The session's own models are valid; an unrelated bucket carries a
-    // hand-edited invalid `wireApi`, so the wire resolver throws over the merged
-    // settings even though the session itself is healthy.
-    const cleanProviders = {
-      openai: [{ id: 'same', baseUrl, wireApi: 'responses' as const }],
-    };
-    const modelProviders = {
-      ...cleanProviders,
-      idealab: [
-        {
-          id: 'other',
-          baseUrl: 'https://other.example/v1',
-          wireApi: 'invalid' as never,
-        },
-      ],
-    };
-    const providerProtocol = { idealab: 'openai' as const };
-    const models = new actual.ModelsConfig({
-      initialAuthType: AuthType.USE_OPENAI_RESPONSES,
-      generationConfig: { model: 'same', baseUrl },
-      modelProvidersConfig: cleanProviders,
-    });
-    const refreshAuth = vi.fn(async (authType: AuthType) => {
-      models.syncAfterAuthRefresh(authType, models.getModel());
-    });
+  it('authenticate with the 10Router method refreshes Anthropic auth and persists it in user scope', async () => {
+    const refreshAuth = vi.fn(async () => {});
     setMockConfig({
       ...mockConfig,
-      getModel: () => models.getModel(),
       getAuthType: () => undefined,
-      getCurrentAuthType: () => models.getCurrentAuthType(),
-      getCurrentModelRegistryBaseUrl: () => models.getCurrentRegistryBaseUrl(),
       refreshAuth,
     } as unknown as Config);
     const settings = {
-      ...makeSessionSettings({ modelProviders, providerProtocol }),
+      ...makeSessionSettings({}),
       setValue: vi.fn(),
     } as unknown as LoadedSettings;
     const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
     try {
-      await agent.initialize({ clientCapabilities: {} });
-      await agent.authenticate({ methodId: AuthType.USE_OPENAI });
-      // The invalid unrelated entry must not re-authenticate the session onto
-      // the requested wire: the fallback preserves the wire the session's
-      // models actually live on.
+      expect(await agent.initialize({ clientCapabilities: {} })).toMatchObject({
+        authMethods: [{ id: '10router-api-key', name: '10Router API key' }],
+      });
+      await agent.authenticate({ methodId: '10router-api-key' });
       expect(refreshAuth).toHaveBeenCalledWith(
-        AuthType.USE_OPENAI_RESPONSES,
+        AuthType.USE_ANTHROPIC,
         undefined,
       );
-      expect(models.getCurrentAuthType()).toBe(AuthType.USE_OPENAI_RESPONSES);
       expect(settings.setValue).toHaveBeenCalledWith(
         SettingScope.User,
         'security.auth.selectedType',
-        AuthType.USE_OPENAI,
+        AuthType.USE_ANTHROPIC,
       );
+      await expect(
+        agent.authenticate({ methodId: AuthType.USE_OPENAI }),
+      ).rejects.toThrow('not supported in 10Router');
     } finally {
       mockConnectionState.resolve();
       await agentPromise;
@@ -532,7 +353,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     await agentPromise;
   });
 
-  it('qwen/skills/install rejects http and non-GitHub source URLs', async () => {
+  it('qwen/skills/install rejects remote source URLs', async () => {
     mockConfig.getSkillManager = vi.fn().mockReturnValue({
       parseSkillContent: vi.fn(),
       refreshCache: vi.fn().mockResolvedValue(undefined),
@@ -541,171 +362,18 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
 
     for (const sourceUrl of [
-      'http://github.com/owner/repo/blob/main/skills/x/SKILL.md',
+      'https://github.com/owner/repo/blob/main/skills/x/SKILL.md',
       'https://evil.com/owner/repo/blob/main/skills/x/SKILL.md',
-      'https://github.com.attacker.com/owner/repo/blob/main/SKILL.md',
     ]) {
       await expect(
         agent.extMethod('qwen/skills/install', {
           skill: { id: 'x', slug: 'x', name: 'X', sourceUrl },
         }),
-      ).rejects.toThrow();
+      ).rejects.toThrow('remote extension sources are disabled in 10Router');
     }
 
     mockConnectionState.resolve();
     await agentPromise;
-  });
-
-  it('qwen/skills/install installs a GitHub directory skill through ACP', async () => {
-    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-skill-'));
-    vi.mocked(Storage.getGlobalQwenDir).mockReturnValue(tempHome);
-
-    const refreshCache = vi.fn().mockResolvedValue(undefined);
-    const parseSkillContent = vi.fn(
-      (_content: string, filePath: string, level: string) => ({
-        name: 'pptx',
-        description: 'Create slide decks',
-        level,
-        filePath,
-        skillRoot: path.dirname(filePath),
-        body: 'Create slide decks',
-      }),
-    );
-    setMockConfig({
-      ...mockConfig,
-      getSkillManager: vi.fn().mockReturnValue({
-        parseSkillContent,
-        refreshCache,
-      }),
-    } as unknown as Config);
-
-    const skillContent =
-      '---\nname: pptx\ndescription: Create slide decks\n---\nCreate slide decks\n';
-    const editingContent = '# Editing guide\n';
-    const toArrayBuffer = (buffer: Uint8Array): ArrayBuffer =>
-      buffer.buffer.slice(
-        buffer.byteOffset,
-        buffer.byteOffset + buffer.byteLength,
-      ) as ArrayBuffer;
-    const directoryUrl =
-      'https://api.github.com/repos/anthropics/skills/contents/skills/pptx?ref=main';
-    const skillUrl =
-      'https://raw.githubusercontent.com/anthropics/skills/main/skills/pptx/SKILL.md';
-    const editingUrl =
-      'https://raw.githubusercontent.com/anthropics/skills/main/skills/pptx/editing.md';
-    const fetchMock = vi.fn(async (url: string) => {
-      if (url === directoryUrl) {
-        return {
-          ok: true,
-          status: 200,
-          json: vi.fn().mockResolvedValue([
-            {
-              name: 'SKILL.md',
-              path: 'skills/pptx/SKILL.md',
-              type: 'file',
-              download_url: skillUrl,
-            },
-            {
-              name: 'editing.md',
-              path: 'skills/pptx/editing.md',
-              type: 'file',
-              download_url: editingUrl,
-            },
-          ]),
-        };
-      }
-      if (url === skillUrl) {
-        return {
-          ok: true,
-          status: 200,
-          arrayBuffer: vi
-            .fn()
-            .mockResolvedValue(toArrayBuffer(Buffer.from(skillContent))),
-        };
-      }
-      if (url === editingUrl) {
-        return {
-          ok: true,
-          status: 200,
-          arrayBuffer: vi
-            .fn()
-            .mockResolvedValue(toArrayBuffer(Buffer.from(editingContent))),
-        };
-      }
-      return {
-        ok: false,
-        status: 404,
-        arrayBuffer: vi.fn().mockResolvedValue(toArrayBuffer(Buffer.alloc(0))),
-      };
-    });
-    vi.stubGlobal('fetch', fetchMock);
-
-    const settings = makeSessionSettings();
-    const agentPromise = runAcpAgent(mockConfig, settings, mockArgv);
-
-    try {
-      await vi.waitFor(() => expect(capturedAgentFactory).toBeDefined());
-
-      const agent = capturedAgentFactory!({
-        get closed() {
-          return mockConnectionState.promise;
-        },
-      }) as AgentLike;
-
-      const installedPath = path.join(tempHome, 'skills', 'pptx', 'SKILL.md');
-      await expect(
-        agent.extMethod('qwen/skills/install', {
-          skill: {
-            id: 'pptx',
-            slug: 'pptx',
-            name: 'PPTX',
-            sourceUrl:
-              'https://github.com/anthropics/skills/blob/main/skills/pptx/SKILL.md',
-          },
-        }),
-      ).resolves.toMatchObject({
-        id: 'pptx',
-        slug: 'pptx',
-        installed: true,
-        installedPath,
-      });
-
-      expect(fetchMock).toHaveBeenCalledWith(
-        directoryUrl,
-        expect.objectContaining({
-          headers: expect.objectContaining({
-            Accept: 'application/vnd.github+json',
-            'User-Agent': 'qwen-code',
-          }),
-        }),
-      );
-      expect(
-        fetchMock.mock.calls.some(([url]) => {
-          const { hostname } = new URL(String(url));
-          return hostname === 'codeload.github.com';
-        }),
-      ).toBe(false);
-      expect(parseSkillContent).toHaveBeenCalledWith(
-        expect.stringContaining('name: pptx'),
-        installedPath,
-        'user',
-      );
-      expect(refreshCache).toHaveBeenCalledTimes(1);
-      await expect(fs.readFile(installedPath, 'utf8')).resolves.toContain(
-        'name: pptx',
-      );
-      await expect(
-        fs.readFile(
-          path.join(tempHome, 'skills', 'pptx', 'editing.md'),
-          'utf8',
-        ),
-      ).resolves.toBe(editingContent);
-    } finally {
-      mockConnectionState.resolve();
-      await agentPromise;
-      vi.unstubAllGlobals();
-      await fs.rm(tempHome, { recursive: true, force: true });
-    }
   });
 
   it('qwen/skills setEnabled and delete manage global skills through ACP', async () => {
@@ -794,7 +462,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     }
   });
 
-  it('qwen/skills rejects path-traversal slugs without touching the global dir', async () => {
+  it('qwen/skills/delete rejects path-traversal slugs without touching the global dir', async () => {
     const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-skill-'));
     vi.mocked(Storage.getGlobalQwenDir).mockReturnValue(tempHome);
     // A sentinel that a `..` traversal could overwrite (install) or delete.
@@ -823,15 +491,6 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       }) as AgentLike;
 
       for (const slug of ['..', '.']) {
-        await expect(
-          agent.extMethod('qwen/skills/install', {
-            skill: {
-              slug,
-              sourceUrl:
-                'https://github.com/anthropics/skills/blob/main/skills/pptx/SKILL.md',
-            },
-          }),
-        ).rejects.toThrow('Invalid skill.slug');
         await expect(
           agent.extMethod('qwen/skills/delete', { skill: { slug } }),
         ).rejects.toThrow('Invalid skill.slug');

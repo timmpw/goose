@@ -13,7 +13,7 @@ import { tokenLimit } from './tokenLimits.js';
 // `accounts/<org>/models/`) or an auth-type prefix (`openai:`). Each id below
 // must resolve to the limits and input modalities of the bare model id, or
 // the session silently runs with the default 200K window and text-only input.
-// The suite runs with the models.dev catalog off, so these pairs compare the
+// The suite runs with the bundled model catalog off, so these pairs compare the
 // pattern rows only. A Vertex AI `@version` pin is not stripped by
 // `normalize()` and no catalog key contains `@`, so at runtime a pinned id
 // always resolves through its family pattern row, which can differ from the

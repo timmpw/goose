@@ -16,6 +16,7 @@ import type {
   ExtensionStoreSnapshot,
 } from '@qwen-code/qwen-code-core';
 import { ExtensionManager } from '@qwen-code/qwen-code-core/extension/extensionManager.js';
+import { REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE } from '@qwen-code/qwen-code-core/extension/remote-sources.js';
 import { hashDaemonWorkspace } from '@qwen-code/qwen-code-core/telemetry/daemon-tracing.js';
 import { createServeApp } from '../server.js';
 import { ClientMcpSenderRegistry } from '../acp-http/client-mcp-sender-registry.js';
@@ -2617,6 +2618,8 @@ describe('extension management v2 REST', () => {
   it('allows bearer-authenticated global install without a workspace client id', async () => {
     const h = await makeHarness();
     mockExtensionManager();
+    const source = path.join(h.scratch, 'local-extension');
+    await fsp.mkdir(source);
     const prepareInstall = vi
       .spyOn(ExtensionManager.prototype, 'prepareExtensionInstall')
       .mockResolvedValue({} as never);
@@ -2638,7 +2641,7 @@ describe('extension management v2 REST', () => {
         .set('Host', host())
         .set('Authorization', 'Bearer secret')
         .send({
-          source: '@scope/demo:plugin',
+          source,
           consent: true,
           activation: { scope: 'user' },
         });
@@ -2652,11 +2655,7 @@ describe('extension management v2 REST', () => {
       });
       expect(prepareInstall).toHaveBeenCalledWith(
         expect.objectContaining({
-          installMetadata: expect.objectContaining({
-            source: '@scope/demo',
-            type: 'npm',
-            pluginName: 'plugin',
-          }),
+          installMetadata: expect.objectContaining({ source, type: 'local' }),
         }),
       );
     } finally {
@@ -2900,90 +2899,34 @@ describe('extension management v2 REST', () => {
   );
 
   it.each([
-    { persistence: undefined, expected: 'one_time' as const },
-    { persistence: 'one_time' as const, expected: 'one_time' as const },
-    { persistence: 'stored' as const, expected: 'stored' as const },
-  ])(
-    'installs a credentialed HTTPS Git source through V2 with $expected persistence',
-    async ({ persistence, expected }) => {
-      const h = await makeHarness();
-      mockExtensionManager();
-      const prepareInstall = vi
-        .spyOn(ExtensionManager.prototype, 'prepareExtensionInstall')
-        .mockResolvedValue({
-          ...(expected === 'stored'
-            ? { credentialStorage: 'encrypted_file' }
-            : {}),
-        } as never);
-      vi.spyOn(
-        ExtensionManager.prototype,
-        'commitPreparedExtension',
-      ).mockResolvedValue({
-        identity: { id: extensionId, name: 'demo' },
-        version: '1.0.0',
-        generation: 7,
-      } as never);
-      vi.spyOn(
-        ExtensionManager.prototype,
-        'disposePreparedExtension',
-      ).mockResolvedValue();
-      try {
-        const started = await request(h.app)
+    '@scope/demo:plugin',
+    'owner/repo',
+    'https://example.com/demo.zip',
+    'https://user:fine-grained-token@git.example.com/org/repository.git',
+  ])('rejects remote source %s through the global V2 route', async (source) => {
+    const h = await makeHarness();
+    mockExtensionManager();
+    const prepareInstall = vi.spyOn(
+      ExtensionManager.prototype,
+      'prepareExtensionInstall',
+    );
+    try {
+      const started = await auth(
+        request(h.app)
           .post('/extensions/install')
-          .set('Host', host())
-          .set('Authorization', 'Bearer secret')
-          .send({
-            source:
-              'https://user:fine-grained-token@git.example.com/org/repository.git',
-            consent: true,
-            activation: { scope: 'user' },
-            ...(persistence ? { credentialPersistence: persistence } : {}),
-          });
+          .send({ source, consent: true, activation: { scope: 'user' } }),
+      );
 
-        expect(started.status).toBe(202);
-        const operation = await pollOperation(h.app, started.body.operationId);
-        expect(operation).toMatchObject({
-          status: 'succeeded',
-          result: {
-            status: 'installed',
-            name: 'demo',
-            credentialPersistence: expected,
-            ...(expected === 'stored'
-              ? {
-                  source: 'https://git.example.com/org/repository.git',
-                  credentialStorage: 'encrypted_file',
-                }
-              : {}),
-          },
-        });
-        if (expected === 'one_time') {
-          expect(operation.result).not.toHaveProperty('source');
-        }
-        expect(prepareInstall).toHaveBeenCalledWith(
-          expect.objectContaining({
-            installMetadata: expect.objectContaining({
-              source: 'https://git.example.com/org/repository.git',
-              type: 'git',
-            }),
-            gitCredential: {
-              username: 'user',
-              password: 'fine-grained-token',
-              persistence: expected,
-            },
-          }),
-        );
-        expect(
-          prepareInstall.mock.calls.at(-1)?.[0].installMetadata,
-        ).not.toHaveProperty('networkPolicy');
-        expect(JSON.stringify(operation)).not.toContain('fine-grained-token');
-        expect(JSON.stringify(h.primary.bridge)).not.toContain(
-          'fine-grained-token',
-        );
-      } finally {
-        await fsp.rm(h.scratch, { recursive: true, force: true });
-      }
-    },
-  );
+      expect(started.status).toBe(400);
+      expect(started.body.error).toBe(
+        REMOTE_EXTENSION_SOURCES_DISABLED_MESSAGE,
+      );
+      expect(JSON.stringify(started.body)).not.toContain('fine-grained-token');
+      expect(prepareInstall).not.toHaveBeenCalled();
+    } finally {
+      await fsp.rm(h.scratch, { recursive: true, force: true });
+    }
+  });
 
   it('preserves prototype-named extension update states', async () => {
     const h = await makeHarness();
@@ -3071,6 +3014,8 @@ describe('extension management v2 REST', () => {
   it('reports legacy global mutations as applied after runtime reconciliation', async () => {
     const h = await makeHarness();
     mockExtensionManager();
+    const source = path.join(h.scratch, 'local-extension');
+    await fsp.mkdir(source);
     vi.spyOn(
       ExtensionManager.prototype,
       'prepareExtensionInstall',
@@ -3091,7 +3036,7 @@ describe('extension management v2 REST', () => {
       const started = await auth(
         request(h.app)
           .post('/workspace/extensions/install')
-          .send({ source: '@scope/demo', consent: true }),
+          .send({ source, consent: true }),
       );
 
       expect(started.status).toBe(202);

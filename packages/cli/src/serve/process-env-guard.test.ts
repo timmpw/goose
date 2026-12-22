@@ -39,6 +39,16 @@ function normalizeAllowances(
 
 const allowedProcessEnvAccesses = normalizeAllowances([
   [
+    'packages/cli/src/serve/routes/workspace-auth.ts',
+    {
+      reason:
+        'The 10Router API key environment fallback is a daemon-wide credential source.',
+      accesses: {
+        'computed:TENROUTER_ENV_KEY': 1,
+      },
+    },
+  ],
+  [
     'packages/cli/src/serve/hooks-management-contract.ts',
     {
       reason:
@@ -310,8 +320,6 @@ const allowedProcessEnvAccesses = normalizeAllowances([
         'Fast-path settings initialize daemon bootstrap compatibility state.',
       accesses: {
         'computed:key': 4,
-        'key:CLOUD_SHELL': 1,
-        'key:GOOGLE_CLOUD_PROJECT': 2,
         'key:QWEN_CODE_TRUSTED_FOLDERS_PATH': 1,
         'key:QWEN_HOME': 3,
         whole: 4,
@@ -403,44 +411,6 @@ const allowedProcessEnvAccesses = normalizeAllowances([
         'The foreground Managed launcher resolves deployment-owned QWEN_MANAGED_LOCAL_DB_* overrides and operator-scoped managed.database.passwordEnv variables from its process environment at startup before any Workspace exists; callers may pass deps.env explicitly.',
       accesses: {
         whole: 1,
-      },
-    },
-  ],
-  [
-    'packages/cli/src/serve/managed-local-runtime.ts',
-    {
-      reason:
-        'The foreground Managed launcher resolves its version-matched runtime and Java from deployment-owned process settings before any Workspace exists, checks DEV to decide whether to append source-checkout hints to diagnostics, and reads QWEN_MANAGED_LOCAL_STRICT_RUNTIME to disable compatible cache fallback.',
-      accesses: {
-        'key:DEV': 1,
-        'key:JAVA_HOME': 1,
-        'key:PATH': 1,
-        'key:QWEN_MANAGED_LOCAL_RUNTIME_DIR': 1,
-        'key:QWEN_MANAGED_LOCAL_STRICT_RUNTIME': 1,
-      },
-    },
-  ],
-  [
-    'packages/cli/src/serve/managed-local-state.ts',
-    {
-      reason:
-        'Opening the launcher-owned Managed local state directory locates git via host PATH with an otherwise scrubbed environment to verify that an ambient $HOME/.git or ~/.qwen/.git repository does not track the private data directory.',
-      accesses: {
-        'key:PATH': 1,
-      },
-    },
-  ],
-  [
-    'packages/cli/src/serve/managed-local-serve.ts',
-    {
-      reason:
-        'The foreground Managed launcher starts its private Java and Hosted Harness processes from its own deployment environment, before any Workspace environment is resolved, derives the Hosted Harness OTEL_SERVICE_NAME from the launcher deployment env, and inspects deployment-level QWEN_MANAGED_AGENT_AOT when choosing whether to enable Spring AOT. It also reads the deployment-owned QWEN_SERVER_TOKEN override for the fused front-door bearer token without forwarding it to the private Java or Hosted Harness children, and scrubs configured database credential variables from the launcher environment before spawning children and restores them on shutdown.',
-      accesses: {
-        'computed:name': 3,
-        'key:OTEL_SERVICE_NAME': 2,
-        'key:QWEN_HOSTED_HARNESS_OTEL_SERVICE_NAME': 1,
-        'key:QWEN_SERVER_TOKEN': 1,
-        whole: 3,
       },
     },
   ],
@@ -669,32 +639,23 @@ const allowedProcessEnvAccesses = normalizeAllowances([
         'key:DEBUG': 1,
         'key:DEBUG_MODE': 1,
         'key:DEBUG_PORT': 2,
-        'key:GEMINI_API_KEY': 2,
-        'key:GEMINI_MODEL': 2,
-        'key:GOOGLE_API_KEY': 2,
-        'key:GOOGLE_APPLICATION_CREDENTIALS': 2,
-        'key:GOOGLE_CLOUD_LOCATION': 2,
-        'key:GOOGLE_CLOUD_PROJECT': 2,
-        'key:GOOGLE_GENAI_USE_GCA': 2,
-        'key:GOOGLE_GENAI_USE_VERTEXAI': 2,
+        'key:http_proxy': 2,
         'key:HTTP_PROXY': 2,
+        'key:https_proxy': 2,
         'key:HTTPS_PROXY': 2,
+        'key:no_proxy': 2,
         'key:NO_PROXY': 2,
         'key:NODE_ENV': 1,
         'key:NODE_OPTIONS': 1,
-        'key:OPENAI_API_KEY': 2,
-        'key:OPENAI_BASE_URL': 2,
-        'key:OPENAI_MODEL': 2,
-        'key:OPENAI_WIRE_API': 2,
         'key:PATH': 2,
         'key:PYTHONPATH': 2,
-        'key:QWEN_CODE_INTEGRATION_TEST': 1,
         'key:QWEN_CODE_HOOK_APPROVALS_PATH': 2,
-        'key:QWEN_CODE_TRUSTED_FOLDERS_PATH': 2,
+        'key:QWEN_CODE_INTEGRATION_TEST': 1,
         'key:QWEN_CODE_MCP_APPROVALS_PATH': 2,
-        'key:QWEN_CODE_WARNINGS_FILE': 2,
         'key:QWEN_CODE_SCRUB_ELECTRON_RUN_AS_NODE': 1,
         'key:QWEN_CODE_TEST_VAR': 2,
+        'key:QWEN_CODE_TRUSTED_FOLDERS_PATH': 2,
+        'key:QWEN_CODE_WARNINGS_FILE': 2,
         'key:QWEN_MODEL': 2,
         'key:QWEN_SANDBOX_PROXY_COMMAND': 2,
         'key:SANDBOX_ENV': 2,
@@ -703,11 +664,9 @@ const allowedProcessEnvAccesses = normalizeAllowances([
         'key:SANDBOX_PORTS': 1,
         'key:SANDBOX_SET_UID_GID': 1,
         'key:SEATBELT_PROFILE': 1,
+        'key:TENROUTER_API_KEY': 2,
         'key:TERM': 2,
         'key:VIRTUAL_ENV': 1,
-        'key:http_proxy': 2,
-        'key:https_proxy': 2,
-        'key:no_proxy': 2,
         whole: 6,
       },
     },
@@ -741,16 +700,6 @@ const allowedProcessEnvAccesses = normalizeAllowances([
       reason:
         'The process-global /image-proxy route honors operator-configured outbound proxy settings (http_proxy/https_proxy/no_proxy) from the daemon process environment when callers omit deps.env.',
       accesses: { whole: 1 },
-    },
-  ],
-  [
-    'packages/cli/src/serve/routes/workspace-extensions-controller.ts',
-    {
-      reason:
-        'A daemon-wide ambient usage-statistics opt-out is a process-scoped ' +
-        'operator decision that must close the gate for every hosted ' +
-        'workspace; an ambient opt-in belongs to another hosted repository.',
-      accesses: { 'key:QWEN_USAGE_STATISTICS_ENABLED': 2 },
     },
   ],
   [
@@ -815,24 +764,6 @@ const allowedProcessEnvAccesses = normalizeAllowances([
         'process-scoped: it describes the daemon’s gh login, not any one ' +
         'workspace’s overlay.',
       accesses: { whole: 1 },
-    },
-  ],
-  [
-    'packages/cli/src/serve/live/live-host-coordinator.ts',
-    {
-      reason: 'Live Host diagnostics are enabled for the whole daemon process.',
-      accesses: { 'key:QWEN_LIVE_DIAGNOSTICS': 1 },
-    },
-  ],
-  [
-    'packages/cli/src/serve/live/live-session-coordinator.ts',
-    {
-      reason:
-        'Live audio diagnostics are enabled and located for the whole daemon process.',
-      accesses: {
-        'key:QWEN_LIVE_DIAGNOSTICS': 2,
-        'key:QWEN_LIVE_DIAGNOSTICS_DIR': 1,
-      },
     },
   ],
   [
@@ -928,25 +859,17 @@ const allowedProcessEnvAccesses = normalizeAllowances([
       accesses: {
         'key:DEBUG': 1,
         'key:DEBUG_MODE': 1,
-        'key:ENABLE_WEB_SEARCH': 1,
-        'key:HTTPS_PROXY': 1,
+        'key:http_proxy': 1,
         'key:HTTP_PROXY': 1,
-        'key:NODE_TLS_REJECT_UNAUTHORIZED': 2,
+        'key:https_proxy': 1,
+        'key:HTTPS_PROXY': 1,
         'key:NO_BROWSER': 1,
+        'key:NODE_TLS_REJECT_UNAUTHORIZED': 2,
         'key:QWEN_CODE_LANG': 1,
         'key:QWEN_DEBUG_LOG_FILE': 2,
         'key:QWEN_DISABLED_SLASH_COMMANDS': 1,
         'key:QWEN_TLS_INSECURE': 1,
         'key:SANDBOX': 1,
-        'key:WEB_SEARCH_ALLOWED_HOSTS': 1,
-        'key:WEB_SEARCH_API_KEY': 1,
-        'key:WEB_SEARCH_BASE_URL': 1,
-        'key:WEB_SEARCH_EXTRACTOR': 1,
-        'key:WEB_SEARCH_MAX_PER_SESSION': 1,
-        'key:WEB_SEARCH_MODEL': 1,
-        'key:WEB_SEARCH_TIMEOUT_MS': 1,
-        'key:http_proxy': 1,
-        'key:https_proxy': 1,
         whole: 2,
       },
     },

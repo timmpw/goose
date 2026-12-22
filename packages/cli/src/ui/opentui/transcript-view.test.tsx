@@ -173,10 +173,7 @@ import {
   foldLiveEvent,
   snapshotCanonicalHistory,
 } from './live-session-model.js';
-import {
-  projectHistoryToStreamEvents,
-  projectItemToStreamEvent,
-} from './item-projection.js';
+import { projectHistoryToStreamEvents } from './item-projection.js';
 import { ToolCallStatus, type HistoryItem } from '../types.js';
 import { CompressionStatus } from '@qwen-code/qwen-code-core/core/turn.js';
 import { MAX_MOUNTED_ITEMS } from './transcript-window.js';
@@ -2440,46 +2437,6 @@ describe('OpenTuiTranscriptView scroll host', () => {
     expect(mocks.renderer.count('frame')).toBe(0);
     expect(view.scrollListeners()).toBe(0);
   });
-});
-
-it('preserves subscription success styles through history projection and folding', () => {
-  const event = projectItemToStreamEvent(
-    {
-      type: 'info',
-      presentation: 'subscription-success',
-      text: '✓ Signed in successfully · builder@example.com\n✓ Current plan: Qwen Pro. Qwen Code is ready.\n  Model: qwen3.8-max. Run /upgrade to upgrade your plan, /usage to view usage, or /model to switch models.\n  Common commands: /usage   /upgrade   /model   /status   /logout',
-    },
-    {},
-  );
-  expect(event).not.toBeNull();
-  const { container, getByText } = render(
-    <OpenTuiTranscriptView items={foldLiveEvent([], event!)} />,
-  );
-  expect(container.textContent).not.toContain('●');
-  expect(container.querySelectorAll(`[data-fg="${C.green}"]`)).toHaveLength(2);
-  expect(
-    getByText('Signed in successfully · builder@example.com').getAttribute(
-      'data-fg',
-    ),
-  ).toBe(C.text);
-  expect(
-    getByText('Current plan: Qwen Pro. Qwen Code is ready.').getAttribute(
-      'data-fg',
-    ),
-  ).toBe(C.text);
-  expect(
-    getByText(
-      'Model: qwen3.8-max. Run /upgrade to upgrade your plan, /usage to view usage, or /model to switch models.',
-    ).getAttribute('data-fg'),
-  ).toBe(C.dim);
-  expect(
-    getByText(
-      'Common commands: /usage   /upgrade   /model   /status   /logout',
-      {
-        normalizer: (text) => text.trim(),
-      },
-    ).getAttribute('data-fg'),
-  ).toBe(C.dim);
 });
 
 describe('Ink compact read-summary parity', () => {

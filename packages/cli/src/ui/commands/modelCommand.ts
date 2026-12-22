@@ -13,20 +13,9 @@ import type {
 } from './types.js';
 import { CommandKind } from './types.js';
 import { t } from '../../i18n/index.js';
-import {
-  SUBSCRIPTION_MODELS_CACHED,
-  SUBSCRIPTION_MODELS_UNAVAILABLE,
-} from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
-import {
-  persistSubscriptionModel,
-  prepareSubscriptionModelPersistence,
-} from '../../config/subscription-model-persistence.js';
-import { SubscriptionOAuthError } from '@qwen-code/qwen-code-core/qwen/subscription-oauth-client.js';
-import { subscriptionErrorMessage } from '@qwen-code/qwen-code-core/qwen/subscription-errors.js';
-import { MessageType } from '../types.js';
 import { getPersistScopeForModelSelection } from '../../config/modelProvidersScope.js';
 import type { AvailableModel, Config } from '@qwen-code/qwen-code-core';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
+import type { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import {
   isImageCapable,
   VISION_BRIDGE_TIMEOUT_MS,
@@ -42,10 +31,6 @@ import {
   resolveAcpFastModelSelector,
 } from '../../utils/acpModelUtils.js';
 import { formatAuxModelSelectorForDisplay } from '../../utils/aux-model-selector.js';
-import {
-  refreshSubscriptionCatalog,
-  isSubscriptionSceneModel,
-} from '../../utils/refresh-subscription-catalog.js';
 import { recordDaemonSessionModelFromConfig } from '../../acp-integration/session-model-persistence.js';
 import {
   modelAuthPolicyError,
@@ -224,32 +209,9 @@ async function switchMainModel(
   scopeOverride?: SettingScope,
   persistSelection = true,
 ): Promise<string> {
-  if (persistSelection)
-    prepareSubscriptionModelPersistence(
-      settings,
-      config,
-      `${parsed.authType ?? currentAuthType}:${parsed.modelId}`,
-      resolveScope(settings, scopeOverride),
-    );
   if (parsed.authType) {
-    await switchPrimaryModel(
-      config,
-      settings,
-      parsed.authType,
-      parsed.modelId,
-      parsed.authType === AuthType.QWEN_OAUTH &&
-        (parsed.authType !== currentAuthType ||
-          !config.getContentGeneratorConfig()?.authType)
-        ? { requireCachedCredentials: true }
-        : undefined,
-    );
+    await switchPrimaryModel(config, settings, parsed.authType, parsed.modelId);
     if (persistSelection) {
-      persistSubscriptionModel(
-        settings,
-        config,
-        `${parsed.authType}:${parsed.modelId}`,
-        resolveScope(settings, scopeOverride),
-      );
       persistSetting(
         settings,
         'security.auth.selectedType',
@@ -269,12 +231,6 @@ async function switchMainModel(
 
   await switchPrimaryModel(config, settings, currentAuthType, parsed.modelId);
   if (persistSelection) {
-    persistSubscriptionModel(
-      settings,
-      config,
-      `${currentAuthType}:${parsed.modelId}`,
-      resolveScope(settings, scopeOverride),
-    );
     persistSetting(settings, 'model.name', parsed.modelId, scopeOverride);
     persistSetting(settings, 'model.baseUrl', '', scopeOverride);
   }
@@ -478,10 +434,6 @@ function getAvailableModelIds(
       ? config.getAvailableModels()
       : config.getAllConfiguredModels();
   const availableModels = models.filter((m) => {
-    if (
-      !isSubscriptionSceneModel(m, mode === 'main' ? undefined : mode, config)
-    )
-      return false;
     if (mode === 'image')
       return isImageGenerationCapable(m) && !m.fastOnly && !m.voiceOnly;
     if (mode === 'vision') return !m.fastOnly && !m.voiceOnly && !m.imageOnly;
@@ -660,18 +612,6 @@ export const modelCommand: SlashCommand = {
         : scopeOverride === SettingScope.User
           ? t(' (global)')
           : '';
-    if (!isPickerOnlyModelInvocation(args) && auxiliarySelection) {
-      const warning = await refreshSubscriptionCatalog(
-        config,
-        true,
-        context.abortSignal,
-      );
-      if (warning)
-        context.ui.addItem(
-          { type: MessageType.WARNING, text: warning },
-          Date.now(),
-        );
-    }
     // Selector flags never take an inline prompt, so a leftover --timeout is a
     // misplaced flag rather than prompt text.
     if (args.startsWith('--') && VISION_TIMEOUT_FLAG_PATTERN.test(args)) {
@@ -716,13 +656,7 @@ export const modelCommand: SlashCommand = {
 
       const availableModels = config
         .getAllConfiguredModels()
-        .filter(
-          (m) =>
-            isSubscriptionSceneModel(m, 'voice', config) &&
-            !m.fastOnly &&
-            !m.imageOnly &&
-            !m.visionOnly,
-        );
+        .filter((m) => !m.fastOnly && !m.imageOnly && !m.visionOnly);
       const matches = findVoiceModels(availableModels, modelName);
       if (matches.length === 0) {
         return {
@@ -761,12 +695,6 @@ export const modelCommand: SlashCommand = {
         publicProviderBaseUrl(endpoint) !== endpoint
           ? voiceSelector.split('\0')[0]!
           : voiceSelector;
-      persistSubscriptionModel(
-        settings,
-        config,
-        persistedSelector,
-        resolveScope(settings, scopeOverride),
-      );
       settings.setValue(scope, 'voiceModel', persistedSelector);
       return {
         type: 'message',
@@ -857,13 +785,7 @@ export const modelCommand: SlashCommand = {
         selector.authType
           ? config.getAvailableModelsForAuthType(selector.authType)
           : config.getAllConfiguredModels()
-      ).filter(
-        (m) =>
-          isSubscriptionSceneModel(m, 'fast', config) &&
-          !m.voiceOnly &&
-          !m.imageOnly &&
-          !m.visionOnly,
-      );
+      ).filter((m) => !m.voiceOnly && !m.imageOnly && !m.visionOnly);
       if (!availableModels.some((model) => model.id === selector.modelId)) {
         return {
           type: 'message',
@@ -883,14 +805,6 @@ export const modelCommand: SlashCommand = {
         settings.merged?.fastModel,
         fastModelSelector,
         selector,
-      );
-      persistSubscriptionModel(
-        settings,
-        config,
-        resolveModelId(fastModelToPersist)?.authType
-          ? fastModelToPersist
-          : `${authType}:${fastModelToPersist}`,
-        resolveScope(settings, scopeOverride),
       );
       persistSetting(settings, 'fastModel', fastModelToPersist, scopeOverride);
       // Sync the runtime Config so forked agents pick up the change immediately
@@ -1028,13 +942,7 @@ export const modelCommand: SlashCommand = {
         selector.authType
           ? config.getAvailableModelsForAuthType(selector.authType)
           : config.getAllConfiguredModels()
-      ).filter(
-        (m) =>
-          isSubscriptionSceneModel(m, 'vision', config) &&
-          !m.fastOnly &&
-          !m.voiceOnly &&
-          !m.imageOnly,
-      );
+      ).filter((m) => !m.fastOnly && !m.voiceOnly && !m.imageOnly);
       const matchingModels = availableModels.filter(
         (model) => model.id === selector.modelId,
       );
@@ -1081,12 +989,6 @@ export const modelCommand: SlashCommand = {
       const visionModel = matched.baseUrl
         ? `${qualifiedModelName}\0${matched.baseUrl}`
         : qualifiedModelName;
-      persistSubscriptionModel(
-        settings,
-        config,
-        visionModel,
-        resolveScope(settings, scopeOverride),
-      );
       let timeoutLine: string | undefined;
       if (timeoutMs === undefined) {
         persistSetting(settings, 'visionModel', visionModel, scopeOverride);
@@ -1202,12 +1104,7 @@ export const modelCommand: SlashCommand = {
           ? config.getAvailableModelsForAuthType(selector.authType)
           : config.getAllConfiguredModels()
       ).filter(
-        (m) =>
-          isSubscriptionSceneModel(m, 'compaction', config) &&
-          !m.fastOnly &&
-          !m.voiceOnly &&
-          !m.imageOnly &&
-          !m.visionOnly,
+        (m) => !m.fastOnly && !m.voiceOnly && !m.imageOnly && !m.visionOnly,
       );
       if (!availableModels.some((model) => model.id === selector.modelId)) {
         return {
@@ -1231,16 +1128,6 @@ export const modelCommand: SlashCommand = {
         settings.merged?.compactionModel,
         compactionModelSelector,
         selector,
-      );
-      const compactionAuthType = config.getContentGeneratorConfig()?.authType;
-      persistSubscriptionModel(
-        settings,
-        config,
-        !resolveModelId(compactionModelToPersist)?.authType &&
-          compactionAuthType
-          ? `${compactionAuthType}:${compactionModelToPersist}`
-          : compactionModelToPersist,
-        resolveScope(settings, scopeOverride),
       );
       persistSetting(
         settings,
@@ -1313,7 +1200,6 @@ export const modelCommand: SlashCommand = {
           : config.getAllConfiguredModels()
       ).filter(
         (model) =>
-          isSubscriptionSceneModel(model, 'image', config) &&
           isImageGenerationCapable(model) &&
           !model.fastOnly &&
           !model.voiceOnly,
@@ -1350,10 +1236,9 @@ export const modelCommand: SlashCommand = {
       const qualifiedModelName = `${
         selector.authType ?? matched.authType
       }:${selector.modelId}`;
-      const imageModel =
-        matched.authType !== AuthType.QWEN_SUBSCRIPTION && matched.baseUrl
-          ? `${qualifiedModelName}\0${matched.baseUrl}`
-          : qualifiedModelName;
+      const imageModel = matched.baseUrl
+        ? `${qualifiedModelName}\0${matched.baseUrl}`
+        : qualifiedModelName;
       if (!config.resolveImageGenerationModel(imageModel)) {
         return {
           type: 'message',
@@ -1365,12 +1250,6 @@ export const modelCommand: SlashCommand = {
         };
       }
 
-      persistSubscriptionModel(
-        settings,
-        config,
-        imageModel,
-        resolveScope(settings, scopeOverride),
-      );
       persistSetting(settings, 'imageModel', imageModel, scopeOverride);
       await config.setImageModel(imageModel);
       return {
@@ -1391,12 +1270,7 @@ export const modelCommand: SlashCommand = {
       firstSpace === -1 ? '' : trimmedArgs.slice(firstSpace + 1).trim();
     const parsed = parseAcpModelOption(modelName);
     const contentGeneratorConfig = config.getContentGeneratorConfig();
-    const authType =
-      contentGeneratorConfig?.authType ??
-      (settings.merged.security?.auth?.selectedType ===
-      AuthType.QWEN_SUBSCRIPTION
-        ? AuthType.QWEN_SUBSCRIPTION
-        : parsed.authType);
+    const authType = contentGeneratorConfig?.authType ?? parsed.authType;
     if (!authType && !trimmedArgs && context.executionMode === 'interactive') {
       return {
         type: 'dialog',
@@ -1410,47 +1284,7 @@ export const modelCommand: SlashCommand = {
     if (policyError) {
       return { type: 'message', messageType: 'error', content: policyError };
     }
-    if (modelName && requestedAuthType === AuthType.QWEN_SUBSCRIPTION) {
-      context.ui.addItem(
-        { type: MessageType.INFO, text: t('Loading models from provider…') },
-        Date.now(),
-      );
-      try {
-        const result = await config.refreshSubscriptionModels(
-          context.abortSignal,
-        );
-        if (result.cached)
-          context.ui.addItem(
-            { type: MessageType.WARNING, text: SUBSCRIPTION_MODELS_CACHED },
-            Date.now(),
-          );
-      } catch (error) {
-        return {
-          type: 'message',
-          messageType: 'error',
-          content:
-            error instanceof SubscriptionOAuthError
-              ? subscriptionErrorMessage(error)
-              : SUBSCRIPTION_MODELS_UNAVAILABLE,
-        };
-      }
-    } else if (modelName) {
-      const warning = await refreshSubscriptionCatalog(
-        config,
-        false,
-        context.abortSignal,
-      );
-      if (warning)
-        context.ui.addItem(
-          { type: MessageType.WARNING, text: warning },
-          Date.now(),
-        );
-    }
-    if (
-      !contentGeneratorConfig &&
-      authType !== AuthType.QWEN_SUBSCRIPTION &&
-      !parsed.authType
-    ) {
+    if (!contentGeneratorConfig && !parsed.authType) {
       return {
         type: 'message',
         messageType: 'error',
@@ -1470,13 +1304,7 @@ export const modelCommand: SlashCommand = {
       const targetAuthType = parsed.authType ?? authType;
       const availableModels = config
         .getAvailableModelsForAuthType(targetAuthType)
-        .filter(
-          (m) =>
-            isSubscriptionSceneModel(m, undefined, config) &&
-            !m.fastOnly &&
-            !m.voiceOnly &&
-            !m.imageOnly,
-        );
+        .filter((m) => !m.fastOnly && !m.voiceOnly && !m.imageOnly);
       if (!availableModels.some((model) => model.id === parsed.modelId)) {
         return {
           type: 'message',

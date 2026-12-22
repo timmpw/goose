@@ -613,8 +613,8 @@ export default {
   'Manage installed extensions': 'Управлять установленными расширениями',
   'Disable an extension': 'Отключить расширение',
   'Enable an extension': 'Включить расширение',
-  'Install an extension from a git repo or local path':
-    'Установить расширение из Git-репозитория или локального пути',
+  'Install an extension from a local path':
+    'Установить расширение из локального пути',
   'Uninstall an extension': 'Удалить расширение',
   'No extensions installed.': 'Расширения не установлены.',
   'Extension "{{name}}" not found.': 'Расширение "{{name}}" не найдено.',
@@ -651,17 +651,8 @@ export default {
   'Installation cancelled for "{{name}}".': 'Установка "{{name}}" отменена.',
   'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
     'Вы устанавливаете расширение от {{originSource}}. Некоторые функции могут работать не идеально с Qwen Code.',
-  '--ref and --auto-update are not applicable for marketplace extensions.':
-    '--ref и --auto-update неприменимы для расширений из маркетплейса.',
   'Extension "{{name}}" installed successfully and enabled.':
     'Расширение "{{name}}" успешно установлено и включено.',
-  'The github URL, local path, or marketplace source (marketplace-url:plugin-name) of the extension to install.':
-    'URL GitHub, локальный путь или источник в маркетплейсе (marketplace-url:plugin-name) устанавливаемого расширения.',
-  'The git ref to install from.': 'Git-ссылка для установки.',
-  'Enable auto-update for this extension.':
-    'Включить автообновление для этого расширения.',
-  'Enable pre-release versions for this extension.':
-    'Включить пре-релизные версии для этого расширения.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
     'Подтвердить риски безопасности установки расширения и пропустить запрос подтверждения.',
   'The source argument must be provided.':
@@ -1717,21 +1708,6 @@ export default {
   'TOML format will continue to work for now, but migration is recommended.':
     'Формат TOML пока продолжит работать, но миграция рекомендуется.',
 
-  // ============================================================================
-  // Extensions - Explore Command
-  // ============================================================================
-  'Open extensions page in your browser':
-    'Открыть страницу расширений в браузере',
-  'Unknown extensions source: {{source}}.':
-    'Неизвестный источник расширений: {{source}}.',
-  'Would open extensions page in your browser: {{url}} (skipped in test environment)':
-    'Страница расширений была бы открыта в браузере: {{url}} (пропущено в тестовой среде)',
-  'View available extensions at {{url}}':
-    'Посмотреть доступные расширения на {{url}}',
-  'Opening extensions page in your browser: {{url}}':
-    'Открываем страницу расширений в браузере: {{url}}',
-  'Failed to open browser. Check out the extensions gallery at {{url}}':
-    'Не удалось открыть браузер. Посетите галерею расширений по адресу {{url}}',
   'Use /compress when the conversation gets long to summarize history and free up context.':
     'Используйте /compress, когда разговор становится длинным, чтобы подвести итог и освободить контекст.',
   'Start a fresh idea with /clear or /new; the previous session stays available in history.':
@@ -1939,7 +1915,6 @@ export default {
     'Ошибка аутентификации через Coding Plan: {{error}}',
   '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'Глобальный',
-  'Alibaba Cloud (alibabacloud.com)': 'Alibaba Cloud (alibabacloud.com)',
   'Select region for Coding Plan:': 'Выберите регион для Coding Plan:',
   'Enter your Coding Plan API key: ': 'Введите ваш API Key Coding Plan: ',
   'Select authentication method:': 'Выберите метод аутентификации:',
@@ -2720,14 +2695,6 @@ export default {
     'Управление источниками маркетплейсов для поиска расширений.',
   'You need at least one command before continuing.':
     'Чтобы продолжить, нужна хотя бы одна команда.',
-  '--registry is only applicable for npm extensions.':
-    '--registry применим только к npm-расширениям.',
-  'Custom npm registry URL (only for npm extensions).':
-    'URL пользовательского npm-реестра (только для npm-расширений).',
-  '--ref is not applicable for npm extensions. Use @version suffix instead (e.g. @scope/package@1.2.0).':
-    '--ref неприменим к npm-расширениям. Используйте суффикс @version (например, @scope/package@1.2.0).',
-  'Installs an extension from a git repository URL, local path, scoped npm package (@scope/name), or claude marketplace (marketplace-url:plugin-name).':
-    'Устанавливает расширение из URL git-репозитория, локального пути, npm-пакета с областью (@scope/name) или маркетплейса Claude (marketplace-url:plugin-name).',
   Description: 'Описание',
   'Delete Session': 'Удалить сессию',
   'List installed extensions': 'Показать установленные расширения',
@@ -2860,12 +2827,8 @@ export default {
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     'Для индивидуальных разработчиков · Оплата за вызов модели · Квоты на 5 часов / неделю',
   Subscribe: 'Подписаться',
-  'Paid subscription plans from Alibaba Cloud ModelStudio':
-    'Платные подписки Alibaba Cloud ModelStudio',
   'Select Subscription Plan': 'Выберите тарифный план',
   'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'Pay-as-you-go tokens · Configure ModelStudio standard API key':
-    'Оплата токенов по факту · Настройте стандартный API Key ModelStudio',
   'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
     'Для частных лиц · Оплата токенов по факту · Отдельная конечная точка Token Plan',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':
@@ -2873,10 +2836,6 @@ export default {
   'Token Plan documentation': 'Документация Token Plan',
   'Qwen Subscription': 'Qwen Subscription',
   'Qwen Account with Subscription': 'Аккаунт Qwen с подпиской',
-  'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai':
-    'Разблокируйте Qwen Code + Agent с тарифом Plus/Pro на chat.qwen.ai',
-  'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.':
-    'Открываю chat.qwen.ai в браузере… Войдите там, чтобы подключить Qwen Code.',
   "If the browser didn't open, visit:":
     'Если браузер не открылся, перейдите по адресу:',
   'Waiting for sign-in…': 'Ожидание входа…',

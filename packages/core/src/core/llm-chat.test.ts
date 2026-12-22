@@ -42,8 +42,6 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { DefaultOpenAICompatibleProvider } from './openaiContentGenerator/provider/default.js';
 import { FinishReason } from './genai-compat.js';
-import { QwenSubscriptionSession } from '../qwen/subscription-session.js';
-import { SUBSCRIPTION_SIGN_IN_REQUIRED_MESSAGE } from '../qwen/subscription-errors.js';
 import {
   getPlanModeSystemReminder,
   QWEN4_MAX_PLAIN_LANGUAGE_GUIDANCE,
@@ -174,11 +172,6 @@ import {
   streamOf,
   userText,
 } from '../test-utils/model-fixtures.js';
-
-const degradeOmniMediaMock = vi.hoisted(() => vi.fn());
-vi.mock('../omni/reactive-degrade.js', () => ({
-  degradeOmniMediaAfterServerReject: degradeOmniMediaMock,
-}));
 
 // In-memory fs: no real file system operations during tests.
 const mockFileSystem = new Map<string, string>();
@@ -2140,21 +2133,6 @@ describe('LlmChat', async () => {
     /** `send` for any message shape, a bare Part included. */
     const sendAny = (message: Message, promptId: string, target = chat) =>
       target.sendMessageStream('test-model', { message }, promptId);
-
-    it('reports signed-out subscription before processing the request', async () => {
-      mockConfig.getCurrentAuthType = vi
-        .fn()
-        .mockReturnValue(AuthType.QWEN_SUBSCRIPTION);
-      mockConfig.getContentGeneratorConfig = vi.fn().mockReturnValue(undefined);
-      vi.spyOn(QwenSubscriptionSession.prototype, 'isSignedIn').mockReturnValue(
-        false,
-      );
-
-      await expect(sendAny('hello', 'signed-out')).rejects.toThrow(
-        SUBSCRIPTION_SIGN_IN_REQUIRED_MESSAGE,
-      );
-      expect(mockContentGenerator.generateContentStream).not.toHaveBeenCalled();
-    });
 
     /** A user prompt followed by the model's (unanswered) call. */
     const afterCall = (
@@ -5695,90 +5673,6 @@ describe('LlmChat', async () => {
         'prompt-id-reactive-window-fallback',
         262_144,
       );
-    });
-
-    describe('Omni overflow recovery on LlmChat', () => {
-      beforeEach(() => {
-        degradeOmniMediaMock.mockReset();
-        Object.assign(mockConfig, {
-          getOmniProcessingConfig: () => ({
-            limits: { maxTransportPasses: 1 },
-          }),
-        });
-      });
-
-      const image = (fileUri: string): Part[] => [
-        { fileData: { mimeType: 'image/png', fileUri } },
-      ];
-
-      it('rebuilds the request from degraded media before compressing history', async () => {
-        const compress = mockCompress(noop());
-        degradeOmniMediaMock.mockImplementation(
-          async (_config, history: Content[]) => {
-            history.at(-1)!.parts = image('oss://degraded');
-            return { replacedParts: 1, degradedResources: 1 };
-          },
-        );
-        mockRequests(
-          new Error('context_length_exceeded'),
-          textStream('recovered'),
-        );
-        const events = await sendCollect(
-          image('oss://original'),
-          'omni-recovery',
-        );
-        expect(degradeOmniMediaMock).toHaveBeenCalledOnce();
-        expect(compress).toHaveBeenCalledTimes(1);
-        const retry = JSON.stringify(requestAt(1));
-        expect(retry).toContain('oss://degraded');
-        expect(retry).not.toContain('oss://original');
-        expect(eventsOfType(events, StreamEventType.RETRY)).toHaveLength(1);
-      });
-
-      it('bounds degradation and then follows the existing compression failure path', async () => {
-        mockCompress(noop());
-        degradeOmniMediaMock.mockResolvedValue({
-          replacedParts: 1,
-          degradedResources: 1,
-        });
-        streamMock().mockRejectedValue(new Error('context_length_exceeded'));
-        const stream = await send('latest', 'omni-bound');
-        await expect(drain(stream)).rejects.toThrow('context_length_exceeded');
-        expect(degradeOmniMediaMock).toHaveBeenCalledOnce();
-        expectStreamCalls(2);
-      });
-
-      it('does not degrade media on a byte-only HTTP 413', async () => {
-        mockCompress(noop());
-        streamMock().mockRejectedValue(
-          Object.assign(new Error('Request Entity Too Large'), { status: 413 }),
-        );
-        const stream = await send('latest', 'omni-413');
-        await expect(drain(stream)).rejects.toThrow();
-        expect(degradeOmniMediaMock).not.toHaveBeenCalled();
-      });
-
-      it('propagates cancellation during degradation without another model request', async () => {
-        const controller = new AbortController();
-        degradeOmniMediaMock.mockImplementation(async () => {
-          controller.abort();
-          controller.signal.throwIfAborted();
-        });
-        streamMock().mockRejectedValueOnce(
-          new Error('context_length_exceeded'),
-        );
-        const stream = await chat.sendMessageStream(
-          'test-model',
-          { message: 'latest', config: { abortSignal: controller.signal } },
-          'omni-cancel',
-        );
-        await expect(drain(stream)).rejects.toMatchObject({
-          name: 'AbortError',
-        });
-        expect(
-          mockContentGenerator.generateContentStream,
-        ).toHaveBeenCalledOnce();
-      });
     });
 
     it('does not attempt reactive compression more than once per send', async () => {
@@ -12797,22 +12691,6 @@ describe('LlmChat', async () => {
         );
         await expectOverflowDropsContinuation(
           'prompt-transport-continuation-replaced-by-compression',
-        );
-      });
-
-      it('drops a pending continuation when Omni media degradation takes over', async () => {
-        vi.useFakeTimers();
-        Object.assign(mockConfig, {
-          getOmniProcessingConfig: () => ({
-            limits: { maxTransportPasses: 1 },
-          }),
-        });
-        degradeOmniMediaMock.mockResolvedValue({
-          replacedParts: 1,
-          degradedResources: 1,
-        });
-        await expectOverflowDropsContinuation(
-          'prompt-transport-continuation-replaced-by-omni',
         );
       });
 

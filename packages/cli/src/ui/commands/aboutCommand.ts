@@ -27,10 +27,7 @@ export const aboutCommand: SlashCommand = {
     const systemInfo = await getExtendedSystemInfo(context);
 
     if (context.executionMode !== 'interactive') {
-      const authLabel =
-        systemInfo.selectedAuthType === 'qwen-subscription'
-          ? 'Qwen Subscription'
-          : systemInfo.selectedAuthType;
+      const authLabel = systemInfo.selectedAuthType;
       const lines = [
         `Qwen Code v${systemInfo.cliVersion}`,
         `Model: ${systemInfo.modelVersion}`,

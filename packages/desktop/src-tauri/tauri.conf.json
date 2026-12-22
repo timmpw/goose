@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Qwen Code Desktop",
+  "productName": "10Router",
   "version": "0.0.1",
-  "identifier": "com.alibaba.qwen-code",
+  "identifier": "io.sokolov.10router",
   "build": {
     "frontendDist": "../bootstrap"
   },
@@ -16,10 +16,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "targets": ["app", "dmg", "nsis"],
     "createUpdaterArtifacts": true,
     "category": "DeveloperTool",
-    "shortDescription": "Qwen Code desktop shell for the existing Web Shell",
+    "shortDescription": "10Router desktop: AI coding agent connected to the 10Router hub",
     "icon": [
       "icons/icon.png",
       "icons/icon.icns",
@@ -36,12 +36,6 @@
       "entitlements": "Entitlements.plist",
       "minimumSystemVersion": "11.0"
     },
-    "linux": {
-      "appimage": {
-        "bundleMediaFramework": false
-      },
-      "deb": {}
-    },
     "windows": {
       "digestAlgorithm": "sha256",
       "timestampUrl": "http://timestamp.digicert.com",
@@ -51,14 +45,14 @@
       },
       "nsis": {
         "installMode": "currentUser",
-        "installerIcon": "icons/icon.ico",
-        "installerHooks": "windows/electron-migration.nsh"
+        "installerIcon": "icons/icon.ico"
       }
-    }
+    },
+    "copyright": "Copyright 2026 10Router"
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkzMTlFNDMyRTVFNkUyNUMKUldSYzR1YmxNdVFaa3pJWjBPMERVVUw0akFvU3ZxS0pNMTFrcUhCbDlUaEVuRkVEVEcxaDBHNEcK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVEMjdDRkM3QzZFMzJERjEKUldUeExlUEd4ODhuWGJuVUxVNFpjclFicVowSnZQTnViVUQwUFRXb081b1VkcGhtekJyUlgwVUkK"
     }
   }
 }

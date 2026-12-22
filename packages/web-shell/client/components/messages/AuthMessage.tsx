@@ -43,8 +43,6 @@ import { Switch } from '../ui/switch';
 import styles from './AuthMessage.module.css';
 import { QwenSubscriptionEntry } from './QwenSubscriptionEntry';
 
-const TOS_PRIVACY_URL =
-  'https://qwenlm.github.io/qwen-code-docs/en/users/support/tos-privacy/';
 const CUSTOM_FORM_PHASES = ['type', 'configure', 'review'] as const;
 const CUSTOM_FORM_STEPS = ['baseUrl', 'apiKey', 'models'] as const;
 
@@ -211,7 +209,6 @@ export function AuthMessage({
   allowAddRef.current = allowAdd;
   const { t } = useI18n();
   const fieldId = useId();
-  const openExternalLink = useExternalLinkOpener();
   const workspaceActions = useWorkspaceActions();
   const sessionActions = useActions();
   const connection = useConnection();
@@ -284,7 +281,7 @@ export function AuthMessage({
   const [providerIndex, setProviderIndex] = useState(0);
   const [setupBackView, setSetupBackView] = useState<AuthView>('providers');
   const [stepIndex, setStepIndex] = useState(0);
-  const [groupId, setGroupId] = useState<AuthGroupId>('qwencloud');
+  const [groupId, setGroupId] = useState<AuthGroupId>('tenrouter');
   const [provider, setProvider] = useState<DaemonAuthProviderDescriptor | null>(
     null,
   );
@@ -763,7 +760,7 @@ export function AuthMessage({
       }
       const group = groups[groupIndex - groupOffset];
       if (!group) return;
-      if (group.id === 'custom') {
+      if ((group.id as string) === 'custom') {
         const customProvider = group.providerIds
           .map((id: string) =>
             catalog?.providers.find(
@@ -853,7 +850,7 @@ export function AuthMessage({
       if (view === 'groups') {
         const group = groups[index];
         if (!group) return;
-        if (group.id === 'custom') {
+        if ((group.id as string) === 'custom') {
           const customProvider = group.providerIds
             .map((id: string) =>
               catalog?.providers.find(
@@ -1381,18 +1378,6 @@ export function AuthMessage({
             groupIndex - groupOffset,
             (index) => setGroupIndex(index + groupOffset),
           )}
-          <div className={styles.terms}>
-            <div>{t('auth.termsTitle')}:</div>
-            <a
-              className={styles.link}
-              href={TOS_PRIVACY_URL}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(event) => openExternalLink(event, TOS_PRIVACY_URL)}
-            >
-              {TOS_PRIVACY_URL}
-            </a>
-          </div>
         </>
       );
     }

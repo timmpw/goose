@@ -14,10 +14,7 @@ import {
 } from './content-generator-config.js';
 import { AuthType, createContentGenerator } from '../core/contentGenerator.js';
 import type { ContentGeneratorConfig } from '../core/contentGenerator.js';
-import {
-  DEFAULT_DASHSCOPE_BASE_URL,
-  DEFAULT_OPENAI_BASE_URL,
-} from '../core/openaiContentGenerator/constants.js';
+import { DEFAULT_OPENAI_BASE_URL } from '../core/openaiContentGenerator/constants.js';
 import { determineProvider } from '../core/openaiContentGenerator/index.js';
 import type { Config } from '../config/config.js';
 import { preloadRuntimeFetchModule } from '../utils/runtimeFetchOptions.js';
@@ -542,29 +539,6 @@ describe('buildAgentContentGeneratorConfig', () => {
         expect(result.extra_body).toBeUndefined();
       });
 
-      it('does not inherit a Responses proxy key on an explicit OpenAI route', () => {
-        vi.stubEnv('DASHSCOPE_PROXY_BASE_URL', gateway);
-        vi.stubEnv('PARENT_KEY_ENV', undefined);
-        expect(
-          buildAtPrefix(
-            responses,
-            undefined,
-            responses,
-            DEFAULT_OPENAI_BASE_URL,
-            'PARENT_KEY_ENV',
-          ).apiKey,
-        ).toBeUndefined();
-        expect(
-          buildAtPrefix(
-            responses,
-            undefined,
-            responses,
-            gateway,
-            'PARENT_KEY_ENV',
-          ).apiKey,
-        ).toBe(parentConfig.apiKey);
-      });
-
       it('does not share the primary default key when the Responses wire adds a distinct path', () => {
         expect(() => buildAtPrefix(chat, gateway, responses, gateway)).toThrow(
           'cannot use the primary model',
@@ -572,7 +546,7 @@ describe('buildAgentContentGeneratorConfig', () => {
       });
 
       it.each([
-        [undefined, DEFAULT_DASHSCOPE_BASE_URL],
+        [undefined, gateway],
         ['', DEFAULT_OPENAI_BASE_URL],
       ])(
         'matches the actual Chat SDK endpoint for baseUrl %j',
@@ -595,18 +569,6 @@ describe('buildAgentContentGeneratorConfig', () => {
           expect(
             buildAtPrefix(chat, baseUrl, chat, client.baseURL).apiKey,
           ).toBe(parentConfig.apiKey);
-        },
-      );
-
-      it.each([
-        [chat, DEFAULT_OPENAI_BASE_URL],
-        [responses, ''],
-      ])(
-        'does not share a DashScope default credential with native %s',
-        (targetAuth, targetUrl) => {
-          expect(() =>
-            buildAtPrefix(chat, undefined, targetAuth, targetUrl),
-          ).toThrow('cannot use the primary model');
         },
       );
     });

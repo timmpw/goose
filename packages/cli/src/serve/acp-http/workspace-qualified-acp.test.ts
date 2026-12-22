@@ -34,20 +34,9 @@ import { createRequestedSessionIdAdmission } from '../session-id-admission.js';
 import { resolveSseAdmissionCaps } from '../daemon-status.js';
 import { countSseStream, getSseOccupancy } from '../sse-occupancy.js';
 
-const setupGithubMock = vi.hoisted(() => vi.fn());
-
 vi.mock('@qwen-code/serve/support/utils/stdioHelpers.js', () => ({
   writeStderrLine: vi.fn(),
 }));
-vi.mock(
-  '@qwen-code/serve/support/services/setup-github.js',
-  async (importOriginal) => ({
-    ...(await importOriginal<
-      typeof import('@qwen-code/serve/support/services/setup-github.js')
-    >()),
-    setupGithub: setupGithubMock,
-  }),
-);
 
 const PARENT_ENV: WorkspaceRuntimeEnvMetadata = {
   mode: 'parent-process',
@@ -215,17 +204,6 @@ describe('workspace-qualified ACP (/workspaces/:workspace/acp)', () => {
       path.join(os.tmpdir(), 'qwen-workspace-qualified-acp-'),
     );
     process.env['QWEN_RUNTIME_DIR'] = runtimeDir;
-    setupGithubMock.mockReset();
-    setupGithubMock.mockImplementation(async ({ cwd }: { cwd: string }) => ({
-      kind: 'github_setup',
-      workspaceCwd: cwd,
-      gitRepoRoot: cwd,
-      releaseTag: 'v1.2.3',
-      readmeUrl: 'https://example.test/readme',
-      workflows: [],
-      gitignore: { path: '.gitignore', status: 'unchanged' },
-      warnings: [],
-    }));
     primaryBridge = makeBridge();
     secondaryBridge = makeBridge();
     const untrustedBridge = makeBridge();
@@ -494,61 +472,6 @@ describe('workspace-qualified ACP (/workspaces/:workspace/acp)', () => {
       expect.stringContaining(
         '/workspaces/secondary-id/acp connection established',
       ),
-    );
-  });
-
-  it('uses daemon env for parent-process setup-github without leaking into overlays', async () => {
-    const secondary = await sendWsRequest('/workspaces/secondary-id/acp', {
-      jsonrpc: '2.0',
-      id: 2,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-    expect(secondary['result']).toMatchObject({ workspaceCwd: '/ws-b' });
-    expect(setupGithubMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        cwd: '/ws-b',
-        proxy: 'http://secondary-proxy.example:8080',
-      }),
-    );
-
-    const primary = await sendWsRequest('/acp', {
-      jsonrpc: '2.0',
-      id: 3,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-    expect(primary['result']).toMatchObject({ workspaceCwd: '/ws' });
-    expect(setupGithubMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        cwd: '/ws',
-        proxy: 'http://primary-proxy.example:8080',
-      }),
-    );
-  });
-
-  it('keeps empty runtime overlays isolated from daemon env', async () => {
-    workspaceRegistry.add(
-      makeRuntime({
-        id: 'empty-overlay-id',
-        cwd: '/ws-empty',
-        primary: false,
-        trusted: true,
-        bridge: makeBridge(),
-        env: { mode: 'runtime-overlay', overlayKeys: [] },
-      }),
-    );
-
-    const response = await sendWsRequest('/workspaces/empty-overlay-id/acp', {
-      jsonrpc: '2.0',
-      id: 4,
-      method: '_qwen/workspace/setup-github',
-      params: { consent: true },
-    });
-
-    expect(response['result']).toMatchObject({ workspaceCwd: '/ws-empty' });
-    expect(setupGithubMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ cwd: '/ws-empty', proxy: undefined }),
     );
   });
 

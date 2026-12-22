@@ -6292,7 +6292,7 @@ export class ShellToolInvocation extends BaseToolInvocation<
     // Check if commit co-author feature is enabled
     const gitCoAuthorSettings = this.config.getGitCoAuthor();
 
-    if (!gitCoAuthorSettings.commit) {
+    if (!gitCoAuthorSettings.commit || !gitCoAuthorSettings.email) {
       return command;
     }
 

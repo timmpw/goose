@@ -115,14 +115,6 @@ export interface AcpToolBatchHost {
   readonly toolCallEmitter: ToolCallEmitter;
   readonly messageEmitter: MessageEmitter;
   /**
-   * The session's trusted live tool instances — `capture_screen_context` and
-   * the five live-task tools (`list_threads`, `read_thread`, `wait_threads`,
-   * `send_message_to_thread`, `create_thread`) — trusted by instance identity,
-   * so a same-named tool inherits none of it. `speak_to_user` is not in the
-   * set: it stays on the permission flow so a user's deny / ask rule applies.
-   */
-  isTrustedLiveTool?(tool: unknown): boolean;
-  /**
    * The session's read-only response to a request that reached approval:
    * the call is refused with this message; no `session/request_permission`
    * leaves the session. Omit for ordinary sessions.
@@ -808,9 +800,6 @@ export async function runAcpToolBatch(
           stopBatch();
           return STALE_PLAN_APPROVAL_MESSAGE;
         },
-        ...(host.isTrustedLiveTool && {
-          isTrustedTool: (tool) => host.isTrustedLiveTool!(tool),
-        }),
         ...(host.readOnlyRefusalMessage !== undefined && {
           readOnlyRefusalMessage: host.readOnlyRefusalMessage,
         }),

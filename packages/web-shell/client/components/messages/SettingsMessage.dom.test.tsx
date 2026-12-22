@@ -728,7 +728,6 @@ describe('SettingsMessage user-scope editing', () => {
   it.each([
     ['experimental.testUnsetFlag', true, true],
     ['experimental.testUnsetFlag', false, false],
-    ['tools.webSearch.enabled', undefined, true],
     ['tools.shell.enableInteractiveShell', undefined, true],
   ] as const)(
     'toggles unset %s with schema value %s to %s',
@@ -768,7 +767,7 @@ describe('SettingsMessage user-scope editing', () => {
     );
     const container = renderPanel(makeState([integerSetting()], setValue));
     const input = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     );
     expect(input?.type).toBe('number');
 
@@ -785,7 +784,7 @@ describe('SettingsMessage user-scope editing', () => {
 
     expect(setValue).toHaveBeenCalledWith(
       'workspace',
-      'tools.webSearch.maxPerSession',
+      'tools.toolSearch.threshold',
       5,
     );
   });
@@ -1229,113 +1228,6 @@ describe('SettingsMessage user-scope editing', () => {
       'general.testFlag',
       true,
     );
-  });
-
-  it('keeps the dedicated key secret out of the response and saves replacements', async () => {
-    const setValue = vi.fn(() =>
-      Promise.resolve({} as DaemonSettingUpdateResult),
-    );
-    const setup = liveSetup(false);
-    const container = renderPanel(
-      makeState([liveEnabledSetting()], setValue, setup),
-    );
-
-    const experimental = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('nav button'),
-    ).find((button) => button.textContent?.includes('Experimental'));
-    act(() => experimental?.click());
-    const keyInput =
-      container.querySelector<HTMLInputElement>('#live-realtime-key');
-    if (!keyInput) throw new Error('Live Realtime key input not found');
-    expect(keyInput.type).toBe('password');
-    expect(container.textContent).not.toContain('test-dashscope-key');
-
-    await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(
-        HTMLInputElement.prototype,
-        'value',
-      )?.set;
-      setter?.call(keyInput, 'test-dashscope-key');
-      keyInput.dispatchEvent(new Event('input', { bubbles: true }));
-      keyInput.dispatchEvent(
-        new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }),
-      );
-      await Promise.resolve();
-    });
-
-    expect(setup.update).toHaveBeenCalledWith({
-      apiKey: { operation: 'replace', value: 'test-dashscope-key' },
-    });
-    expect(setValue).not.toHaveBeenCalled();
-  });
-
-  it('clears the dedicated key only through an explicit setup mutation', async () => {
-    const setValue = vi.fn(() =>
-      Promise.resolve({} as DaemonSettingUpdateResult),
-    );
-    const setup = liveSetup(true);
-    const container = renderPanel(
-      makeState([liveEnabledSetting()], setValue, setup),
-    );
-    const experimental = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('nav button'),
-    ).find((button) => button.textContent?.includes('Experimental'));
-    act(() => experimental?.click());
-    const removeKey = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('button'),
-    ).find((button) => button.textContent === 'Remove key');
-
-    await act(async () => {
-      removeKey?.click();
-      await Promise.resolve();
-    });
-
-    expect(setup.update).not.toHaveBeenCalled();
-    await act(async () =>
-      container
-        .querySelector<HTMLButtonElement>('[data-live-settings-save]')!
-        .click(),
-    );
-    expect(setup.update).toHaveBeenCalledWith({
-      apiKey: { operation: 'clear' },
-    });
-    expect(setValue).not.toHaveBeenCalled();
-  });
-
-  it('requires confirmation before enabling and describes the native install', async () => {
-    const setValue = vi.fn(() =>
-      Promise.resolve({} as DaemonSettingUpdateResult),
-    );
-    const setup = liveSetup(true);
-    const container = renderPanel(
-      makeState([liveEnabledSetting()], setValue, setup),
-    );
-    const experimental = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('nav button'),
-    ).find((button) => button.textContent?.includes('Experimental'));
-    act(() => experimental?.click());
-
-    act(() => switchButton(container).click());
-    expect(setup.update).not.toHaveBeenCalled();
-    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
-    act(() =>
-      container
-        .querySelector<HTMLButtonElement>('[data-live-settings-save]')!
-        .click(),
-    );
-    expect(document.body.textContent).toContain(
-      'download, verify, install, and open',
-    );
-    const confirm = Array.from(
-      document.body.querySelectorAll<HTMLButtonElement>('button'),
-    ).find((button) => button.textContent === 'Enable and install');
-    await act(async () => {
-      confirm?.click();
-      await Promise.resolve();
-    });
-
-    expect(setup.update).toHaveBeenCalledWith({ enabled: true });
-    expect(setValue).not.toHaveBeenCalled();
   });
 
   it('does not show a stale Host error before Live is enabled', () => {

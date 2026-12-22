@@ -11,7 +11,6 @@ packages:
   - 'packages/channels/gitlab'
   - 'packages/channels/telegram'
   - 'integrations/external-context'
-  - 'integrations/external-context-mem0'
   - 'integrations/test-failure-explorer'
   - 'integrations/generated-ui'
   - '!packages/desktop'

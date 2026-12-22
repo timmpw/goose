@@ -38,7 +38,6 @@ const BASE_ELIGIBLE = {
   cappedBy: [] as string[],
   scopeUnproven: false,
   dimensionGapsAreDepthOnly: true,
-  aoneWrite: false,
   commentOnly: false,
 };
 
@@ -84,7 +83,7 @@ describe('isEligibleForStaleReviewDismissal', () => {
     ).toBe(true);
   });
 
-  it('refuses non-COMMENT events, Aone targets, and --comment-only runs', () => {
+  it('refuses non-COMMENT events and --comment-only runs', () => {
     expect(
       isEligibleForStaleReviewDismissal({
         ...BASE_ELIGIBLE,
@@ -96,12 +95,6 @@ describe('isEligibleForStaleReviewDismissal', () => {
         ...BASE_ELIGIBLE,
         event: 'REQUEST_CHANGES',
         baseEvent: 'REQUEST_CHANGES',
-      }),
-    ).toBe(false);
-    expect(
-      isEligibleForStaleReviewDismissal({
-        ...BASE_ELIGIBLE,
-        aoneWrite: true,
       }),
     ).toBe(false);
     expect(

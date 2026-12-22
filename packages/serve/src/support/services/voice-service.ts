@@ -7,13 +7,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
 import { ModelRegistry } from '@qwen-code/qwen-code-core/models/modelRegistry.js';
-import type { SubscriptionSceneCatalog } from '@qwen-code/qwen-code-core/qwen/subscription-models.js';
 import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { modelChannelKey } from '@qwen-code/qwen-code-core/telemetry/model-channel.js';
-import {
-  getSubscriptionModelConfig,
-  buildSubscriptionModelProviders,
-} from '../config/subscription-model-persistence.js';
 import { getPersistScopeForModelSelection } from '@qwen-code/settings/config/modelProvidersScope.js';
 import { publicProviderBaseUrl } from '../utils/acpModelUtils.js';
 import {
@@ -22,7 +17,6 @@ import {
 } from '@qwen-code/settings/config/settings.js';
 import {
   isSelectableVoiceModel,
-  assertVoiceModelSignedIn,
   findVoiceModels,
   getVoiceModelSelector,
   resolveVoiceModelTransport,
@@ -182,20 +176,6 @@ export function buildWorkspaceVoiceSettingsWrites(
   if (update.voiceModel !== undefined) {
     const scope =
       opts.scopeOverride ?? getPersistScopeForModelSelection(settings);
-    const source = opts.modelSource ?? createVoiceModelSource(settings);
-    const matches = findVoiceModels(
-      source.getAllConfiguredModels(),
-      update.voiceModel,
-    );
-    const selected =
-      matches.length === 1 ? getSubscriptionModelConfig(matches[0]) : undefined;
-    if (selected) {
-      writes.push({
-        scope,
-        key: `modelProviders.${AuthType.QWEN_SUBSCRIPTION}`,
-        value: buildSubscriptionModelProviders(settings, selected, scope),
-      });
-    }
     writes.push({
       scope,
       key: 'voiceModel',
@@ -233,8 +213,6 @@ export function buildWorkspaceVoiceSettingsWrites(
 
 export function createVoiceModelSource(
   settings: LoadedSettings,
-  scenes?: SubscriptionSceneCatalog,
-  onlyDiscovered = false,
 ): VoiceModelSource {
   let cachedModels:
     | ReturnType<VoiceModelSource['getAllConfiguredModels']>
@@ -246,18 +224,8 @@ export function createVoiceModelSource(
         settings.merged.modelProviders,
         settings.merged.providerProtocol,
       );
-      if (scenes !== undefined) registry.setSubscriptionScenes(scenes);
-      const ids = new Set(scenes?.voice?.map(({ id }) => id));
       cachedModels = Object.values(AuthType).flatMap((authType) =>
-        registry
-          .getModelsForAuthType(authType)
-          .filter(
-            (model) =>
-              !onlyDiscovered ||
-              authType !== AuthType.QWEN_SUBSCRIPTION ||
-              scenes === undefined ||
-              ids.has(model.id),
-          ),
+        registry.getModelsForAuthType(authType),
       );
       return cachedModels;
     },
@@ -281,7 +249,6 @@ export function listAvailableVoiceModels(
       return [
         {
           id:
-            model.authType === AuthType.QWEN_SUBSCRIPTION ||
             (idCounts.get(model.id) ?? 0) > 1
               ? publicAuxModelSelectorValue(getVoiceModelSelector(model))
               : model.id,
@@ -355,7 +322,6 @@ export function validateWorkspaceVoiceModel(
   voiceModel: string,
   modelSource: VoiceModelSource = createVoiceModelSource(settings),
 ): WorkspaceVoiceModelDescriptor {
-  assertVoiceModelSignedIn(voiceModel);
   const models = modelSource.getAllConfiguredModels();
   const matches = findVoiceModels(models, voiceModel);
   const displayModel = formatAuxModelSelectorForDisplay(voiceModel);

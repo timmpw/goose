@@ -1630,7 +1630,6 @@ describe('OpenTuiEffortDialog', () => {
   function renderEffortDialog(
     reasoningEffort: string | undefined,
     availableTerminalHeight?: number,
-    subscription = false,
   ) {
     const setValue = vi.fn();
     const notify = vi.fn();
@@ -1640,20 +1639,12 @@ describe('OpenTuiEffortDialog', () => {
     });
     const config = {
       getModel: () => 'deepseek-v4-pro',
-      getAuthType: () => (subscription ? 'qwen-subscription' : 'openai'),
+      getAuthType: () => 'openai',
       getModelPreferenceKey: () => undefined,
       getReasoningEffort: () => applied,
       setReasoningEffort,
       getResolvedModelConfig: () => ({
         capabilities: { reasoning: capability },
-        ...(subscription
-          ? {
-              thinkingStrength: [
-                { level: 'high', budget_tokens: 16384 },
-                { level: 'max', budget_tokens: 32768 },
-              ],
-            }
-          : {}),
       }),
     } as unknown as Config;
     const settings = {
@@ -1691,14 +1682,6 @@ describe('OpenTuiEffortDialog', () => {
         'No effort configured — using the model/provider default.',
       ),
     ).not.toBeNull();
-  });
-
-  it('displays account budgets without applying them as request configuration', () => {
-    const harness = renderEffortDialog(undefined, undefined, true);
-    expect(queryRow('high — ')).toContain('16,384 tokens');
-    expect(queryRow('max — ')).toContain('32,768 tokens');
-    expect(harness.setReasoningEffort).not.toHaveBeenCalled();
-    expect(harness.setValue).not.toHaveBeenCalled();
   });
 
   it('reports a configured tier the resolved model does not expose', () => {
@@ -2285,7 +2268,7 @@ describe('OpenTuiSettingsDialog region budget', () => {
       />,
     );
 
-    for (const ch of 'maxpersession') press(ch);
+    for (const ch of 'advisormaxuses') press(ch);
     press('return'); // search box → list, the numeric row under the cursor
     press('7'); // opens the inline edit with '7' in its buffer
     expect(screen.getByText('7')).not.toBeNull();
@@ -2313,10 +2296,10 @@ describe('OpenTuiSettingsDialog region budget', () => {
     // paints, where Enter then commits a value the user never saw.
     const numericFirst = filterSettingsItems(
       buildSettingsListItems(),
-      'maxpersession',
+      'advisormaxuses',
       () => undefined,
     );
-    expect(numericFirst[0]?.key).toBe('tools.webSearch.maxPerSession');
+    expect(numericFirst[0]?.key).toBe('advisorMaxUses');
     const setValue = vi.fn();
     const settings = {
       isTrusted: true,
@@ -2332,7 +2315,7 @@ describe('OpenTuiSettingsDialog region budget', () => {
       />,
     );
 
-    for (const ch of 'maxpersession') press(ch);
+    for (const ch of 'advisormaxuses') press(ch);
     press('return'); // search box → list, the numeric row under the cursor
     press('1');
     press('return');

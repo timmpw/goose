@@ -2060,6 +2060,14 @@ function createSettingsUpdate(
   return root;
 }
 
+// User settings hold the 10Router API key (env.TENROUTER_API_KEY).
+function restrictUserSettingsPermissions(filePath: string): void {
+  if (process.platform === 'win32') return;
+  if (path.resolve(filePath) !== path.resolve(getUserSettingsPath())) return;
+  fs.chmodSync(filePath, 0o600);
+  fs.chmodSync(path.dirname(filePath), 0o700);
+}
+
 export function saveSettings(
   settingsFile: SettingsFile,
   updates: Record<string, unknown> = settingsFile.originalSettings as Record<
@@ -2105,6 +2113,7 @@ export function saveSettings(
       }
       debugLogger.error(message);
     }
+    if (written) restrictUserSettingsPermissions(settingsFile.path);
   } catch (error) {
     debugLogger.error('Error saving user settings file.');
     debugLogger.error(error instanceof Error ? error.message : String(error));

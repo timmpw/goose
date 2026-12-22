@@ -250,37 +250,6 @@ describe('lazy top-level commands', () => {
     },
   );
 
-  it('retains auth translation before a delayed real-module import and update getter', async () => {
-    const { registerTopLevelCommands } = await import(
-      './register-top-level-commands.js'
-    );
-    language.current = 'zh';
-    vi.doUnmock('./auth.js');
-    vi.doUnmock('./update.js');
-    const [{ authCommand }, { updateCommand }] = await Promise.all([
-      import('./auth.js'),
-      import('./update.js'),
-    ]);
-    expect(authCommand.describe).toBe(`en:${commandMetadata.auth.describe}`);
-    expect(updateCommand.describe).toBe(
-      `zh:${commandMetadata.update.describe}`,
-    );
-    expect(
-      Object.getOwnPropertyDescriptor(updateCommand, 'describe')?.get,
-    ).toBeTypeOf('function');
-    const parser = parserFor([]);
-    await registerTopLevelCommands(parser, []);
-    const help = await parser.getHelp();
-    expect(help).toContain(`en:${commandMetadata.auth.describe}`);
-    expect(help).toContain(`zh:${commandMetadata.update.describe}`);
-    language.current = 'fr';
-    expect(authCommand.describe).toBe(`en:${commandMetadata.auth.describe}`);
-    expect(updateCommand.describe).toBe(
-      `fr:${commandMetadata.update.describe}`,
-    );
-    expect(loaded).toEqual([]);
-  });
-
   it('does not freeze auth translation when only pure metadata is imported', async () => {
     await import('./command-metadata.js');
     language.current = 'zh';

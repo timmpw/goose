@@ -294,7 +294,6 @@ describe('daemon-status-export', () => {
     ].join('/');
     const secrets = [
       'super-secret-bearer-token-999',
-      '0d4f2a9c8b7e6d5f4a3b2c1d0e9f8a7b',
       'bot-secret-token-abcdef1234',
       '53cr3tK3yM4terial',
       '00abcV3ryS3cret',
@@ -333,7 +332,7 @@ describe('daemon-status-export', () => {
           code: 'channel_worker_exited',
           severity: 'error',
           message:
-            'Auth failed: Authorization: Bearer super-secret-bearer-token-999 Authorization: QQBot 0d4f2a9c8b7e6d5f4a3b2c1d0e9f8a7b Authorization: Bot bot-secret-token-abcdef1234 Authorization: ApiKey 53cr3tK3yM4terial Authorization: SSWS 00abcV3ryS3cret Proxy-Authorization: Negotiate YIIZawYGKwYBBQUCoIIZ Authorization: Digest username="admin", realm="x", response="6629fae49393a05397450978507c4ef1" Authorization: AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20261210/us-east-1/s3/aws4_request, SignedHeaders=host, Signature=deadbeef0123456789abcdef Authorization: OAuth oauth_token="ot98765", oauth_signature="os55555" Basic dXNlcjpwYXNzd29yZA== https://alice:urlpass123@proxy.example/hook?access_token=myQuerySecret42 https://mySecretPat98765@github.com/org/repo.git',
+            'Auth failed: Authorization: Bearer super-secret-bearer-token-999 Authorization: Bot bot-secret-token-abcdef1234 Authorization: ApiKey 53cr3tK3yM4terial Authorization: SSWS 00abcV3ryS3cret Proxy-Authorization: Negotiate YIIZawYGKwYBBQUCoIIZ Authorization: Digest username="admin", realm="x", response="6629fae49393a05397450978507c4ef1" Authorization: AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20261210/us-east-1/s3/aws4_request, SignedHeaders=host, Signature=deadbeef0123456789abcdef Authorization: OAuth oauth_token="ot98765", oauth_signature="os55555" Basic dXNlcjpwYXNzd29yZA== https://alice:urlpass123@proxy.example/hook?access_token=myQuerySecret42 https://mySecretPat98765@github.com/org/repo.git',
         },
         {
           code: 'preflight_error',
@@ -755,10 +754,6 @@ describe('daemon-status-export', () => {
       // credential, so these pin the auth-header vocabulary itself.
       ['x-api-key with scheme', 'x-api-key: ApiKey xApiKeySecret99'],
       ['x-auth-token with scheme', 'x-auth-token: Bearer xAuthTokenSecret99'],
-      [
-        'dingtalk header with scheme',
-        'x-acs-dingtalk-access-token: Bearer dtSchemeSecret99',
-      ],
       // A JSON value with an escaped quote must be consumed whole, not truncated
       // at the escape and left with a leaking tail.
       ['escaped inner quote', '{"token":"esc\\"QuoteSecret99"}'],

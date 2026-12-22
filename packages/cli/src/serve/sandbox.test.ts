@@ -196,14 +196,16 @@ describe('start_sandbox', () => {
     expect(entrypoint).not.toContain('npm run debug --');
   });
 
-  it('forwards OPENAI_WIRE_API and QWEN_MODEL into a container sandbox', async () => {
+  it('forwards TENROUTER_API_KEY and QWEN_MODEL into a container sandbox', async () => {
     const args = await runContainerSandbox({
-      OPENAI_WIRE_API: 'responses',
+      TENROUTER_API_KEY: '10r_sandbox-test-key-1234',
       QWEN_MODEL: 'qwen3.8-omni-flash',
     });
-    const wireIndex = args.indexOf('OPENAI_WIRE_API=responses');
-    expect(wireIndex).toBeGreaterThan(0);
-    expect(args[wireIndex - 1]).toBe('--env');
+    const keyIndex = args.indexOf(
+      'TENROUTER_API_KEY=10r_sandbox-test-key-1234',
+    );
+    expect(keyIndex).toBeGreaterThan(0);
+    expect(args[keyIndex - 1]).toBe('--env');
     const modelIndex = args.indexOf('QWEN_MODEL=qwen3.8-omni-flash');
     expect(modelIndex).toBeGreaterThan(0);
     expect(args[modelIndex - 1]).toBe('--env');
@@ -669,8 +671,6 @@ describe('getSandboxPassthroughEnvArgs', () => {
     expect(
       getSandboxPassthroughEnvArgs({
         QWEN_CODE_MODELS_DEV: 'off',
-        QWEN_CODE_MODELS_DEV_REFRESH: 'off',
-        QWEN_CODE_MODELS_DEV_URL: 'https://mirror.example/api.json',
         QWEN_CODE_SKIP_UPDATE_CHECK_ONCE: 'true',
         QWEN_CODE_CUSTOM_SANDBOX_IMAGE: 'example.com/qwen:1.0.0',
         QWEN_CODE_HOST_UPDATE_RELAUNCH: 'false',
@@ -684,10 +684,6 @@ describe('getSandboxPassthroughEnvArgs', () => {
     ).toEqual([
       '--env',
       'QWEN_CODE_MODELS_DEV=off',
-      '--env',
-      'QWEN_CODE_MODELS_DEV_REFRESH=off',
-      '--env',
-      'QWEN_CODE_MODELS_DEV_URL=https://mirror.example/api.json',
       '--env',
       'QWEN_CODE_SKIP_UPDATE_CHECK_ONCE=true',
       '--env',

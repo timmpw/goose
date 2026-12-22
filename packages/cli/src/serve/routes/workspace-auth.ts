@@ -8,6 +8,10 @@ import type { Application, RequestHandler } from 'express';
 import { ALL_PROVIDERS } from '@qwen-code/qwen-code-core/providers/all-providers.js';
 import { ProviderInstallError } from '@qwen-code/qwen-code-core/providers/install.js';
 import { resolveModelProtocol } from '@qwen-code/qwen-code-core/models/modelRegistry.js';
+import {
+  TENROUTER_ENV_KEY,
+  validateTenrouterKey,
+} from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import { writeStderrLine } from '@qwen-code/serve/support/utils/stdioHelpers.js';
 import {
   TooManyActiveDeviceFlowsError,
@@ -44,6 +48,12 @@ interface RegisterWorkspaceAuthRoutesDeps {
   ) => Promise<ServeAuthProviderInstallResult>;
   syncModelProvidersRuntime?: () => Promise<ServeModelProviderRuntimeSyncResult>;
   captureGenerationAssertion?: () => (() => void) | undefined;
+  isTenrouterConfigured?: () => boolean;
+  validateTenrouterKey?: typeof validateTenrouterKey;
+}
+
+function tenrouterKeyFromEnv(): boolean {
+  return Boolean(process.env[TENROUTER_ENV_KEY]?.trim());
 }
 
 /**
@@ -148,6 +158,8 @@ export function registerWorkspaceAuthRoutes(
     installAuthProvider,
     syncModelProvidersRuntime,
     captureGenerationAssertion,
+    isTenrouterConfigured = tenrouterKeyFromEnv,
+    validateTenrouterKey: validateKey = validateTenrouterKey,
   } = deps;
 
   app.post(
@@ -291,8 +303,33 @@ export function registerWorkspaceAuthRoutes(
       })),
       // Derive from runtime provider map (single source of truth).
       supportedDeviceFlowProviders: getSupportedDeviceFlowProviders(),
+      tenrouter: { configured: isTenrouterConfigured() },
     });
   });
+
+  // Checks a 10Router API key against the hub without persisting it; the
+  // response never echoes the key.
+  app.post(
+    '/workspace/auth/tenrouter/validate',
+    mutate({ strict: true }),
+    async (req, res) => {
+      const apiKey = safeBody(req)['apiKey'];
+      if (typeof apiKey !== 'string' || apiKey.trim().length === 0) {
+        res.status(400).json({
+          error: '`apiKey` must be a non-empty string',
+          code: 'invalid_request',
+        });
+        return;
+      }
+      try {
+        res.status(200).json(await validateKey(apiKey));
+      } catch (err) {
+        sendBridgeError(res, err, {
+          route: 'POST /workspace/auth/tenrouter/validate',
+        });
+      }
+    },
+  );
 
   app.get('/workspace/auth/providers', (_req, res) => {
     res.status(200).json(buildAuthProviderCatalog(boundWorkspace));

@@ -17,7 +17,7 @@ def test_unix_local_install_reports_missing_release_cli_without_aliasing_it() ->
         in installer
     )
     assert "$INSTALLED_BIN mcp-config --client codex" in installer
-    assert "raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/install.sh" in installer
+    assert "raw.githubusercontent.com" not in installer
     assert 'ln -sf "$INSTALLED_BIN" "$RELEASE_BIN"' not in installer
     assert 'ln -s "$INSTALLED_BIN" "$RELEASE_BIN"' not in installer
 
@@ -39,7 +39,7 @@ def test_windows_local_install_reports_missing_release_cli_without_aliasing_it()
         in installer
     )
     assert "$installedBinary mcp-config --client codex" in installer
-    assert "raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/install.ps1" in installer
+    assert "raw.githubusercontent.com" not in installer
     assert "New-Item -ItemType SymbolicLink" not in installer[warning:]
 
 

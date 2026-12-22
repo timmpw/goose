@@ -52,6 +52,26 @@ const omittedScope: Mem0ScopeRule = {
   write: 'omit',
 };
 
+const mem0V2Base = {
+  authentication: 'authorization-token',
+  scope: {
+    userId: { required: true, search: 'filters', write: 'body' },
+    agentId: { required: false, search: 'body', write: 'body' },
+    appId: omittedScope,
+  },
+  search: {
+    path: '/v2/memories/search',
+    limitField: 'top_k',
+    idField: 'id',
+    contentFields: ['memory'],
+  },
+  write: {
+    path: '/v1/memories',
+    response: 'results-id',
+    idField: 'id',
+  },
+} satisfies Mem0Preset;
+
 const legacyPresets = {
   'mem0-platform-v3': {
     authentication: 'authorization-token',
@@ -91,33 +111,14 @@ const legacyPresets = {
       idField: 'id',
     },
   },
-  'aliyun-polardb-mysql-2026-08': {
-    authentication: 'authorization-token',
-    scope: {
-      userId: { required: true, search: 'filters', write: 'body' },
-      agentId: { required: false, search: 'body', write: 'body' },
-      appId: omittedScope,
-    },
-    search: {
-      path: '/v2/memories/search',
-      limitField: 'top_k',
-      idField: 'id',
-      contentFields: ['memory'],
-    },
-    write: {
-      path: '/v1/memories',
-      response: 'results-id',
-      idField: 'id',
-    },
-  },
 } satisfies Record<string, Mem0Preset>;
 
 export const MEM0_PRESETS: Readonly<Record<Mem0PresetId, Mem0Preset>> = {
   ...legacyPresets,
   'mem0-v2': {
-    ...legacyPresets['aliyun-polardb-mysql-2026-08'],
+    ...mem0V2Base,
     search: {
-      ...legacyPresets['aliyun-polardb-mysql-2026-08'].search,
+      ...mem0V2Base.search,
       limitField: 'limit',
       directImportMessages: true,
     },

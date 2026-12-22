@@ -25,7 +25,7 @@ import { appendFileSync } from 'node:fs';
 /** OpenAI-compatible `usage` block from a chat.completions response.
  * `cached_tokens` (the prompt-cache hit) is reported either nested under
  * `prompt_tokens_details` (OpenAI standard) or at the top level (some
- * DashScope models) — both are read. */
+ * providers) — both are read. */
 export interface OpenAiUsage {
   prompt_tokens?: number | null;
   completion_tokens?: number | null;

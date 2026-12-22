@@ -6,7 +6,6 @@
 
 import { isPrivateHost } from '../utils/fetch.js';
 import { AuthType } from '../utils/auth-type.js';
-import { fetchSubscriptionInference } from '../qwen/subscription-request.js';
 import { getErrorMessage } from '../utils/errors.js';
 import {
   resolveNetworkTarget,
@@ -125,10 +124,10 @@ export async function generateImage(
       redirect: 'error',
       signal: combineWithTimeout(request.signal, GENERATION_TIMEOUT_MS),
     };
-    response =
-      request.authType === AuthType.QWEN_SUBSCRIPTION
-        ? await fetchSubscriptionInference('image', init, fetchFn)
-        : await fetchFn(generationUrl, init);
+    if (request.authType === AuthType.QWEN_SUBSCRIPTION) {
+      throw new Error('Qwen Subscription is not supported in 10Router.');
+    }
+    response = await fetchFn(generationUrl, init);
   } catch (error) {
     throw new Error(
       `Image generation request failed: ${getErrorMessage(error)}`,

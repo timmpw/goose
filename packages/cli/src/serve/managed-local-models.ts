@@ -17,7 +17,6 @@ import { AuthType } from '@qwen-code/qwen-code-core/core/contentGenerator.js';
 import { Storage } from '@qwen-code/qwen-code-core/config/storage.js';
 import { ModelsConfig } from '@qwen-code/qwen-code-core/models/modelsConfig.js';
 import type { AvailableModel } from '@qwen-code/qwen-code-core/models/types.js';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
 import { loadSettings } from '@qwen-code/settings/config/settings.js';
 import {
   getAuthTypeFromEnv,
@@ -164,14 +163,6 @@ export function hasCachedQwenOAuthCredentials(): boolean {
   }
 }
 
-function hasCachedQwenSubscriptionCredentials(): boolean {
-  try {
-    return new QwenSubscriptionSession().isSignedIn();
-  } catch {
-    return false;
-  }
-}
-
 function sanitizeLabel(raw: string, fallback: string): string {
   const cleaned = stripIsoControl(raw, ' ').trim();
   const base = cleaned.length > 0 ? cleaned : fallback;
@@ -238,7 +229,6 @@ export function loadManagedLocalModels(): {
       merged.security?.auth?.selectedType ?? getAuthTypeFromEnv(),
   });
   const oauthAvailable = hasCachedQwenOAuthCredentials();
-  const subscriptionAvailable = hasCachedQwenSubscriptionCredentials();
 
   const rawIdCounts = new Map<string, number>();
   for (const model of configured) {
@@ -261,7 +251,7 @@ export function loadManagedLocalModels(): {
       return oauthAvailable;
     }
     if (model.authType === AuthType.QWEN_SUBSCRIPTION) {
-      return subscriptionAvailable && model.subscriptionChatModel !== false;
+      return false;
     }
     return true;
   });

@@ -37,7 +37,6 @@ import type {
 } from '../index.js';
 import type { PermissionDecision } from '../permissions/types.js';
 import { ToolCallEvent } from '../telemetry/types.js';
-import { QwenLogger } from '../telemetry/qwen-logger/qwen-logger.js';
 import { DEFAULT_MAX_SUBAGENT_DEPTH } from '../config/config.js';
 import type { SubSessionSpawnRequest } from '../config/config.js';
 import {
@@ -1527,9 +1526,6 @@ describe('CoreToolScheduler', () => {
     async (status) => {
       let now = 1_760_000_000_000;
       const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
-      const telemetry = vi
-        .spyOn(QwenLogger, 'getInstance')
-        .mockReturnValue(undefined);
       let controller = new AbortController();
       const tool = new MockTool({
         name: 'timed_tool',
@@ -1580,7 +1576,6 @@ describe('CoreToolScheduler', () => {
         const { startTime: _startTime, ...legacy } = completed[0]!;
         expect(new ToolCallEvent(legacy).started_at_ms).toBeUndefined();
       } finally {
-        telemetry.mockRestore();
         clock.mockRestore();
       }
     },

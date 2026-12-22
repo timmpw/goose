@@ -5,9 +5,7 @@
  */
 
 import type { GenerateContentResponse } from '@google/genai';
-import { AuthType } from './auth-type.js';
 import {
-  isQwenQuotaExceededError,
   isQuotaExhaustedError,
   formatQuotaExhaustedMessage,
 } from './quotaErrorDetection.js';
@@ -400,10 +398,9 @@ export async function retryWithBackoff<T>(
       // verdict keeps a permanent error out of the unbounded persistent loop
       // (see shouldPersist below); and a 'retryable' verdict decides the retry
       // itself wherever defaultShouldRetry is the operative shouldRetryOnError
-      // — which it is unless the caller supplied its own. Computed before the
-      // Qwen quota fast-fail so the original error (status, request id,
-      // provider body) is always classified and logged, even when we replace it
-      // with a guidance message.
+      // — which it is unless the caller supplied its own. Computed first so the
+      // original error (status, request id, provider body) is always
+      // classified and logged, even when we replace it with a guidance message.
       const fullClassification = classifyRetryError(error, {
         authType,
         extraRetryErrorCodes,
@@ -416,26 +413,8 @@ export async function retryWithBackoff<T>(
         throw error;
       }
 
-      // Check for Qwen OAuth quota exceeded error - throw immediately without retry
-      if (authType === AuthType.QWEN_OAUTH && isQwenQuotaExceededError(error)) {
-        debugLogger.error(
-          'Qwen OAuth quota exceeded, fast-failing',
-          fullClassification,
-          error,
-        );
-        throw new Error(
-          `Qwen OAuth free tier has been discontinued as of 2026-04-15.\n\n` +
-            `To continue using Qwen Code, try one of these alternatives:\n` +
-            `  - OpenRouter:    https://openrouter.ai/docs/quickstart\n` +
-            `  - Fireworks AI:  https://docs.fireworks.ai/api-reference/introduction\n` +
-            `  - ModelStudio:   https://help.aliyun.com/zh/model-studio/coding-plan\n\n` +
-            `After setting up your API key, run /auth to configure your provider.`,
-          { cause: error },
-        );
-      }
-
-      // Permanent quota exhaustion (e.g. Bailian token-plan "1-week quota has
-      // been exhausted, will reset at …"). Unlike transient 429 throttling,
+      // Permanent quota exhaustion (e.g. "1-week quota has been exhausted,
+      // will reset at …"). Unlike transient 429 throttling,
       // retrying cannot succeed until the reset time — fast-fail and surface a
       // friendly message so the session does not hang through the full retry
       // budget with no output. Applies to any auth type since a reset time is
@@ -465,7 +444,7 @@ export async function retryWithBackoff<T>(
         ? shouldRetryOnError(error as Error)
         : defaultShouldRetry(error, extraRetryErrorCodes);
       // A permanent business failure can surface with a transient-looking status
-      // (e.g. DashScope `Throttling.AllocationQuota` arrives as HTTP 429). Such
+      // (e.g. `Throttling.AllocationQuota` arrives as HTTP 429). Such
       // errors are classified as 'fail-fast'; they must not enter the unbounded
       // persistent loop, where they would retry for hours and never recover.
       // Excluding them here falls back to the normal, maxAttempts-bounded retry

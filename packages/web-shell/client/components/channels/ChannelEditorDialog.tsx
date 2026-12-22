@@ -69,7 +69,6 @@ import styles from './ChannelEditorDialog.module.css';
 import { ChannelPairingRequests } from './ChannelPairingRequests';
 import { ChannelQrLogin } from './ChannelQrLogin';
 import type { DaemonChannelQrLoginHandlers } from '../../daemon/workspace/types';
-import { WeixinLoginPanel, type WeixinLoginApi } from './WeixinLoginPanel';
 import {
   buildChannelUpsertRequest,
   createChannelEditorDraft,
@@ -100,42 +99,11 @@ import {
 } from './channel-platform';
 
 const FIELD_LABEL_KEYS: Record<string, Record<string, string>> = {
-  dingtalk: {
-    clientId: 'channels.editor.field.dingtalk.clientId',
-    clientSecret: 'channels.editor.field.dingtalk.clientSecret',
-  },
-  'dingtalk-webhook': {
-    webhookUrl: 'channels.editor.field.webhook.webhookUrl',
-    signingSecret: 'channels.editor.field.webhook.signingSecret',
-  },
-  weixin: {
-    groupPolicy: 'channels.editor.field.weixin.groupPolicy',
-    allowedUsers: 'channels.editor.field.weixin.allowedUsers',
-  },
-  wecom: {
-    botId: 'channels.editor.field.wecom.botId',
-    secret: 'channels.editor.field.wecom.secret',
-    wsUrl: 'channels.editor.field.wecom.wsUrl',
-  },
-  'wecom-webhook': {
-    webhookUrl: 'channels.editor.field.webhook.webhookUrl',
-  },
-  feishu: {
-    clientId: 'channels.editor.field.feishu.clientId',
-    clientSecret: 'channels.editor.field.feishu.clientSecret',
-  },
-  'feishu-webhook': {
-    webhookUrl: 'channels.editor.field.webhook.webhookUrl',
-    signingSecret: 'channels.editor.field.webhook.signingSecret',
-  },
   'generic-webhook': {
     webhookUrl: 'channels.editor.field.genericWebhook.webhookUrl',
     bearerToken: 'channels.editor.field.genericWebhook.bearerToken',
     allowPrivateNetwork:
       'channels.editor.field.genericWebhook.allowPrivateNetwork',
-  },
-  dws: {
-    privatePolicy: 'channels.editor.field.dws.privatePolicy',
   },
   github: {
     token: 'channels.editor.field.github.token',
@@ -227,9 +195,6 @@ const FIELD_PLACEHOLDER_KEYS: Record<string, string> = {
   'github.repoFilter': 'owner/repo, owner/repo',
   'email.allowedUsers': 'you@example.com, colleague@example.com',
   'email.operators': 'you@example.com',
-  // The id shape, not a WeChat handle: an operator who reads "user ID" and
-  // types their WeChat name gets a silently inert allowlist entry.
-  'weixin.allowedUsers': 'oAbCd…@im.wechat',
 };
 
 // Email's endpoint and TLS keys are declared by no other channel, so listing
@@ -237,7 +202,6 @@ const FIELD_PLACEHOLDER_KEYS: Record<string, string> = {
 // credentials are sent, which is Connection rather than Credentials.
 const CONNECTION_FIELD_KEYS = new Set([
   'baseUrl',
-  'wsUrl',
   'pollInterval',
   'imapHost',
   'imapPort',
@@ -248,10 +212,10 @@ const CONNECTION_FIELD_KEYS = new Set([
 ]);
 /**
  * Rarely changed tuning, collapsed into one disclosure panel. Primary
- * endpoints stay out: `wsUrl` (WeCom) and `baseUrl` (GitHub Enterprise /
- * self-hosted GitLab) decide where a token is sent, so a fresh draft must
- * show them. `operators` stays out too: it grants permissions, which belongs
- * in Access control, not behind a tuning disclosure. Only non-enum keys
+ * endpoints stay out: `baseUrl` (GitHub Enterprise / self-hosted GitLab)
+ * decides where a token is sent, so a fresh draft must show it. `operators`
+ * stays out too: it grants permissions, which belongs in Access control, not
+ * behind a tuning disclosure. Only non-enum keys
  * belong here — `initialFieldValue` pre-fills enums from their default, so
  * an enum key would count every fresh draft as configured and auto-open the
  * panel, quietly undoing the slim default view.
@@ -319,12 +283,6 @@ export interface ChannelEditorDialogProps {
     name: string,
     request: DaemonChannelPairingRevocationRequest,
   ) => Promise<DaemonChannelPairingRevocationResult>;
-  /**
-   * WeChat login is process-global rather than workspace-scoped, so it arrives
-   * as its own injected API instead of riding the channel management client.
-   * Absent when the host cannot supply it; the panel then does not render.
-   */
-  weixinLogin?: WeixinLoginApi;
 }
 
 function configuredAllowedUsers(instance?: DaemonChannelInstanceSnapshot) {
@@ -425,7 +383,6 @@ export function ChannelEditorDialog({
   approvePairingRequest,
   listPairingApprovals,
   revokePairingApproval,
-  weixinLogin,
 }: ChannelEditorDialogProps) {
   const { t } = useI18n();
   const formId = useId();
@@ -1701,15 +1658,6 @@ export function ChannelEditorDialog({
                 </Select>
               </FieldShell>
             </section>
-
-            {descriptor.type === 'weixin' && weixinLogin ? (
-              <section className={styles.section}>
-                <h3 className={styles.sectionHeading}>
-                  {t('channels.editor.section.credentials')}
-                </h3>
-                <WeixinLoginPanel api={weixinLogin} />
-              </section>
-            ) : null}
 
             {(['credentials', 'connection'] as const).map((section) => {
               const sectionFields = credentialFields.filter(

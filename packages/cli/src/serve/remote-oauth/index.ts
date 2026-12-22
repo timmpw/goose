@@ -5,8 +5,6 @@
  */
 
 export {
-  DEFAULT_DINGTALK_API_BASE_URL,
-  DEFAULT_DINGTALK_AUTH_BASE_URL,
   DEFAULT_GITHUB_API_BASE_URL,
   DEFAULT_GITHUB_WEB_BASE_URL,
   DEFAULT_OAUTH_MAX_SESSIONS,
@@ -81,7 +79,6 @@ export {
   type RemoteOAuthErrorCode,
   type RemoteOAuthProviderInput,
   type RemoteOAuthProviderType,
-  type ResolvedDingTalkOAuthProvider,
   type ResolvedGitHubOAuthProvider,
   type ResolvedOidcOAuthProvider,
   type ResolvedRemoteOAuthConfig,

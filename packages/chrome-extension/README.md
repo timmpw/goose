@@ -20,10 +20,7 @@ It provides:
 
 ## Build
 
-To use the extension, install it from the
-[Chrome Web Store](https://chromewebstore.google.com/detail/qwen-code/hdhmmjclhibojdddmancfgbkleahfaph).
-The steps below build it from source, for development or where the listing is
-not available.
+Build the extension from source with the steps below.
 
 ```bash
 npm run build        # -> dist/extension (static assets + bundled service worker)

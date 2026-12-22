@@ -25,7 +25,7 @@ const stubPublisher = (kind: ArtifactPublisherKind): ArtifactPublisher => ({
 });
 
 const failingPublisher = (err: unknown): ArtifactPublisher => ({
-  kind: 'oss',
+  kind: 'host',
   publish: async () => {
     throw err;
   },
@@ -281,7 +281,7 @@ describe('ArtifactTool', () => {
     const readTextFile = vi.fn(async () => ({ content: '<p>x</p>' }));
     const signalAwareTool = makeTool(
       { getFileSystemService: () => ({ readTextFile }) },
-      stubPublisher('oss'),
+      stubPublisher('host'),
     );
 
     await run(file, signalAwareTool, controller.signal);
@@ -392,9 +392,6 @@ describe('ArtifactTool', () => {
           prompt: string;
         }
       ).prompt;
-    expect(await promptOf(makeTool({}, stubPublisher('oss')))).toMatch(
-      /remote host \(oss\)/i,
-    );
     expect(await promptOf(makeTool({}, stubPublisher('host')))).toMatch(
       /remote host \(custom upload\)/i,
     );

@@ -34,7 +34,7 @@ import { requestOmniChatCompletion } from './omni-chat-request.js';
 export const OMNI_CAPTION_IMAGE_TOOL_NAME = ToolNames.OMNI_CAPTION_IMAGE;
 
 /**
- * Backend defaults: the same DashScope OpenAI-compatible omni endpoint
+ * Backend defaults: an operator-configured OpenAI-compatible omni endpoint
  * the ASR tool uses (omni models accept image inputs), overridable per
  * call via tool arguments and per deployment via
  * `policyTools.omni_caption_image.settings` (same merge semantics as
@@ -42,8 +42,8 @@ export const OMNI_CAPTION_IMAGE_TOOL_NAME = ToolNames.OMNI_CAPTION_IMAGE;
  */
 export const CAPTION_IMAGE_DEFAULTS = {
   model: 'qwen3.5-omni-plus',
-  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-  apiKeyEnv: 'DASHSCOPE_API_KEY',
+  baseUrl: '',
+  apiKeyEnv: '',
   maxInputBytes: 10 * 1024 * 1024,
   prompt: '请详细描述这张图片的内容。',
 } as const;
@@ -74,12 +74,12 @@ const TUNABLE_SCHEMA_PROPERTIES = {
   baseUrl: {
     type: 'string',
     description:
-      'OpenAI-compatible endpoint base URL the caption request is sent to. Defaults to the DashScope compatible-mode endpoint.',
+      'OpenAI-compatible endpoint base URL the caption request is sent to. Required; there is no default endpoint.',
   },
   apiKeyEnv: {
     type: 'string',
     description:
-      "Environment variable holding the API key for the endpoint. Default 'DASHSCOPE_API_KEY'.",
+      'Environment variable holding the API key for the endpoint. Required.',
   },
   maxInputBytes: {
     type: 'number',
@@ -177,6 +177,12 @@ class CaptionImageInvocation extends BaseMediaPolicyToolInvocation<CaptionImageP
       if (inputSizeBytes > maxInputBytes) {
         return mediaPolicyToolError(
           `input image is ${inputSizeBytes} bytes, over the ${maxInputBytes}-byte caption limit`,
+        );
+      }
+
+      if (!baseUrl || !apiKeyEnv) {
+        return mediaPolicyToolError(
+          'no endpoint is configured (set baseUrl and apiKeyEnv in the policy tool settings)',
         );
       }
 

@@ -7,24 +7,15 @@
 import { mockConnectionState } from './__tests__/acp-agent-mocks.js';
 import {
   mockConfig,
-  bootAcpAgent,
   makeSessionSettings,
-  bootInitializedAcpAgent,
   mockArgv,
   capturedAgentFactory,
   type AgentLike,
   setMockConfig,
 } from './__tests__/acp-agent-fixture.js';
 import { describe, it, expect, vi } from 'vitest';
-import {
-  QWEN_SUBSCRIPTION_TOKEN_PLACEHOLDER,
-  QWEN_SUBSCRIPTION_BASE_URL,
-} from '@qwen-code/qwen-code-core/qwen/oauth-config.js';
-import { QwenSubscriptionSession } from '@qwen-code/qwen-code-core/qwen/subscription-session.js';
-import { getModelPreferenceKey } from '@qwen-code/qwen-code-core/models/model-preferences.js';
 import { runAcpAgent } from './acpAgent.js';
 import { AuthType, tokenLimit, type Config } from '@qwen-code/qwen-code-core';
-import { loadSettings } from '@qwen-code/settings/config/settings.js';
 import { modelChannelKey } from '@qwen-code/qwen-code-core/telemetry/model-channel.js';
 import {
   HOOK_PUBLIC_PROJECTION,
@@ -33,188 +24,6 @@ import {
 } from '@qwen-code/acp-bridge/status';
 
 describe('QwenAgent MCP SSE/HTTP support', () => {
-  it('shows only freshly discovered subscription candidates while retaining the active saved route', async () => {
-    vi.spyOn(QwenSubscriptionSession.prototype, 'isSignedIn').mockReturnValue(
-      true,
-    );
-    const discovered = vi.fn().mockReturnValue(['remote-chat']);
-    setMockConfig({
-      ...mockConfig,
-      getTargetDir: vi.fn().mockReturnValue('/work/status'),
-      getWorkingDir: vi.fn().mockReturnValue('/work/status'),
-      getAuthType: vi.fn().mockReturnValue(AuthType.QWEN_SUBSCRIPTION),
-      getModel: vi.fn().mockReturnValue('saved-chat'),
-      getAllConfiguredModels: vi.fn().mockReturnValue([
-        {
-          id: 'saved-chat',
-          label: 'Saved Chat',
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          subscriptionChatModel: true,
-        },
-        {
-          id: 'remote-chat',
-          label: 'Remote Chat',
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          subscriptionChatModel: true,
-        },
-        {
-          id: 'api-chat',
-          label: 'API Chat',
-          authType: AuthType.USE_OPENAI,
-          baseUrl: 'https://api.example/v1',
-        },
-      ]),
-      getSubscriptionModelIds: discovered,
-      getApprovalMode: vi.fn().mockReturnValue('default'),
-      getContentGeneratorConfig: vi.fn().mockReturnValue({
-        authType: AuthType.QWEN_SUBSCRIPTION,
-        model: 'saved-chat',
-        baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-      }),
-    } as unknown as Config);
-    const { agent, agentPromise } = await bootAcpAgent();
-    const builders = agent as unknown as {
-      buildAvailableModels(config: Config): {
-        currentModelId: string;
-        availableModels: Array<{ modelId: string }>;
-      };
-      buildConfigOptions(config: Config): Array<{
-        id?: string;
-        options?: Array<{ value: string; _meta?: Record<string, unknown> }>;
-      }>;
-    };
-    const apiChatChannelKey = modelChannelKey(
-      AuthType.USE_OPENAI,
-      'api-chat',
-      'https://api.example/v1',
-    );
-    const status = await agent.extMethod(
-      SERVE_STATUS_EXT_METHODS.workspaceProviders,
-      {},
-    );
-    expect(status).toMatchObject({
-      current: {
-        authType: AuthType.QWEN_SUBSCRIPTION,
-        modelId: 'saved-chat(qwen-subscription)',
-      },
-      providers: expect.arrayContaining([
-        expect.objectContaining({
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          current: false,
-          models: [expect.objectContaining({ baseModelId: 'remote-chat' })],
-        }),
-        expect.objectContaining({
-          authType: AuthType.USE_OPENAI,
-          models: expect.arrayContaining([
-            expect.objectContaining({
-              modelId: 'api-chat(openai)',
-              channelKey: apiChatChannelKey,
-            }),
-          ]),
-        }),
-      ]),
-    });
-    expect(builders.buildAvailableModels(mockConfig)).toMatchObject({
-      currentModelId: 'saved-chat(qwen-subscription)',
-      availableModels: [
-        expect.objectContaining({ modelId: 'remote-chat(qwen-subscription)' }),
-        expect.objectContaining({
-          modelId: 'api-chat(openai)',
-          _meta: expect.objectContaining({ channelKey: apiChatChannelKey }),
-        }),
-      ],
-    });
-    expect(
-      builders
-        .buildConfigOptions(mockConfig)
-        .find((option) => option.id === 'model')
-        ?.options?.find((option) => option.value === 'api-chat(openai)')
-        ?._meta?.['channelKey'],
-    ).toBe(apiChatChannelKey);
-    discovered.mockReturnValue([]);
-    const failed = await agent.extMethod(
-      SERVE_STATUS_EXT_METHODS.workspaceProviders,
-      {},
-    );
-    expect(failed).toMatchObject({
-      current: { modelId: 'saved-chat(qwen-subscription)' },
-      providers: [expect.objectContaining({ authType: AuthType.USE_OPENAI })],
-    });
-    expect(builders.buildAvailableModels(mockConfig).availableModels).toEqual([
-      expect.objectContaining({ modelId: 'api-chat(openai)' }),
-    ]);
-    mockConnectionState.resolve();
-    await agentPromise;
-  });
-
-  it('projects the saved reasoning effort for a discovered subscription model in a trusted workspace', async () => {
-    vi.spyOn(QwenSubscriptionSession.prototype, 'isSignedIn').mockReturnValue(
-      true,
-    );
-    const modelId = 'qwen3.8-max';
-    const preferenceKey = getModelPreferenceKey(
-      AuthType.QWEN_SUBSCRIPTION,
-      modelId,
-      QWEN_SUBSCRIPTION_BASE_URL,
-    );
-    const settings = makeSessionSettings({
-      model: {
-        preferences: { [preferenceKey]: { reasoning: { effort: 'low' } } },
-      },
-    });
-    vi.mocked(loadSettings).mockReturnValue(
-      Object.assign(settings, { isTrusted: true }),
-    );
-    setMockConfig({
-      ...mockConfig,
-      getTargetDir: vi.fn().mockReturnValue('/work/status'),
-      getAuthType: vi.fn().mockReturnValue(AuthType.QWEN_SUBSCRIPTION),
-      getModel: vi.fn().mockReturnValue(modelId),
-      getAllConfiguredModels: vi.fn().mockReturnValue([
-        {
-          id: modelId,
-          label: 'Qwen 3.8 Max',
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          baseUrl: QWEN_SUBSCRIPTION_BASE_URL,
-          subscriptionChatModel: true,
-        },
-      ]),
-      getSubscriptionModelIds: vi.fn().mockReturnValue([modelId]),
-    } as unknown as Config);
-    const { agent, agentPromise } = await bootInitializedAcpAgent(
-      settings,
-      'expected-capability',
-    );
-    const getStatus = (workspaceModelPreferences: boolean) =>
-      agent.extMethod(SERVE_STATUS_EXT_METHODS.workspaceProviders, {
-        workspaceModelPreferences,
-      });
-    const expectedPreview = (currentValue: string) => ({
-      providers: [
-        {
-          authType: AuthType.QWEN_SUBSCRIPTION,
-          models: [
-            {
-              baseModelId: modelId,
-              configOptions: [{ id: 'reasoning_effort', currentValue }],
-            },
-          ],
-        },
-      ],
-    });
-    try {
-      expect(await getStatus(true)).toMatchObject(expectedPreview('low'));
-      expect(await getStatus(false)).toMatchObject(expectedPreview('medium'));
-      Object.assign(settings, { isTrusted: false });
-      expect(await getStatus(true)).toMatchObject(expectedPreview('medium'));
-    } finally {
-      mockConnectionState.resolve();
-      await agentPromise;
-    }
-  });
-
   it('lists workspace hooks from the registry with their stored config and state, without subagent entries', async () => {
     const getAllSessionHooks = vi.fn().mockReturnValue([
       {
@@ -834,20 +643,20 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
   });
 
   it('extMethod preflight auth cell reports ok when apiKey is in generationConfig but not in env', async () => {
-    const savedEnv = process.env['OPENAI_API_KEY'];
-    delete process.env['OPENAI_API_KEY'];
+    const savedEnv = process.env['TENROUTER_API_KEY'];
+    delete process.env['TENROUTER_API_KEY'];
     try {
       setMockConfig({
         ...mockConfig,
         getTargetDir: vi.fn().mockReturnValue('/work/status'),
         getMcpServers: vi.fn().mockReturnValue({}),
-        getAuthType: vi.fn().mockReturnValue('openai'),
+        getAuthType: vi.fn().mockReturnValue('anthropic'),
         getModel: vi.fn().mockReturnValue('qwen3.7-max'),
         getModelsConfig: vi.fn().mockReturnValue({
           getGenerationConfig: vi
             .fn()
             .mockReturnValue({ apiKey: 'sk-settings-key' }),
-          getCurrentAuthType: vi.fn().mockReturnValue('openai'),
+          getCurrentAuthType: vi.fn().mockReturnValue('anthropic'),
           syncAfterAuthRefresh: vi.fn(),
         }),
         getSkillManager: vi.fn().mockReturnValue({
@@ -888,93 +697,24 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       await agentPromise;
     } finally {
       if (savedEnv !== undefined) {
-        process.env['OPENAI_API_KEY'] = savedEnv;
-      }
-    }
-  });
-
-  it('extMethod preflight auth cell reports unknown for keyless Vertex with a project', async () => {
-    const savedKey = process.env['GOOGLE_API_KEY'];
-    const savedProject = process.env['GOOGLE_CLOUD_PROJECT'];
-    delete process.env['GOOGLE_API_KEY'];
-    process.env['GOOGLE_CLOUD_PROJECT'] = 'my-project';
-    try {
-      setMockConfig({
-        ...mockConfig,
-        getTargetDir: vi.fn().mockReturnValue('/work/status'),
-        getMcpServers: vi.fn().mockReturnValue({}),
-        getAuthType: vi.fn().mockReturnValue('vertex-ai'),
-        getModel: vi.fn().mockReturnValue('gemini-2.5-pro'),
-        getModelsConfig: vi.fn().mockReturnValue({
-          getGenerationConfig: vi.fn().mockReturnValue({}),
-          getCurrentAuthType: vi.fn().mockReturnValue('vertex-ai'),
-          syncAfterAuthRefresh: vi.fn(),
-        }),
-        getSkillManager: vi.fn().mockReturnValue({
-          listSkills: vi.fn().mockResolvedValue([]),
-        }),
-        getAllConfiguredModels: vi.fn().mockReturnValue([]),
-        getToolRegistry: vi.fn().mockReturnValue({ getAllTools: () => [] }),
-      } as unknown as Config);
-
-      const agentPromise = runAcpAgent(
-        mockConfig,
-        makeSessionSettings(),
-        mockArgv,
-      );
-      await vi.waitFor(() => expect(capturedAgentFactory).toBeDefined());
-      const agent = capturedAgentFactory!({
-        get closed() {
-          return mockConnectionState.promise;
-        },
-      }) as AgentLike;
-
-      const preflight = (await agent.extMethod(
-        SERVE_STATUS_EXT_METHODS.workspacePreflight,
-        {},
-      )) as {
-        cells: Array<{
-          kind: string;
-          status: string;
-          errorKind?: string;
-          detail?: { hasToken: boolean | 'unknown' };
-        }>;
-      };
-
-      const authCell = preflight.cells.find((c) => c.kind === 'auth');
-      // A configured project is routing configuration, not proof that a
-      // credential exists, so this must not report a confirmed token.
-      expect(authCell?.status).toBe('unknown');
-      expect(authCell?.detail?.hasToken).toBe('unknown');
-      expect(authCell?.errorKind).toBeUndefined();
-
-      mockConnectionState.resolve();
-      await agentPromise;
-    } finally {
-      if (savedKey !== undefined) {
-        process.env['GOOGLE_API_KEY'] = savedKey;
-      }
-      if (savedProject === undefined) {
-        delete process.env['GOOGLE_CLOUD_PROJECT'];
-      } else {
-        process.env['GOOGLE_CLOUD_PROJECT'] = savedProject;
+        process.env['TENROUTER_API_KEY'] = savedEnv;
       }
     }
   });
 
   it('extMethod preflight auth cell reports warning when no apiKey in env or generationConfig', async () => {
-    const savedEnv = process.env['OPENAI_API_KEY'];
-    delete process.env['OPENAI_API_KEY'];
+    const savedEnv = process.env['TENROUTER_API_KEY'];
+    delete process.env['TENROUTER_API_KEY'];
     try {
       setMockConfig({
         ...mockConfig,
         getTargetDir: vi.fn().mockReturnValue('/work/status'),
         getMcpServers: vi.fn().mockReturnValue({}),
-        getAuthType: vi.fn().mockReturnValue('openai'),
+        getAuthType: vi.fn().mockReturnValue('anthropic'),
         getModel: vi.fn().mockReturnValue('qwen3.7-max'),
         getModelsConfig: vi.fn().mockReturnValue({
           getGenerationConfig: vi.fn().mockReturnValue({}),
-          getCurrentAuthType: vi.fn().mockReturnValue('openai'),
+          getCurrentAuthType: vi.fn().mockReturnValue('anthropic'),
           syncAfterAuthRefresh: vi.fn(),
         }),
         getSkillManager: vi.fn().mockReturnValue({
@@ -1005,176 +745,16 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
 
       const authCell = preflight.cells.find((c) => c.kind === 'auth');
       expect(authCell?.status).toBe('warning');
-      expect(authCell?.error).toContain('OPENAI_API_KEY');
+      expect(authCell?.error).toContain('TENROUTER_API_KEY');
 
       mockConnectionState.resolve();
       await agentPromise;
     } finally {
       if (savedEnv !== undefined) {
-        process.env['OPENAI_API_KEY'] = savedEnv;
+        process.env['TENROUTER_API_KEY'] = savedEnv;
       }
     }
   });
-
-  it('extMethod preflight auth cell reports ok for non-env-keyed auth when apiKey is in generationConfig', async () => {
-    setMockConfig({
-      ...mockConfig,
-      getTargetDir: vi.fn().mockReturnValue('/work/status'),
-      getMcpServers: vi.fn().mockReturnValue({}),
-      getAuthType: vi.fn().mockReturnValue('custom-provider'),
-      getModel: vi.fn().mockReturnValue('custom-model'),
-      getModelsConfig: vi.fn().mockReturnValue({
-        getGenerationConfig: vi
-          .fn()
-          .mockReturnValue({ apiKey: 'sk-from-settings' }),
-        getCurrentAuthType: vi.fn().mockReturnValue('custom-provider'),
-        syncAfterAuthRefresh: vi.fn(),
-      }),
-      getSkillManager: vi.fn().mockReturnValue({
-        listSkills: vi.fn().mockResolvedValue([]),
-      }),
-      getAllConfiguredModels: vi.fn().mockReturnValue([]),
-      getToolRegistry: vi.fn().mockReturnValue({ getAllTools: () => [] }),
-    } as unknown as Config);
-
-    const agentPromise = runAcpAgent(
-      mockConfig,
-      makeSessionSettings(),
-      mockArgv,
-    );
-    await vi.waitFor(() => expect(capturedAgentFactory).toBeDefined());
-    const agent = capturedAgentFactory!({
-      get closed() {
-        return mockConnectionState.promise;
-      },
-    }) as AgentLike;
-
-    const preflight = (await agent.extMethod(
-      SERVE_STATUS_EXT_METHODS.workspacePreflight,
-      {},
-    )) as {
-      cells: Array<{
-        kind: string;
-        status: string;
-        detail?: { hasToken: boolean | 'unknown'; envVarCandidates: string[] };
-      }>;
-    };
-
-    const authCell = preflight.cells.find((c) => c.kind === 'auth');
-    expect(authCell?.status).toBe('ok');
-    expect(authCell?.detail?.hasToken).toBe(true);
-    expect(authCell?.detail?.envVarCandidates).toEqual([]);
-
-    mockConnectionState.resolve();
-    await agentPromise;
-  });
-
-  it('extMethod preflight auth cell reports unknown for non-env-keyed auth when no apiKey anywhere', async () => {
-    setMockConfig({
-      ...mockConfig,
-      getTargetDir: vi.fn().mockReturnValue('/work/status'),
-      getMcpServers: vi.fn().mockReturnValue({}),
-      getAuthType: vi.fn().mockReturnValue('custom-provider'),
-      getModel: vi.fn().mockReturnValue('custom-model'),
-      getModelsConfig: vi.fn().mockReturnValue({
-        getGenerationConfig: vi.fn().mockReturnValue({}),
-        getCurrentAuthType: vi.fn().mockReturnValue('custom-provider'),
-        syncAfterAuthRefresh: vi.fn(),
-      }),
-      getSkillManager: vi.fn().mockReturnValue({
-        listSkills: vi.fn().mockResolvedValue([]),
-      }),
-      getAllConfiguredModels: vi.fn().mockReturnValue([]),
-      getToolRegistry: vi.fn().mockReturnValue({ getAllTools: () => [] }),
-    } as unknown as Config);
-
-    const agentPromise = runAcpAgent(
-      mockConfig,
-      makeSessionSettings(),
-      mockArgv,
-    );
-    await vi.waitFor(() => expect(capturedAgentFactory).toBeDefined());
-    const agent = capturedAgentFactory!({
-      get closed() {
-        return mockConnectionState.promise;
-      },
-    }) as AgentLike;
-
-    const preflight = (await agent.extMethod(
-      SERVE_STATUS_EXT_METHODS.workspacePreflight,
-      {},
-    )) as {
-      cells: Array<{
-        kind: string;
-        status: string;
-        detail?: { hasToken: boolean | 'unknown'; envVarCandidates: string[] };
-      }>;
-    };
-
-    const authCell = preflight.cells.find((c) => c.kind === 'auth');
-    expect(authCell?.status).toBe('unknown');
-    expect(authCell?.detail?.hasToken).toBe('unknown');
-    expect(authCell?.detail?.envVarCandidates).toEqual([]);
-
-    mockConnectionState.resolve();
-    await agentPromise;
-  });
-
-  it.each([
-    ['qwen-oauth', 'QWEN_OAUTH_DYNAMIC_TOKEN'],
-    ['qwen-subscription', QWEN_SUBSCRIPTION_TOKEN_PLACEHOLDER],
-  ])(
-    'extMethod preflight auth cell reports unknown for %s even with placeholder apiKey',
-    async (authType, apiKey) => {
-      setMockConfig({
-        ...mockConfig,
-        getTargetDir: vi.fn().mockReturnValue('/work/status'),
-        getMcpServers: vi.fn().mockReturnValue({}),
-        getAuthType: vi.fn().mockReturnValue(authType),
-        getModel: vi.fn().mockReturnValue('qwen-plus'),
-        getModelsConfig: vi.fn().mockReturnValue({
-          getGenerationConfig: vi.fn().mockReturnValue({ apiKey }),
-          getCurrentAuthType: vi.fn().mockReturnValue(authType),
-          syncAfterAuthRefresh: vi.fn(),
-        }),
-        getSkillManager: vi.fn().mockReturnValue({
-          listSkills: vi.fn().mockResolvedValue([]),
-        }),
-        getAllConfiguredModels: vi.fn().mockReturnValue([]),
-        getToolRegistry: vi.fn().mockReturnValue({ getAllTools: () => [] }),
-      } as unknown as Config);
-
-      const agentPromise = runAcpAgent(
-        mockConfig,
-        makeSessionSettings(),
-        mockArgv,
-      );
-      await vi.waitFor(() => expect(capturedAgentFactory).toBeDefined());
-      const agent = capturedAgentFactory!({
-        get closed() {
-          return mockConnectionState.promise;
-        },
-      }) as AgentLike;
-
-      const preflight = (await agent.extMethod(
-        SERVE_STATUS_EXT_METHODS.workspacePreflight,
-        {},
-      )) as {
-        cells: Array<{
-          kind: string;
-          status: string;
-          detail?: { hasToken: boolean | 'unknown' };
-        }>;
-      };
-
-      mockConnectionState.resolve();
-      await agentPromise;
-
-      const authCell = preflight.cells.find((c) => c.kind === 'auth');
-      expect(authCell?.status).toBe('unknown');
-      expect(authCell?.detail?.hasToken).toBe('unknown');
-    },
-  );
 
   it('provider status marks current only for matching models', async () => {
     setMockConfig({

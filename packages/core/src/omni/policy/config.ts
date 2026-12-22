@@ -49,10 +49,8 @@ export const DEFAULT_OMNI_PROCESSING_LIMITS: NormalizedOmniProcessingLimits = {
 };
 
 const GIB = 1024 * 1024 * 1024;
-/** DashScope temporary-upload per-file cap (§13 #18). */
+/** Temporary-upload per-file cap (§13 #18). */
 const MAX_UPLOAD_FILE_BYTES_CEILING = GIB;
-/** DashScope temporary uploads live 48h (§13 #19). */
-const MAX_URL_TTL_HOURS = 48;
 
 /** Raw fixed-policy entry shape accepted from settings. Everything
  * optional except `mediaTypes` and `toolName`; unknown keys rejected. */
@@ -133,8 +131,6 @@ export interface RawOmniProcessingSettings {
   /** `omni.processing.transportGuard.maxEstimatedTokens`
    * (0/unset = token guard disabled). */
   maxEstimatedTokens?: number;
-  /** `omni.delivery.upload.urlTtlHours`. */
-  urlTtlHours?: number;
 }
 
 /** Tool lookup surface normalization validates against (§13 #6/#14: a
@@ -941,7 +937,7 @@ export function normalizeOmniProcessingConfig(
     if (bytes > MAX_UPLOAD_FILE_BYTES_CEILING) {
       fail(
         `omni.processing.transportGuard.maxUploadFileBytes: ${bytes} exceeds ` +
-          `the DashScope per-file upload cap (${MAX_UPLOAD_FILE_BYTES_CEILING})`,
+          `the per-file upload cap (${MAX_UPLOAD_FILE_BYTES_CEILING})`,
       );
     }
   }
@@ -959,22 +955,6 @@ export function normalizeOmniProcessingConfig(
       );
     }
   }
-  // §13 #19: cached URLs must not outlive the channel's 48h validity.
-  if (raw.urlTtlHours !== undefined) {
-    const ttl = raw.urlTtlHours;
-    if (
-      typeof ttl !== 'number' ||
-      !Number.isFinite(ttl) ||
-      ttl < 0 ||
-      ttl > MAX_URL_TTL_HOURS
-    ) {
-      fail(
-        `omni.delivery.upload.urlTtlHours: must be a number between 0 and ` +
-          `${MAX_URL_TTL_HOURS} (got ${JSON.stringify(ttl)})`,
-      );
-    }
-  }
-
   const limits = normalizeLimits(raw.limits);
   validatePolicyTools(raw.policyTools, tools);
 

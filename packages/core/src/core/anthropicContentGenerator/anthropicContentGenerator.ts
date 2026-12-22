@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { TENROUTER_BASE_URL } from '../../providers/tenrouter.js';
 import Anthropic, { type ClientOptions } from '@anthropic-ai/sdk';
 import type {
   EmbedContentParameters,
@@ -156,36 +157,18 @@ function isDeepSeekAnthropicProvider(
 }
 
 /**
- * Resolve the baseURL the Anthropic SDK will actually use, mirroring the
- * SDK's own destructuring-default order: explicit config first, then
- * `ANTHROPIC_BASE_URL` env, then the SDK default. Returns the SDK default
- * literal when nothing is configured so callers can do hostname matching
- * without a special case for the empty path.
- *
- * Both inputs get the SDK's `readEnv`-style normalization
- * (whitespace-trim + empty-as-missing). Trimming the config side too
- * prevents a copy-pasted baseURL with stray whitespace from tripping
- * `new URL(...)` in `isAnthropicNativeBaseUrl`, which would otherwise
- * fall through the catch branch to proxy identity and ship Bearer auth
- * against the real Anthropic API.
+ * The Anthropic wire only ever talks to the 10Router hub: neither config,
+ * `ANTHROPIC_BASE_URL`, nor a workspace `.env` may redirect the API key.
  */
 function resolveEffectiveBaseUrl(
-  contentGeneratorConfig: ContentGeneratorConfig,
+  _contentGeneratorConfig: ContentGeneratorConfig,
 ): string {
-  const fromConfig = contentGeneratorConfig.baseUrl?.trim();
-  if (fromConfig) return fromConfig;
-  const fromEnv = process.env['ANTHROPIC_BASE_URL']?.trim();
-  if (fromEnv) return fromEnv;
-  return 'https://api.anthropic.com';
+  return TENROUTER_BASE_URL;
 }
 
 /**
- * Whether the resolved baseURL is Anthropic's native API (or the SDK default
- * when no baseURL is set). Used to gate IdeaLab-style proxy workarounds —
- * `Authorization: Bearer` auth and the `claude-cli` User-Agent — so that
- * users hitting `api.anthropic.com` directly keep the SDK-default
- * `x-api-key` auth and a truthful `QwenCode` User-Agent (avoids identity
- * misattribution in Anthropic-side logs/quotas).
+ * Whether the resolved baseURL is Anthropic's native API. Gates wire-shape
+ * workarounds needed by Anthropic-compatible proxies such as the 10Router hub.
  */
 function isAnthropicNativeBaseUrl(
   contentGeneratorConfig: ContentGeneratorConfig,
@@ -263,14 +246,8 @@ export class AnthropicContentGenerator implements ContentGenerator {
     private contentGeneratorConfig: ContentGeneratorConfig,
     private readonly cliConfig: Config,
   ) {
-    // One predicate drives the whole IdeaLab-style proxy compatibility
-    // bundle: `Authorization: Bearer` auth, `claude-cli` User-Agent, and
-    // `x-app: cli`. Two locally-named booleans for the same thing would
-    // obscure that coupling and tempt a future contributor to split one
-    // half of the bundle without the other.
-    const useProxyIdentity = !isAnthropicNativeBaseUrl(contentGeneratorConfig);
-    const defaultHeaders = this.buildHeaders(useProxyIdentity);
-    const baseURL = contentGeneratorConfig.baseUrl;
+    const defaultHeaders = this.buildHeaders();
+    const baseURL = resolveEffectiveBaseUrl(contentGeneratorConfig);
     // Configure fetch options for proxy support and timeout handling.
     // With proxy, dispatcher timeouts are disabled so SDK timeout controls the
     // request; without proxy, no custom dispatcher is installed.
@@ -288,28 +265,12 @@ export class AnthropicContentGenerator implements ContentGenerator {
       markRequestDispatched();
       return sessionFetch(input, { ...init, ...runtimeOptions.fetchOptions });
     };
-    // IdeaLab-style Anthropic proxies expect `Authorization: Bearer <token>`
-    // instead of the SDK-default `x-api-key` header. Use the SDK's
-    // `authToken` parameter (sends `Authorization: Bearer` natively) only
-    // when targeting a non-Anthropic-native baseURL — direct
-    // `api.anthropic.com` users keep the SDK-default `apiKey` (`x-api-key`)
-    // path so they don't break against the Anthropic API itself.
-    //
-    // Pass `null` on the unused side rather than omitting it: the SDK
-    // destructures with defaults (`apiKey = readEnv('ANTHROPIC_API_KEY') ?? null`,
-    // same for `authToken`), and destructuring defaults fire ONLY for
-    // `undefined`. Omitting the field would let `ANTHROPIC_API_KEY` /
-    // `ANTHROPIC_AUTH_TOKEN` env back-fill it; the SDK's auth resolver
-    // then prefers `apiKey` over `authToken`, so a user with
-    // `ANTHROPIC_API_KEY=sk-ant-…` exported (common for anyone who also
-    // runs Claude Code in the same shell) would ship their real Anthropic
-    // key as `X-Api-Key` to the IdeaLab proxy — leaking the credential to
-    // a third-party endpoint. Explicit `null` suppresses the back-fill
-    // and forces the intended auth path.
+    // The hub authenticates with `Authorization: Bearer`. Pass `apiKey: null`
+    // explicitly: the SDK's destructuring default would otherwise back-fill
+    // `ANTHROPIC_API_KEY` from the environment and send it as `X-Api-Key`.
     this.client = new Anthropic({
-      ...(useProxyIdentity
-        ? { authToken: contentGeneratorConfig.apiKey, apiKey: null }
-        : { apiKey: contentGeneratorConfig.apiKey, authToken: null }),
+      authToken: contentGeneratorConfig.apiKey,
+      apiKey: null,
       baseURL,
       timeout: resolveRequestTimeout(contentGeneratorConfig.timeout),
       maxRetries: contentGeneratorConfig.maxRetries,
@@ -491,34 +452,19 @@ export class AnthropicContentGenerator implements ContentGenerator {
   ): Promise<EmbedContentResponse> {
     throw new Error('Anthropic does not support embeddings.');
   }
-  private buildHeaders(useProxyIdentity: boolean): Record<string, string> {
+  private buildHeaders(): Record<string, string> {
     // Beta headers are computed per-request in buildPerRequestHeaders so they
-    // stay in sync with what the request body actually carries — see #3788
-    // review feedback. Constructor headers carry User-Agent, the
-    // proxy-only `x-app: cli` (when useProxyIdentity is true), and any
-    // user-supplied custom headers EXCEPT anthropic-beta (any casing):
-    // the per-request path owns that header, and copying it into
-    // defaultHeaders would cause two physical headers on the wire (one
-    // mixed-case, one lowercase) when the per-request override fires.
+    // stay in sync with what the request body actually carries — see #3788.
+    // Custom anthropic-beta headers (any casing) are skipped here because the
+    // per-request path owns that header; copying it would put two physical
+    // headers on the wire.
     const version = this.cliConfig.getCliVersion() || 'unknown';
-    // For non-Anthropic-native baseURLs (IdeaLab-style proxies), present as
-    // `claude-cli` + `x-app: cli` to satisfy proxy Team rules that restrict
-    // usage by client identity. For api.anthropic.com itself we keep the
-    // truthful QwenCode User-Agent so usage isn't misattributed to Claude
-    // CLI in Anthropic's logs/quotas, and we don't ship the proxy-specific
-    // `x-app` header. Predicate is computed once at construction and shared
-    // with the auth-mode decision so the bundle stays internally consistent.
-    const userAgent = useProxyIdentity
-      ? `claude-cli/${version} (external, cli)`
-      : `QwenCode/${version} (${process.platform}; ${process.arch})`;
+    const userAgent = `10Router/${version}`;
     const { customHeaders } = this.contentGeneratorConfig;
 
     const headers: Record<string, string> = {
       'User-Agent': userAgent,
     };
-    if (useProxyIdentity) {
-      headers['x-app'] = 'cli';
-    }
     if (customHeaders) {
       for (const [key, value] of Object.entries(customHeaders)) {
         if (key.toLowerCase() === 'anthropic-beta') continue;

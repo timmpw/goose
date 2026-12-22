@@ -16,31 +16,9 @@
     <style nonce="__EXPORT_NONCE__">
       __DOCUMENT_INLINE_CSS__
     </style>
-    <!--
-      Latches a stylesheet failure before the <link> is parsed: Chromium
-      parser-blocks the body script on a pending stylesheet, so a CSS failure
-      that settles first would otherwise reach no listener. Records only —
-      document.body does not exist yet here, so the body script acts on it.
-    -->
-    <script nonce="__EXPORT_NONCE__">
-      window.addEventListener(
-        'error',
-        function (event) {
-          if (event.target && event.target.id === 'transcript-stylesheet') {
-            window.__transcriptStyleFailed = true;
-          }
-        },
-        true,
-      );
-    </script>
-    <link
-      rel="stylesheet"
-      nonce="__EXPORT_NONCE__"
-      id="transcript-stylesheet"
-      integrity="__DOCUMENT_RENDERER_CSS_INTEGRITY__"
-      crossorigin="anonymous"
-      href="__DOCUMENT_RENDERER_CSS_URL__"
-    />
+    <style nonce="__EXPORT_NONCE__" id="transcript-stylesheet">
+      __DOCUMENT_RENDERER_CSS__
+    </style>
   </head>
   <body>
     <div id="app"></div>
@@ -56,8 +34,7 @@
           document.body.dataset.renderComplete = 'error';
           var app = document.getElementById('app');
           app.setAttribute('role', 'alert');
-          app.textContent =
-            'Unable to load this chat export. This Qwen Code build may not have a published renderer or stylesheet yet; also check your network connection.';
+          app.textContent = 'Unable to render this chat export.';
         };
         var createElement = document.createElement.bind(document);
         document.createElement = function (name, options) {
@@ -70,32 +47,17 @@
         window.addEventListener(
           'error',
           function (event) {
-            if (
-              event.target === window ||
-              (event.target &&
-                (event.target.id === 'transcript-renderer' ||
-                  event.target.id === 'transcript-stylesheet'))
-            ) {
+            if (event.target === window) {
               showLoadError();
             }
           },
           true,
         );
         window.addEventListener('unhandledrejection', showLoadError);
-        // A stylesheet failure that settles while the parser is still blocked on
-        // the <link> is dispatched before the listener above exists, so the
-        // <head> latch is the only record of it.
-        if (window.__transcriptStyleFailed) {
-          showLoadError();
-        }
       })();
     </script>
-    <script
-      nonce="__EXPORT_NONCE__"
-      id="transcript-renderer"
-      integrity="__DOCUMENT_RENDERER_INTEGRITY__"
-      crossorigin="anonymous"
-      src="__DOCUMENT_RENDERER_URL__"
-    ></script>
+    <script nonce="__EXPORT_NONCE__" id="transcript-renderer">
+      __DOCUMENT_RENDERER_JS__;
+    </script>
   </body>
 </html>

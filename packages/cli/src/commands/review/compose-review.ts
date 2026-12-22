@@ -2260,7 +2260,7 @@ function toCount(value: unknown, field: string): number {
  * `toCount`'s acceptance as a total function: the count when `toCount`
  * accepts the value, undefined when it would throw. A caller OUTSIDE this
  * boundary that merges into a count without owning the refusal — submit's
- * Aone anchor gate — decides "merge or leave for compose" through the SAME
+ * 422 recovery — decides "merge or leave for compose" through the SAME
  * acceptance table, so the two reads can never drift.
  */
 export function tryToCount(value: unknown): number | undefined {
@@ -3776,7 +3776,7 @@ function ingestBodyCriticals(value: unknown): string[] {
  * `ingestBodyCriticals`'s acceptance as a total function: the ingested
  * entries when compose would take the field, undefined when it would
  * refuse it. A caller OUTSIDE this boundary that merges into the field
- * without owning the refusal — submit's Aone anchor gate — decides "merge
+ * without owning the refusal — submit's 422 recovery — decides "merge
  * or leave for compose" through the SAME acceptance table, so the two
  * reads can never drift.
  */

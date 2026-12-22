@@ -457,9 +457,6 @@ export const CAPABILITY_PARITY: Record<ServeFeature, ParityRow> = {
     'Managed Workspace admission is grants and actors, not folder trust',
   ),
   workspace_init: NO_MANAGED_EQUIVALENT('no Managed workspace init route'),
-  workspace_github_setup: NO_MANAGED_EQUIVALENT(
-    'no Managed GitHub setup route',
-  ),
   workspace_github_prs: NO_MANAGED_EQUIVALENT('no Managed GitHub PRs route'),
   workspace_github_prs_refresh: NO_MANAGED_EQUIVALENT(
     'no Managed GitHub PRs route',

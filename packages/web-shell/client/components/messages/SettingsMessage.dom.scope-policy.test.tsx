@@ -371,9 +371,9 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
 
   it('keeps the cross-scope modified-in hint for an ordinary setting overridden in both scopes', () => {
     const ordinary: DaemonSettingDescriptor = {
-      key: 'tools.webSearch.timeoutMs',
+      key: 'tools.toolSearch.threshold',
       type: 'integer',
-      label: 'Web Search Timeout',
+      label: 'Deferred Tool Preload Threshold (%)',
       category: 'Tools',
       requiresRestart: false,
       default: 30000,
@@ -441,7 +441,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
       initialCategory: 'Tools',
     });
     const input = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     const field = input.closest('[data-slot="field"]')!;
 
@@ -513,7 +513,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     );
 
     const boundedInput = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     const zeroMinInput = container.querySelector<HTMLInputElement>(
       'input[name="worktree.maxRetained"]',
@@ -717,9 +717,9 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     const pending = deferredPromise<DaemonSettingUpdateResult>();
     const setValue = vi.fn(() => pending.promise);
     const numeric: DaemonSettingDescriptor = {
-      key: 'tools.webSearch.maxPerSession',
+      key: 'tools.toolSearch.threshold',
       type: 'integer',
-      label: 'Max Searches per Session',
+      label: 'Deferred Tool Preload Threshold (%)',
       category: 'Tools',
       requiresRestart: false,
       default: 200,
@@ -730,19 +730,19 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     });
 
     const workspaceInput = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     setInputValueAndBlur(workspaceInput, '7');
     expect(setValue).toHaveBeenCalledWith(
       'workspace',
-      'tools.webSearch.maxPerSession',
+      'tools.toolSearch.threshold',
       7,
     );
 
     // Leave before the rejection lands: the User row must keep its own value.
     clickUserTab(container);
     const userInput = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     expect(userInput.value).toBe('10');
 
@@ -751,7 +751,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
       await Promise.resolve();
     });
     const afterReject = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     expect(afterReject.value).toBe('10');
 
@@ -1024,7 +1024,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     );
 
     const input = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     setInputValueAndBlur(input, '3.5');
     expect(input.getAttribute('aria-invalid')).toBe('true');
@@ -1046,7 +1046,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     clickCategory('Tools');
 
     const remounted = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     expect(remounted.value).toBe('200');
     expect(remounted.getAttribute('aria-invalid')).toBeNull();
@@ -1060,7 +1060,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     clickUserTab(container);
     clickWorkspaceTab(container);
     const afterScopeReturn = container.querySelector<HTMLInputElement>(
-      'input[name="tools.webSearch.maxPerSession"]',
+      'input[name="tools.toolSearch.threshold"]',
     )!;
     expect(afterScopeReturn.getAttribute('aria-invalid')).toBeNull();
     expect(

@@ -15,7 +15,7 @@
  * One request shape: media content parts (image_url / video_url /
  * input_audio data URIs) followed by the instruction text, streamed SSE
  * response assembled by the same delta-content parser the ASR tool uses
- * (DashScope compatible-mode omni models only support streaming).
+ * (omni models only support streaming).
  * Non-2xx statuses come back as `HTTP <status>` only: raw upstream
  * bodies must not reach model-visible content.
  */

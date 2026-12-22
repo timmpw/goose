@@ -231,103 +231,53 @@ describe('extension manifest', () => {
       timeoutMs: 5000,
       write: { enabled: true },
       provider: {
-        type: 'mem0-platform-v3',
-        apiKeyEnv: 'MEM0_API_KEY',
-        appId: 'repository-memory',
-      },
-    });
-  });
-  it('keeps the PolarDB Mem0 example loadable after placeholder substitution', async () => {
-    const config = await readJson('../examples/polardb-mem0.json');
-
-    expect(config).toEqual({
-      version: 1,
-      timeoutMs: 5000,
-      provider: {
         type: 'mem0',
-        preset: 'aliyun-polardb-mysql-2026-08',
+        preset: 'mem0-v3',
         endpoint: {
-          origin: 'https://<your-polardb-mem0-endpoint>',
+          origin: 'https://<your-mem0-endpoint>',
           basePath: '',
         },
         credentialEnv: 'MEM0_API_KEY',
-        scope: {
-          userId: '<your-user-id>',
-          agentId: 'qwen-code',
-        },
+        scope: { appId: 'repository-memory' },
       },
     });
-
-    const substituted = JSON.parse(
-      JSON.stringify(config)
-        .replaceAll('<your-polardb-mem0-endpoint>', 'mem0.example.internal')
-        .replaceAll('<your-user-id>', 'example-user'),
-    );
-    const directory = await mkdtemp(
-      join(tmpdir(), 'external-context-example-'),
-    );
-    try {
-      const configPath = join(directory, 'config.json');
-      await writeFile(configPath, JSON.stringify(substituted));
-
-      const loaded = await loadConfig({
-        QWEN_EXTERNAL_CONTEXT_CONFIG: configPath,
-        MEM0_API_KEY: 'example-key',
-      });
-      expect(loaded.provider).toMatchObject({
-        type: 'mem0',
-        preset: 'aliyun-polardb-mysql-2026-08',
-        scope: { userId: 'example-user', agentId: 'qwen-code' },
-      });
-      expect(() => createProvider(loaded.provider)).not.toThrow();
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
   });
 
-  // The console hands out a plain-HTTP address and port, which the URL policy
-  // rejects. This example is the one path that needs no policy opt-in: the
-  // relay carries the credential and the memories, and loopback HTTP loads
-  // without enabling non-loopback insecure HTTP.
-  it('keeps the PolarDB loopback example loadable with no policy opt-in', async () => {
-    const config = await readJson('../examples/polardb-mem0-loopback.json');
+  it.each(['mem0.json', 'mem0-write.json', 'auto-recall-mem0.json'])(
+    'keeps the %s Mem0 example loadable after placeholder substitution',
+    async (file) => {
+      const config = await readJson(`../examples/${file}`);
+      const substituted = JSON.parse(
+        JSON.stringify(config).replaceAll(
+          '<your-mem0-endpoint>',
+          'mem0.example.internal',
+        ),
+      );
+      if (substituted.autoRecall) {
+        substituted.autoRecall.repositoryRoot = tmpdir();
+      }
+      const directory = await mkdtemp(
+        join(tmpdir(), 'external-context-example-'),
+      );
+      try {
+        const configPath = join(directory, 'config.json');
+        await writeFile(configPath, JSON.stringify(substituted));
 
-    expect(config).toEqual({
-      version: 1,
-      timeoutMs: 5000,
-      provider: {
-        type: 'mem0',
-        preset: 'aliyun-polardb-mysql-2026-08',
-        endpoint: { origin: 'http://127.0.0.1:8080', basePath: '' },
-        credentialEnv: 'MEM0_API_KEY',
-        scope: { userId: '<your-user-id>', agentId: 'qwen-code' },
-      },
-    });
-
-    const substituted = JSON.parse(
-      JSON.stringify(config).replaceAll('<your-user-id>', 'example-user'),
-    );
-    const directory = await mkdtemp(
-      join(tmpdir(), 'external-context-example-'),
-    );
-    try {
-      const configPath = join(directory, 'config.json');
-      await writeFile(configPath, JSON.stringify(substituted));
-
-      const loaded = await loadConfig({
-        QWEN_EXTERNAL_CONTEXT_CONFIG: configPath,
-        MEM0_API_KEY: 'example-key',
-      });
-      expect(loaded.provider).toMatchObject({
-        type: 'mem0',
-        endpoint: { origin: 'http://127.0.0.1:8080' },
-        scope: { userId: 'example-user', agentId: 'qwen-code' },
-      });
-      expect(() => createProvider(loaded.provider)).not.toThrow();
-    } finally {
-      await rm(directory, { recursive: true, force: true });
-    }
-  });
+        const loaded = await loadConfig({
+          QWEN_EXTERNAL_CONTEXT_CONFIG: configPath,
+          MEM0_API_KEY: 'example-key',
+        });
+        expect(loaded.provider).toMatchObject({
+          type: 'mem0',
+          preset: 'mem0-v3',
+          scope: { appId: 'repository-memory' },
+        });
+        expect(() => createProvider(loaded.provider)).not.toThrow();
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+  );
 
   it('keeps the stock Mem0 REST example loadable', async () => {
     const config = await readJson('../examples/mem0-oss.json');

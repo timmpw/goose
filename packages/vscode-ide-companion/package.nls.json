@@ -7,8 +7,6 @@
   "qwenCode.command.showNotices": "Qwen Code: View Third-Party Notices",
   "qwenCode.command.open": "Qwen Code: Open",
   "qwenCode.command.auth": "Qwen Code: Auth",
-  "qwenCode.command.logout": "Qwen Code: Logout",
-  "qwenCode.command.upgrade": "Qwen Code: Upgrade",
   "qwenCode.command.focusChat": "Qwen Code: Focus Chat View",
   "qwenCode.command.newConversation": "Qwen Code: New Conversation",
   "qwenCode.command.showLogs": "Qwen Code: Show Logs",

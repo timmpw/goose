@@ -19,20 +19,16 @@
 
 mod autostart;
 mod bundle;
-mod check_update_tool;
 mod cli;
 mod doctor;
 mod mcp_http;
 mod private_worker;
 mod proxy;
-mod release_channel;
 mod responsibility;
 mod sdk_adapter;
 mod serve;
 mod skills;
 mod telemetry;
-mod updater;
-mod version_check;
 
 use std::sync::Arc;
 
@@ -232,7 +228,7 @@ fn build_driver(
         host_bundle_id: std::env::var(cua_driver_core::HOST_BUNDLE_ID_ENV).ok(),
         claude_code_compatibility: compatibility_mode,
         prepare_desktop_environment: true,
-        register_host_tools: Some(check_update_tool::register_into),
+        register_host_tools: None,
         authorization_host: None,
         activity_observer: None,
     })
@@ -266,7 +262,7 @@ fn inspect_tools_without_runtime() -> serde_json::Value {
         host_bundle_id: None,
         claude_code_compatibility: false,
         prepare_desktop_environment: false,
-        register_host_tools: Some(check_update_tool::register_into),
+        register_host_tools: None,
         authorization_host: None,
         activity_observer: None,
     })
@@ -419,9 +415,6 @@ fn main() {
     if telemetry::run_lifecycle_worker_if_requested() {
         return;
     }
-    if telemetry::run_update_event_worker_if_requested() {
-        return;
-    }
     maybe_wrap_finite_command();
 
     // ── CLI subcommand dispatch ──────────────────────────────────────────────
@@ -498,10 +491,6 @@ fn main() {
                     telemetry::Transport::Daemon,
                 );
             }
-            // Long-running daemon — kick off the background update check
-            // before any blocking work so the banner can land on stderr
-            // early in the serve lifecycle.
-            version_check::maybe_announce_update();
             let pip_cfg = match pip_preview::default_config_path() {
                 Some(p) => pip_preview::PipConfig::from_args_and_file(&p),
                 None => pip_preview::PipConfig::from_args(),
@@ -659,27 +648,7 @@ fn main() {
             let tools = inspect_tools_without_runtime();
             cli::run_dump_docs_with_type(&tools, pretty, &doc_type);
         }
-        cli::Command::Update { apply, json } => {
-            cli::run_update_cmd(apply, json);
-        }
-        cli::Command::CheckUpdate { json, no_cache } => {
-            cli::run_check_update_cmd(json, no_cache);
-        }
-        cli::Command::Channel {
-            subcommand,
-            value,
-            json,
-        } => {
-            cli::run_channel_cmd(&subcommand, value.as_deref(), json);
-        }
         cli::Command::Doctor { json } => {
-            // Long-running interactive entry point — kick off the
-            // background "new version available?" check so the banner
-            // can land on stderr if the user is on an outdated install.
-            // Skip the banner in --json mode so output stays parseable.
-            if !json {
-                version_check::maybe_announce_update();
-            }
             cli::run_doctor_cmd(json);
         }
         cli::Command::Diagnose => {
@@ -717,9 +686,6 @@ fn main() {
             grants,
         } => {
             let startup_started = std::time::Instant::now();
-            // Long-running MCP proxy — kick off the background update check
-            // before connecting to or launching the daemon.
-            version_check::maybe_announce_update();
             let result = match mcp_uses_direct_runtime(socket.as_deref(), direct) {
                 Ok(true) => {
                     if let Err(error) =
@@ -779,9 +745,6 @@ fn main() -> anyhow::Result<()> {
         return Ok(());
     }
     if telemetry::run_lifecycle_worker_if_requested() {
-        return Ok(());
-    }
-    if telemetry::run_update_event_worker_if_requested() {
         return Ok(());
     }
     maybe_wrap_finite_command();
@@ -850,9 +813,6 @@ fn main() -> anyhow::Result<()> {
                 telemetry::event::SERVE_START_LEGACY,
                 telemetry::Transport::Daemon,
             );
-            // Long-running daemon — kick off the background update check
-            // before any blocking work so the banner can land on stderr.
-            version_check::maybe_announce_update();
             // The Rust permissions gate is macOS-only (TCC concept).
             // On Windows / Linux the flag is silently accepted for
             // CLI uniformity and ignored. The Claude-Code compat screenshot
@@ -913,29 +873,7 @@ fn main() -> anyhow::Result<()> {
             cli::run_dump_docs_with_type(&tools, pretty, &doc_type);
             return Ok(());
         }
-        cli::Command::Update { apply, json } => {
-            cli::run_update_cmd(apply, json);
-            return Ok(());
-        }
-        cli::Command::CheckUpdate { json, no_cache } => {
-            cli::run_check_update_cmd(json, no_cache);
-            return Ok(());
-        }
-        cli::Command::Channel {
-            subcommand,
-            value,
-            json,
-        } => {
-            cli::run_channel_cmd(&subcommand, value.as_deref(), json);
-            return Ok(());
-        }
         cli::Command::Doctor { json } => {
-            // Long-running interactive entry point — kick off the
-            // background update check so the banner can land on stderr.
-            // Skip the banner in --json mode so output stays parseable.
-            if !json {
-                version_check::maybe_announce_update();
-            }
             cli::run_doctor_cmd(json);
             return Ok(());
         }
@@ -979,9 +917,6 @@ fn main() -> anyhow::Result<()> {
             grants,
         } => {
             let startup_started = std::time::Instant::now();
-            // Long-running MCP proxy — kick off the background update check
-            // before connecting to the daemon.
-            version_check::maybe_announce_update();
             let result = match mcp_uses_direct_runtime(socket.as_deref(), direct) {
                 Ok(true) => {
                     configure_startup_permission_mode(None, false, None, false, &grants)?;
