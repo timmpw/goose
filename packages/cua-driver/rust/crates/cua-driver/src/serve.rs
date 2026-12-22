@@ -623,7 +623,7 @@ pub async fn run_serve(
     secure_local_socket(socket_path)?;
     let bound_socket = socket_identity(socket_path)?;
 
-    eprintln!("Qwen Cua Driver daemon listening on {socket_path}");
+    eprintln!("10Router Cua Driver daemon listening on {socket_path}");
 
     // Write PID file.
     if let Some(pid_path) = pid_file_path {
@@ -1003,11 +1003,11 @@ pub async fn run_serve(
                 });
             }
             _ = &mut shutdown_rx => {
-                eprintln!("Qwen Cua Driver daemon shutting down.");
+                eprintln!("10Router Cua Driver daemon shutting down.");
                 break;
             }
             _ = &mut parent_liveness => {
-                eprintln!("Qwen Cua Driver embedded host closed its lifetime pipe; shutting down.");
+                eprintln!("10Router Cua Driver embedded host closed its lifetime pipe; shutting down.");
                 break;
             }
         }
@@ -1387,11 +1387,11 @@ pub async fn run_serve(
             tokio::select! {
                 _ = tokio::time::sleep(PIPE_INSTANCE_RETRY_DELAY) => {}
                 _ = &mut shutdown_rx => {
-                    eprintln!("Qwen Cua Driver daemon shutting down.");
+                    eprintln!("10Router Cua Driver daemon shutting down.");
                     break;
                 }
                 _ = &mut parent_liveness => {
-                    eprintln!("Qwen Cua Driver embedded host closed its lifetime pipe; shutting down.");
+                    eprintln!("10Router Cua Driver embedded host closed its lifetime pipe; shutting down.");
                     break;
                 }
             }
@@ -1420,14 +1420,14 @@ pub async fn run_serve(
             Err(error) => {
                 consecutive_failures += 1;
                 eprintln!(
-                    "Qwen Cua Driver: create named pipe {socket_path} failed ({consecutive_failures} consecutive): {error}; retrying"
+                    "10Router Cua Driver: create named pipe {socket_path} failed ({consecutive_failures} consecutive): {error}; retrying"
                 );
                 continue;
             }
         };
         if first_pipe {
             first_pipe = false;
-            eprintln!("Qwen Cua Driver daemon listening on {socket_path}");
+            eprintln!("10Router Cua Driver daemon listening on {socket_path}");
         }
 
         tokio::select! {
@@ -1435,7 +1435,7 @@ pub async fn run_serve(
                 if let Err(error) = result {
                     consecutive_failures += 1;
                     eprintln!(
-                        "Qwen Cua Driver: named pipe connect on {socket_path} failed ({consecutive_failures} consecutive): {error}; recreating the instance"
+                        "10Router Cua Driver: named pipe connect on {socket_path} failed ({consecutive_failures} consecutive): {error}; recreating the instance"
                     );
                     continue;
                 }
@@ -1779,11 +1779,11 @@ pub async fn run_serve(
                 });
             }
             _ = &mut shutdown_rx => {
-                eprintln!("Qwen Cua Driver daemon shutting down.");
+                eprintln!("10Router Cua Driver daemon shutting down.");
                 break;
             }
             _ = &mut parent_liveness => {
-                eprintln!("Qwen Cua Driver embedded host closed its lifetime pipe; shutting down.");
+                eprintln!("10Router Cua Driver embedded host closed its lifetime pipe; shutting down.");
                 break;
             }
         }
@@ -1888,7 +1888,7 @@ pub fn run_serve_cmd(
             .map(|pid| format!(" (pid {pid})"))
             .unwrap_or_default();
         eprintln!(
-            "Qwen Cua Driver daemon is already running on {socket_path}{pid_hint}. \
+            "10Router Cua Driver daemon is already running on {socket_path}{pid_hint}. \
              Run `qwen-cua-driver stop` first."
         );
         std::process::exit(1);
@@ -1937,7 +1937,7 @@ pub fn run_serve_cmd(
 /// `qwen-cua-driver stop` implementation.
 pub fn run_stop_cmd(socket_path: &str) {
     if !is_daemon_listening(socket_path) {
-        eprintln!("Qwen Cua Driver daemon is not running");
+        eprintln!("10Router Cua Driver daemon is not running");
         std::process::exit(1);
     }
 
@@ -1966,7 +1966,7 @@ pub fn run_stop_cmd(socket_path: &str) {
                     return;
                 }
                 if std::time::Instant::now() >= deadline {
-                    eprintln!("Qwen Cua Driver daemon did not release socket within 2s");
+                    eprintln!("10Router Cua Driver daemon did not release socket within 2s");
                     std::process::exit(1);
                 }
                 std::thread::sleep(std::time::Duration::from_millis(50));
@@ -1982,7 +1982,7 @@ pub fn run_stop_cmd(socket_path: &str) {
 /// `qwen-cua-driver status` implementation.
 pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
     if is_daemon_listening(socket_path) {
-        println!("Qwen Cua Driver daemon is running");
+        println!("10Router Cua Driver daemon is running");
         println!("  socket: {socket_path}");
         if let Some(pid) = read_pid_file(pid_file_path) {
             println!("  pid: {pid}");
@@ -2059,7 +2059,7 @@ pub fn run_status_cmd(socket_path: &str, pid_file_path: &str) {
             }
         }
     } else {
-        eprintln!("Qwen Cua Driver daemon is not running");
+        eprintln!("10Router Cua Driver daemon is not running");
         std::process::exit(1);
     }
 }

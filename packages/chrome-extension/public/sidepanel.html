@@ -7,19 +7,19 @@
     <style>
       /* Terminal-console onboarding. The product is a CLI daemon, so the screen
          is a small console: the command is the hero, typed at a prompt. Neutral
-         graphite + Qwen purple, with status green reserved for live state. No
+         graphite + 10Router blue, with status green reserved for live state. No
          web fonts / no inline JS — the extension CSP allows neither. */
       :root {
-        --bg: #111217;
-        --bg-grid: #252836;
-        --panel: #171923;
-        --panel-bar: #1d202b;
-        --border: #323545;
-        --text: #f4f4f6;
-        --muted: #a7acba;
-        --faint: #73798a;
-        --accent: #7c5cff;
-        --accent-soft: rgba(124, 92, 255, 0.16);
+        --bg: #0e1016;
+        --bg-grid: #1f2330;
+        --panel: #161a22;
+        --panel-bar: #1b2029;
+        --border: #292d38;
+        --text: #e6eaf2;
+        --muted: #98a1b3;
+        --faint: #7c8597;
+        --accent: #4a7ef7;
+        --accent-soft: rgba(74, 126, 247, 0.16);
         --status: #b8ff4d;
         --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.76);
         --dot-r: #f47763;
@@ -28,16 +28,16 @@
       }
       @media (prefers-color-scheme: light) {
         :root {
-          --bg: #f7f7fb;
+          --bg: #f7f8fb;
           --bg-grid: #e5e7f0;
           --panel: #ffffff;
           --panel-bar: #f1f3f8;
           --border: #d9dce8;
-          --text: #171923;
+          --text: #0b1220;
           --muted: #5e6575;
           --faint: #8b92a3;
-          --accent: #6046e8;
-          --accent-soft: rgba(96, 70, 232, 0.12);
+          --accent: #2463f5;
+          --accent-soft: rgba(36, 99, 245, 0.12);
           --status: #5c9f18;
           --shadow: 0 16px 34px -20px rgba(31, 35, 52, 0.28);
           --dot-r: #d86752;
@@ -356,7 +356,7 @@
   </head>
   <body>
     <!-- The extension has no UI of its own; it frames the daemon's Web Shell
-         (chat + tools) once a reachable `qwen serve` permits framing. Until
+         (chat + tools) once a reachable `10router serve` permits framing. Until
          then #welcome guides the user to start/allow the daemon. The default
          markup is the most common ('down') state so first paint is correct;
          sidepanel.js updates the title/description/command per probe. -->
@@ -379,11 +379,11 @@
 
       <div class="core">
         <section class="hero">
-          <h1 id="welcome-title">Start qwen serve</h1>
+          <h1 id="welcome-title">Start 10router serve</h1>
           <p id="welcome-desc">
-            No local qwen&nbsp;serve daemon is reachable. Run this in a terminal
-            and leave it running — this panel connects on its own. Browser
-            automation tools require QWEN_CDP_MCP_COMMAND.
+            No local 10router&nbsp;serve daemon is reachable. Run this in a
+            terminal and leave it running — this panel connects on its own.
+            Browser automation tools require QWEN_CDP_MCP_COMMAND.
           </p>
         </section>
 
@@ -392,7 +392,7 @@
             <span class="term__dot" aria-hidden="true"></span>
             <span class="term__dot" aria-hidden="true"></span>
             <span class="term__dot" aria-hidden="true"></span>
-            <span class="term__label">qwen serve</span>
+            <span class="term__label">10router serve</span>
           </div>
           <div
             id="cmd-row"

@@ -5,7 +5,7 @@
 # focused shell tests without building or installing cua-driver.
 # shellcheck disable=SC2154  # sourced library: OS, GREEN, YELLOW, RED, NORMAL are set by the sourcing script (_install-local-rust.sh) before it sources this file
 
-CUA_LOCAL_SIGN_CN="Qwen Cua Driver Local Signing"
+CUA_LOCAL_SIGN_CN="10Router Cua Driver Local Signing"
 
 local_signing_keychain() {
     if [ -n "${CUA_DRIVER_LOCAL_SIGNING_KEYCHAIN:-}" ]; then

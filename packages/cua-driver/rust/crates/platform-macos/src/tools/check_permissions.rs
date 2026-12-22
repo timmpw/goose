@@ -140,7 +140,7 @@ fn should_prompt_permissions(requested: bool, host_owns_permission_ux: bool) -> 
 /// macOS attributes Accessibility / Screen-Recording to the *responsible
 /// process* (the LaunchServices launching app), not the executable path.
 /// So `check_permissions` answered by the daemon reflects:
-///   - the **Qwen Cua Driver daemon** (`com.qwencode.cua-driver`) when this process is
+///   - the **10Router Cua Driver daemon** (`com.qwencode.cua-driver`) when this process is
 ///     its own responsible process — the real driver status.
 ///   - the **embedding host** otherwise. That is intentional only when the
 ///     host directly spawned `qwen-cua-driver serve --embedded`.
@@ -198,7 +198,7 @@ fn permission_source(
         (
             "driver-daemon",
             format!(
-                "These booleans reflect the Qwen Cua Driver daemon's own TCC identity \
+                "These booleans reflect the 10Router Cua Driver daemon's own TCC identity \
                  ({}) because this process is its own responsible process.",
                 driver_bundle_id.expect("driver daemon must have a bundle id")
             ),

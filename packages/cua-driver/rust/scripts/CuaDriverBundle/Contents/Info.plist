@@ -39,9 +39,9 @@
     <key>CFBundleIdentifier</key>
     <string>com.qwencode.cua-driver</string>
     <key>CFBundleName</key>
-    <string>Qwen Cua Driver</string>
+    <string>10Router Cua Driver</string>
     <key>CFBundleDisplayName</key>
-    <string>Qwen Cua Driver</string>
+    <string>10Router Cua Driver</string>
     <key>CFBundleExecutable</key>
     <string>qwen-cua-driver</string>
     <!-- Bundle icon shown in Finder / Launchpad / Get Info. Resolves to

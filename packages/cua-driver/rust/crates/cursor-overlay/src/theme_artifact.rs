@@ -364,7 +364,7 @@ pub fn theme_store_root() -> Result<PathBuf> {
         let root = std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
             .ok_or_else(|| anyhow!("LOCALAPPDATA is unavailable"))?;
-        return Ok(root.join("Qwen Cua Driver").join("cursor-themes"));
+        return Ok(root.join("10Router Cua Driver").join("cursor-themes"));
     }
     #[cfg(target_os = "macos")]
     {
@@ -374,7 +374,7 @@ pub fn theme_store_root() -> Result<PathBuf> {
         Ok(home
             .join("Library")
             .join("Application Support")
-            .join("Qwen Cua Driver")
+            .join("10Router Cua Driver")
             .join("cursor-themes"))
     }
     #[cfg(all(unix, not(target_os = "macos")))]

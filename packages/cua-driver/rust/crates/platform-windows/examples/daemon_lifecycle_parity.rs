@@ -26,7 +26,7 @@ fn main() {
         "status should print at least 2 lines, got: {stdout:?}"
     );
     assert_eq!(
-        lines[0], "Qwen Cua Driver daemon is running",
+        lines[0], "10Router Cua Driver daemon is running",
         "first line wrong: {:?}",
         lines[0]
     );
@@ -66,7 +66,7 @@ fn main() {
     );
     let stderr3 = String::from_utf8_lossy(&out3.stderr);
     assert!(
-        stderr3.contains("Qwen Cua Driver daemon is not running"),
+        stderr3.contains("10Router Cua Driver daemon is not running"),
         "stderr should say 'not running': {stderr3:?}"
     );
     println!("status-not-running OK");
@@ -80,7 +80,7 @@ fn main() {
     );
     let stderr4 = String::from_utf8_lossy(&out4.stderr);
     assert!(
-        stderr4.contains("Qwen Cua Driver daemon is not running"),
+        stderr4.contains("10Router Cua Driver daemon is not running"),
         "stderr should say 'not running': {stderr4:?}"
     );
     println!("stop-not-running OK");

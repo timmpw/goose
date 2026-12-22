@@ -82,7 +82,7 @@ def test_certificate_requirement_is_classified_as_stable() -> None:
         codesign_bounded() { return 0; }
         codesign() {
             if [ "$1" = "-d" ]; then
-                echo 'designated => anchor trusted and certificate leaf[subject.CN] = "Qwen Cua Driver Local Signing"' >&2
+                echo 'designated => anchor trusted and certificate leaf[subject.CN] = "10Router Cua Driver Local Signing"' >&2
             fi
             return 0
         }

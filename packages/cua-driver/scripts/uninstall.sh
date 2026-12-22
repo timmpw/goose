@@ -12,7 +12,7 @@
 #   - ~/.local/bin/qwen-cua-driver symlink (+ legacy /usr/local/bin/qwen-cua-driver)
 #   - /Applications/QwenCuaDriver.app bundle
 #   - ~/.cua-driver/ (telemetry id + install marker)
-#   - ~/Library/Application Support/Qwen Cua Driver/ (config.json)
+#   - ~/Library/Application Support/10Router Cua Driver/ (config.json)
 #   - ~/Library/Caches/qwen-cua-driver/ (daemon/cache state)
 #   - Skill symlinks under ~/.claude/skills/cua-driver, ~/.agents/skills/
 #     cua-driver, ~/.openclaw/skills/cua-driver, ~/.config/opencode/
@@ -542,7 +542,7 @@ if [[ "$USE_RUST_BACKEND" == "1" ]]; then
     # the default uninstall by mistake keeps its data.
     if [[ "$OS" == "Darwin" && "$RUST_INSTALL_PRESENT" == "1" ]]; then
         for SWIFT_DATA_DIR in \
-            "$HOME/Library/Application Support/Qwen Cua Driver" \
+            "$HOME/Library/Application Support/10Router Cua Driver" \
             "$HOME/Library/Caches/qwen-cua-driver"; do
             if [[ -d "$SWIFT_DATA_DIR" ]]; then
                 rm -rf "$SWIFT_DATA_DIR"
@@ -639,7 +639,7 @@ USER_BIN_LINK="$HOME/.local/bin/qwen-cua-driver"
 SYSTEM_BIN_LINK="/usr/local/bin/qwen-cua-driver"
 APP_BUNDLE="/Applications/QwenCuaDriver.app"
 USER_DATA="$HOME/.cua-driver"
-CONFIG_DIR="$HOME/Library/Application Support/Qwen Cua Driver"
+CONFIG_DIR="$HOME/Library/Application Support/10Router Cua Driver"
 CACHE_DIR="$HOME/Library/Caches/qwen-cua-driver"
 # Legacy — remove if present from older installs.
 LEGACY_UPDATE_SCRIPT="/usr/local/bin/qwen-cua-driver-update"

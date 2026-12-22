@@ -1181,7 +1181,7 @@ fn enforce_hard_invariants(
         && args.get("pid").and_then(Value::as_i64) == Some(i64::from(std::process::id()))
     {
         return Err(crate::policy::AuthorizationError::Denied(
-            "Qwen Cua Driver refuses operations that target its own authorization process"
+            "10Router Cua Driver refuses operations that target its own authorization process"
                 .to_owned(),
         ));
     }

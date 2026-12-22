@@ -984,7 +984,7 @@ impl BrowserEngine {
                     "endpoint_owner_pid": endpoint.ownership.owner_pid,
                 }),
                 format!(
-                    "Attach Qwen Cua Driver to {:?} window {} using its logged-in profile",
+                    "Attach 10Router Cua Driver to {:?} window {} using its logged-in profile",
                     classification.product_kind, window_id
                 ),
             );

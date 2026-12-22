@@ -1264,7 +1264,7 @@ where
                 on_startup(McpDaemonStartup::Unreachable, false);
             }
             anyhow::bail!(
-                "no Qwen Cua Driver daemon listening on {socket_path}. Start one with \
+                "no 10Router Cua Driver daemon listening on {socket_path}. Start one with \
                  `qwen-cua-driver serve --socket {socket_path}` and retry. Embedded hosts \
                  must spawn `qwen-cua-driver serve --embedded` before starting the MCP proxy."
             );
@@ -1311,7 +1311,7 @@ where
                 on_startup(McpDaemonStartup::UnsupportedRelaunch, false);
             }
             anyhow::bail!(
-                "no Qwen Cua Driver daemon listening on {socket_path}. Start one in \
+                "no 10Router Cua Driver daemon listening on {socket_path}. Start one in \
                  your interactive session — on Windows run \
                  `qwen-cua-driver autostart enable && qwen-cua-driver autostart kick`; \
                  on Linux run `qwen-cua-driver serve &` in the user's session. \
@@ -1753,7 +1753,7 @@ fn ensure_compatible_daemon(socket_path: &str) -> Result<(), String> {
 
 fn require_compatible_daemon(socket_path: &str) {
     if let Err(error) = ensure_compatible_daemon(socket_path) {
-        eprintln!("Qwen Cua Driver daemon on {socket_path} is incompatible: {error}");
+        eprintln!("10Router Cua Driver daemon on {socket_path} is incompatible: {error}");
         process::exit(1);
     }
 }
@@ -1812,7 +1812,7 @@ pub fn run_call(
     let socket_path = socket_override.unwrap_or_else(crate::serve::default_socket_path);
     if !crate::serve::is_daemon_listening(&socket_path) {
         eprintln!(
-            "Qwen Cua Driver daemon is not running on {socket_path}.\n\
+            "10Router Cua Driver daemon is not running on {socket_path}.\n\
              Start it first with: qwen-cua-driver serve --socket {socket_path}"
         );
         process::exit(1);
@@ -1956,7 +1956,7 @@ pub fn run_call(
                 }
             }
             Err(e) => {
-                eprintln!("Qwen Cua Driver daemon request on {socket_path} failed: {e}");
+                eprintln!("10Router Cua Driver daemon request on {socket_path} failed: {e}");
                 process::exit(1);
             }
         }
@@ -1984,7 +1984,7 @@ pub fn run_recording_cmd(subcommand: &str, args: &[String], socket: Option<&str>
 
     if !crate::serve::is_daemon_listening(&socket_path) {
         eprintln!(
-            "Qwen Cua Driver daemon is not running.\n\
+            "10Router Cua Driver daemon is not running.\n\
              Start it first with: qwen-cua-driver serve"
         );
         process::exit(1);
@@ -2658,7 +2658,7 @@ fn run_permissions_grant() {
         println!(
             "macOS may now ask {app_name} to bypass the system private window picker and \
              directly access your screen and audio. This is the expected consent for exact \
-             screenshots and recordings without a picker. Qwen Cua Driver's current recorder \
+             screenshots and recordings without a picker. 10Router Cua Driver's current recorder \
              captures screen video only; it does not enable system-audio capture. This \
              consent does not authorize browser profiles, browser data, or CDP attachment."
         );
@@ -2755,7 +2755,7 @@ fn cli_docs_json() -> serde_json::Value {
             {
                 "name": "call",
                 "abstract": "Invoke an MCP tool through the running daemon.",
-                "discussion": "Requires a Qwen Cua Driver daemon. JSON arguments may be passed as a positional JSON object or through stdin.",
+                "discussion": "Requires a 10Router Cua Driver daemon. JSON arguments may be passed as a positional JSON object or through stdin.",
                 "arguments": [
                     {"name":"tool-name","help":"Name of the MCP tool to invoke.","type":"String","is_optional":false},
                     {"name":"json-args","help":"JSON object for the tool input schema. If omitted, stdin is read when piped.","type":"String","is_optional":true}
@@ -2769,7 +2769,7 @@ fn cli_docs_json() -> serde_json::Value {
             },
             {
                 "name": "serve",
-                "abstract": "Run Qwen Cua Driver as a long-running daemon.",
+                "abstract": "Run 10Router Cua Driver as a long-running daemon.",
                 "discussion": "The daemon owns per-process state such as element-index caches, recording state, and cursor overlay state.",
                 "arguments": no_args,
                 "options": [
@@ -2817,7 +2817,7 @@ fn cli_docs_json() -> serde_json::Value {
             },
             {
                 "name": "status",
-                "abstract": "Report whether a Qwen Cua Driver daemon is running.",
+                "abstract": "Report whether a 10Router Cua Driver daemon is running.",
                 "discussion": "",
                 "arguments": no_args,
                 "options": [
@@ -3321,7 +3321,7 @@ pub fn run_config_cmd(
 
     if !crate::serve::is_daemon_listening(&socket_path) {
         eprintln!(
-            "Qwen Cua Driver daemon is not running on {socket_path}.\n\
+            "10Router Cua Driver daemon is not running on {socket_path}.\n\
              Start it first with: qwen-cua-driver serve --socket {socket_path}"
         );
         process::exit(1);
@@ -3338,7 +3338,7 @@ pub fn run_config_cmd(
             client_kind: Some(cua_driver_core::daemon::DaemonClientKind::Cli),
         };
         let response = crate::serve::send_request(&socket_path, &req).unwrap_or_else(|error| {
-            eprintln!("Qwen Cua Driver daemon request on {socket_path} failed: {error}");
+            eprintln!("10Router Cua Driver daemon request on {socket_path} failed: {error}");
             process::exit(1);
         });
         if !response.ok {

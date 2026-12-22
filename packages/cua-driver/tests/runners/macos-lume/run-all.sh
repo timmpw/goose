@@ -10,7 +10,7 @@ ARTIFACT_DIR="${REPO_ROOT}/artifacts/cua-driver/macos"
 ARTIFACT_HISTORY_ROOT="${REPO_ROOT}/artifacts/cua-driver/macos-history"
 SOURCE_MARKER="${CUA_E2E_SOURCE_MARKER:-${REPO_ROOT}/.cua-e2e-source-sha}"
 SIGNING_KEYCHAIN="${CUA_E2E_SIGNING_KEYCHAIN:-${HOME}/Library/Keychains/cua-driver-signing.keychain-db}"
-SIGNING_CN="Qwen Cua Driver Local Signing"
+SIGNING_CN="10Router Cua Driver Local Signing"
 LOCAL_APP="/Applications/QwenCuaDriverLocal.app"
 # install-local.sh intentionally uses a separate namespace from release installs.
 INSTALLED_BIN="${HOME}/.local/bin/qwen-cua-driver-local"

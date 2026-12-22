@@ -379,9 +379,9 @@ if [ "$OS" = "Darwin" ]; then
             "$APP_STAGE/Contents/Info.plist"
         plutil -replace CFBundleIdentifier -string "com.qwencode.cua-driver.local" \
             "$APP_STAGE/Contents/Info.plist"
-        plutil -replace CFBundleName -string "Qwen Cua Driver Local" \
+        plutil -replace CFBundleName -string "10Router Cua Driver Local" \
             "$APP_STAGE/Contents/Info.plist"
-        plutil -replace CFBundleDisplayName -string "Qwen Cua Driver Local" \
+        plutil -replace CFBundleDisplayName -string "10Router Cua Driver Local" \
             "$APP_STAGE/Contents/Info.plist"
     fi
     # Sign the staged bundle before touching the live installation. Required on
@@ -597,7 +597,7 @@ if [ "$INSTALL_AUTOSTART" != true ]; then
     if [ "$OS" = "Darwin" ]; then
         echo "Auto-start (recommended on macOS): re-run with --autostart to register a LaunchAgent."
         echo "  A launchd-started daemon is attributed to com.qwencode.cua-driver.local (not your terminal),"
-        echo "  so permission prompts say \"Qwen Cua Driver Local\" and grants stick — grant Accessibility +"
+        echo "  so permission prompts say \"10Router Cua Driver Local\" and grants stick — grant Accessibility +"
         echo "  Screen Recording once and every qwen-cua-driver-local call/mcp routes through it correctly."
         echo "  (Without it, a prompt raised from a terminal attributes to the terminal instead.)"
     else

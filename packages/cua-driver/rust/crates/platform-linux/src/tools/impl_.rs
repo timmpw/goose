@@ -1267,7 +1267,7 @@ impl Tool for GetWindowStateTool {
                         structured["degraded_reason"] = json!(source_degraded_reason
                             .unwrap_or_else(|| {
                                 "x11_property_fallback_partial: AT-SPI was unavailable and \
-                                 Qwen Cua Driver only recovered window metadata. Treat it as \
+                                 10Router Cua Driver only recovered window metadata. Treat it as \
                                  discovery evidence; it cannot prove checked state."
                                     .to_owned()
                             }));

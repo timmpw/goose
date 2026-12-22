@@ -11,8 +11,12 @@
     <style>
       :root {
         color-scheme: dark;
-        font-family: 'Avenir Next', 'Segoe UI', sans-serif;
-        background: #070b12;
+        font-family:
+          'Inter',
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        background: #0e1016;
         color: #f4f7fb;
       }
       * {
@@ -27,15 +31,15 @@
         background:
           radial-gradient(
             circle at 18% 20%,
-            rgba(104, 82, 255, 0.28),
+            rgba(36, 99, 245, 0.26),
             transparent 34rem
           ),
           radial-gradient(
             circle at 86% 76%,
-            rgba(24, 197, 164, 0.14),
+            rgba(74, 126, 247, 0.1),
             transparent 28rem
           ),
-          linear-gradient(135deg, #080c14 0%, #0c111c 56%, #090d14 100%);
+          linear-gradient(135deg, #0e1016 0%, #141824 56%, #0e1016 100%);
       }
       body::before {
         position: fixed;
@@ -75,8 +79,8 @@
         padding: 42px;
         background: linear-gradient(
           145deg,
-          rgba(21, 28, 43, 0.92),
-          rgba(10, 15, 24, 0.94)
+          rgba(22, 26, 34, 0.94),
+          rgba(14, 16, 22, 0.96)
         );
         box-shadow:
           0 40px 120px rgba(0, 0, 0, 0.5),
@@ -92,10 +96,10 @@
         width: 58px;
         height: 58px;
         object-fit: contain;
-        filter: drop-shadow(0 14px 24px rgba(88, 63, 226, 0.38));
+        filter: drop-shadow(0 14px 24px rgba(36, 99, 245, 0.38));
       }
       body[data-state='starting'] {
-        background: #070b12;
+        background: #0e1016;
       }
       body[data-state='starting']::before,
       body[data-state='starting'] .brand-copy,
@@ -149,7 +153,7 @@
           clip-path: none;
           white-space: normal;
           grid-template-columns: 1fr;
-          color: #8d98aa;
+          color: #98a1b3;
           background: none;
           text-align: center;
         }
@@ -169,7 +173,7 @@
       }
       .eyebrow {
         margin: 3px 0 0;
-        color: #8d98aa;
+        color: #98a1b3;
         font-size: 13px;
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -189,8 +193,8 @@
         height: 12px;
         margin-top: 5px;
         border-radius: 50%;
-        background: #8f7cff;
-        box-shadow: 0 0 0 0 rgba(143, 124, 255, 0.65);
+        background: #4a7ef7;
+        box-shadow: 0 0 0 0 rgba(74, 126, 247, 0.65);
         animation: pulse 1.7s infinite;
       }
       .pulse.error {
@@ -204,10 +208,10 @@
       }
       @keyframes pulse {
         70% {
-          box-shadow: 0 0 0 12px rgba(143, 124, 255, 0);
+          box-shadow: 0 0 0 12px rgba(74, 126, 247, 0);
         }
         100% {
-          box-shadow: 0 0 0 0 rgba(143, 124, 255, 0);
+          box-shadow: 0 0 0 0 rgba(74, 126, 247, 0);
         }
       }
       h2 {
@@ -265,8 +269,8 @@
       }
       button.primary {
         border-color: transparent;
-        background: #705cff;
-        box-shadow: 0 9px 24px rgba(80, 58, 220, 0.28);
+        background: #2463f5;
+        box-shadow: 0 9px 24px rgba(36, 99, 245, 0.3);
       }
       button:disabled {
         cursor: wait;

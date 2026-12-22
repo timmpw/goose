@@ -109,7 +109,7 @@ describe('side panel capability status assets', () => {
 
     await vi.waitFor(() =>
       expect(document.getElementById('welcome-title')?.textContent).toBe(
-        'Start qwen serve',
+        'Start 10router serve',
       ),
     );
 
@@ -364,7 +364,7 @@ describe('side panel capability status assets', () => {
 
     await vi.waitFor(() =>
       expect(document.getElementById('welcome-title')?.textContent).toBe(
-        'Start qwen serve',
+        'Start 10router serve',
       ),
     );
   });
