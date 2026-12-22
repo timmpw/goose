@@ -11,9 +11,9 @@ export const presets = {
   'graphite-light': {
     mode: 'light',
     terminal: 'light',
-    background: '#f8f9fb',
-    foreground: '#24272e',
-    accent: '#4167b4',
+    background: '#f6f7f9',
+    foreground: '#0b1220',
+    accent: '#1e5ae6',
     syntax: 'graphite',
   },
   'classic-light': {
@@ -27,9 +27,9 @@ export const presets = {
   'qwen-dark': {
     mode: 'dark',
     terminal: 'dark',
-    background: '#0d0d0d',
-    foreground: '#fafafa',
-    accent: '#93b6ff',
+    background: '#0e1016',
+    foreground: '#edeff3',
+    accent: '#7aa2ff',
     syntax: 'github',
   },
   'ink-dark': {
@@ -117,7 +117,7 @@ export const presetTokens: Partial<
 };
 
 export const accents = {
-  blue: { light: '#1867ca', dark: '#79b7ff' },
+  blue: { light: '#1e5ae6', dark: '#7aa2ff' },
   violet: { light: '#7247c8', dark: '#bea6ff' },
   green: { light: '#087754', dark: '#5ddbaa' },
   amber: { light: '#a05a06', dark: '#ffbf68' },

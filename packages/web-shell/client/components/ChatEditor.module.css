@@ -18,7 +18,7 @@
 .container {
   position: relative;
   container-type: inline-size;
-  border-radius: 16px;
+  border-radius: 12px;
   margin: 0;
   cursor: text;
   --chat-editor-min-height: 116px;
@@ -30,8 +30,8 @@
   );
   --dac-glow-on: 0;
   --dac-glow-pulse: 0;
-  --dac-g1: #6a78ff;
-  --dac-g2: #8a7bff;
+  --dac-g1: #2463f5;
+  --dac-g2: #4a7ef7;
   --chat-send-button-disabled-foreground: var(--secondary-foreground);
   --chat-send-button-foreground: #fafafa;
 }
@@ -51,7 +51,7 @@
   max-height: var(--chat-editor-max-height, min(350px, 40vh));
   flex-direction: column;
   overflow: visible;
-  border: 1.5px solid var(--composer-idle-border, var(--agent-gray-200));
+  border: 1px solid var(--composer-idle-border, var(--agent-gray-200));
   border-radius: inherit;
   background: var(--chat-editor-bg-primary);
   box-shadow: var(--chat-editor-shadow, none);
@@ -68,7 +68,7 @@
 }
 
 .editorShell[data-web-shell-composer-variant='simple'] .container {
-  border-radius: 28px;
+  border-radius: 12px;
   --chat-editor-min-height: 54px;
   --chat-editor-input-min-height: 28px;
   --chat-editor-input-max-height: 200px;
@@ -236,11 +236,11 @@
 
 .container:focus-within .content,
 .container[data-at-panel-open] .content {
-  border-color: color-mix(
-    in srgb,
-    var(--chat-editor-accent-color) 72%,
-    var(--foreground)
-  );
+  border-color: var(--chat-editor-accent-color);
+  box-shadow:
+    var(--chat-editor-shadow, 0 0 #0000),
+    0 0 0 3px
+      color-mix(in srgb, var(--chat-editor-accent-color) 16%, transparent);
 }
 
 .editorShell[data-web-shell-shell-mode]
@@ -3220,9 +3220,9 @@
 
 .editorShell[data-web-shell-composer-variant='default']
   .sendBtn:not(.sendBtnRunning) {
-  border-radius: 50%;
-  background-color: var(--foreground);
-  color: var(--background);
+  border-radius: 8px;
+  background-color: var(--primary-solid, var(--foreground));
+  color: var(--primary-solid-foreground, var(--background));
   box-shadow: none;
 }
 

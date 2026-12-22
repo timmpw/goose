@@ -12,7 +12,7 @@
 
 .spinner {
   flex: 0 0 auto;
-  color: var(--foreground);
+  color: var(--primary, var(--foreground));
 }
 
 .label {

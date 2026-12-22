@@ -508,7 +508,7 @@ describe('browser task notifications', () => {
       if (icon) expect(notifications[0]?.options.icon).toBe(icon);
       else
         expect(notifications[0]?.options.icon).toMatch(
-          /qwen-code-notification[^/]*\.png$/,
+          /notification-icon[^/]*\.png$/,
         );
     },
   );
@@ -631,7 +631,7 @@ describe('browser task notifications', () => {
       'QwenCode · Fix notifications in Chrome',
     );
     expect(notifications[0]?.options.icon).toMatch(
-      /qwen-code-notification[^/]*\.png$/,
+      /notification-icon[^/]*\.png$/,
     );
     expect(notifications[0]?.options.body).toBe(
       'This turn has completed.\nPrompt: Please fix alerts\nReply: Result Fixed the notification. Added tests.',

@@ -35,7 +35,7 @@ const AUTH_ATTEMPT_STORAGE_KEY =
   'qwen-code-web-shell-notification-authorization-attempted';
 const MAX_CLAIMS = 1024;
 const NOTIFICATION_ICON_URL = new URL(
-  './assets/qwen-code-notification.png',
+  './assets/notification-icon.png',
   import.meta.url,
 ).href;
 

@@ -131,8 +131,10 @@
 .chatBubble {
   display: inline-block;
   max-width: 100%;
-  padding: 8px 12px;
-  border-radius: 6px;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
+  border-radius: 12px;
+  border-end-end-radius: 4px;
   background: var(--message-user-bg, var(--accent));
   color: var(--foreground);
   font-family: var(--font-sans, system-ui, sans-serif);

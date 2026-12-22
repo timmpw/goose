@@ -46,7 +46,7 @@ describe('SidebarHeader', () => {
   it('renders the built-in brand mark and name by default', () => {
     mount();
     const row = host!.querySelector(`.${styles.topRow}`)!;
-    expect(row.querySelector('[data-testid="qwen-brand-mark"]')).not.toBeNull();
+    expect(row.querySelector('[data-testid="brand-mark"]')).not.toBeNull();
     expect(row.querySelector(`.${styles.brandName}`)!.textContent).toBe(
       '10Router',
     );
@@ -56,15 +56,13 @@ describe('SidebarHeader', () => {
   it('hides the brand name when the host collapses it', () => {
     mount({ showBrandName: false });
     expect(host!.querySelector(`.${styles.brandName}`)).toBeNull();
-    expect(
-      host!.querySelector('[data-testid="qwen-brand-mark"]'),
-    ).not.toBeNull();
+    expect(host!.querySelector('[data-testid="brand-mark"]')).not.toBeNull();
   });
 
   it('prefers a host logo node, then a data URI, then the built-in mark', () => {
     mount({}, { logo: <i data-testid="host-logo" /> });
     expect(host!.querySelector('[data-testid="host-logo"]')).not.toBeNull();
-    expect(host!.querySelector('[data-testid="qwen-brand-mark"]')).toBeNull();
+    expect(host!.querySelector('[data-testid="brand-mark"]')).toBeNull();
     act(() => root!.unmount());
     host!.remove();
     mount({}, { logoDataUri: 'data:image/svg+xml,<svg xmlns="x"/>' });
@@ -81,9 +79,7 @@ describe('SidebarHeader', () => {
         img.dispatchEvent(new Event('error'));
       });
       expect(host!.querySelector('img')).toBeNull();
-      expect(
-        host!.querySelector('[data-testid="qwen-brand-mark"]'),
-      ).not.toBeNull();
+      expect(host!.querySelector('[data-testid="brand-mark"]')).not.toBeNull();
       expect(warn).toHaveBeenCalledTimes(1);
     } finally {
       warn.mockRestore();
@@ -96,7 +92,7 @@ describe('SidebarHeader', () => {
       actions: <button data-testid="host-action" />,
     });
     expect(host!.querySelector('[data-testid="host-brand"]')).not.toBeNull();
-    expect(host!.querySelector('[data-testid="qwen-brand-mark"]')).toBeNull();
+    expect(host!.querySelector('[data-testid="brand-mark"]')).toBeNull();
     expect(
       host!.querySelector(
         `.${styles.topRowActions} [data-testid="host-action"]`,

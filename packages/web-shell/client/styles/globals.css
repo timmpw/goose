@@ -15,6 +15,9 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-solid: var(--primary-solid);
+  --color-primary-solid-foreground: var(--primary-solid-foreground);
+  --color-brand: var(--brand);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -53,30 +56,40 @@
   --text-xl: calc(var(--web-shell-text-lg, 16px) * 1.25);
   --text-2xl: calc(var(--web-shell-text-lg, 16px) * 1.5);
   --text-3xl: calc(var(--web-shell-text-lg, 16px) * 1.875);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #f6f7f9;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #1e5ae6;
+  --primary-foreground: #ffffff;
+  --secondary: #edeff2;
+  --secondary-foreground: #3f4654;
+  --muted: #edeff2;
+  --muted-foreground: #555c69;
+  --accent: #e8eefc;
+  --accent-foreground: #1e5ae6;
+  --destructive: #c81e1e;
+  --border: #e1e4ea;
+  --input: #d6dae0;
+  --ring: #1e5ae6;
+  /* 10Router cabinet: --brand is the logo blue only; --primary-solid is the
+     fill under white text (5.7:1 in both themes), because dark --primary is
+     the lighter text blue. */
+  --brand: #2463f5;
+  --primary-solid: #1e5ae6;
+  --primary-solid-foreground: #ffffff;
+  --web-shell-shadow-card: 0 1px 2px rgb(16 24 40 / 4%);
+  --web-shell-shadow-popover:
+    0 10px 24px -6px rgb(16 24 40 / 10%), 0 2px 6px -2px rgb(16 24 40 / 5%);
+  --font-display: 'Montserrat', 'Inter', system-ui, sans-serif;
   --timeline-bookmark: #d97706;
   --timeline-bookmark-soft: color-mix(in srgb, #d97706 78%, transparent);
   --timeline-bookmark-pill-bg: color-mix(in srgb, #d97706 12%, transparent);
   --timeline-bookmark-text: #92400e;
   --timeline-bookmark-pressed-text: #0a0a0b;
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -87,24 +100,28 @@
   [data-web-shell-root]:where([data-web-shell-shadcn]),
   [data-web-shell-portal-root]:where([data-web-shell-shadcn])
 ).dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #0e1016;
+  --foreground: #edeff3;
+  --card: #161a22;
+  --card-foreground: #edeff3;
+  --popover: #1a1e27;
+  --popover-foreground: #edeff3;
+  --primary: #4a7ef7;
+  --primary-foreground: #0b1220;
+  --secondary: #22262f;
+  --secondary-foreground: #c3c8d2;
+  --muted: #161a22;
+  --muted-foreground: #9aa0ac;
+  --accent: #1c2436;
+  --accent-foreground: #a9c1ff;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: #292d38;
+  --input: #373c49;
+  --ring: #4a7ef7;
+  --brand: #4a7ef7;
+  --web-shell-shadow-card: none;
+  --web-shell-shadow-popover:
+    0 10px 24px -6px rgb(0 0 0 / 50%), 0 2px 6px -2px rgb(0 0 0 / 35%);
   --timeline-bookmark: #f59e0b;
   --timeline-bookmark-soft: color-mix(in srgb, #f59e0b 84%, transparent);
   --timeline-bookmark-pill-bg: color-mix(in srgb, #f59e0b 16%, transparent);
@@ -188,7 +205,7 @@
  * app.
  */
 [data-user-selectable] ::selection {
-  background: hsl(210 100% 50% / 30%);
+  background: rgb(36 99 245 / 28%);
 }
 
 /*

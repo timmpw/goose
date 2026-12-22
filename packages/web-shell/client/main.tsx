@@ -1,5 +1,6 @@
 // Load resets before any component can import CSS modules.
 import './styles/globals.css';
+import './styles/fonts.css';
 import React from 'react';
 import { scheduleServiceWorkerRegistration } from './pwa-registration.js';
 import { PromptLinkContext, StandaloneContext } from './config/standalone';
@@ -106,8 +107,8 @@ interface StoredBrand {
 
 function webShellDocumentTitle(name?: string): string {
   // Truthiness, not `??`: an empty name means the built-in one, matching
-  // useBrandName(), so the tab can never become " Web chat".
-  return `${name || DEFAULT_BRAND_NAME} Web chat`;
+  // useBrandName(), so the tab can never go blank.
+  return name || DEFAULT_BRAND_NAME;
 }
 
 const DEFAULT_DOCUMENT_TITLE = webShellDocumentTitle(undefined);

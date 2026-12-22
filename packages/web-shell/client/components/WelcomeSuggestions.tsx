@@ -242,18 +242,14 @@ export function WelcomeSuggestions({
       className={
         compact
           ? 'm-0 mb-1 flex list-none justify-center gap-1 p-0 [&_button]:min-h-11'
-          : 'mx-0 mt-0 mb-2 flex list-none flex-col p-0'
+          : 'mx-0 mt-0 mb-2 flex list-none flex-col overflow-hidden rounded-xl border border-border bg-card p-1 shadow-[var(--web-shell-shadow-card,none)]'
       }
     >
       <TooltipProvider>
         {props.suggestions.map(({ title, description, prompt }, index) => (
           <li
             key={`${index}:${prompt}`}
-            className={
-              compact
-                ? 'min-w-0'
-                : 'min-w-0 border-b border-border/60 last:border-b-0'
-            }
+            className={compact ? 'min-w-0' : 'min-w-0'}
           >
             <Tooltip>
               <TooltipTrigger asChild>
@@ -266,7 +262,7 @@ export function WelcomeSuggestions({
                   <SparklesIcon
                     aria-hidden="true"
                     strokeWidth={1.75}
-                    className="size-3.5 shrink-0 text-foreground/50 transition-colors group-hover/button:text-foreground/80"
+                    className="size-3.5 shrink-0 text-primary/70 transition-colors group-hover/button:text-primary"
                   />
                   <span className="min-w-0 flex-1 truncate leading-snug">
                     <span className="font-medium text-foreground">{title}</span>

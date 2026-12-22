@@ -785,7 +785,7 @@ async function configureGenericWebhook(page: Page, testInfo: TestInfo) {
   );
 
   await page.goto(`/session/${encodeURIComponent(scenario.sessionId)}`);
-  await expect(page).toHaveTitle('10Router Web chat');
+  await expect(page).toHaveTitle('10Router');
   await expect(page).toHaveURL(new RegExp(`/session/${scenario.sessionId}$`));
   await expect(
     page.locator('[data-web-shell-root]:not([data-web-shell-gate])'),

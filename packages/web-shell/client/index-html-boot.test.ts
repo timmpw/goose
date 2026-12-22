@@ -198,8 +198,8 @@ describe('boot watchdog in a really parsed document', () => {
   });
 
   it.each([
-    [undefined, '#0d0d0d'],
-    ['light', '#f8f9fb'],
+    [undefined, '#0e1016'],
+    ['light', '#f6f7f9'],
   ] as const)(
     'sets the browser color before mount for theme %s',
     (theme, color) => {
@@ -261,8 +261,8 @@ describe('boot watchdog in a really parsed document', () => {
     const dom = bootDocument(undefined, undefined, 'light');
     failResource(dom, 'http://localhost:5173/main.tsx', 'network failed');
     const box = fallback(dom) as HTMLElement;
-    expect(box.style.backgroundColor).toBe('rgb(248, 249, 251)');
-    expect(box.style.color).toBe('rgb(36, 39, 46)');
+    expect(box.style.backgroundColor).toBe('rgb(246, 247, 249)');
+    expect(box.style.color).toBe('rgb(11, 18, 32)');
     const button = box.querySelector('button') as HTMLButtonElement;
     expect(button.style.borderTopColor).toBe('rgb(185, 195, 208)');
     expect(button.style.backgroundColor).toBe('rgb(238, 241, 245)');
@@ -299,7 +299,7 @@ describe('boot watchdog in a really parsed document', () => {
     const notice = slowNotice(dom) as HTMLElement | null;
     expect(notice).not.toBeNull();
     expect(notice?.getAttribute('data-boot-slow')).toBe('slow');
-    expect(notice?.style.backgroundColor).toBe('rgb(248, 249, 251)');
+    expect(notice?.style.backgroundColor).toBe('rgb(246, 247, 249)');
     expect(fallback(dom)).toBeNull();
 
     clock.advance(5_000);

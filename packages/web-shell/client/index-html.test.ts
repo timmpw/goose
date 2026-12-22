@@ -234,7 +234,7 @@ describe('React performance measure guard', () => {
 });
 
 describe('brand pre-paint script', () => {
-  const BUILT_IN_TITLE = '10Router Web chat';
+  const BUILT_IN_TITLE = '10Router';
   const BUILT_IN_ICON = 'data:image/svg+xml,BUILT-IN';
 
   function runBrandScript(stored: string | null): {
@@ -304,7 +304,7 @@ describe('built-in brand document contract', () => {
   // pre-paint script and main.tsx fall back to, so they are pinned here rather
   // than left to a visual diff.
   it('ships the built-in document title', () => {
-    expect(readIndexHtml()).toContain('<title>10Router Web chat</title>');
+    expect(readIndexHtml()).toContain('<title>10Router</title>');
   });
 
   it('ships the built-in favicon as an inline data URI', () => {
@@ -312,8 +312,8 @@ describe('built-in brand document contract', () => {
     const href = /rel="icon"[^>]*href="([^"]+)"/s.exec(html)?.[1];
 
     expect(href?.startsWith('data:image/svg+xml,')).toBe(true);
-    // The Qwen mark's blue, percent-encoded.
-    expect(href).toContain('%23082DFF');
+    // The 10Router brand blue, percent-encoded.
+    expect(href).toContain('%232463F5');
   });
 
   // The brand script swaps the icon link's href, so it must run after that

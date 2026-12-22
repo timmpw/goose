@@ -7,11 +7,12 @@
   --chat-shell-width: calc(var(--chat-responsive-content-width) + 40px);
   --chat-regular-content-width: 1000px;
   --chat-regular-shell-width: 1040px;
-  --font-mono:
-    'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', monospace;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, monospace;
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --radius: 6px;
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui,
+    sans-serif;
+  --font-display: 'Montserrat', var(--font-sans);
+  --radius: 8px;
   /* Theme-independent session/workspace accent palette — single source of truth
      for the sidebar group dots, overview badges, and split-pane workspace
      accents. Kept here (not per-theme) since the values don't vary by theme. */
@@ -306,8 +307,9 @@
   color: var(--foreground);
 }
 .fullPageTitle {
+  font-family: var(--font-display, var(--font-sans));
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   color: var(--foreground);
 }
@@ -506,43 +508,43 @@
 }
 
 .themeDark {
-  --background: #0d0d0d;
-  --foreground: #fafafa;
-  --card: #161616;
-  --card-foreground: #fafafa;
+  --background: #0e1016;
+  --foreground: #edeff3;
+  --card: #161a22;
+  --card-foreground: #edeff3;
   --table-section-bg: var(--subtle-bg);
-  --popover: #1a1a1a;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #0a0a0b;
-  --secondary: #1e1e1e;
-  --secondary-foreground: #bcc0ca;
-  --muted: #161616;
-  --muted-foreground: #99a0b4;
-  --accent: #1e1e1e;
-  --accent-foreground: #fafafa;
-  --border: #2a2a2a;
-  --ring: #747476;
-  --sidebar-background: #0d0d0d;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #0a0a0b;
-  --sidebar-accent: #1e1e1e;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #2a2a2a;
-  --sidebar-ring: #747476;
-  --agent-blue-500: #6785ff;
-  --agent-blue-400: #8aa0ff;
-  --agent-blue-300: #b4c3ff;
-  --agent-blue-200: #2f3f88;
-  --agent-blue-100: #1c254f;
+  --popover: #1a1e27;
+  --popover-foreground: #edeff3;
+  --primary: #4a7ef7;
+  --primary-foreground: #0b1220;
+  --secondary: #22262f;
+  --secondary-foreground: #c3c8d2;
+  --muted: #161a22;
+  --muted-foreground: #9aa0ac;
+  --accent: #1c2436;
+  --accent-foreground: #a9c1ff;
+  --border: #292d38;
+  --ring: #4a7ef7;
+  --sidebar-background: #161a22;
+  --sidebar-foreground: #edeff3;
+  --sidebar-primary: #4a7ef7;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #222a3d;
+  --sidebar-accent-foreground: #edeff3;
+  --sidebar-border: #292d38;
+  --sidebar-ring: #4a7ef7;
+  --agent-blue-500: #7aa2ff;
+  --agent-blue-400: #9ab8ff;
+  --agent-blue-300: #bccfff;
+  --agent-blue-200: #24365f;
+  --agent-blue-100: #18223a;
   --agent-purple-300: #bcacfe;
   --agent-purple-400: #d5cbfe;
   --agent-purple-600: #9a7cff;
-  --agent-purple-shadow: 0 0 40px rgba(119, 85, 254, 0.28);
-  --agent-gray-200: #2a2d34;
-  --agent-gray-500: #99a0b4;
-  --agent-gray-800: #3b3f49;
+  --agent-purple-shadow: 0 2px 10px rgba(74, 126, 247, 0.28);
+  --agent-gray-200: #2a2f3a;
+  --agent-gray-500: #9aa0ac;
+  --agent-gray-800: #3a4050;
   --success-color: #48bb78;
   --warning-color: #ecc94b;
   --error-color: #fc8181;
@@ -553,13 +555,8 @@
   --session-running-color: #60a5fa;
   --session-background-color: #2dd4bf;
   --session-continuation-color: var(--muted-foreground);
-  --streaming-label-color: #b794f4;
-  --agent-logo-gradient: linear-gradient(
-    90deg,
-    #5b8def 0%,
-    #6d44e8 55%,
-    #a78bfa 100%
-  );
+  --streaming-label-color: #9ab8ff;
+  --agent-logo-gradient: linear-gradient(90deg, #4a7ef7 0%, #4a7ef7 100%);
   --subtle-bg: rgba(255, 255, 255, 0.04);
   --subtle-bg-strong: rgba(255, 255, 255, 0.06);
   --success-bg: rgba(72, 187, 120, 0.12);
@@ -567,74 +564,75 @@
   --warning-border: rgba(236, 201, 75, 0.2);
   --error-bg: rgba(252, 129, 129, 0.08);
   --error-border: rgba(252, 129, 129, 0.2);
-  --chat-editor-bg-primary: #2f2f2f;
-  --chat-editor-bg-tertiary: #1e1e1e;
-  --chat-editor-border-color: #2a2a2a;
-  --chat-editor-text-primary: #e4e4e4;
-  --chat-editor-text-secondary: #bcc0ca;
-  --chat-editor-text-dimmed: #a1a6b4;
-  --chat-editor-accent-color: #4a9eff;
-  --chat-editor-selection-bg: #3d5a7a;
+  --chat-editor-bg-primary: #161a22;
+  --chat-editor-bg-tertiary: #22262f;
+  --chat-editor-border-color: #292d38;
+  --chat-editor-text-primary: #edeff3;
+  --chat-editor-text-secondary: #c3c8d2;
+  --chat-editor-text-dimmed: #9aa0ac;
+  --chat-editor-accent-color: #7aa2ff;
+  --chat-editor-selection-bg: #2a4170;
   --chat-editor-selection-color: #ffffff;
   --scrollbar-track: transparent;
-  --scrollbar-thumb: #3a3a3a;
-  --scrollbar-thumb-hover: #525252;
+  --scrollbar-thumb: #373c49;
+  --scrollbar-thumb-hover: #4a5266;
   --git-mode-current: #3ddc97;
   --git-mode-branch: #f5a623;
   --git-mode-worktree: #b48eff;
   --git-mode-valid: #48bb78;
   --git-mode-invalid: #fc8181;
+  --message-user-bg: #1f2a42;
 }
 
 .themeLight {
-  --background: #f8f9fb;
-  --foreground: #24272e;
+  --background: #f6f7f9;
+  --foreground: #0b1220;
   --card: #ffffff;
-  --card-foreground: #24272e;
+  --card-foreground: #0b1220;
   /* Expanded tool cards wrap a --secondary code block; a --secondary card on
      the gray canvas would leave that nested surface with no tonal step. */
   --tool-card-bg: var(--card);
-  --table-section-bg: #eef1f5;
+  --table-section-bg: #edeff2;
   --popover: #ffffff;
-  --popover-foreground: #24272e;
-  --primary: #151517;
-  --primary-foreground: #fafafa;
-  --secondary: #eef1f5;
-  --secondary-foreground: #505765;
+  --popover-foreground: #0b1220;
+  --primary: #1e5ae6;
+  --primary-foreground: #ffffff;
+  --secondary: #edeff2;
+  --secondary-foreground: #3f4654;
   --session-detail-foreground: color-mix(
     in srgb,
     var(--secondary-foreground) 90%,
     var(--foreground)
   );
-  --muted: #eef1f5;
-  --muted-foreground: #595e69;
-  --accent: #e7ebf1;
-  --accent-foreground: #24272e;
-  --border: #e0e4ea;
-  --ring: #657285;
-  --sidebar-background: #f1f3f6;
-  --sidebar-foreground: #303541;
-  --sidebar-primary: #151517;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #e2e7ef;
-  --sidebar-accent-foreground: #24272e;
-  --sidebar-border: #e0e4ea;
-  --sidebar-ring: #657285;
-  --agent-blue-500: #0033ff;
-  --agent-blue-400: #335cff;
-  --agent-blue-300: #6785ff;
-  --agent-blue-200: #b4c3ff;
-  --agent-blue-100: #cdd7ff;
+  --muted: #edeff2;
+  --muted-foreground: #555c69;
+  --accent: #e8eefc;
+  --accent-foreground: #1e5ae6;
+  --border: #e1e4ea;
+  --ring: #1e5ae6;
+  --sidebar-background: #ffffff;
+  --sidebar-foreground: #262c38;
+  --sidebar-primary: #1e5ae6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8eefc;
+  --sidebar-accent-foreground: #0b1220;
+  --sidebar-border: #e1e4ea;
+  --sidebar-ring: #1e5ae6;
+  --agent-blue-500: #1e5ae6;
+  --agent-blue-400: #3d72f0;
+  --agent-blue-300: #7fa3f9;
+  --agent-blue-200: #c3d4fc;
+  --agent-blue-100: #e0e9fe;
   --agent-purple-300: #d5cbfe;
   --agent-purple-400: #bcacfe;
   --agent-purple-600: #7755fe;
-  --agent-purple-shadow: 0 0 40px rgba(203, 207, 254, 0.45);
-  --agent-gray-200: #cdd3dd;
-  --agent-gray-500: #595e69;
-  --agent-gray-800: #3b3f49;
+  --agent-purple-shadow: 0 2px 8px rgba(36, 99, 245, 0.22);
+  --agent-gray-200: #d6dae0;
+  --agent-gray-500: #555c69;
+  --agent-gray-800: #2b3140;
   --success-color: #1f7a3a;
   --warning-color: #8a5a00;
-  --error-color: #c0362c;
+  --error-color: #b3261e;
   --session-approval-color: #c2410c;
   --session-question-color: #b45309;
   --session-retrying-color: #b45309;
@@ -642,33 +640,28 @@
   --session-running-color: #2563eb;
   --session-background-color: #0d9488;
   --session-continuation-color: var(--muted-foreground);
-  --streaming-label-color: #7b4ab8;
-  --agent-logo-gradient: linear-gradient(
-    90deg,
-    #2563eb 0%,
-    #6d44e8 55%,
-    #7c3aed 100%
-  );
-  --subtle-bg: rgba(36, 39, 46, 0.05);
-  --subtle-bg-strong: rgba(36, 39, 46, 0.08);
+  --streaming-label-color: #1e5ae6;
+  --agent-logo-gradient: linear-gradient(90deg, #2463f5 0%, #2463f5 100%);
+  --subtle-bg: rgba(11, 18, 32, 0.04);
+  --subtle-bg-strong: rgba(11, 18, 32, 0.07);
   --success-bg: rgba(31, 122, 58, 0.07);
   --warning-bg: rgba(138, 90, 0, 0.1);
   --warning-border: rgba(138, 90, 0, 0.24);
   --error-bg: rgba(192, 54, 44, 0.1);
   --error-border: rgba(192, 54, 44, 0.24);
   --chat-editor-bg-primary: #ffffff;
-  --chat-editor-bg-tertiary: #eef1f5;
-  --chat-editor-border-color: #cdd3dd;
-  --chat-editor-shadow: 0 2px 9px rgba(23, 43, 80, 0.06);
-  --chat-editor-text-primary: #24272e;
-  --chat-editor-text-secondary: #505765;
-  --chat-editor-text-dimmed: #595e69;
-  --chat-editor-accent-color: #4167b4;
-  --chat-editor-selection-bg: rgba(65, 103, 180, 0.18);
+  --chat-editor-bg-tertiary: #edeff2;
+  --chat-editor-border-color: #d6dae0;
+  --chat-editor-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --chat-editor-text-primary: #0b1220;
+  --chat-editor-text-secondary: #3f4654;
+  --chat-editor-text-dimmed: #555c69;
+  --chat-editor-accent-color: #1e5ae6;
+  --chat-editor-selection-bg: rgba(36, 99, 245, 0.18);
   --chat-editor-selection-color: var(--chat-editor-text-primary);
   --scrollbar-track: transparent;
-  --scrollbar-thumb: #c7c9cc;
-  --scrollbar-thumb-hover: #aeb1b5;
+  --scrollbar-thumb: #d0d4dc;
+  --scrollbar-thumb-hover: #b3b9c4;
   --git-mode-current: #1a7a4a;
   --git-mode-branch: #8a5a00;
   --git-mode-worktree: #6b3fa0;
@@ -797,8 +790,9 @@
   min-width: 0;
   flex: 1 1 auto;
   color: var(--foreground);
+  font-family: var(--font-display, var(--font-sans));
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
 }
 

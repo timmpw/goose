@@ -39,13 +39,15 @@
   justify-content: center;
   gap: 0.35em;
   color: var(--foreground);
+  font-family: var(--font-display, var(--font-sans, system-ui, sans-serif));
   font-size: 32px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 40px;
   letter-spacing: -0.02em;
 }
 
 .title {
+  font-weight: 800;
   background: var(--agent-logo-gradient);
   background-clip: text;
   color: var(--primary, var(--agent-blue-500));

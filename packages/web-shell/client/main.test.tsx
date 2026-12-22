@@ -496,11 +496,11 @@ describe('StandaloneApp', () => {
       true,
     );
 
-    expect(meta.content).toBe('#0d0d0d');
+    expect(meta.content).toBe('#0e1016');
     act(() => {
       testState.props?.webShellProps.onThemeResolved?.('light');
     });
-    expect(meta.content).toBe('#f8f9fb');
+    expect(meta.content).toBe('#f6f7f9');
 
     expect(document.documentElement.classList.contains('theme-light')).toBe(
       true,
@@ -622,8 +622,8 @@ describe('StandaloneApp brand', () => {
   it('applies the brand name to the document title and caches it', () => {
     resolveBrand({ name: 'QiuQiu Code' });
 
-    expect(document.title).toBe('QiuQiu Code Web chat');
-    expect(readCachedBrand()).toEqual({ title: 'QiuQiu Code Web chat' });
+    expect(document.title).toBe('QiuQiu Code');
+    expect(readCachedBrand()).toEqual({ title: 'QiuQiu Code' });
   });
 
   it('applies the logo to the favicon and caches both', () => {
@@ -634,7 +634,7 @@ describe('StandaloneApp brand', () => {
 
     expect(icon.getAttribute('href')).toBe('data:image/svg+xml,LOGO');
     expect(readCachedBrand()).toEqual({
-      title: 'QiuQiu Code Web chat',
+      title: 'QiuQiu Code',
       logo: 'data:image/svg+xml,LOGO',
     });
   });
@@ -643,14 +643,14 @@ describe('StandaloneApp brand', () => {
     window.localStorage.setItem(
       BRAND_STORAGE_KEY,
       JSON.stringify({
-        title: 'QiuQiu Code Web chat',
+        title: 'QiuQiu Code',
         logo: 'data:image/svg+xml,LOGO',
       }),
     );
 
     resolveBrand({});
 
-    expect(document.title).toBe('10Router Web chat');
+    expect(document.title).toBe('10Router');
     expect(readCachedBrand()).toBeNull();
   });
 
@@ -667,7 +667,7 @@ describe('StandaloneApp brand', () => {
     // href and blanks the tab icon.
     resolveBrand({ name: 'QiuQiu Code' });
 
-    expect(document.title).toBe('QiuQiu Code Web chat');
+    expect(document.title).toBe('QiuQiu Code');
     expect(icon.getAttribute('href')).toBe('data:image/svg+xml,BUILT-IN');
   });
 
@@ -702,7 +702,7 @@ describe('StandaloneApp brand', () => {
     const script = extractInlineScript('qwen-code-web-shell-brand');
     const stubIcon = { href: 'data:image/svg+xml,BUILT-IN' };
     const stubDocument = {
-      title: '10Router Web chat',
+      title: '10Router',
       querySelector: (selector: string) =>
         selector === 'link[rel="icon"]' ? stubIcon : null,
     };
@@ -711,7 +711,7 @@ describe('StandaloneApp brand', () => {
     };
     Function('localStorage', 'document', script)(stubStorage, stubDocument);
 
-    expect(stubDocument.title).toBe('QiuQiu Code Web chat');
+    expect(stubDocument.title).toBe('QiuQiu Code');
     expect(stubIcon.href).toBe('data:image/svg+xml,LOGO');
   });
 

@@ -30,8 +30,8 @@ body,
  */
 html,
 body {
-  background: var(--web-shell-canvas, #0d0d0d);
-  color: var(--web-shell-text, #fafafa);
+  background: var(--web-shell-canvas, #0e1016);
+  color: var(--web-shell-text, #edeff3);
   overscroll-behavior-y: none;
 }
 
@@ -45,14 +45,14 @@ html:is(.theme-light, .theme-dark)
 
 html.theme-light,
 html.theme-light body {
-  background: var(--web-shell-canvas, #f8f9fb);
-  color: var(--web-shell-text, #24272e);
+  background: var(--web-shell-canvas, #f6f7f9);
+  color: var(--web-shell-text, #0b1220);
   color-scheme: light;
 }
 
 html.theme-dark,
 html.theme-dark body {
-  background: var(--web-shell-canvas, #0d0d0d);
+  background: var(--web-shell-canvas, #0e1016);
   color: var(--web-shell-text, #fafafa);
   color-scheme: dark;
 }

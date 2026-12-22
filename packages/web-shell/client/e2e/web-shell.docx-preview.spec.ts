@@ -65,9 +65,7 @@ async function documentBytes(
   );
   zip.file(
     'word/media/marker.png',
-    await readFile(
-      new URL('../assets/qwen-code-notification.png', import.meta.url),
-    ),
+    await readFile(new URL('../assets/notification-icon.png', import.meta.url)),
   );
   zip.file(
     'word/document.xml',
