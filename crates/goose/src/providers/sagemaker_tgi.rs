@@ -14,20 +14,18 @@ use super::base::{ConfigKey, MessageStream, Provider, ProviderDef, ProviderMetad
 use super::retry::ProviderRetry;
 use crate::conversation::message::{Message, MessageContent};
 use crate::session_context::SESSION_ID_HEADER;
-use goose_providers::errors::ProviderError;
+use oi_kit_providers::errors::ProviderError;
 
 use chrono::Utc;
 use futures::future::BoxFuture;
-use goose_providers::conversation::token_usage::{ProviderUsage, Usage};
-use goose_providers::model::ModelConfig;
-use goose_providers::request_log::{start_log, LoggerHandleExt};
+use oi_kit_providers::conversation::token_usage::{ProviderUsage, Usage};
+use oi_kit_providers::model::ModelConfig;
+use oi_kit_providers::request_log::{start_log, LoggerHandleExt};
 use rmcp::model::Role;
 
 const SAGEMAKER_TGI_PROVIDER_NAME: &str = "sagemaker_tgi";
 pub const SAGEMAKER_TGI_DOC_LINK: &str =
     "https://docs.aws.amazon.com/sagemaker/latest/dg/realtime-endpoints.html";
-
-pub const SAGEMAKER_TGI_DEFAULT_MODEL: &str = "sagemaker-tgi-endpoint";
 
 #[derive(Debug, serde::Serialize)]
 pub struct SageMakerTgiProvider {
@@ -280,14 +278,12 @@ impl SageMakerTgiProvider {
     }
 }
 
-impl goose_providers::base::ProviderDescriptor for SageMakerTgiProvider {
+impl oi_kit_providers::base::ProviderDescriptor for SageMakerTgiProvider {
     fn metadata() -> ProviderMetadata {
         ProviderMetadata::new(
             SAGEMAKER_TGI_PROVIDER_NAME,
             "Amazon SageMaker TGI",
             "Run Text Generation Inference models through Amazon SageMaker endpoints. Requires AWS credentials and a SageMaker endpoint URL.",
-            SAGEMAKER_TGI_DEFAULT_MODEL,
-            vec![SAGEMAKER_TGI_DEFAULT_MODEL],
             SAGEMAKER_TGI_DOC_LINK,
             vec![
                 ConfigKey::new("SAGEMAKER_ENDPOINT_NAME", true, false, None, true),
@@ -313,6 +309,10 @@ impl ProviderDef for SageMakerTgiProvider {
 impl Provider for SageMakerTgiProvider {
     fn get_name(&self) -> &str {
         &self.name
+    }
+
+    async fn fetch_supported_models(&self) -> Result<Vec<String>, ProviderError> {
+        Ok(vec![self.endpoint_name.clone()])
     }
 
     async fn stream(

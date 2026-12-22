@@ -427,6 +427,7 @@ Execute commands from an instruction file or stdin. Check out the [full guide](/
 - **`-i, --instructions <FILE>`**: Path to instruction file containing commands. Use `-` for stdin
 - **`-t, --text <TEXT>`**: Input text to provide to goose directly
 - **`--system <TEXT>`**: Provide additional system instructions to customize the agent's behavior
+- **`--system-file <FILE>`**: Read the additional system instructions from a file. Cannot be combined with `--system` or `--recipe`
 - **`--recipe <RECIPE_FILE_NAME> <OPTIONS>`**: Load a custom recipe in current session
 - **`--params <KEY=VALUE>`**: Key-value parameters to pass to the recipe file. Can be specified multiple times
 - **`--sub-recipe <RECIPE>`**: Specify sub-recipes to include alongside the main recipe. Can be specified multiple times
@@ -483,51 +484,6 @@ goose run --provider anthropic --model claude-4-sonnet -t "initial prompt"
 
 # Run with limited turns before prompting user
 goose run --recipe recipe.yaml --max-turns 10
-```
-
----
-
-#### review [options] [range]
-Review the current git diff using goose. By default, `goose review` reviews the working tree against `HEAD`; pass a range such as `main...HEAD` to review a specific diff.
-
-`goose review` can discover review checks from `.agents/checks/*.md` and scoped review instructions from `.agents/REVIEW.md`.
-
-**Options:**
-- **`--prompt <FILE>`**: Use a custom base review prompt
-- **`--model <MODEL>`**: Set the default model for the main review agent and checks that do not declare their own model
-- **`--provider <PROVIDER>`**: Set the provider for the main review agent
-- **`--override-model <MODEL>`**: Force every discovered check to use this model
-- **`--turn-limit <N>`**: Set the default turn limit for orchestrated review subprocesses and checks
-- **`--dry-run`**: Print the assembled review prompt and discovered checks without running the review
-- **`-q, --quiet`**: Suppress non-result output from the underlying agent
-- **`--no-orchestrate`**: Disable the default Rust-driven parallel orchestrator and use the single-prompt path. Checks that declare `tools` are rejected because this path cannot enforce per-check tool allowlists.
-- **`-i, --instructions <TEXT>`**: Add free-form review instructions
-- **`-f, --files <FILE>...`**: Restrict the review to specific files
-- **`-c, --check-filter <NAME>...`**: Run only checks with matching names
-- **`-s, --check-scope <DIR>`**: Search a specific directory for `.agents/checks/*.md`
-- **`--checks-only`**: Skip the main correctness pass and run only check subagents
-- **`--summary-only`**: Print only the diff summary
-- **`--severity <LEVEL>`**: Minimum severity to display. Defaults to `medium`; use `low` to show every finding
-
-**Usage:**
-```bash
-# Review the working tree against HEAD
-goose review
-
-# Review a branch range
-goose review main...HEAD
-
-# Add review intent
-goose review --instructions "This is a refactor; flag behavior changes"
-
-# Review only selected files
-goose review --files crates/goose/src/agents/agent.rs documentation/docs/guides/goose-cli-commands.md
-
-# Preview the assembled prompt and discovered checks
-goose review --dry-run
-
-# Run only named checks
-goose review --check-filter security performance --checks-only
 ```
 
 ---
@@ -713,7 +669,7 @@ goose acp
 ```
 
 :::info
-This command is automatically invoked by ACP-compatible clients and is not typically run directly by users. The client manages the lifecycle of the `goose acp` process. See [Set up goose in Zed](/docs/guides/zed) for an editor setup example, or [Build an app with goose](/docs/gdk/acp) to create your own client.
+This command is automatically invoked by ACP-compatible clients and is not typically run directly by users. The client manages the lifecycle of the `goose acp` process. See [Set up goose in Zed](/docs/guides/zed) for an editor setup example, or [Build an app over ACP](/docs/oi-kit/acp) to create your own client.
 :::
 
 :::warning Unattended environments
@@ -837,8 +793,8 @@ Once you're in an interactive session (via `goose session` or `goose run --inter
 # List all prompts from the developer extension
 /prompts --extension developer
 
-# Switch to chat mode
-/mode chat
+# Switch to approve mode
+/mode approve
 
 # Add a builtin extension during the session
 /builtin developer

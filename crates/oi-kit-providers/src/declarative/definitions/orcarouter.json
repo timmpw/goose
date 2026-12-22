@@ -1,0 +1,22 @@
+{
+  "name": "orcarouter",
+  "engine": "openai",
+  "display_name": "OrcaRouter",
+  "description": "Adaptive router for OpenAI, Anthropic, Google, xAI, DeepSeek, and 150+ other frontier models through a single OpenAI-compatible API.",
+  "api_key_env": "ORCAROUTER_API_KEY",
+  "base_url": "https://api.orcarouter.ai/v1",
+  "catalog_provider_id": "orcarouter",
+  "headers": {
+    "http-referer": "https://goose-docs.ai",
+    "x-title": "goose"
+  },
+  "dynamic_models": true,
+  "supports_streaming": true,
+  "preserves_thinking": true,
+  "model_doc_link": "https://www.orcarouter.ai/models",
+  "setup_steps": [
+    "Sign up at https://www.orcarouter.ai",
+    "Create an API key in the console",
+    "Paste the key above as ORCAROUTER_API_KEY"
+  ]
+}

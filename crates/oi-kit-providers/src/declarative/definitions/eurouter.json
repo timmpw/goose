@@ -1,0 +1,21 @@
+{
+  "name": "eurouter",
+  "engine": "openai",
+  "display_name": "EUrouter",
+  "description": "European AI router with EU data residency. Claude, GPT, Mistral, Qwen, DeepSeek, Kimi, GLM and 120+ more models behind one OpenAI-compatible API, with routing by price, latency, or throughput and automatic failover.",
+  "api_key_env": "EUROUTER_API_KEY",
+  "base_url": "https://api.eurouter.ai/api/v1",
+  "headers": {
+    "http-referer": "https://goose-docs.ai",
+    "x-eurouter-title": "goose"
+  },
+  "dynamic_models": true,
+  "supports_streaming": true,
+  "preserves_thinking": true,
+  "model_doc_link": "https://www.eurouter.ai/models",
+  "setup_steps": [
+    "Sign up at https://www.eurouter.ai",
+    "Open the dashboard and create a key under API Keys (starts with eur_)",
+    "Paste the key above as EUROUTER_API_KEY"
+  ]
+}

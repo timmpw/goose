@@ -24,7 +24,8 @@ function provider(models: { name: string; reasoning?: boolean }[], configured = 
   return {
     name: 'tenrouter',
     is_configured: configured,
-    metadata: { known_models: models },
+    metadata: {},
+    models: models.map(({ name, reasoning }) => ({ id: name, name, reasoning })),
   } as unknown as ProviderDetails;
 }
 

@@ -13,8 +13,7 @@ impl AcpConnection {
         let config = goose_extension_to_config_without_secrets(req.extension)?;
         self.open_session(&req.session_id).await?;
         self.services
-            .extension_manager
-            .enable(session_id, config)
+            .enable_extension(session_id, config)
             .await
             .internal_err()?;
         Ok(EmptyResponse {})
@@ -45,7 +44,7 @@ impl AcpConnection {
         let extensions = crate::config::extensions::get_all_extensions()
             .into_iter()
             .filter(|ext| {
-                !crate::agents::extension_manager::is_hidden_extension(&ext.config.name())
+                !crate::agents::platform_extensions::is_hidden_extension(&ext.config.name())
             })
             .collect::<Vec<_>>();
         let warnings = crate::config::extensions::get_warnings();
@@ -62,6 +61,106 @@ impl AcpConnection {
         })
     }
 
+    #[cfg(feature = "mcp-connection-test")]
+    pub(super) async fn on_test_config_extension(
+        &self,
+        req: TestConfigExtensionRequest,
+    ) -> Result<TestConfigExtensionResponse, agent_client_protocol::Error> {
+        use crate::agents::extension::TransportConfig;
+        use crate::config::extensions::apply_saved_settings_for_edit;
+        use crate::oauth::scope_set;
+        use oi_kit_agent::mcp::ConnectionTestError;
+
+        let mut config = goose_extension_to_config_without_secrets(req.extension)?;
+        let ExtensionConfig::External(transport) = &mut config else {
+            return Err(agent_client_protocol::Error::invalid_params()
+                .data("Only MCP extensions can be tested"));
+        };
+        let saved_transport = req.config_key.as_deref().and_then(|key| {
+            let updated_env_keys: Vec<_> = req.env_overrides.keys().map(String::as_str).collect();
+            apply_saved_settings_for_edit(Config::global(), transport, key, &updated_env_keys)
+        });
+        let mut use_stored_grant = false;
+        let (stored_env, env_keys) = match (transport, saved_transport.as_ref()) {
+            (
+                TransportConfig::StreamableHttp {
+                    name,
+                    uri,
+                    socket,
+                    headers,
+                    env_keys,
+                    envs,
+                    client_id,
+                    client_secret_key,
+                    scopes,
+                    ..
+                },
+                Some(TransportConfig::StreamableHttp {
+                    name: saved_name,
+                    uri: saved_uri,
+                    socket: saved_socket,
+                    headers: saved_headers,
+                    env_keys: saved_keys,
+                    client_id: saved_client_id,
+                    client_secret_key: saved_client_secret_key,
+                    scopes: saved_scopes,
+                    ..
+                }),
+            ) if uri == saved_uri && socket == saved_socket => {
+                use_stored_grant = name == saved_name
+                    && socket.is_none()
+                    && headers == saved_headers
+                    && env_keys == saved_keys
+                    && client_id == saved_client_id
+                    && client_secret_key == saved_client_secret_key
+                    && scope_set(scopes) == scope_set(saved_scopes)
+                    && req.env_overrides.is_empty()
+                    && !headers
+                        .keys()
+                        .any(|h| h.eq_ignore_ascii_case("authorization"));
+                (envs, env_keys)
+            }
+            (
+                TransportConfig::Stdio { envs, env_keys, .. }
+                | TransportConfig::StreamableHttp { envs, env_keys, .. },
+                _,
+            ) => (envs, env_keys),
+        };
+        let mut values = stored_env.get_env();
+        values.extend(req.env_overrides.into_iter().map(|(key, draft)| {
+            // Saved secret references prefer inherited environment values.
+            let value = if env_keys.contains(&key) {
+                std::env::var(key.to_uppercase()).unwrap_or(draft)
+            } else {
+                draft
+            };
+            (key, value)
+        }));
+        *stored_env = Envs::new(values);
+        let client = client_context(
+            &self.services.goose_platform,
+            self.client_mcp_host_info.get().cloned(),
+        );
+        Ok(
+            match self
+                .services
+                .extension_manager
+                .test_connection(&config, &client, use_stored_grant)
+                .await
+            {
+                Ok(version) => TestConfigExtensionResponse::Connected {
+                    protocol_version: version.to_string(),
+                },
+                Err(ConnectionTestError::SignInRequired) => {
+                    TestConfigExtensionResponse::SignInRequired
+                }
+                Err(ConnectionTestError::Failed(message)) => {
+                    TestConfigExtensionResponse::Failed { message }
+                }
+            },
+        )
+    }
+
     pub(super) async fn on_add_config_extension(
         &self,
         req: AddConfigExtensionRequest,
@@ -72,10 +171,26 @@ impl AcpConnection {
             .set_secret_values(&conversion.secret_updates)
             .internal_err_ctx("Failed to save extension env secrets")?;
 
-        crate::config::extensions::set_extension(ExtensionEntry {
-            enabled: req.enabled,
-            config: conversion.config,
-        });
+        let updated_env_keys: Vec<_> = req
+            .updated_env_keys
+            .iter()
+            .map(String::as_str)
+            .chain(
+                conversion
+                    .secret_updates
+                    .iter()
+                    .map(|(key, _)| key.as_str()),
+            )
+            .collect();
+        crate::config::extensions::set_extension_preserving_transport_settings(
+            Config::global(),
+            ExtensionEntry {
+                enabled: req.enabled,
+                config: conversion.config,
+            },
+            req.config_key.as_deref(),
+            &updated_env_keys,
+        );
         Ok(EmptyResponse {})
     }
 
@@ -177,7 +292,7 @@ fn config_to_goose_extension(
             bundled: *bundled,
             available_tools: available_tools_to_wire(available_tools),
         },
-        ExtensionConfig::Stdio {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name,
             description,
             cmd,
@@ -187,7 +302,7 @@ fn config_to_goose_extension(
             bundled,
             available_tools,
             ..
-        } => GooseExtension::Mcp {
+        }) => GooseExtension::Mcp {
             server: Box::new(McpServer::Stdio(
                 McpServerStdio::new(name, cmd).args(args.clone()),
             )),
@@ -201,7 +316,7 @@ fn config_to_goose_extension(
             bundled: *bundled,
             available_tools: available_tools_to_wire(available_tools),
         },
-        ExtensionConfig::StreamableHttp {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
             name,
             description,
             uri,
@@ -215,7 +330,7 @@ fn config_to_goose_extension(
             bundled,
             available_tools,
             ..
-        } => {
+        }) => {
             let headers = headers
                 .iter()
                 .map(|(key, value)| HttpHeader::new(key, value))
@@ -306,7 +421,7 @@ fn goose_extension_to_config(
                     }
                     secret_updates.push((env.name, serde_json::Value::String(env.value)));
                 }
-                ExtensionConfig::Stdio {
+                ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
                     name: stdio.name,
                     description: description.unwrap_or_default(),
                     cmd: stdio.command.to_string_lossy().to_string(),
@@ -317,27 +432,29 @@ fn goose_extension_to_config(
                     cwd: None,
                     bundled,
                     available_tools: available_tools.unwrap_or_default(),
-                }
+                })
             }
-            McpServer::Http(http) => ExtensionConfig::StreamableHttp {
-                name: http.name,
-                description: description.unwrap_or_default(),
-                uri: http.url,
-                envs: Envs::default(),
-                env_keys,
-                headers: http
-                    .headers
-                    .into_iter()
-                    .map(|header| (header.name, header.value))
-                    .collect(),
-                timeout,
-                socket,
-                client_id,
-                client_secret_key,
-                scopes,
-                bundled,
-                available_tools: available_tools.unwrap_or_default(),
-            },
+            McpServer::Http(http) => ExtensionConfig::External(
+                oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
+                    name: http.name,
+                    description: description.unwrap_or_default(),
+                    uri: http.url,
+                    envs: Envs::default(),
+                    env_keys,
+                    headers: http
+                        .headers
+                        .into_iter()
+                        .map(|header| (header.name, header.value))
+                        .collect(),
+                    timeout,
+                    socket,
+                    client_id,
+                    client_secret_key,
+                    scopes,
+                    bundled,
+                    available_tools: available_tools.unwrap_or_default(),
+                },
+            ),
             McpServer::Sse(_) => {
                 return Err(agent_client_protocol::Error::invalid_params()
                     .data("SSE is unsupported, migrate to streamable_http"));
@@ -510,7 +627,7 @@ mod tests {
 
     #[test]
     fn stdio_config_converts_to_goose_mcp_extension_without_literal_envs() {
-        let config = ExtensionConfig::Stdio {
+        let config = ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name: "test-stdio".to_string(),
             description: "Test stdio".to_string(),
             cmd: "test-command".to_string(),
@@ -524,7 +641,7 @@ mod tests {
             cwd: None,
             bundled: None,
             available_tools: vec!["run".to_string()],
-        };
+        });
 
         let extension = config_to_goose_extension(&config)
             .expect("conversion should succeed")
@@ -568,27 +685,28 @@ mod tests {
 
     #[test]
     fn streamable_http_config_converts_to_goose_mcp_extension_without_literal_envs() {
-        let config = ExtensionConfig::StreamableHttp {
-            name: "test-http".to_string(),
-            description: "Test HTTP".to_string(),
-            uri: "https://example.com/mcp".to_string(),
-            envs: Envs::new(HashMap::from([(
-                "API_TOKEN".to_string(),
-                "literal-secret".to_string(),
-            )])),
-            env_keys: vec!["API_TOKEN".to_string()],
-            headers: HashMap::from([(
-                "Authorization".to_string(),
-                "Bearer ${API_TOKEN}".to_string(),
-            )]),
-            timeout: Some(99),
-            socket: Some("@egress.sock".to_string()),
-            client_id: Some("registered-client".to_string()),
-            client_secret_key: Some("OAUTH_CLIENT_SECRET".to_string()),
-            scopes: vec!["scope.read".to_string()],
-            bundled: None,
-            available_tools: vec!["fetch".to_string()],
-        };
+        let config =
+            ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
+                name: "test-http".to_string(),
+                description: "Test HTTP".to_string(),
+                uri: "https://example.com/mcp".to_string(),
+                envs: Envs::new(HashMap::from([(
+                    "API_TOKEN".to_string(),
+                    "literal-secret".to_string(),
+                )])),
+                env_keys: vec!["API_TOKEN".to_string()],
+                headers: HashMap::from([(
+                    "Authorization".to_string(),
+                    "Bearer ${API_TOKEN}".to_string(),
+                )]),
+                timeout: Some(99),
+                socket: Some("@egress.sock".to_string()),
+                client_id: Some("registered-client".to_string()),
+                client_secret_key: Some("OAUTH_CLIENT_SECRET".to_string()),
+                scopes: vec!["scope.read".to_string()],
+                bundled: None,
+                available_tools: vec!["fetch".to_string()],
+            });
 
         let extension = config_to_goose_extension(&config)
             .expect("conversion should succeed")
@@ -652,7 +770,7 @@ mod tests {
         let conversion = goose_extension_to_config(extension).expect("conversion should succeed");
         assert!(conversion.secret_updates.is_empty());
 
-        let ExtensionConfig::Stdio {
+        let ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name,
             description,
             cmd,
@@ -663,7 +781,7 @@ mod tests {
             bundled,
             available_tools,
             ..
-        } = conversion.config
+        }) = conversion.config
         else {
             panic!("expected stdio config");
         };
@@ -724,7 +842,12 @@ mod tests {
             ]
         );
 
-        let ExtensionConfig::Stdio { envs, env_keys, .. } = conversion.config else {
+        let ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
+            envs,
+            env_keys,
+            ..
+        }) = conversion.config
+        else {
             panic!("expected stdio config");
         };
 
@@ -757,7 +880,7 @@ mod tests {
         let conversion = goose_extension_to_config(extension).expect("conversion should succeed");
         assert!(conversion.secret_updates.is_empty());
 
-        let ExtensionConfig::StreamableHttp {
+        let ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
             name,
             description,
             uri,
@@ -771,7 +894,7 @@ mod tests {
             scopes,
             bundled,
             available_tools,
-        } = conversion.config
+        }) = conversion.config
         else {
             panic!("expected streamable http config");
         };

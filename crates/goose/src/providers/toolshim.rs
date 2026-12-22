@@ -40,9 +40,9 @@ use crate::model_config::model_config_from_user_config;
 use crate::providers::base::DEFAULT_PROVIDER_TIMEOUT_SECS;
 use anyhow::Result;
 use futures::StreamExt;
-use goose_providers::errors::ProviderError;
-use goose_providers::formats::openai::create_request;
-use goose_providers::images::ImageFormat;
+use oi_kit_providers::errors::ProviderError;
+use oi_kit_providers::formats::openai::create_request;
+use oi_kit_providers::images::ImageFormat;
 use reqwest::Client;
 use rmcp::model::{object, CallToolRequestParams, ContentBlock, Tool};
 use serde::de::{DeserializeSeed, MapAccess, SeqAccess, Visitor};
@@ -1256,7 +1256,9 @@ pub fn convert_tool_messages_to_text(messages: &[Message]) -> Conversation {
                                     .collect();
                                 format!("Tool result:\n{}", text_contents.join("\n"))
                             }
-                            Err(e) => format!("Tool error: {}", e),
+                            Err(e) => {
+                                crate::utils::sanitize_unicode_tags(&format!("Tool error: {e}"))
+                            }
                         };
                         new_content.push(MessageContent::text(text));
                     }

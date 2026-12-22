@@ -10,28 +10,15 @@ use goose::agents::{
 use goose::config::{ExtensionConfig, GooseMode, PermissionManager};
 use goose::conversation::message::{ActionRequiredData, Message, MessageContent};
 use goose::permission::Permission;
-use goose::providers::anthropic::ANTHROPIC_DEFAULT_MODEL;
-use goose::providers::azure::AZURE_DEFAULT_MODEL;
 use goose::providers::base::Provider;
-#[cfg(feature = "aws-providers")]
-use goose::providers::bedrock::BEDROCK_DEFAULT_MODEL;
 use goose::providers::claude_code::CLAUDE_CODE_DEFAULT_MODEL;
-use goose::providers::codex::CODEX_DEFAULT_MODEL;
 use goose::providers::create;
-use goose::providers::google::GOOGLE_DEFAULT_MODEL;
-use goose::providers::litellm::LITELLM_DEFAULT_MODEL;
-use goose::providers::openai::OPEN_AI_DEFAULT_MODEL;
-#[cfg(feature = "aws-providers")]
-use goose::providers::sagemaker_tgi::SAGEMAKER_TGI_DEFAULT_MODEL;
-use goose::providers::snowflake::SNOWFLAKE_DEFAULT_MODEL;
-use goose::providers::xai::XAI_DEFAULT_MODEL;
 use goose::session::{SessionManager, SessionType};
-use goose_providers::databricks::DATABRICKS_DEFAULT_MODEL;
-use goose_providers::errors::ProviderError;
-use goose_providers::thinking::ThinkingEffortSupport;
 use goose_test_support::{
     EnforceSessionId, ExpectedSessionId, IgnoreSessionId, McpFixture, FAKE_CODE,
 };
+use oi_kit_providers::errors::ProviderError;
+use oi_kit_providers::thinking::ThinkingEffortSupport;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use tokio_util::sync::CancellationToken;
@@ -105,7 +92,7 @@ struct ProviderFixture {
     expect_context_length_exceeded: bool,
     context_length_exceeded: usize,
     provider: Arc<dyn Provider>,
-    model_config: goose_providers::model::ModelConfig,
+    model_config: oi_kit_providers::model::ModelConfig,
     services: Arc<StateMachineServices>,
     session_id: String,
     _mcp: McpFixture,
@@ -280,13 +267,11 @@ impl ProviderFixture {
             .update_provider(provider.clone(), model_config.clone(), &session_id)
             .await?;
         services
-            .extension_manager
-            .enable(&session_id, mcp_extension)
+            .enable_extension(&session_id, mcp_extension)
             .await
             .map_err(|e| anyhow::anyhow!("{}", e))?;
         services
-            .extension_manager
-            .enable(&session_id, developer_extension)
+            .enable_extension(&session_id, developer_extension)
             .await
             .map_err(|e| anyhow::anyhow!("{}", e))?;
 
@@ -309,13 +294,9 @@ impl ProviderFixture {
     async fn tool_roundtrip(
         &self,
         prompt: &str,
-        model_config: Option<goose_providers::model::ModelConfig>,
+        model_config: Option<oi_kit_providers::model::ModelConfig>,
     ) -> Result<Message> {
-        let lease = self
-            .services
-            .extension_manager
-            .current_lease(&self.session_id)
-            .await?;
+        let lease = self.services.current_tools(&self.session_id).await?;
         let tools = lease.tools().await;
         let info = lease.instructions().await;
         let system = PromptManager::new()
@@ -363,10 +344,14 @@ impl ProviderFixture {
         );
         let result = self
             .services
-            .extension_manager
-            .current_lease(&ctx.session_id)
+            .current_tools(&ctx.session_id)
             .await?
-            .call(params, CallRequest::from(&ctx), CancellationToken::new())
+            .call(
+                params,
+                CallRequest::from(&ctx),
+                CancellationToken::new(),
+                &self.services,
+            )
             .await
             .unwrap()
             .result
@@ -462,7 +447,7 @@ impl ProviderFixture {
 
     async fn test_image_content_support(&self) -> Result<()> {
         let image_config = self.image_model.as_ref().map(|model| {
-            goose_providers::model::ModelConfig::new(model).with_canonical_limits(&self.name)
+            oi_kit_providers::model::ModelConfig::new(model).with_canonical_limits(&self.name)
         });
         let response = self
             .tool_roundtrip(
@@ -483,7 +468,7 @@ impl ProviderFixture {
         let default = &self.model_config.model_name;
         let alt = self.model_switch_name.as_deref().unwrap();
         let alt_config =
-            goose_providers::model::ModelConfig::new(alt).with_canonical_limits(&self.name);
+            oi_kit_providers::model::ModelConfig::new(alt).with_canonical_limits(&self.name);
 
         let message = Message::user().with_text("Just say hello!");
         let (response, _) = goose::session_context::with_session_id(
@@ -785,7 +770,7 @@ async fn test_provider(config: ProviderTestConfig) -> Result<()> {
 
 #[tokio::test]
 async fn test_openai_provider() -> Result<()> {
-    ProviderTestConfig::with_llm_provider("openai", OPEN_AI_DEFAULT_MODEL, &["OPENAI_API_KEY"])
+    ProviderTestConfig::with_llm_provider("openai", "gpt-6.1-sol", &["OPENAI_API_KEY"])
         .run()
         .await
 }
@@ -794,7 +779,7 @@ async fn test_openai_provider() -> Result<()> {
 async fn test_azure_provider() -> Result<()> {
     ProviderTestConfig::with_llm_provider(
         "Azure",
-        AZURE_DEFAULT_MODEL,
+        "gpt-4o",
         &[
             "AZURE_OPENAI_API_KEY",
             "AZURE_OPENAI_ENDPOINT",
@@ -810,7 +795,7 @@ async fn test_azure_provider() -> Result<()> {
 async fn test_bedrock_provider_long_term_credentials() -> Result<()> {
     ProviderTestConfig::with_llm_provider(
         "aws_bedrock",
-        BEDROCK_DEFAULT_MODEL,
+        "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
         &["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"],
     )
     .run()
@@ -820,10 +805,14 @@ async fn test_bedrock_provider_long_term_credentials() -> Result<()> {
 #[cfg(feature = "aws-providers")]
 #[tokio::test]
 async fn test_bedrock_provider_aws_profile_credentials() -> Result<()> {
-    ProviderTestConfig::with_llm_provider("aws_bedrock", BEDROCK_DEFAULT_MODEL, &["AWS_PROFILE"])
-        .clear_env(&["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"])
-        .run()
-        .await
+    ProviderTestConfig::with_llm_provider(
+        "aws_bedrock",
+        "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+        &["AWS_PROFILE"],
+    )
+    .clear_env(&["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"])
+    .run()
+    .await
 }
 
 #[cfg(feature = "aws-providers")]
@@ -831,7 +820,7 @@ async fn test_bedrock_provider_aws_profile_credentials() -> Result<()> {
 async fn test_bedrock_provider_bearer_token() -> Result<()> {
     ProviderTestConfig::with_llm_provider(
         "aws_bedrock",
-        BEDROCK_DEFAULT_MODEL,
+        "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
         &["AWS_BEARER_TOKEN_BEDROCK", "AWS_REGION"],
     )
     .clear_env(&["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_PROFILE"])
@@ -843,7 +832,7 @@ async fn test_bedrock_provider_bearer_token() -> Result<()> {
 async fn test_databricks_provider() -> Result<()> {
     ProviderTestConfig::with_llm_provider(
         "Databricks",
-        DATABRICKS_DEFAULT_MODEL,
+        "databricks-claude-sonnet-4",
         &["DATABRICKS_HOST", "DATABRICKS_TOKEN"],
     )
     .run()
@@ -864,30 +853,22 @@ async fn test_ollama_provider() -> Result<()> {
 
 #[tokio::test]
 async fn test_anthropic_provider() -> Result<()> {
-    ProviderTestConfig::with_llm_provider(
-        "Anthropic",
-        ANTHROPIC_DEFAULT_MODEL,
-        &["ANTHROPIC_API_KEY"],
-    )
-    .run()
-    .await
+    ProviderTestConfig::with_llm_provider("Anthropic", "claude-sonnet-5-5", &["ANTHROPIC_API_KEY"])
+        .run()
+        .await
 }
 
 #[tokio::test]
 async fn test_openrouter_provider() -> Result<()> {
-    ProviderTestConfig::with_llm_provider(
-        "OpenRouter",
-        OPEN_AI_DEFAULT_MODEL,
-        &["OPENROUTER_API_KEY"],
-    )
-    .expect_context_length_exceeded(false)
-    .run()
-    .await
+    ProviderTestConfig::with_llm_provider("OpenRouter", "gpt-6.1-sol", &["OPENROUTER_API_KEY"])
+        .expect_context_length_exceeded(false)
+        .run()
+        .await
 }
 
 #[tokio::test]
 async fn test_google_provider() -> Result<()> {
-    ProviderTestConfig::with_llm_provider("Google", GOOGLE_DEFAULT_MODEL, &["GOOGLE_API_KEY"])
+    ProviderTestConfig::with_llm_provider("Google", "gemini-2.5-pro", &["GOOGLE_API_KEY"])
         .context_length_exceeded(2_600_000)
         .run()
         .await
@@ -897,7 +878,7 @@ async fn test_google_provider() -> Result<()> {
 async fn test_snowflake_provider() -> Result<()> {
     ProviderTestConfig::with_llm_provider(
         "Snowflake",
-        SNOWFLAKE_DEFAULT_MODEL,
+        "claude-sonnet-4-5",
         &["SNOWFLAKE_HOST", "SNOWFLAKE_TOKEN"],
     )
     .run()
@@ -909,7 +890,7 @@ async fn test_snowflake_provider() -> Result<()> {
 async fn test_sagemaker_tgi_provider() -> Result<()> {
     ProviderTestConfig::with_llm_provider(
         "SageMakerTgi",
-        SAGEMAKER_TGI_DEFAULT_MODEL,
+        "sagemaker-tgi-endpoint",
         &["SAGEMAKER_ENDPOINT_NAME"],
     )
     .run()
@@ -918,14 +899,14 @@ async fn test_sagemaker_tgi_provider() -> Result<()> {
 
 #[tokio::test]
 async fn test_litellm_provider() -> Result<()> {
-    ProviderTestConfig::with_llm_provider("LiteLLM", LITELLM_DEFAULT_MODEL, &["LITELLM_HOST"])
+    ProviderTestConfig::with_llm_provider("LiteLLM", "gpt-4o-mini", &["LITELLM_HOST"])
         .run()
         .await
 }
 
 #[tokio::test]
 async fn test_xai_provider() -> Result<()> {
-    ProviderTestConfig::with_llm_provider("Xai", XAI_DEFAULT_MODEL, &["XAI_API_KEY"])
+    ProviderTestConfig::with_llm_provider("Xai", "grok-4.5", &["XAI_API_KEY"])
         .run()
         .await
 }
@@ -940,7 +921,7 @@ async fn test_claude_code_provider() -> Result<()> {
 
 #[tokio::test]
 async fn test_codex_provider() -> Result<()> {
-    ProviderTestConfig::with_agentic_provider("codex", CODEX_DEFAULT_MODEL, "codex")
+    ProviderTestConfig::with_agentic_provider("codex", "gpt-5.2-codex", "codex")
         .test_permissions(false)
         .run()
         .await

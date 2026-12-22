@@ -206,6 +206,12 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "10Router ने कार्य पूरा किया।"
   },
+  "chatInput.attachmentImageLimit": {
+    "defaultMessage": "हर संदेश में अधिकतम {limit} छवियाँ"
+  },
+  "chatInput.attachmentPathUnavailable": {
+    "defaultMessage": "इन फ़ाइलों का स्थानीय पथ नहीं मिल सका"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "श्रुतलेख त्रुटि"
   },
@@ -734,9 +740,6 @@
   "customProviderForm.apiUrlRequired": {
     "defaultMessage": "API URL आवश्यक है"
   },
-  "customProviderForm.attachments": {
-    "defaultMessage": "अनुलग्नक"
-  },
   "customProviderForm.authHint": {
     "defaultMessage": "Ollama जैसे स्थानीय एलएलएम को आमतौर पर API कुंजी की आवश्यकता नहीं होती है।"
   },
@@ -746,26 +749,11 @@
   "customProviderForm.availableModels": {
     "defaultMessage": "उपलब्ध मॉडल (अल्पविराम से अलग)"
   },
-  "customProviderForm.back": {
-    "defaultMessage": "← वापस"
-  },
   "customProviderForm.cancel": {
     "defaultMessage": "रद्द करें"
   },
   "customProviderForm.cannotDeleteActive": {
     "defaultMessage": "आप इस प्रदाता को तब तक नहीं हटा सकते जब तक यह वर्तमान में उपयोग में है। कृपया पहले किसी भिन्न मॉडल पर स्विच करें."
-  },
-  "customProviderForm.chooseSetup": {
-    "defaultMessage": "चुनें कि आप अपने प्रदाता को कैसे स्थापित करना चाहेंगे।"
-  },
-  "customProviderForm.clear": {
-    "defaultMessage": "स्पष्ट"
-  },
-  "customProviderForm.configureManually": {
-    "defaultMessage": "मैन्युअल रूप से कॉन्फ़िगर करें"
-  },
-  "customProviderForm.configureManuallyDesc": {
-    "defaultMessage": "सभी प्रदाता विवरण स्वयं दर्ज करें"
   },
   "customProviderForm.confirmDelete": {
     "defaultMessage": "हटाने की पुष्टि करें"
@@ -794,9 +782,6 @@
   "customProviderForm.displayNameRequired": {
     "defaultMessage": "प्रदर्शन नाम आवश्यक है"
   },
-  "customProviderForm.docs": {
-    "defaultMessage": "दस्तावेज़"
-  },
   "customProviderForm.headerBothRequired": {
     "defaultMessage": "हेडर नाम और मान दोनों दर्ज किए जाने चाहिए"
   },
@@ -824,17 +809,8 @@
   "customProviderForm.providerType": {
     "defaultMessage": "प्रदाता प्रकार"
   },
-  "customProviderForm.reasoning": {
-    "defaultMessage": "तर्क"
-  },
   "customProviderForm.requiresApiKey": {
     "defaultMessage": "इस प्रदाता को API कुंजी की आवश्यकता है"
-  },
-  "customProviderForm.startFromTemplate": {
-    "defaultMessage": "प्रदाता टेम्पलेट से प्रारंभ करें"
-  },
-  "customProviderForm.startFromTemplateDesc": {
-    "defaultMessage": "एक ज्ञात प्रदाता चुनें और हम कॉन्फ़िगरेशन को स्वतः भर देंगे"
   },
   "customProviderForm.submitError": {
     "defaultMessage": "प्रदाता को सहेजने में विफल. कृपया अपना कॉन्फ़िगरेशन जांचें और पुनः प्रयास करें।"
@@ -842,14 +818,8 @@
   "customProviderForm.supportsStreaming": {
     "defaultMessage": "प्रदाता स्ट्रीमिंग प्रतिक्रियाओं का समर्थन करता है"
   },
-  "customProviderForm.toolCalling": {
-    "defaultMessage": "टूल कॉलिंग"
-  },
   "customProviderForm.updateProvider": {
     "defaultMessage": "अद्यतन प्रदाता"
-  },
-  "customProviderForm.usingTemplate": {
-    "defaultMessage": "टेम्पलेट का उपयोग करना: {name}"
   },
   "customProviderForm.valuePlaceholder": {
     "defaultMessage": "मूल्य"
@@ -1035,16 +1005,22 @@
     "defaultMessage": "10Router को आपसे कुछ जानकारी चाहिए।"
   },
   "elicitationRequest.expired": {
-    "defaultMessage": "यह अनुरोध समाप्त हो गया है. एक्सटेंशन को फिर से पूछना होगा."
+    "defaultMessage": "इस अनुरोध की समय-सीमा समाप्त हो गई है। अनुरोधकर्ता को दोबारा पूछना होगा।"
+  },
+  "elicitationRequest.requestedBy": {
+    "defaultMessage": "अनुरोधकर्ता: {requester}"
   },
   "elicitationRequest.submit": {
     "defaultMessage": "सबमिट करें"
   },
   "elicitationRequest.submitError": {
-    "defaultMessage": "This request is no longer active. The extension will need to ask again."
+    "defaultMessage": "यह अनुरोध अब सक्रिय नहीं है। अनुरोधकर्ता को दोबारा पूछना होगा।"
   },
   "elicitationRequest.submitted": {
     "defaultMessage": "जानकारी प्रस्तुत की गई"
+  },
+  "elicitationRequest.unknownRequester": {
+    "defaultMessage": "अज्ञात ACP सर्वर"
   },
   "elicitationRequest.waitingForResponse": {
     "defaultMessage": "आपकी प्रतिक्रिया की प्रतीक्षा में ({timeRemaining} शेष)"
@@ -1102,6 +1078,27 @@
   },
   "extensionConfigFields.endpointRequired": {
     "defaultMessage": "समापन बिंदु URL आवश्यक है"
+  },
+  "extensionConnectionTest.connected": {
+    "defaultMessage": "कनेक्शन सफल (MCP {version})"
+  },
+  "extensionConnectionTest.copy": {
+    "defaultMessage": "त्रुटि कॉपी करें"
+  },
+  "extensionConnectionTest.failed": {
+    "defaultMessage": "कनेक्शन विफल"
+  },
+  "extensionConnectionTest.requestFailed": {
+    "defaultMessage": "Goose कनेक्शन की जाँच पूरी नहीं कर सका।"
+  },
+  "extensionConnectionTest.signIn": {
+    "defaultMessage": "साइन इन करना ज़रूरी है"
+  },
+  "extensionConnectionTest.test": {
+    "defaultMessage": "कनेक्शन की जाँच करें"
+  },
+  "extensionConnectionTest.testing": {
+    "defaultMessage": "कनेक्शन की जाँच हो रही है…"
   },
   "extensionInfoFields.descriptionLabel": {
     "defaultMessage": "विवरण"
@@ -1235,6 +1232,9 @@
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "सहेजे न गए परिवर्तन"
   },
+  "extensionTimeoutField.defaultTimeout": {
+    "defaultMessage": "डिफ़ॉल्ट टाइमआउट का उपयोग करें"
+  },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "समयबाह्य"
   },
@@ -1327,6 +1327,21 @@
   },
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/10Router/workspace"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "बाहरी बैकएंड से कनेक्ट होने पर केवल चित्र संलग्न किए जा सकते हैं"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "संरचित परिणाम एकत्र नहीं किया गया"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "संरचित परिणाम अस्वीकार कर दिया गया"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "संरचित परिणाम लौटाया गया"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "संरचित परिणाम लौटाया जा रहा है…"
   },
   "gitBranchIndicator.failedToSwitch": {
     "defaultMessage": "{branch} पर स्विच नहीं किया जा सका"
@@ -1517,14 +1532,14 @@
   "imagePreview.altText": {
     "defaultMessage": "10Router छवि"
   },
-  "imagePreview.clickToCollapse": {
-    "defaultMessage": "संक्षिप्त करने के लिए क्लिक करें"
-  },
   "imagePreview.clickToExpand": {
     "defaultMessage": "विस्तार करने के लिए क्लिक करें"
   },
   "imagePreview.unableToLoad": {
     "defaultMessage": "छवि लोड करने में असमर्थ"
+  },
+  "imagePreview.viewerTitle": {
+    "defaultMessage": "छवि व्यूअर"
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "रद्द करें"
@@ -2171,12 +2186,6 @@
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "स्वायत्त"
   },
-  "modeSelectionItem.chatOnlyDescription": {
-    "defaultMessage": "टूल या एक्सटेंशन का उपयोग किए बिना चयनित प्रदाता से बातचीत करें।"
-  },
-  "modeSelectionItem.chatOnlyLabel": {
-    "defaultMessage": "केवल चैट करें"
-  },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "सभी टूल, एक्सटेंशन और फ़ाइल संशोधनों के लिए मानव अनुमोदन की आवश्यकता होगी"
   },
@@ -2753,42 +2762,6 @@
   "providerCard.unknownProvider": {
     "defaultMessage": "अज्ञात प्रदाता"
   },
-  "providerCatalogPicker.anthropicCompatible": {
-    "defaultMessage": "Anthropic संगत"
-  },
-  "providerCatalogPicker.apiFormat": {
-    "defaultMessage": "API प्रारूप"
-  },
-  "providerCatalogPicker.chooseProvider": {
-    "defaultMessage": "प्रदाता चुनें"
-  },
-  "providerCatalogPicker.errorPrefix": {
-    "defaultMessage": "त्रुटि: {error}"
-  },
-  "providerCatalogPicker.loadingProviders": {
-    "defaultMessage": "प्रदाता लोड हो रहे हैं..."
-  },
-  "providerCatalogPicker.modelsAvailable": {
-    "defaultMessage": "{count} मॉडल उपलब्ध हैं"
-  },
-  "providerCatalogPicker.noProvidersAvailable": {
-    "defaultMessage": "कोई प्रदाता उपलब्ध नहीं है"
-  },
-  "providerCatalogPicker.noProvidersFound": {
-    "defaultMessage": "\"{query}\" के लिए कोई प्रदाता नहीं मिला"
-  },
-  "providerCatalogPicker.openaiCompatible": {
-    "defaultMessage": "OpenAI संगत"
-  },
-  "providerCatalogPicker.requiresEnvVar": {
-    "defaultMessage": "• {envVar} की आवश्यकता है"
-  },
-  "providerCatalogPicker.searchProviders": {
-    "defaultMessage": "प्रदाता खोजें..."
-  },
-  "providerCatalogPicker.selectFormatDescription": {
-    "defaultMessage": "एक API प्रारूप और प्रदाता चुनें। हम आपके लिए कॉन्फ़िगरेशन स्वतः भर देंगे."
-  },
   "providerConfigurationModal.addApiKeyDescription": {
     "defaultMessage": "इस प्रदाता को 10Router में एकीकृत करने के लिए अपनी API कुंजी जोड़ें"
   },
@@ -2881,9 +2854,6 @@
   },
   "providerGrid.editProvider": {
     "defaultMessage": "प्रदाता संपादित करें"
-  },
-  "providerGrid.fromTemplateOrManual": {
-    "defaultMessage": "टेम्प्लेट या मैन्युअल सेटअप से"
   },
   "providerGrid.noMatch": {
     "defaultMessage": "\"{query}\" से मेल खाने वाला कोई प्रदाता नहीं"
@@ -3792,7 +3762,7 @@
     "defaultMessage": "अपनी चैट में संभावित शीघ्र इंजेक्शन का पता लगाने के लिए एमएल मॉडल का उपयोग करें"
   },
   "securityToggle.thresholdDescription": {
-    "defaultMessage": "उच्च मान अधिक सख्त होते हैं (0.01 = बहुत उदार, 1.0 = अधिकतम सख्त)"
+    "defaultMessage": "निम्न मान अधिक सख्त होते हैं (0.01 = अधिकतम सख्त, 1.0 = बहुत उदार)"
   },
   "securityToggle.warpNotice": {
     "defaultMessage": "WARP से कनेक्ट होने पर कमांड इंजेक्शन डिटेक्शन सबसे अच्छा काम करता है (वर्गीकरण सेवा तक पहुंचने के लिए आवश्यक)।"
@@ -4120,6 +4090,9 @@
   },
   "settings.language.description": {
     "defaultMessage": "10Router के लिए प्रदर्शन भाषा चुनें"
+  },
+  "settings.language.dutch": {
+    "defaultMessage": "डच"
   },
   "settings.language.english": {
     "defaultMessage": "अंग्रेज़ी"

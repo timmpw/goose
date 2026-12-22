@@ -98,6 +98,12 @@ import { PanelLeft } from 'lucide-react';
           3. Run `sudo dpkg -i (filename).deb`
           4. Launch goose from the app menu
 
+          **For RHEL ,Fedora/Fedora-based distributions:**
+          1. Download the RPM file
+          2. Navigate to the directory where it is saved in a terminal
+          3. Run `sudo dnf install (filename).rpm`
+          4. Launch goose from the app menu
+
           :::tip Updating goose
           It's best to periodically [update goose](/docs/guides/updating-goose).
           :::
@@ -132,19 +138,44 @@ import { PanelLeft } from 'lucide-react';
 
     <Tabs groupId="interface">
       <TabItem value="ui" label="goose Desktop" default>
-        Install goose Desktop directly from the browser.
+        Install goose Desktop with the installer, or use the portable ZIP.
 
         <h3 style={{ marginTop: '1rem' }}>Install via Download</h3>
         <WindowsDesktopInstallButtons/>
 
         <div style={{ marginTop: '1rem' }}>
+          **Installer (recommended):**
+          1. Run the downloaded `Goose-win32-x64-setup.exe` and follow the setup wizard. goose is installed for the current user only, so no administrator rights are needed.
+          2. Launch goose Desktop from the Start Menu or the desktop shortcut.
+
+          To remove goose later, uninstall it from `Installed apps` in Windows Settings. Your settings and sessions are kept.
+
+          **Portable ZIP:**
           1. Unzip the downloaded zip file.
-          2. Run the executable file to launch the goose Desktop application.
+          2. Run `Goose.exe` in the unzipped folder to launch goose Desktop.
+
+          Already using the portable ZIP? The [updating guide](/docs/guides/updating-goose) covers switching to the installer.
 
           :::tip Updating goose
           It's best to periodically [update goose](/docs/guides/updating-goose).
           :::
         </div>
+
+        <details>
+          <summary>Unattended install</summary>
+
+          For scripted and fleet deployments, run the installer with the `/S` switch. It installs goose for the current user under `%LOCALAPPDATA%\Programs\Goose` with no prompts, creates the Start Menu and desktop shortcuts, and does not launch goose.
+
+          ```powershell
+          Start-Process -FilePath .\Goose-win32-x64-setup.exe -ArgumentList '/S' -Wait
+          ```
+
+          To remove it the same way:
+
+          ```powershell
+          Start-Process -FilePath "$env:LOCALAPPDATA\Programs\Goose\Uninstall Goose.exe" -ArgumentList '/currentuser', '/S' -Wait
+          ```
+        </details>
       </TabItem>
       <TabItem value="cli" label="goose CLI">
         To install goose natively on Windows, you need one of the following environments:
@@ -176,18 +207,12 @@ import { PanelLeft } from 'lucide-react';
         ```
 
         :::info Windows PATH Setup
-        If you see a warning that goose is not in your PATH, you need to add goose to your PATH:
+        If you see a warning that goose is not in your PATH, add the directory goose was installed to.
+
+        If you installed from Git Bash/MSYS2 (default: `%USERPROFILE%\goose`), run the commands the installer prints with that warning. They use the directory goose was actually installed to, including a custom `GOOSE_BIN_DIR`, and also update your login profile (such as `~/.bash_profile`) when it doesn't load `~/.bashrc`.
 
         <details>
-          <summary>For Git Bash/MSYS2</summary>
-          ```bash
-          echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-          source ~/.bashrc
-          ```
-        </details>
-
-        <details>
-          <summary>For PowerShell</summary>
+          <summary>Installed from PowerShell (default: `%USERPROFILE%\.local\bin`)</summary>
           ```powershell
           # Add to your PowerShell profile
           $profilePath = $PROFILE
@@ -197,6 +222,14 @@ import { PanelLeft } from 'lucide-react';
           . $PROFILE
           ```
         </details>
+
+        Shell profiles only affect that shell. To make goose available in every new terminal and in apps started outside of it, add the install directory to your Windows user PATH from PowerShell, then open a new terminal. For a Git Bash/MSYS2 install:
+
+        ```powershell
+        [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$env:USERPROFILE\goose", 'User')
+        ```
+
+        For a PowerShell install, use `$env:USERPROFILE\.local\bin` instead.
 
         After updating your PATH, you can run `goose` commands from any directory.
         :::

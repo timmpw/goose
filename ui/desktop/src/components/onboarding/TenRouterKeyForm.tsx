@@ -177,7 +177,7 @@ export default function TenRouterKeyForm({ onConnected }: TenRouterKeyFormProps)
       const model = pickDefaultModel(models);
       if (!model) {
         const details = await acpGetProviderDetails(TENROUTER_PROVIDER_ID);
-        const fallback = details.metadata.default_model;
+        const fallback = details.metadata.suggested_model;
         if (!fallback) {
           throw new Error(intl.formatMessage(i18n.noModels));
         }

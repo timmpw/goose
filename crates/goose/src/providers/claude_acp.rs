@@ -3,9 +3,7 @@ use futures::future::BoxFuture;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use crate::acp::{
-    extension_configs_to_mcp_servers, AcpProvider, AcpProviderConfig, ACP_CURRENT_MODEL,
-};
+use crate::acp::{extension_configs_to_mcp_servers, AcpProvider, AcpProviderConfig};
 use crate::config::search_path::SearchPaths;
 use crate::config::{Config, GooseMode};
 use crate::providers::base::{
@@ -19,14 +17,12 @@ pub(crate) const CLAUDE_ACP_BINARY: &str = "claude-agent-acp";
 
 pub struct ClaudeAcpProvider;
 
-impl goose_providers::base::ProviderDescriptor for ClaudeAcpProvider {
+impl oi_kit_providers::base::ProviderDescriptor for ClaudeAcpProvider {
     fn metadata() -> ProviderMetadata {
         ProviderMetadata::new(
             CLAUDE_ACP_PROVIDER_NAME,
             "Claude Code ACP",
             "Use goose with your Claude Code subscription via the claude-agent-acp adapter.",
-            ACP_CURRENT_MODEL,
-            vec![],
             CLAUDE_ACP_DOC_URL,
             vec![],
         )
@@ -39,7 +35,6 @@ impl goose_providers::base::ProviderDescriptor for ClaudeAcpProvider {
                 CLAUDE_ACP_BINARY,
                 &["claude-acp", "claude_code", "claude"],
             )
-            .with_acp()
             .with_docs_url("https://docs.anthropic.com/en/docs/claude-code")
             .with_capabilities(true, true, true),
         )
@@ -78,14 +73,11 @@ impl ProviderDef for ClaudeAcpProvider {
                 (GooseMode::Approve, vec!["default".to_string()]),
                 // acceptEdits auto-accepts file edits but still prompts for risky ops.
                 (GooseMode::SmartApprove, vec!["acceptEdits".to_string()]),
-                // Plan mode disables tool execution, aligning with chat-only intent.
-                (GooseMode::Chat, vec!["plan".to_string()]),
             ]);
 
             let provider_config = AcpProviderConfig {
                 command: resolved_command,
                 args: vec![],
-                env: vec![],
                 // Prevent nested-session detection in claude-agent-acp (wraps Claude Code)
                 env_remove: vec!["CLAUDECODE".to_string()],
                 work_dir: working_dir,
@@ -97,7 +89,6 @@ impl ProviderDef for ClaudeAcpProvider {
                 // via query.setModel, so forward the picker's selection.
                 model_config_option_id: Some("model".to_string()),
                 mode_mapping,
-                notification_callback: None,
             };
 
             let metadata = Self::metadata();

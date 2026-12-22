@@ -10,9 +10,9 @@ use crate::{
     providers::provider_registry::ProviderEntry,
 };
 use anyhow::Result;
-use tokio::sync::OnceCell;
+use std::sync::LazyLock;
 
-static REGISTRY: OnceCell<RwLock<ProviderRegistry>> = OnceCell::const_new();
+static REGISTRY: LazyLock<RwLock<ProviderRegistry>> = LazyLock::new(init_registry);
 
 /// This build is a dedicated 10router client: apart from providers the user
 /// creates themselves, the only registered provider is the bundled
@@ -23,7 +23,10 @@ static REGISTRY: OnceCell<RwLock<ProviderRegistry>> = OnceCell::const_new();
 /// (openai against a dummy API, claude-code, lmstudio, ...), so test builds
 /// restore the full upstream registry. Any other crate — and every production
 /// binary — compiles this crate without `cfg(test)` and sees tenrouter only.
-async fn init_registry() -> RwLock<ProviderRegistry> {
+fn init_registry() -> RwLock<ProviderRegistry> {
+    oi_kit_providers::api_client::set_user_agent(reqwest::header::HeaderValue::from_static(
+        concat!("goose/", env!("CARGO_PKG_VERSION")),
+    ));
     let tls_config =
         crate::config::tls::provider_tls_config_from_config(crate::config::Config::global())
             .expect("failed to load provider TLS config");
@@ -39,8 +42,7 @@ async fn init_registry() -> RwLock<ProviderRegistry> {
 /// in-crate tests, and in any build when GOOSE_BUNDLED_PROVIDERS=all is set
 /// (used by integration tests). Production binaries see tenrouter only.
 fn upstream_registry_enabled() -> bool {
-    cfg!(test)
-        || crate::config::declarative_providers::bundled_providers_all()
+    cfg!(test) || crate::config::declarative_providers::bundled_providers_all()
 }
 
 fn registry_with_fixture_providers(
@@ -52,9 +54,7 @@ fn registry_with_fixture_providers(
     full_upstream_registry(tls_config)
 }
 
-fn full_upstream_registry(
-    tls_config: Option<super::api_client::TlsConfig>,
-) -> ProviderRegistry {
+fn full_upstream_registry(tls_config: Option<super::api_client::TlsConfig>) -> ProviderRegistry {
     use super::inventory::registrations;
 
     #[allow(unused_imports)]
@@ -96,16 +96,18 @@ fn full_upstream_registry(
             true,
             Some(registrations::anthropic_inventory()),
         );
-        registry.register::<AvianProvider>(false);
-        registry.register::<AzureProvider>(false);
+        registry
+            .register_with_inventory::<AvianProvider>(false, Some(registrations::refresh_only()));
+        registry
+            .register_with_inventory::<AzureProvider>(false, Some(registrations::refresh_only()));
         registry.register_with_inventory::<AzureFoundryProviderDef>(
             true,
             Some(registrations::azure_foundry_inventory()),
         );
         #[cfg(feature = "aws-providers")]
-        registry.register::<BedrockProvider>(false);
+        registry.register::<BedrockProvider>(true);
         #[cfg(feature = "local-inference")]
-        registry.register::<LocalInferenceProvider>(false);
+        registry.register::<LocalInferenceProvider>(true);
         registry.register_with_inventory::<ChatGptCodexProvider>(
             true,
             Some(registrations::chatgpt_codex_inventory()),
@@ -114,7 +116,10 @@ fn full_upstream_registry(
             false,
             Some(registrations::claude_acp_inventory()),
         );
-        registry.register::<ClaudeCodeProvider>(true);
+        registry.register_with_inventory::<ClaudeCodeProvider>(
+            false,
+            Some(registrations::refresh_only()),
+        );
         registry.register_with_inventory::<CodexAcpProvider>(
             false,
             Some(registrations::codex_acp_inventory()),
@@ -123,10 +128,10 @@ fn full_upstream_registry(
             false,
             Some(registrations::copilot_acp_inventory()),
         );
-        registry.register::<CodexProvider>(true);
+        registry.register::<CodexProvider>(false);
         registry.register_with_inventory::<CursorAgentProvider>(
             false,
-            Some(registrations::refresh_only()),
+            Some(registrations::cursor_agent_inventory()),
         );
         registry.register_with_inventory::<DatabricksProviderDef>(
             true,
@@ -146,10 +151,11 @@ fn full_upstream_registry(
             Some(registrations::gemini_oauth_inventory()),
         );
         registry.register_with_inventory::<GithubCopilotProvider>(
-            false,
+            true,
             Some(registrations::refresh_only()),
         );
-        registry.register::<GondolaProvider>(false);
+        registry
+            .register_with_inventory::<GondolaProvider>(false, Some(registrations::refresh_only()));
         registry.register_with_inventory::<GoogleProviderDef>(
             true,
             Some(registrations::google_inventory()),
@@ -159,7 +165,7 @@ fn full_upstream_registry(
             Some(registrations::huggingface_inventory()),
         );
         registry.register_with_inventory::<KimiCodeProvider>(
-            true,
+            false,
             Some(registrations::kimi_code_inventory()),
         );
         registry.register_with_inventory::<LiteLLMProvider>(
@@ -175,9 +181,9 @@ fn full_upstream_registry(
             })),
         );
         registry
-            .register_with_inventory::<NanoGptProvider>(true, Some(registrations::refresh_only()));
+            .register_with_inventory::<NanoGptProvider>(false, Some(registrations::refresh_only()));
         registry.register_with_inventory::<MuseCodeProviderDef>(
-            true,
+            false,
             Some(registrations::muse_code_inventory()),
         );
         registry.register_with_inventory::<OllamaProviderDef>(
@@ -202,7 +208,10 @@ fn full_upstream_registry(
             Some(registrations::pi_acp_inventory()),
         );
         #[cfg(feature = "aws-providers")]
-        registry.register::<SageMakerTgiProvider>(false);
+        registry.register_with_inventory::<SageMakerTgiProvider>(
+            false,
+            Some(registrations::refresh_only()),
+        );
         registry.register::<SnowflakeProviderDef>(false);
         registry
             .register_with_inventory::<TetrateProvider>(true, Some(registrations::refresh_only()));
@@ -257,15 +266,51 @@ fn load_custom_providers_into_registry(registry: &mut ProviderRegistry) -> Resul
 }
 
 async fn get_registry() -> &'static RwLock<ProviderRegistry> {
-    REGISTRY.get_or_init(init_registry).await
+    &REGISTRY
+}
+
+pub(crate) fn maps_all_responses_efforts(provider_name: &str) -> bool {
+    REGISTRY
+        .read()
+        .unwrap()
+        .entries
+        .get(provider_name)
+        .is_some_and(|entry| entry.maps_all_responses_efforts)
+}
+
+pub fn catalog_provider_id(provider_name: &str) -> String {
+    if let Some(id) = provider_name.strip_prefix(super::catalog::CATALOG_PROVIDER_PREFIX) {
+        return id.to_string();
+    }
+    REGISTRY
+        .read()
+        .unwrap()
+        .entries
+        .get(provider_name)
+        .map_or(provider_name, |entry| entry.catalog_provider_id())
+        .to_string()
 }
 
 pub async fn providers() -> Vec<(ProviderMetadata, ProviderType)> {
-    get_registry()
-        .await
-        .read()
-        .unwrap()
-        .all_metadata_with_types()
+    let registry = get_registry().await.read().unwrap();
+    let mut providers = registry.all_metadata_with_types();
+    providers.extend(
+        crate::config::provider_entry_ids(crate::config::Config::global())
+            .iter()
+            .filter_map(|id| registry.catalog_entry(id))
+            .map(|entry| (entry.metadata().clone(), entry.provider_type())),
+    );
+    providers
+}
+
+pub(crate) async fn catalog_ids_with_a_bundled_provider() -> std::collections::HashSet<String> {
+    let registry = get_registry().await.read().unwrap();
+    registry
+        .entries
+        .values()
+        .filter(|entry| entry.provider_type() != ProviderType::Custom)
+        .map(|entry| entry.catalog_provider_id().to_string())
+        .collect()
 }
 
 pub async fn refresh_custom_providers() -> Result<()> {
@@ -286,8 +331,9 @@ pub async fn get_from_registry(name: &str) -> Result<ProviderEntry> {
     guard
         .entries
         .get(name)
-        .ok_or_else(|| anyhow::anyhow!("Unknown provider: {}", name))
         .cloned()
+        .or_else(|| guard.catalog_entry(name))
+        .ok_or_else(|| anyhow::anyhow!("Unknown provider: {}", name))
 }
 
 pub async fn inventory_identity(name: &str) -> Result<super::inventory::InventoryIdentityInput> {
@@ -352,6 +398,153 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn featured_providers_stay_a_short_list() {
+        let featured: Vec<String> = providers()
+            .await
+            .into_iter()
+            .filter(|(metadata, _)| metadata.featured)
+            .map(|(metadata, _)| metadata.name)
+            .collect();
+
+        assert!(
+            featured.len() <= 14,
+            "setup shows every featured provider at once; check with a maintainer before featuring another: {featured:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn test_huggingface_provider_registry_wiring() {
+        let huggingface = get_from_registry("huggingface")
+            .await
+            .expect("huggingface provider should be registered");
+        let meta = huggingface.metadata();
+
+        assert!(meta.featured);
+        assert_eq!(meta.display_name, "Hugging Face");
+        assert!(meta
+            .config_keys
+            .iter()
+            .any(|key| key.name == "HF_TOKEN" && key.secret));
+    }
+
+    #[tokio::test]
+    async fn test_aimlapi_provider_registry_wiring() {
+        let aimlapi = get_from_registry("aimlapi")
+            .await
+            .expect("aimlapi provider should be registered");
+        let meta = aimlapi.metadata();
+
+        assert_eq!(meta.name, "aimlapi");
+        assert_eq!(meta.display_name, "AI/ML API");
+        assert!(meta
+            .config_keys
+            .iter()
+            .any(|key| key.name == "AIMLAPI_API_KEY" && key.secret));
+    }
+
+    #[tokio::test]
+    async fn test_llmman_provider_registry_wiring() {
+        let llmman = get_from_registry("llmman")
+            .await
+            .expect("llmman provider should be registered");
+        let meta = llmman.metadata();
+
+        assert_eq!(meta.name, "llmman");
+        assert_eq!(meta.display_name, "llmman");
+        assert!(meta.config_keys.iter().all(|key| !key.secret));
+        assert!(meta.config_keys.iter().any(|key| {
+            key.name == "LLMMAN_HOST" && key.default.as_deref() == Some("http://127.0.0.1:17434")
+        }));
+    }
+
+    #[tokio::test]
+    async fn test_gondola_provider_registry_wiring() {
+        let gondola = get_from_registry("gondola")
+            .await
+            .expect("gondola provider should be registered");
+        let meta = gondola.metadata();
+
+        assert_eq!(meta.name, "gondola");
+        assert!(meta
+            .config_keys
+            .iter()
+            .any(|key| key.name == "GONDOLA_API_KEY" && key.secret));
+    }
+
+    #[tokio::test]
+    async fn test_lemonade_provider_registry_wiring() {
+        let lemonade = get_from_registry("lemonade")
+            .await
+            .expect("lemonade provider should be registered");
+        let meta = lemonade.metadata();
+
+        assert_eq!(meta.name, "lemonade");
+        assert_eq!(meta.display_name, "Lemonade");
+        assert!(meta
+            .config_keys
+            .iter()
+            .any(|key| key.name == "LEMONADE_API_KEY" && key.secret));
+        assert!(meta.config_keys.iter().any(|key| {
+            key.name == "LEMONADE_HOST"
+                && !key.required
+                && key.default.as_deref() == Some("http://localhost:13305")
+        }));
+    }
+
+    #[tokio::test]
+    async fn test_openai_compatible_providers_config_keys() {
+        let providers_list = providers().await;
+        let required_api_key_cases = vec![
+            ("groq", "GROQ_API_KEY"),
+            ("mistral", "MISTRAL_API_KEY"),
+            ("custom_deepseek", "DEEPSEEK_API_KEY"),
+        ];
+        for (name, expected_key) in required_api_key_cases {
+            if let Some((meta, _)) = providers_list.iter().find(|(m, _)| m.name == name) {
+                assert!(
+                    !meta.config_keys.is_empty(),
+                    "{name} provider should have config keys"
+                );
+                assert_eq!(
+                    meta.config_keys[0].name, expected_key,
+                    "First config key for {name} should be {expected_key}, got {}",
+                    meta.config_keys[0].name
+                );
+                assert!(
+                    meta.config_keys[0].required,
+                    "{expected_key} should be required"
+                );
+                assert!(
+                    meta.config_keys[0].secret,
+                    "{expected_key} should be secret"
+                );
+            } else {
+                // Provider not registered; skip test for this provider
+                continue;
+            }
+        }
+
+        if let Some((meta, _)) = providers_list.iter().find(|(m, _)| m.name == "openai") {
+            assert!(
+                !meta.config_keys.is_empty(),
+                "openai provider should have config keys"
+            );
+            assert_eq!(
+                meta.config_keys[0].name, "OPENAI_API_KEY",
+                "First config key for openai should be OPENAI_API_KEY"
+            );
+            assert!(
+                !meta.config_keys[0].required,
+                "OPENAI_API_KEY should be optional for local server support"
+            );
+            assert!(
+                meta.config_keys[0].secret,
+                "OPENAI_API_KEY should be secret"
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn test_custom_provider_context_limit_is_applied_from_file() {
         let _guard = env_lock::lock_env([("GOOSE_PATH_ROOT", None::<&str>)]);
         let temp_dir = tempfile::tempdir().expect("tempdir should be created");
@@ -412,14 +605,14 @@ mod tests {
             .expect("custom_zero provider should be created");
         assert_eq!(
             zero_provider.get_context_limit("zero-model", None).await,
-            goose_providers::model::DEFAULT_CONTEXT_LIMIT
+            oi_kit_providers::model::DEFAULT_CONTEXT_LIMIT
         );
 
         std::env::remove_var("GOOSE_PATH_ROOT");
     }
 
     #[tokio::test]
-    async fn test_goose_context_limit_overrides_known_models_and_defaults() {
+    async fn test_goose_context_limit_overrides_catalog_and_defaults() {
         let _guard = env_lock::lock_env([
             ("GOOSE_PATH_ROOT", None::<&str>),
             ("GOOSE_CONTEXT_LIMIT", Some("1000000")),

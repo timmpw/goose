@@ -1,0 +1,17 @@
+{
+  "name": "opper",
+  "engine": "openai",
+  "display_name": "Opper",
+  "description": "European AI gateway: 600+ chat models from Anthropic, OpenAI, Google, Mistral, xAI and open-weights hosts behind one OpenAI-compatible endpoint, with EU-region variants of the same models.",
+  "api_key_env": "OPPER_API_KEY",
+  "base_url": "https://api.opper.ai/v3/compat/chat/completions",
+  "catalog_provider_id": "opper",
+  "dynamic_models": true,
+  "supports_streaming": true,
+  "model_doc_link": "https://opper.ai/models",
+  "setup_steps": [
+    "Sign up at https://opper.ai",
+    "Create an API key at https://platform.opper.ai",
+    "Paste the key above as OPPER_API_KEY"
+  ]
+}

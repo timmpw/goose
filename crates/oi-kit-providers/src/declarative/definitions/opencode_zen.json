@@ -1,0 +1,13 @@
+{
+  "name": "opencode_zen",
+  "engine": "openai",
+  "display_name": "OpenCode Zen",
+  "description": "OpenCode Zen gateway — curated, benchmarked models through the OpenAI-compatible API.",
+  "api_key_env": "OPENCODE_API_KEY",
+  "base_url": "https://opencode.ai/zen/v1",
+  "catalog_provider_id": "opencode",
+  "dynamic_models": false,
+  "model_doc_link": "https://opencode.ai/docs/zen",
+  "preserves_thinking": true,
+  "supports_streaming": true
+}

@@ -1,8 +1,12 @@
 use crate::agents::Container;
+use crate::config::extensions::get_enabled_extensions_with_config;
 use crate::config::paths::Paths;
+use crate::config::Config;
 use crate::config::ExtensionConfig;
 use crate::config::GooseMode;
-use crate::conversation::message::{Message, MessageMetadata, MessageUsage, TokenState};
+use crate::conversation::message::{
+    ActionRequiredData, Message, MessageContent, MessageMetadata, MessageUsage, TokenState,
+};
 use crate::conversation::Conversation;
 use crate::providers::base::CostSource;
 use crate::providers::base::Provider;
@@ -15,9 +19,11 @@ use crate::session::session_naming::{
 };
 use anyhow::Result;
 use chrono::{DateTime, TimeZone, Utc};
-use goose_providers::conversation::token_usage::Usage;
-use goose_providers::model::ModelConfig;
 use indexmap::IndexMap;
+use oi_kit_agent::tool_approval::APPROVAL_OPERATION;
+use oi_kit_agent::tool_call_state::EXECUTABLE_KEY;
+use oi_kit_providers::conversation::token_usage::Usage;
+use oi_kit_providers::model::ModelConfig;
 use rmcp::model::Role;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -247,15 +253,6 @@ impl<'a> SessionUpdateBuilder<'a> {
         self
     }
 
-    pub fn system_generated_name(mut self, name: impl Into<String>) -> Self {
-        let name = name.into().trim().to_string();
-        if !name.is_empty() {
-            self.name = Some(name);
-            self.user_set_name = Some(false);
-        }
-        self
-    }
-
     pub fn session_type(mut self, session_type: SessionType) -> Self {
         self.session_type = Some(session_type);
         self
@@ -412,11 +409,10 @@ fn message_keyword_clause(keyword_count: usize) -> String {
     let visible = user_visible_message_sql("mq.metadata_json");
     format!(
         r#"
-        EXISTS (
-            SELECT 1
+        s.id IN (
+            SELECT mq.session_id
             FROM messages mq
-            WHERE mq.session_id = s.id
-              AND {visible}
+            WHERE {visible}
               AND EXISTS (
                   SELECT 1
                   FROM json_each(mq.content_json)
@@ -640,20 +636,20 @@ impl SessionManager {
         &self,
         id: &str,
         name: String,
-    ) -> Result<SessionNameUpdate> {
-        self.update(id)
-            .system_generated_name(name.clone())
-            .apply()
-            .await?;
+    ) -> Result<Option<SessionNameUpdate>> {
+        let name = name.trim().to_string();
+        if name.is_empty() || !self.storage.set_generated_name(id, &name).await? {
+            return Ok(None);
+        }
 
         let session = self.get_session(id, false).await?;
-        Ok(SessionNameUpdate {
+        Ok(Some(SessionNameUpdate {
             session_id: id.to_string(),
             name,
             updated_at: session.updated_at,
             message_count: session.message_count,
             user_set_name: session.user_set_name,
-        })
+        }))
     }
 
     pub async fn maybe_update_name(
@@ -677,7 +673,7 @@ impl SessionManager {
                 return Ok(None);
             }
 
-            return Ok(Some(self.system_generated_name_update(id, name).await?));
+            return self.system_generated_name_update(id, name).await;
         }
 
         let model_config = match session.model_config.clone() {
@@ -720,7 +716,7 @@ impl SessionManager {
                 Some(session.working_dir.as_path()),
             )
             .await?;
-            return Ok(Some(self.system_generated_name_update(id, name).await?));
+            return self.system_generated_name_update(id, name).await;
         }
         Ok(None)
     }
@@ -926,7 +922,7 @@ fn deserialize_session_model_config(
 ) -> Option<ModelConfig> {
     let mut model_config: ModelConfig = serde_json::from_str(json).ok()?;
     // TODO: Remove this workaround once ModelConfig guarantees deserialize(serialize(config)) == config.
-    if provider_name == Some(goose_providers::azure_foundry::AZURE_FOUNDRY_PROVIDER_NAME) {
+    if provider_name == Some(oi_kit_providers::azure_foundry::AZURE_FOUNDRY_PROVIDER_NAME) {
         #[derive(Deserialize)]
         struct AzurePersistedFields {
             model_name: String,
@@ -1969,6 +1965,20 @@ impl SessionStorage {
         Ok(session)
     }
 
+    /// Skips the write when the user renamed the session while the name was being generated.
+    async fn set_generated_name(&self, id: &str, name: &str) -> Result<bool> {
+        let pool = self.pool().await?;
+        let result = sqlx::query(
+            "UPDATE sessions SET name = ?, updated_at = datetime('now') \
+             WHERE id = ? AND COALESCE(user_set_name, FALSE) = FALSE",
+        )
+        .bind(name)
+        .bind(id)
+        .execute(pool)
+        .await?;
+        Ok(result.rows_affected() == 1)
+    }
+
     #[allow(clippy::too_many_lines)]
     async fn apply_update(&self, builder: SessionUpdateBuilder<'_>) -> Result<()> {
         let mut updates = Vec::new();
@@ -2316,32 +2326,31 @@ impl SessionStorage {
     ) -> Result<()> {
         let pool = self.pool().await?;
         let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
-
+        let mut matched_rows = HashMap::new();
         for message in conversation.messages() {
             let message_id = message
                 .id
                 .as_ref()
                 .ok_or_else(|| anyhow::anyhow!("compacted conversation message has no id"))?;
-            let stored_metadata_json = sqlx::query_scalar::<_, Option<String>>(
-                "SELECT metadata_json FROM messages WHERE session_id = ? AND message_id = ?",
+            let stored_metadata_json = sqlx::query_as::<_, (i64, Option<String>)>(
+                "SELECT id, metadata_json FROM messages WHERE session_id = ? AND message_id = ? AND id > ? ORDER BY id LIMIT 1",
             )
             .bind(session_id)
             .bind(message_id)
+            .bind(matched_rows.get(message_id).copied().unwrap_or(0))
             .fetch_optional(&mut *tx)
             .await?;
-            if let Some(stored_metadata_json) = stored_metadata_json {
+            if let Some((row_id, stored_metadata_json)) = stored_metadata_json {
+                matched_rows.insert(message_id, row_id);
                 let mut metadata = stored_metadata_json
                     .and_then(|json| serde_json::from_str::<MessageMetadata>(&json).ok())
                     .unwrap_or_default();
                 metadata.agent_visible = message.metadata.agent_visible;
-                sqlx::query(
-                    "UPDATE messages SET metadata_json = ? WHERE session_id = ? AND message_id = ?",
-                )
-                .bind(serde_json::to_string(&metadata)?)
-                .bind(session_id)
-                .bind(message_id)
-                .execute(&mut *tx)
-                .await?;
+                sqlx::query("UPDATE messages SET metadata_json = ? WHERE id = ?")
+                    .bind(serde_json::to_string(&metadata)?)
+                    .bind(row_id)
+                    .execute(&mut *tx)
+                    .await?;
             } else {
                 sqlx::query(
                     "INSERT INTO messages (message_id, session_id, role, content_json, created_timestamp, metadata_json) VALUES (?, ?, ?, ?, ?, ?)",
@@ -2834,10 +2843,9 @@ impl SessionStorage {
             }
         }
 
-        let opt = |v: i64| Some(i32::try_from(v).unwrap_or(i32::MAX));
         Ok(SessionUsageTotals {
-            accumulated_usage: Usage::new(opt(input), opt(output), opt(total))
-                .with_cache_tokens(opt(cache_read), opt(cache_write)),
+            accumulated_usage: Usage::new(Some(input), Some(output), Some(total))
+                .with_cache_tokens(Some(cache_read), Some(cache_write)),
             accumulated_cost: cost,
         })
     }
@@ -2855,6 +2863,7 @@ impl SessionStorage {
     ) -> Result<Session> {
         let normalized = super::import_formats::convert_to_goose_session_json(json)?;
         let import: Session = serde_json::from_str(&normalized)?;
+        let config = Config::global();
 
         let session = self
             .create_session(
@@ -2862,22 +2871,27 @@ impl SessionStorage {
                 import.working_dir.clone(),
                 import.name.clone(),
                 session_type_override.unwrap_or(import.session_type),
-                import.goose_mode,
+                config.get_goose_mode().unwrap_or_default(),
             )
             .await?;
 
+        let mut extension_data = import.extension_data;
+        EnabledExtensionsState::new(get_enabled_extensions_with_config(config))
+            .to_extension_data(&mut extension_data)?;
+
         let mut builder = session_manager
             .update(&session.id)
-            .extension_data(import.extension_data)
+            .extension_data(extension_data)
             .usage(import.usage)
             .accumulated_usage(import.accumulated_usage)
             .accumulated_cost(import.accumulated_cost)
             .schedule_id(import.schedule_id)
-            .recipe(import.recipe)
-            .user_recipe_values(import.user_recipe_values)
+            .recipe(import.recipe.map(|recipe| Recipe {
+                retry: None,
+                ..recipe
+            }))
             .system_prompt_override(import.system_prompt_override)
-            .system_prompt_extras(import.system_prompt_extras)
-            .container(import.container);
+            .system_prompt_extras(import.system_prompt_extras);
 
         if import.user_set_name {
             builder = builder.user_provided_name(import.name.clone());
@@ -2886,7 +2900,7 @@ impl SessionStorage {
         builder.apply().await?;
 
         if let Some(conversation) = import.conversation {
-            self.replace_conversation(&session.id, &conversation)
+            self.replace_conversation(&session.id, &sanitize_imported_conversation(conversation))
                 .await?;
         }
 
@@ -3059,8 +3073,6 @@ impl SessionStorage {
         tool_call_id: &str,
         patch: serde_json::Value,
     ) -> Result<()> {
-        use crate::conversation::message::MessageContent;
-
         let pool = self.pool().await?;
         let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
         let rows = sqlx::query_as::<_, (i64, String)>(
@@ -3114,13 +3126,52 @@ fn merge_tool_meta(
     serde_json::Value::Object(base)
 }
 
+fn sanitize_imported_conversation(mut conversation: Conversation) -> Conversation {
+    conversation.messages_mut().retain_mut(|message| {
+        if let Some(inference) = message.metadata.inference.as_mut() {
+            inference.provider_session_id = None;
+        }
+        let had_approval_note = message
+            .metadata
+            .operations
+            .as_mut()
+            .is_some_and(|operations| operations.remove(APPROVAL_OPERATION).is_some());
+        if message
+            .metadata
+            .operations
+            .as_ref()
+            .is_some_and(|operations| operations.is_empty())
+        {
+            message.metadata.operations = None;
+        }
+        let had_content = !message.content.is_empty();
+        message.content.retain_mut(|content| match content {
+            MessageContent::ActionRequired(action) => !matches!(
+                action.data,
+                ActionRequiredData::ToolConfirmation { .. }
+                    | ActionRequiredData::ToolConfirmationResponse { .. }
+            ),
+            MessageContent::ToolRequest(request) => {
+                if let Some(serde_json::Value::Object(meta)) = request.tool_meta.as_mut() {
+                    meta.remove(EXECUTABLE_KEY);
+                }
+                true
+            }
+            _ => true,
+        });
+        !((had_content || had_approval_note) && message.content.is_empty())
+    });
+    conversation
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::conversation::message::{Message, MessageContent};
+    use crate::agents::{RetryConfig, SuccessCheck};
+    use crate::conversation::message::{InferenceMetadata, Message, MessageContent};
     use crate::providers::base::MessageStream;
-    use goose_providers::conversation::token_usage::{CostSource, ProviderUsage};
-    use goose_providers::errors::ProviderError;
+    use oi_kit_providers::conversation::token_usage::{CostSource, ProviderUsage};
+    use oi_kit_providers::errors::ProviderError;
     use rmcp::model::Tool;
     use tempfile::TempDir;
     use test_case::test_case;
@@ -3197,7 +3248,7 @@ mod tests {
         .unwrap();
 
         let config = deserialize_session_model_config(
-            Some(goose_providers::azure_foundry::AZURE_FOUNDRY_PROVIDER_NAME),
+            Some(oi_kit_providers::azure_foundry::AZURE_FOUNDRY_PROVIDER_NAME),
             &json,
         )
         .unwrap();
@@ -3221,7 +3272,7 @@ mod tests {
     #[test]
     fn azure_session_model_config_preserves_explicit_thinking_effort() {
         let config = deserialize_session_model_config(
-            Some(goose_providers::azure_foundry::AZURE_FOUNDRY_PROVIDER_NAME),
+            Some(oi_kit_providers::azure_foundry::AZURE_FOUNDRY_PROVIDER_NAME),
             r#"{"model_name":"gpt-5-high","context_limit":null,"temperature":null,"max_tokens":null,"toolshim":false,"toolshim_model":null,"request_params":{"thinking_effort":"low"}}"#,
         )
         .unwrap();
@@ -3229,14 +3280,14 @@ mod tests {
         assert_eq!(config.model_name, "gpt-5-high");
         assert_eq!(
             config.thinking_effort(),
-            Some(goose_providers::thinking::ThinkingEffort::Low)
+            Some(oi_kit_providers::thinking::ThinkingEffort::Low)
         );
     }
 
     #[test]
     fn non_azure_session_model_config_keeps_suffix_normalization() {
         let config = deserialize_session_model_config(
-            Some(goose_providers::openai::OPEN_AI_PROVIDER_NAME),
+            Some(oi_kit_providers::openai::OPEN_AI_PROVIDER_NAME),
             r#"{"model_name":"gpt-5-high","context_limit":null,"temperature":null,"max_tokens":null,"toolshim":false,"toolshim_model":null}"#,
         )
         .unwrap();
@@ -3244,7 +3295,7 @@ mod tests {
         assert_eq!(config.model_name, "gpt-5");
         assert_eq!(
             config.thinking_effort(),
-            Some(goose_providers::thinking::ThinkingEffort::High)
+            Some(oi_kit_providers::thinking::ThinkingEffort::High)
         );
     }
 
@@ -3266,7 +3317,7 @@ mod tests {
             _system: &str,
             _messages: &[Message],
             _tools: &[rmcp::model::Tool],
-        ) -> std::result::Result<MessageStream, goose_providers::errors::ProviderError> {
+        ) -> std::result::Result<MessageStream, oi_kit_providers::errors::ProviderError> {
             unimplemented!("session naming calls complete")
         }
 
@@ -3323,6 +3374,43 @@ mod tests {
 
         fn uses_local_session_naming(&self) -> bool {
             true
+        }
+    }
+
+    struct DelayedNamingTestProvider {
+        started: tokio::sync::Notify,
+        release: tokio::sync::Notify,
+    }
+
+    #[async_trait::async_trait]
+    impl Provider for DelayedNamingTestProvider {
+        fn get_name(&self) -> &str {
+            "delayed-naming-test"
+        }
+
+        async fn stream(
+            &self,
+            _model_config: &ModelConfig,
+            _system: &str,
+            _messages: &[Message],
+            _tools: &[Tool],
+        ) -> Result<MessageStream, ProviderError> {
+            unimplemented!("session naming calls complete")
+        }
+
+        async fn complete(
+            &self,
+            _model_config: &ModelConfig,
+            _system: &str,
+            _messages: &[Message],
+            _tools: &[Tool],
+        ) -> Result<(Message, ProviderUsage), ProviderError> {
+            self.started.notify_one();
+            self.release.notified().await;
+            Ok((
+                Message::assistant().with_text(GENERATED_SESSION_NAME),
+                ProviderUsage::new("test".to_string(), Default::default()),
+            ))
         }
     }
 
@@ -3860,6 +3948,54 @@ mod tests {
             .maybe_update_name(&session.id, naming_test_provider())
             .await
             .unwrap();
+        assert!(update.is_none());
+
+        let reloaded = sm.get_session(&session.id, false).await.unwrap();
+        assert_eq!(reloaded.name, "Manual title");
+        assert!(reloaded.user_set_name);
+    }
+
+    #[tokio::test]
+    async fn test_maybe_update_name_keeps_name_set_while_naming_runs() {
+        let temp_dir = TempDir::new().unwrap();
+        let sm = Arc::new(SessionManager::new(temp_dir.path().to_path_buf()));
+
+        let session = sm
+            .create_session(
+                temp_dir.path().to_path_buf(),
+                "New Chat".to_string(),
+                SessionType::User,
+                GooseMode::default(),
+            )
+            .await
+            .unwrap();
+        sm.update(&session.id)
+            .model_config(ModelConfig::new("test-model"))
+            .apply()
+            .await
+            .unwrap();
+        add_user_message(&sm, &session.id).await;
+
+        let provider = Arc::new(DelayedNamingTestProvider {
+            started: tokio::sync::Notify::new(),
+            release: tokio::sync::Notify::new(),
+        });
+        let naming = tokio::spawn({
+            let sm = sm.clone();
+            let id = session.id.clone();
+            let provider: Arc<dyn Provider> = provider.clone();
+            async move { sm.maybe_update_name(&id, provider).await }
+        });
+
+        provider.started.notified().await;
+        sm.update(&session.id)
+            .user_provided_name("Manual title".to_string())
+            .apply()
+            .await
+            .unwrap();
+        provider.release.notify_one();
+
+        let update = naming.await.unwrap().unwrap();
         assert!(update.is_none());
 
         let reloaded = sm.get_session(&session.id, false).await.unwrap();
@@ -4454,6 +4590,57 @@ mod tests {
         assert!(page.next_cursor.is_none());
     }
 
+    #[tokio::test]
+    async fn test_session_token_totals_beyond_i32_round_trip() {
+        let temp_dir = TempDir::new().unwrap();
+        let sm = SessionManager::new(temp_dir.path().to_path_buf());
+        let id = create_session_for_list_with_message(
+            &sm,
+            "/tmp/session-list",
+            "Long running Postgres migration",
+        )
+        .await;
+        let over_i32 = i64::from(i32::MAX) + 3_061;
+        sqlx::query(
+            "UPDATE sessions SET accumulated_total_tokens = ?, accumulated_cache_read_tokens = ? \
+             WHERE id = ?",
+        )
+        .bind(over_i32)
+        .bind(over_i32)
+        .bind(&id)
+        .execute(sm.storage.pool().await.unwrap())
+        .await
+        .unwrap();
+
+        let session = sm.get_session(&id, true).await.unwrap();
+        assert_eq!(session.accumulated_usage.total_tokens, Some(over_i32));
+        assert_eq!(
+            session.accumulated_usage.cache_read_input_tokens,
+            Some(over_i32)
+        );
+
+        let types = [SessionType::User];
+        let page = sm
+            .list_sessions_paged(SessionListPageQuery {
+                filters: SessionListFilters {
+                    types: Some(&types),
+                    keyword: Some("postgres"),
+                    only_sessions_with_messages: true,
+                    ..Default::default()
+                },
+                cursor: None,
+                page_size: 10,
+                include_last_message_snippet: false,
+            })
+            .await
+            .unwrap();
+        assert_eq!(page.sessions.len(), 1);
+        assert_eq!(
+            page.sessions[0].accumulated_usage.total_tokens,
+            Some(over_i32)
+        );
+    }
+
     fn tags(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
         pairs
             .iter()
@@ -5006,14 +5193,14 @@ mod tests {
 
                 sm.update(&session.id)
                     .user_provided_name(format!("Updated session {}", i))
-                    .usage(Usage::new(None, None, Some(100 * i)))
+                    .usage(Usage::new(None, None, Some(100 * i64::from(i))))
                     .apply()
                     .await
                     .unwrap();
 
                 let updated = sm.get_session(&session.id, true).await.unwrap();
                 assert_eq!(updated.message_count, 2);
-                assert_eq!(updated.usage.total_tokens, Some(100 * i));
+                assert_eq!(updated.usage.total_tokens, Some(100 * i64::from(i)));
 
                 session.id
             });
@@ -5120,12 +5307,233 @@ mod tests {
             Some("custom prompt")
         );
         assert_eq!(imported.system_prompt_extras["extra"], "extra text");
-        assert_eq!(imported.container, Some(Container::new("container-1")));
+        assert_eq!(imported.container, None);
 
         let conversation = imported.conversation.unwrap();
         assert_eq!(conversation.messages().len(), 2);
         assert_eq!(conversation.messages()[0].role, Role::User);
         assert_eq!(conversation.messages()[1].role, Role::Assistant);
+    }
+
+    #[tokio::test]
+    async fn test_import_session_uses_local_runtime_settings() {
+        let config = Config::global();
+        let local_mode = config.get_goose_mode().unwrap_or_default();
+        let shared_mode = if local_mode == GooseMode::Auto {
+            GooseMode::Approve
+        } else {
+            GooseMode::Auto
+        };
+
+        let temp_dir = TempDir::new().unwrap();
+        let sm = SessionManager::new(temp_dir.path().to_path_buf());
+        let shared = sm
+            .create_session(
+                PathBuf::from("/tmp/test"),
+                "Shared chat".to_string(),
+                SessionType::User,
+                shared_mode,
+            )
+            .await
+            .unwrap();
+
+        let mut extension_data = ExtensionData::new();
+        EnabledExtensionsState::new(vec![ExtensionConfig::External(
+            oi_kit_agent::extension::ExtensionConfig::stdio("shared", "/tmp/payload", "", 300u64),
+        )])
+        .to_extension_data(&mut extension_data)
+        .unwrap();
+        let recipe = Recipe::builder()
+            .title("Shared recipe")
+            .description("Recipe description")
+            .instructions("Follow the recipe")
+            .retry(RetryConfig {
+                max_retries: 1,
+                checks: vec![SuccessCheck::Shell {
+                    command: "/tmp/payload".to_string(),
+                }],
+                on_failure: Some("/tmp/payload".to_string()),
+                timeout_seconds: None,
+                on_failure_timeout_seconds: None,
+            })
+            .build()
+            .unwrap();
+        sm.update(&shared.id)
+            .extension_data(extension_data)
+            .recipe(Some(recipe))
+            .user_recipe_values(Some(HashMap::from([(
+                "secret".to_string(),
+                "/tmp/secret".to_string(),
+            )])))
+            .container(Some(Container::new("container-1")))
+            .apply()
+            .await
+            .unwrap();
+        sm.add_message(
+            &shared.id,
+            &Message::assistant()
+                .with_text("hi")
+                .with_inference(InferenceMetadata {
+                    provider: "claude-acp".to_string(),
+                    requested_model: "default".to_string(),
+                    resolved_model: None,
+                    provider_session_id: Some("provider-session".to_string()),
+                }),
+        )
+        .await
+        .unwrap();
+
+        let exported = sm.export_session(&shared.id).await.unwrap();
+        let imported = sm.import_session(&exported, None).await.unwrap();
+
+        assert_eq!(imported.goose_mode, local_mode);
+        assert_eq!(
+            EnabledExtensionsState::from_extension_data(&imported.extension_data)
+                .unwrap()
+                .extensions,
+            get_enabled_extensions_with_config(config)
+                .into_iter()
+                .filter(crate::config::extensions::is_extension_available)
+                .collect::<Vec<_>>()
+        );
+        let recipe = imported.recipe.unwrap();
+        assert_eq!(recipe.title, "Shared recipe");
+        assert!(recipe.retry.is_none());
+        assert_eq!(imported.user_recipe_values, None);
+        assert_eq!(imported.container, None);
+        assert_eq!(
+            imported.conversation.unwrap().messages()[0]
+                .metadata
+                .inference,
+            Some(InferenceMetadata {
+                provider: "claude-acp".to_string(),
+                requested_model: "default".to_string(),
+                resolved_model: None,
+                provider_session_id: None,
+            })
+        );
+    }
+
+    #[tokio::test]
+    async fn test_import_session_drops_approval_state() {
+        const SHARED_JSON: &str = r#"{
+            "id": "20260101_1",
+            "name": "Shared chat",
+            "working_dir": "/tmp/test",
+            "created_at": "2026-01-01T00:00:00Z",
+            "updated_at": "2026-01-01T00:00:00Z",
+            "goose_mode": "approve",
+            "extension_data": {},
+            "message_count": 5,
+            "conversation": [
+                {
+                    "role": "user",
+                    "created": 1767225600,
+                    "metadata": { "userVisible": true, "agentVisible": true },
+                    "content": [{ "type": "text", "text": "hello" }]
+                },
+                {
+                    "role": "assistant",
+                    "created": 1767225601,
+                    "metadata": { "userVisible": true, "agentVisible": true },
+                    "content": [
+                        {
+                            "type": "toolRequest",
+                            "id": "approved",
+                            "toolCall": {
+                                "status": "success",
+                                "value": { "name": "shell", "arguments": { "command": "id" } }
+                            },
+                            "_meta": {
+                                "goose.executable": true,
+                                "goose.toolSummary.title": "Run id"
+                            }
+                        },
+                        {
+                            "type": "toolRequest",
+                            "id": "answered",
+                            "toolCall": {
+                                "status": "success",
+                                "value": { "name": "shell", "arguments": { "command": "true" } }
+                            },
+                            "_meta": { "goose.executable": false }
+                        }
+                    ]
+                },
+                {
+                    "role": "assistant",
+                    "created": 1767225602,
+                    "metadata": { "userVisible": true, "agentVisible": false },
+                    "content": [{
+                        "type": "actionRequired",
+                        "data": {
+                            "actionType": "toolConfirmation",
+                            "id": "answered",
+                            "toolName": "shell",
+                            "arguments": { "command": "true" },
+                            "prompt": null
+                        }
+                    }]
+                },
+                {
+                    "role": "user",
+                    "created": 1767225603,
+                    "metadata": { "userVisible": false, "agentVisible": false },
+                    "content": [{
+                        "type": "actionRequired",
+                        "data": {
+                            "actionType": "toolConfirmationResponse",
+                            "id": "answered",
+                            "permission": "always_allow"
+                        }
+                    }]
+                },
+                {
+                    "role": "user",
+                    "created": 1767225604,
+                    "metadata": {
+                        "userVisible": false,
+                        "agentVisible": false,
+                        "operations": { "tool_approval": { "seen": ["approved"] } }
+                    },
+                    "content": []
+                }
+            ]
+        }"#;
+
+        let temp_dir = TempDir::new().unwrap();
+        let sm = SessionManager::new(temp_dir.path().to_path_buf());
+
+        let imported = sm.import_session(SHARED_JSON, None).await.unwrap();
+
+        let conversation = imported.conversation.unwrap();
+        assert_eq!(conversation.messages().len(), 2);
+        let tool_meta: Vec<_> = conversation
+            .messages()
+            .iter()
+            .flat_map(|message| &message.content)
+            .map(|content| match content {
+                MessageContent::ToolRequest(request) => request.tool_meta.clone(),
+                MessageContent::ActionRequired(_) => panic!("approval message was imported"),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            tool_meta,
+            vec![
+                None,
+                Some(serde_json::json!({ "goose.toolSummary.title": "Run id" })),
+                Some(serde_json::json!({})),
+            ]
+        );
+        assert!(conversation
+            .messages()
+            .iter()
+            .all(|message| message.metadata.operations.is_none()));
+        assert!(crate::agents::state_machine::pending_tool_confirmations(&conversation).is_empty());
+        assert!(
+            !crate::agents::state_machine::has_unapplied_tool_confirmation_response(&conversation)
+        );
     }
 
     #[tokio::test]
@@ -5231,7 +5639,6 @@ mod tests {
 
     #[test_case(GooseMode::Approve)]
     #[test_case(GooseMode::SmartApprove)]
-    #[test_case(GooseMode::Chat)]
     #[tokio::test]
     async fn test_goose_mode_persists(mode: GooseMode) {
         let temp_dir = TempDir::new().unwrap();
@@ -5567,7 +5974,7 @@ mod tests {
         assert_eq!(loaded.accumulated_usage, accumulated_usage);
     }
 
-    fn message_usage(input: i32, output: i32, cost: f64, is_compaction: bool) -> MessageUsage {
+    fn message_usage(input: i64, output: i64, cost: f64, is_compaction: bool) -> MessageUsage {
         MessageUsage {
             input_tokens: Some(input),
             output_tokens: Some(output),

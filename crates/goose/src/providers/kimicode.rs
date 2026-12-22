@@ -4,7 +4,7 @@ use async_stream::try_stream;
 use async_trait::async_trait;
 use chrono::{DateTime, Duration, Utc};
 use futures::TryStreamExt;
-use goose_providers::formats::anthropic::AnthropicFormatOptions;
+use oi_kit_providers::formats::anthropic::AnthropicFormatOptions;
 use reqwest::header::{HeaderMap, HeaderValue};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -29,23 +29,13 @@ use super::openai_compatible::handle_status;
 use super::retry::ProviderRetry;
 use crate::conversation::message::Message;
 use futures::future::BoxFuture;
-use goose_providers::errors::ProviderError;
-use goose_providers::model::ModelConfig;
-use goose_providers::request_log::{start_log, LoggerHandleExt};
+use oi_kit_providers::errors::ProviderError;
+use oi_kit_providers::model::ModelConfig;
+use oi_kit_providers::request_log::{start_log, LoggerHandleExt};
 use rmcp::model::Tool;
 
 const KIMI_CODE_PROVIDER_NAME: &str = "kimi_code";
-pub const KIMI_CODE_DEFAULT_MODEL: &str = "kimi-for-coding";
-/// Known models for the provider metadata registration. The live catalogue is
-/// fetched from `/v1/models` at request time; this constant is only used for
-/// `ProviderMetadata`, e.g. when the catalogue fetch fails. As of 2026-07 the
-/// platform serves these ids verbatim (`k3`, not `kimi-k3`).
-pub const KIMI_CODE_KNOWN_MODELS: &[&str] = &[
-    "kimi-for-coding",
-    "kimi-for-coding-highspeed",
-    "k3",
-    "k3-256k",
-];
+const KIMI_CODE_CATALOG_PROVIDER_ID: &str = "kimi-code-plan-cn";
 
 const KIMI_CODE_DOC_URL: &str = "https://www.kimi.com/code/docs/en/";
 const KIMI_CODE_CLIENT_ID: &str = "17e5f671-d194-4dfb-9706-5516cb48c098";
@@ -331,7 +321,7 @@ impl KimiCodeProvider {
 
         let request = (self.request_builder)(builder)
             .map_err(|e| ProviderError::ExecutionError(e.to_string()))?;
-        goose_providers::http_status::send_bounded(
+        oi_kit_providers::http_status::send_bounded(
             request,
             StdDuration::from_secs(DEFAULT_PROVIDER_TIMEOUT_SECS),
         )
@@ -368,14 +358,12 @@ fn kimi_refresh_error(error: anyhow::Error) -> ProviderError {
 
 // ── ProviderDef ───────────────────────────────────────────────────────────────
 
-impl goose_providers::base::ProviderDescriptor for KimiCodeProvider {
+impl oi_kit_providers::base::ProviderDescriptor for KimiCodeProvider {
     fn metadata() -> ProviderMetadata {
         ProviderMetadata::new(
             KIMI_CODE_PROVIDER_NAME,
             "Kimi Code",
             "Kimi Code AI models optimized for coding tasks",
-            KIMI_CODE_DEFAULT_MODEL,
-            KIMI_CODE_KNOWN_MODELS.to_vec(),
             KIMI_CODE_DOC_URL,
             vec![ConfigKey::new_oauth_device_code(
                 "KIMI_CODE_TOKEN",
@@ -385,6 +373,7 @@ impl goose_providers::base::ProviderDescriptor for KimiCodeProvider {
                 false,
             )],
         )
+        .with_catalog_provider_id(KIMI_CODE_CATALOG_PROVIDER_ID)
         .with_setup_steps(vec![
             "Run `goose configure` and select 'Kimi Code'",
             "A browser window will open — log in to kimi.com and enter the displayed code",
@@ -410,6 +399,10 @@ impl ProviderDef for KimiCodeProvider {
 impl Provider for KimiCodeProvider {
     fn get_name(&self) -> &str {
         &self.name
+    }
+
+    fn catalog_provider_id(&self) -> &str {
+        KIMI_CODE_CATALOG_PROVIDER_ID
     }
 
     async fn stream(
@@ -520,7 +513,7 @@ impl Provider for KimiCodeProvider {
 mod tests {
     use super::*;
     use chrono::Utc;
-    use goose_providers::base::ProviderDescriptor as _;
+    use oi_kit_providers::base::ProviderDescriptor as _;
     use serde_json::json;
     use wiremock::matchers::{body_string_contains, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};

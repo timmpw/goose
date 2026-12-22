@@ -1,0 +1,15 @@
+{
+  "name": "vercel_ai_gateway",
+  "engine": "openai",
+  "display_name": "Vercel AI Gateway",
+  "description": "Unified gateway to OpenAI, Anthropic, Google, xAI, and many more frontier models via Vercel AI Gateway",
+  "api_key_env": "AI_GATEWAY_API_KEY",
+  "base_url": "https://ai-gateway.vercel.sh/v1/chat/completions",
+  "headers": {
+    "http-referer": "https://goose-docs.ai",
+    "x-title": "goose"
+  },
+  "catalog_provider_id": "vercel",
+  "dynamic_models": true,
+  "supports_streaming": true
+}

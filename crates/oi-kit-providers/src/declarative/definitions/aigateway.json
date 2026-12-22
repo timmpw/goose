@@ -1,0 +1,11 @@
+{
+  "name": "aigateway",
+  "engine": "openai",
+  "display_name": "AIgateway",
+  "description": "1,000+ models from 85+ labs (Claude, GPT-5, Gemini, DeepSeek, Kimi, GLM) at pass-through provider pricing via a single API key",
+  "api_key_env": "AIGATEWAY_API_KEY",
+  "base_url": "https://api.aigateway.sh/v1/chat/completions",
+  "catalog_provider_id": "aigateway",
+  "dynamic_models": true,
+  "supports_streaming": true
+}

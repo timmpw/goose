@@ -10,6 +10,7 @@ pub mod streaming_buffer;
 mod task_execution_display;
 mod thinking;
 
+use crate::commands::session::handle_session_rename;
 use crate::session::program_status::{BlockedKind, ProgramStatus};
 use crate::session::task_execution_display::{
     format_task_execution_notification, TASK_EXECUTION_NOTIFICATION_TYPE,
@@ -31,12 +32,14 @@ use goose::agents::platform_extensions::developer::shell::{
 };
 use goose::agents::AgentEvent;
 use goose::agents::SUBAGENT_TOOL_REQUEST_TYPE;
+use goose::output_token_limit::OutputTokenLimitTracker;
 use goose::permission::Permission;
 use goose::providers::base::{Provider, ProviderUsage};
 use goose::utils::safe_truncate;
 
 use anyhow::Result;
 use completion::GooseCompleter;
+use goose::action_required_manager::InactiveElicitation;
 use goose::agents::extension::{Envs, ExtensionConfig, PLATFORM_EXTENSIONS};
 use goose::agents::{
     context_management_unsupported_message, SessionConfig, StateMachineServices, COMPACT_TRIGGERS,
@@ -131,17 +134,31 @@ struct JsonOutput {
     metadata: JsonMetadata,
 }
 
+/// Output-limit markers often arrive as empty messages of their own, and then
+/// they are the only record in structured output that the provider stopped early.
+fn json_output_messages(conversation: &Conversation) -> Vec<Message> {
+    conversation
+        .messages()
+        .iter()
+        .filter(|message| message.metadata.user_visible)
+        .map(Message::user_visible_content)
+        .filter(|message| {
+            !message.content.is_empty() || message.metadata.output_token_limit_reached
+        })
+        .collect()
+}
+
 #[derive(Serialize, Deserialize, Debug)]
 struct JsonMetadata {
-    total_tokens: Option<i32>,
+    total_tokens: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    input_tokens: Option<i32>,
+    input_tokens: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    output_tokens: Option<i32>,
+    output_tokens: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    cache_read_input_tokens: Option<i32>,
+    cache_read_input_tokens: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    cache_write_input_tokens: Option<i32>,
+    cache_write_input_tokens: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     cost_usd: Option<f64>,
     status: String,
@@ -162,15 +179,15 @@ enum StreamEvent {
         error: String,
     },
     Complete {
-        total_tokens: Option<i32>,
+        total_tokens: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        input_tokens: Option<i32>,
+        input_tokens: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        output_tokens: Option<i32>,
+        output_tokens: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        cache_read_input_tokens: Option<i32>,
+        cache_read_input_tokens: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        cache_write_input_tokens: Option<i32>,
+        cache_write_input_tokens: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
         cost_usd: Option<f64>,
     },
@@ -376,18 +393,20 @@ impl CliSession {
                 .to_string()
         });
 
-        Ok(ExtensionConfig::Stdio {
-            name,
-            cmd,
-            args: parts,
-            envs: Envs::new(envs),
-            env_keys: Vec::new(),
-            description: goose::config::DEFAULT_EXTENSION_DESCRIPTION.to_string(),
-            timeout: Some(goose::config::DEFAULT_EXTENSION_TIMEOUT),
-            cwd: None,
-            bundled: None,
-            available_tools: Vec::new(),
-        })
+        Ok(ExtensionConfig::External(
+            oi_kit_agent::extension::ExtensionConfig::Stdio {
+                name,
+                cmd,
+                args: parts,
+                envs: Envs::new(envs),
+                env_keys: Vec::new(),
+                description: goose::config::DEFAULT_EXTENSION_DESCRIPTION.to_string(),
+                timeout: Some(goose::config::DEFAULT_EXTENSION_TIMEOUT),
+                cwd: None,
+                bundled: None,
+                available_tools: Vec::new(),
+            },
+        ))
     }
 
     pub fn parse_streamable_http_extension(extension_url: &str, timeout: u64) -> ExtensionConfig {
@@ -412,7 +431,7 @@ impl CliSession {
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| "unnamed".to_string());
 
-        ExtensionConfig::StreamableHttp {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
             name,
             uri: extension_url.to_string(),
             envs: Envs::new(HashMap::new()),
@@ -426,7 +445,7 @@ impl CliSession {
             scopes: vec![],
             bundled: None,
             available_tools: Vec::new(),
-        }
+        })
     }
 
     /// Parse builtin extension names (comma-separated) into ExtensionConfigs
@@ -462,8 +481,7 @@ impl CliSession {
         self.ensure_extensions_loaded(true).await?;
         for config in configs {
             self.services
-                .extension_manager
-                .enable(&self.session_id, config)
+                .enable_extension(&self.session_id, config)
                 .await
                 .map_err(|e| anyhow::anyhow!("Failed to start extension: {}", e))?;
         }
@@ -498,9 +516,9 @@ impl CliSession {
         self.ensure_extensions_loaded(true).await?;
         let prompts = self
             .services
-            .extension_manager
-            .current_lease(&self.session_id)
+            .current_tools(&self.session_id)
             .await?
+            .mcp
             .list_prompts(CancellationToken::default())
             .await;
 
@@ -526,9 +544,9 @@ impl CliSession {
         self.ensure_extensions_loaded(true).await?;
         let prompts = self
             .services
-            .extension_manager
-            .current_lease(&self.session_id)
+            .current_tools(&self.session_id)
             .await?
+            .mcp
             .list_prompts(CancellationToken::default())
             .await;
 
@@ -549,12 +567,9 @@ impl CliSession {
 
     pub async fn get_prompt(&mut self, name: &str, arguments: Value) -> Result<Vec<PromptMessage>> {
         self.ensure_extensions_loaded(true).await?;
-        let lease = self
-            .services
-            .extension_manager
-            .current_lease(&self.session_id)
-            .await?;
+        let lease = self.services.current_tools(&self.session_id).await?;
         let extension = lease
+            .mcp
             .list_prompts(CancellationToken::default())
             .await
             .into_iter()
@@ -562,6 +577,7 @@ impl CliSession {
             .map(|(extension, _)| extension)
             .ok_or_else(|| anyhow::anyhow!("Prompt '{}' not found", name))?;
         Ok(lease
+            .mcp
             .get_prompt(&extension, name, arguments, CancellationToken::default())
             .await?
             .messages)
@@ -754,6 +770,12 @@ impl CliSession {
                 history.save(editor);
                 self.handle_new().await?;
             }
+            InputResult::Rename(name) => {
+                history.save(editor);
+                if let Err(e) = handle_session_rename(self.session_id.clone(), name).await {
+                    output::render_error(&e.to_string());
+                }
+            }
             InputResult::PromptCommand(opts) => {
                 history.save(editor);
                 self.handle_prompt_command(opts).await?;
@@ -939,18 +961,18 @@ impl CliSession {
             return Ok(());
         }
 
-        let target_entry = match goose::providers::get_from_registry(target_provider_name).await {
-            Ok(entry) => entry,
-            Err(_) => {
-                output::render_error(&format!(
-                    "Unknown provider '{}'. Use tab-completion to see available providers.",
-                    target_provider_name
-                ));
-                return Ok(());
-            }
-        };
+        if goose::providers::get_from_registry(target_provider_name)
+            .await
+            .is_err()
+        {
+            output::render_error(&format!(
+                "Unknown provider '{}'. Use tab-completion to see available providers.",
+                target_provider_name
+            ));
+            return Ok(());
+        }
 
-        if target_provider_name.ends_with("-acp") {
+        if goose::providers::is_acp_provider(target_provider_name) {
             output::render_error(
                 "Session model switching is not supported for ACP providers in the CLI.",
             );
@@ -979,17 +1001,24 @@ impl CliSession {
             _ => {
                 if target_provider_name == current_provider_name {
                     current_model_name.clone()
+                } else if let Some(model) = goose::config::configured_model_for_provider(
+                    Config::global(),
+                    target_provider_name,
+                ) {
+                    model
                 } else {
-                    let known: Vec<&str> = target_entry
-                        .metadata()
-                        .known_models
-                        .iter()
-                        .map(|m| m.name.as_str())
-                        .collect();
-                    if known.contains(&current_model_name.as_str()) {
+                    let inventory =
+                        ProviderInventoryService::new(SessionManager::instance().storage().clone());
+                    let models = inventory
+                        .find_entry_for_provider(target_provider_name)
+                        .await
+                        .map(|entry| entry.models)
+                        .unwrap_or_default();
+                    if models.iter().any(|model| model.id == current_model_name) {
                         current_model_name.clone()
                     } else {
-                        target_entry.metadata().default_model.clone()
+                        output::render_error("Specify a model when switching to this provider.");
+                        return Ok(());
                     }
                 }
             }
@@ -1109,7 +1138,7 @@ impl CliSession {
             .services
             .session_manager
             .update(&self.session_id)
-            .usage(goose_providers::conversation::token_usage::Usage::new(
+            .usage(oi_kit_providers::conversation::token_usage::Usage::new(
                 Some(0),
                 Some(0),
                 Some(0),
@@ -1190,8 +1219,7 @@ impl CliSession {
         let mut unavailable = Vec::new();
         for result in self
             .services
-            .extension_manager
-            .current_lease(&self.session_id)
+            .current_tools(&self.session_id)
             .await?
             .start()
             .await
@@ -1381,7 +1409,9 @@ impl CliSession {
         let cancel_token_clone = cancel_token.clone();
         let mut markdown_buffer = streaming_buffer::MarkdownBuffer::new();
         let mut prompted_credits_urls: HashSet<String> = HashSet::new();
+        let mut has_prompted_elicitation = false;
         let mut thinking_header_shown = false;
+        let mut output_limit = OutputTokenLimitTracker::default();
         let run_started = Instant::now();
         let mut first_token_at: Option<Instant> = None;
         let mut last_usage: Option<ProviderUsage> = None;
@@ -1461,7 +1491,7 @@ impl CliSession {
                                     }
                                     break;
                                 }
-                            } else if let Some((elicitation_id, elicitation_message, schema)) = find_elicitation_request(&message) {
+                            } else if let Some(request) = find_elicitation_request(&message) {
                                 if !interactive {
                                     // Non-interactive/headless mode: cannot collect user input
                                     tracing::warn!(
@@ -1477,44 +1507,19 @@ impl CliSession {
                                 output::hide_thinking();
                                 let _ = progress_bars.hide();
 
-                                program_status::report(
-                                    ProgramStatus::Blocked(BlockedKind::Question),
-                                    Some(&elicitation_message),
-                                );
-                                match elicitation::collect_elicitation_input(&elicitation_message, &schema, &cancel_token_clone) {
-                                    Ok(input) => {
-                                        program_status::report(ProgramStatus::Working, None);
-                                        match &input.action {
-                                            ElicitationAction::Decline => {
-                                                output::render_text("Information request declined.", Some(Color::Yellow), true);
-                                            }
-                                            ElicitationAction::Cancel => {
-                                                output::render_text("Information request cancelled.", Some(Color::Yellow), true);
-                                            }
-                                            ElicitationAction::Accept => {}
-                                            _ => {}
-                                        }
-
-                                        let should_cancel = input.action == ElicitationAction::Cancel;
-                                        let action = input.action;
-                                        let user_data_value = serde_json::to_value(input.user_data)
-                                            .unwrap_or(serde_json::Value::Object(serde_json::Map::new()));
-                                        let response_message = Message::user()
-                                            .with_content(MessageContent::action_required_elicitation_response(
-                                                elicitation_id,
-                                                user_data_value,
-                                                action,
-                                            ))
-                                            .with_visibility(false, true);
-                                        self.messages.push(response_message.clone());
-                                        // Elicitation responses return an empty stream - the response
-                                        // unblocks the waiting tool call via ActionRequiredManager
-                                        let _ = self.services.reply(response_message, session_config.clone(), Some(cancel_token.clone())).await?;
-                                        if should_cancel {
-                                            cancel_token_clone.cancel();
-                                            drain_stopped_run(&mut stream, &mut self.messages, &mut last_usage).await;
-                                            break;
-                                        }
+                                match prompt_elicitation(
+                                    &self.services,
+                                    &mut self.messages,
+                                    &session_config,
+                                    &cancel_token_clone,
+                                    request,
+                                    &mut has_prompted_elicitation,
+                                ).await {
+                                    Ok(false) => {}
+                                    Ok(true) => {
+                                        cancel_token_clone.cancel();
+                                        drain_stopped_run(&mut stream, &mut self.messages, &mut last_usage).await;
+                                        break;
                                     }
                                     Err(e) => {
                                         output::render_error(&format!("Failed to collect input: {}", e));
@@ -1534,7 +1539,7 @@ impl CliSession {
                                 if is_stream_json_mode {
                                     emit_stream_event(&StreamEvent::Message { message: message.clone() });
                                 } else if !is_json_mode {
-                                    output::render_message_streaming(&message, &mut markdown_buffer, &mut thinking_header_shown, self.debug);
+                                    output::render_message_streaming(&message, &mut markdown_buffer, &mut thinking_header_shown, &mut output_limit, self.debug);
                                     maybe_open_credits_top_up_url(
                                         &message,
                                         interactive,
@@ -1544,6 +1549,7 @@ impl CliSession {
                             }
                         }
                         Some(Ok(AgentEvent::Usage(usage))) => {
+                            output_limit.reset();
                             last_usage = Some(usage);
                         }
                         Some(Ok(AgentEvent::MessageUsage { .. })) => {}
@@ -1559,6 +1565,7 @@ impl CliSession {
                             );
                         }
                         Some(Ok(AgentEvent::HistoryReplaced(updated_conversation))) => {
+                            output_limit.reset();
                             self.messages = updated_conversation;
                         }
                         Some(Err(e)) => {
@@ -1650,7 +1657,7 @@ impl CliSession {
                 },
             };
             let json_output = JsonOutput {
-                messages: self.messages.user_visible_messages(),
+                messages: json_output_messages(&self.messages),
                 metadata,
             };
             println!("{}", serde_json::to_string_pretty(&json_output)?);
@@ -1832,9 +1839,9 @@ impl CliSession {
         completion_cache: &Arc<std::sync::RwLock<CompletionCache>>,
     ) -> Result<()> {
         let prompts = services
-            .extension_manager
-            .current_lease(session_id)
+            .current_tools(session_id)
             .await?
+            .mcp
             .list_prompts(CancellationToken::default())
             .await;
         let all_providers = goose::providers::providers().await;
@@ -1892,19 +1899,10 @@ impl CliSession {
         cache.current_session_provider = session_provider;
         cache.provider_models.clear();
         for (metadata, _) in &all_providers {
-            let mut models: Vec<String> = metadata
-                .known_models
-                .iter()
-                .map(|m| m.name.clone())
-                .collect();
-
-            if let Some(inv_models) = inventory_models.get(&metadata.name) {
-                for model_id in inv_models {
-                    if !models.contains(model_id) {
-                        models.push(model_id.clone());
-                    }
-                }
-            }
+            let mut models = inventory_models
+                .get(&metadata.name)
+                .cloned()
+                .unwrap_or_default();
 
             if let Some(model) = configured_models.get(&metadata.name) {
                 if !models.contains(model) {
@@ -1945,9 +1943,9 @@ impl CliSession {
             console::style(format!("{} messages restored", messages.len())).dim()
         );
 
-        // Render each message
-        for message in &messages {
-            output::render_message(message, self.debug);
+        let mut output_limit = OutputTokenLimitTracker::default();
+        for message in self.messages.iter() {
+            output::render_message_with_state(message, self.debug, &mut output_limit);
         }
 
         println!();
@@ -1960,7 +1958,7 @@ impl CliSession {
             .await
     }
 
-    pub async fn get_total_token_usage(&self) -> Result<Option<i32>> {
+    pub async fn get_total_token_usage(&self) -> Result<Option<i64>> {
         let metadata = self.get_session().await?;
         Ok(metadata.accumulated_usage.total_tokens)
     }
@@ -2388,6 +2386,89 @@ fn find_elicitation_request(message: &Message) -> Option<(String, String, Value)
     })
 }
 
+async fn prompt_elicitation(
+    services: &Arc<StateMachineServices>,
+    messages: &mut Conversation,
+    session: &SessionConfig,
+    cancel_token: &CancellationToken,
+    request: (String, String, Value),
+    has_prompted_elicitation: &mut bool,
+) -> Result<bool> {
+    let (request_id, message, schema) = request;
+    let Some(pending) = goose::elicitation::pending_elicitation(
+        &services.session_manager,
+        &session.id,
+        &request_id,
+    )
+    .await
+    else {
+        return Ok(false);
+    };
+
+    program_status::report(
+        ProgramStatus::Blocked(BlockedKind::Question),
+        Some(&message),
+    );
+    let input = elicitation::collect_pending_input(
+        &pending,
+        message,
+        schema,
+        cancel_token,
+        has_prompted_elicitation,
+    )
+    .await;
+    program_status::report(ProgramStatus::Working, None);
+    let Some(input) = input? else {
+        output::render_text(
+            "Information request is no longer active.",
+            Some(Color::Yellow),
+            true,
+        );
+        return Ok(cancel_token.is_cancelled());
+    };
+
+    let should_cancel = input.action == ElicitationAction::Cancel;
+    let status = match input.action {
+        ElicitationAction::Decline => Some("Information request declined."),
+        ElicitationAction::Cancel => Some("Information request cancelled."),
+        _ => None,
+    };
+    let response_message = Message::user()
+        .with_content(MessageContent::action_required_elicitation_response(
+            request_id,
+            serde_json::to_value(input.user_data)?,
+            input.action,
+        ))
+        .with_visibility(false, true);
+
+    match services
+        .reply(
+            response_message.clone(),
+            session.clone(),
+            Some(cancel_token.clone()),
+        )
+        .await
+    {
+        Ok(_) => {
+            messages.push(response_message);
+            if let Some(status) = status {
+                output::render_text(status, Some(Color::Yellow), true);
+            }
+            Ok(should_cancel)
+        }
+        Err(error) if error.is::<InactiveElicitation>() => {
+            elicitation::discard_pending_input()?;
+            output::render_text(
+                "Information request is no longer active.",
+                Some(Color::Yellow),
+                true,
+            );
+            Ok(cancel_token.is_cancelled())
+        }
+        Err(error) => Err(error),
+    }
+}
+
 /// Handle MCP notification event (logging or progress)
 #[expect(deprecated)]
 fn handle_mcp_notification(
@@ -2716,11 +2797,11 @@ fn handle_agent_error(e: &anyhow::Error, is_stream_json_mode: bool) {
         });
     }
 
-    if e.downcast_ref::<goose_providers::errors::ProviderError>()
+    if e.downcast_ref::<oi_kit_providers::errors::ProviderError>()
         .map(|provider_error| {
             matches!(
                 provider_error,
-                goose_providers::errors::ProviderError::ContextLengthExceeded(_)
+                oi_kit_providers::errors::ProviderError::ContextLengthExceeded(_)
             )
         })
         .unwrap_or(false)
@@ -2776,8 +2857,8 @@ fn format_elapsed_time(duration: std::time::Duration) -> String {
 fn build_switched_model_config(
     provider_name: &str,
     model_name: &str,
-    current_model_config: &goose_providers::model::ModelConfig,
-) -> Result<goose_providers::model::ModelConfig> {
+    current_model_config: &oi_kit_providers::model::ModelConfig,
+) -> Result<oi_kit_providers::model::ModelConfig> {
     goose::model_config::model_config_from_user_config(provider_name, model_name)
         .map(|config| {
             config
@@ -2799,6 +2880,33 @@ mod tests {
     use std::collections::HashMap;
     use std::time::Duration;
     use test_case::test_case;
+
+    #[test]
+    fn json_output_keeps_a_separate_output_limit_marker() {
+        let mut marker = Message::assistant()
+            .with_id("chatcmpl-marker")
+            .with_visibility(true, false);
+        marker.metadata.output_token_limit_reached = true;
+        let conversation = Conversation::new_unvalidated([
+            Message::user().with_text("question"),
+            Message::assistant()
+                .with_id("chatcmpl-reasoning")
+                .with_thinking("reasoning until the budget runs out", ""),
+            Message::assistant().with_id("empty"),
+            marker,
+        ]);
+
+        let messages = json_output_messages(&conversation);
+
+        assert_eq!(
+            messages
+                .iter()
+                .map(|message| message.id.as_deref())
+                .collect::<Vec<_>>(),
+            vec![None, Some("chatcmpl-reasoning"), Some("chatcmpl-marker")]
+        );
+        assert!(messages[2].metadata.output_token_limit_reached);
+    }
 
     #[test]
     fn only_headless_terminal_failures_are_propagated() {
@@ -2927,7 +3035,7 @@ mod tests {
 
     #[test_case(
         "/usr/bin/my-server",
-        ExtensionConfig::Stdio {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name: "my-server".into(),
             cmd: "/usr/bin/my-server".into(),
             args: vec![],
@@ -2938,12 +3046,12 @@ mod tests {
             cwd: None,
             bundled: None,
             available_tools: vec![],
-        }
+        })
         ; "name_from_cmd_basename"
     )]
     #[test_case(
         "MY_SECRET=s3cret npx -y @modelcontextprotocol/server-everything",
-        ExtensionConfig::Stdio {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name: "npx".into(),
             cmd: "npx".into(),
             args: vec!["-y".into(), "@modelcontextprotocol/server-everything".into()],
@@ -2954,12 +3062,12 @@ mod tests {
             cwd: None,
             bundled: None,
             available_tools: vec![],
-        }
+        })
         ; "env_prefix_name_from_cmd"
     )]
     #[test_case(
         r#""/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/bin/java" -classpath "/path/with spaces/lib.jar" Main"#,
-        ExtensionConfig::Stdio {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name: "java".into(),
             cmd: "/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home/bin/java".into(),
             args: vec!["-classpath".into(), "/path/with spaces/lib.jar".into(), "Main".into()],
@@ -2970,7 +3078,7 @@ mod tests {
             cwd: None,
             bundled: None,
             available_tools: vec![],
-        }
+        })
         ; "quoted_path_with_spaces"
     )]
     fn test_parse_stdio_extension(input: &str, expected: ExtensionConfig) {
@@ -2994,16 +3102,16 @@ mod tests {
         assert_eq!(absolute.name(), "memory");
         assert!(matches!(
             absolute,
-            ExtensionConfig::Stdio { cmd, .. } if cmd == "/usr/local/bin/mcp"
+            ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio { cmd, .. }) if cmd == "/usr/local/bin/mcp"
         ));
         let config = CliSession::parse_stdio_extension("memory:API_KEY=k npx -y srv").unwrap();
-        let ExtensionConfig::Stdio {
+        let ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::Stdio {
             name,
             cmd,
             args,
             envs,
             ..
-        } = config
+        }) = config
         else {
             panic!("expected a stdio extension");
         };
@@ -3055,7 +3163,7 @@ mod tests {
             ("GOOSE_TOOLSHIM_OLLAMA_MODEL", None::<&str>),
         ]);
 
-        let current_model_config = goose_providers::model::ModelConfig {
+        let current_model_config = oi_kit_providers::model::ModelConfig {
             model_name: "gpt-4o".to_string(),
             context_limit: Some(128_000),
             temperature: Some(0.25),
@@ -3073,7 +3181,7 @@ mod tests {
 
         let switched =
             build_switched_model_config("openai", "gpt-5.4", &current_model_config).unwrap();
-        let expected = goose_providers::model::ModelConfig::new("gpt-5.4")
+        let expected = oi_kit_providers::model::ModelConfig::new("gpt-5.4")
             .with_canonical_limits("openai")
             .with_temperature(Some(0.25))
             .with_toolshim(true)
@@ -3100,12 +3208,12 @@ mod tests {
             ("GOOSE_THINKING_EFFORT", None::<&str>),
         ]);
 
-        let current = goose_providers::model::ModelConfig::new("gpt-5.4-high")
+        let current = oi_kit_providers::model::ModelConfig::new("gpt-5.4-high")
             .with_canonical_limits("openai");
         assert_eq!(current.model_name, "gpt-5.4");
         assert_eq!(
             current.thinking_effort(),
-            Some(goose_providers::thinking::ThinkingEffort::High)
+            Some(oi_kit_providers::thinking::ThinkingEffort::High)
         );
 
         let switched = build_switched_model_config("openai", "gpt-5.4", &current).unwrap();
@@ -3133,7 +3241,7 @@ mod tests {
 
     #[test_case(
         "https://mcp.kiwi.com", 300,
-        ExtensionConfig::StreamableHttp {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
             name: "mcp_kiwi_com".into(),
             uri: "https://mcp.kiwi.com".into(),
             envs: Envs::default(),
@@ -3147,12 +3255,12 @@ mod tests {
             scopes: vec![],
             bundled: None,
             available_tools: vec![],
-        }
+        })
         ; "name_from_host"
     )]
     #[test_case(
         "http://localhost:8080/api", 300,
-        ExtensionConfig::StreamableHttp {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
             name: "localhost_8080_api".into(),
             uri: "http://localhost:8080/api".into(),
             envs: Envs::default(),
@@ -3166,12 +3274,12 @@ mod tests {
             scopes: vec![],
             bundled: None,
             available_tools: vec![],
-        }
+        })
         ; "port_and_path"
     )]
     #[test_case(
         "http://localhost:9090/other", 300,
-        ExtensionConfig::StreamableHttp {
+        ExtensionConfig::External(oi_kit_agent::extension::ExtensionConfig::StreamableHttp {
             name: "localhost_9090_other".into(),
             uri: "http://localhost:9090/other".into(),
             envs: Envs::default(),
@@ -3185,7 +3293,7 @@ mod tests {
             scopes: vec![],
             bundled: None,
             available_tools: vec![],
-        }
+        })
         ; "different_port_and_path"
     )]
     fn test_parse_streamable_http_extension(url: &str, timeout: u64, expected: ExtensionConfig) {
@@ -3212,8 +3320,8 @@ mod tests {
 
         sm.update(&old.id)
             .provider_name("anthropic")
-            .model_config(goose_providers::model::ModelConfig::new("test-model"))
-            .accumulated_usage(goose_providers::conversation::token_usage::Usage::new(
+            .model_config(oi_kit_providers::model::ModelConfig::new("test-model"))
+            .accumulated_usage(oi_kit_providers::conversation::token_usage::Usage::new(
                 Some(100),
                 Some(50),
                 Some(150),
@@ -3236,7 +3344,7 @@ mod tests {
 
         let old = sm.get_session(&old.id, false).await.unwrap();
 
-        let new_id = create_successor_session(&sm, &old, GooseMode::Chat)
+        let new_id = create_successor_session(&sm, &old, GooseMode::SmartApprove)
             .await
             .unwrap();
 
@@ -3248,7 +3356,7 @@ mod tests {
             new_session.model_config.as_ref().map(|m| &m.model_name),
             old.model_config.as_ref().map(|m| &m.model_name)
         );
-        assert_eq!(new_session.goose_mode, GooseMode::Chat);
+        assert_eq!(new_session.goose_mode, GooseMode::SmartApprove);
         assert_eq!(new_session.working_dir, old.working_dir);
         assert_eq!(new_session.session_type, old.session_type);
         assert!(new_session.conversation.unwrap().messages().is_empty());
@@ -3278,19 +3386,19 @@ mod tests {
 
         async fn stream(
             &self,
-            _model_config: &goose_providers::model::ModelConfig,
+            _model_config: &oi_kit_providers::model::ModelConfig,
             _system: &str,
             _messages: &[Message],
             _tools: &[rmcp::model::Tool],
         ) -> std::result::Result<
             goose::providers::base::MessageStream,
-            goose_providers::errors::ProviderError,
+            oi_kit_providers::errors::ProviderError,
         > {
             Ok(goose::providers::base::stream_from_single_message(
                 Message::assistant().with_text("stub reply"),
                 ProviderUsage::new(
                     "stub".to_string(),
-                    goose_providers::conversation::token_usage::Usage::default(),
+                    oi_kit_providers::conversation::token_usage::Usage::default(),
                 ),
             ))
         }
@@ -3326,7 +3434,7 @@ mod tests {
         services
             .update_provider(
                 Arc::new(StubProvider),
-                goose_providers::model::ModelConfig::new("stub-model"),
+                oi_kit_providers::model::ModelConfig::new("stub-model"),
                 &session.id,
             )
             .await

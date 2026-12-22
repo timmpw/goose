@@ -1,0 +1,18 @@
+{
+  "name": "alibaba",
+  "engine": "openai",
+  "display_name": "Alibaba (Qwen)",
+  "description": "Alibaba Qwen models via DashScope's OpenAI-compatible API.",
+  "api_key_env": "DASHSCOPE_API_KEY",
+  "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+  "catalog_provider_id": "alibaba",
+  "dynamic_models": true,
+  "preserves_thinking": true,
+  "supports_streaming": true,
+  "model_doc_link": "https://www.alibabacloud.com/help/en/model-studio/models",
+  "setup_steps": [
+    "Sign in to https://modelstudio.console.alibabacloud.com (international) or https://bailian.console.aliyun.com (China)",
+    "Open API Keys in the left sidebar and create a new key",
+    "Copy the key and paste it above"
+  ]
+}

@@ -126,6 +126,7 @@ describe('ModelsBottomBar', () => {
         dropdownRef={createDropdownRef()}
         onModelChanged={mockOnModelChanged}
         sessionLoaded={false}
+        disabled={false}
       />
     );
 
@@ -141,6 +142,7 @@ describe('ModelsBottomBar', () => {
         sessionProvider="config-provider"
         onModelChanged={mockOnModelChanged}
         sessionLoaded={true}
+        disabled={false}
       />
     );
 
@@ -156,6 +158,7 @@ describe('ModelsBottomBar', () => {
         sessionId={null}
         dropdownRef={createDropdownRef()}
         onModelChanged={mockOnModelChanged}
+        disabled={false}
       />
     );
 
@@ -173,6 +176,7 @@ describe('ModelsBottomBar', () => {
         sessionProvider="config-provider"
         onModelChanged={mockOnModelChanged}
         sessionLoaded={true}
+        disabled={false}
       />
     );
 
@@ -220,6 +224,7 @@ describe('ModelsBottomBar', () => {
         sessionProvider="config-provider"
         onModelChanged={mockOnModelChanged}
         sessionLoaded={true}
+        disabled={false}
       />
     );
 
@@ -258,6 +263,7 @@ describe('ModelsBottomBar', () => {
         sessionModel="glm-5.3"
         sessionProvider="config-provider"
         onModelChanged={mockOnModelChanged}
+        disabled={false}
       />
     );
 
@@ -277,6 +283,7 @@ describe('ModelsBottomBar', () => {
         sessionProvider="local"
         onModelChanged={mockOnModelChanged}
         sessionLoaded={true}
+        disabled={false}
       />
     );
 

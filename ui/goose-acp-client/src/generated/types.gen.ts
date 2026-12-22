@@ -10,6 +10,7 @@ export type AddSessionExtensionRequest_unstable = {
 };
 
 export type GooseExtension = {
+    type: 'builtin';
     name: string;
     description?: string | null;
     display_name?: string | null;
@@ -19,8 +20,8 @@ export type GooseExtension = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'builtin';
 } | {
+    type: 'platform';
     name: string;
     description?: string | null;
     display_name?: string | null;
@@ -29,8 +30,8 @@ export type GooseExtension = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'platform';
 } | {
+    type: 'mcp';
     server: McpServer;
     envKeys?: Array<string>;
     description?: string | null;
@@ -53,7 +54,6 @@ export type GooseExtension = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'mcp';
 };
 
 /**
@@ -696,11 +696,16 @@ export type LiveVoiceAvailabilityResponse_unstable = {
 export type LiveVoiceStatus = 'ready' | 'unavailable';
 
 /**
- * Get a diagnostic report for a session.
+ * Start a live voice interaction for a session.
  */
 export type LiveVoiceStartRequest_unstable = {
     sessionId: string;
     offerSdp: string;
+    /**
+     * Added after goose's live voice instructions, including any configured
+     * ones, for this interaction only. Blank text adds nothing.
+     */
+    instructions?: string | null;
     _meta?: {
         [key: string]: unknown;
     } | null;
@@ -873,11 +878,46 @@ export type GooseExtensionEntry = {
 };
 
 /**
- * Persist a new extension to the user's global goose config.
+ * Test an MCP connection without saving the configuration or starting OAuth.
+ */
+export type TestConfigExtensionRequest_unstable = {
+    extension: GooseExtension;
+    /**
+     * Original saved configuration when testing edits to an existing extension.
+     */
+    configKey?: string | null;
+    /**
+     * Unsaved environment values, used only for this handshake.
+     */
+    envOverrides?: {
+        [key: string]: string;
+    };
+};
+
+export type TestConfigExtensionResponse_unstable = {
+    status: 'connected';
+    protocolVersion: string;
+} | {
+    status: 'signInRequired';
+} | {
+    status: 'failed';
+    message: string;
+};
+
+/**
+ * Persist an extension to the user's global goose config.
  */
 export type AddConfigExtensionRequest_unstable = {
     extension: GooseExtension;
     enabled?: boolean;
+    /**
+     * Original saved configuration when updating an existing extension.
+     */
+    configKey?: string | null;
+    /**
+     * Environment secret keys updated separately for this edit.
+     */
+    updatedEnvKeys?: Array<string>;
 };
 
 /**
@@ -945,9 +985,13 @@ export type ProviderInventoryEntryDto = {
      */
     description: string;
     /**
-     * The default/recommended model for this provider.
+     * Model resolved from configuration or a provider-native token, never a catalog suggestion.
      */
-    defaultModel: string;
+    configuredModel?: string | null;
+    /**
+     * Setup suggestion only; not a configured model.
+     */
+    suggestedModel?: string | null;
     /**
      * Whether Goose has enough configuration to use this provider.
      */
@@ -957,9 +1001,13 @@ export type ProviderInventoryEntryDto = {
      */
     available: boolean;
     /**
-     * Provider classification such as `Preferred`, `Builtin`, `Declarative`, or `Custom`.
+     * Where the provider comes from: `Builtin`, `Declarative`, `Custom`, or `Catalog`.
      */
     providerType: string;
+    /**
+     * Whether setup UIs list this provider before the user searches.
+     */
+    featured: boolean;
     /**
      * Whether this provider communicates through ACP.
      */
@@ -1195,34 +1243,12 @@ export type CustomProviderCreateRequest_unstable = {
 export type CustomProviderCreateResponse_unstable = {
     providerId: string;
     status: ProviderConfigStatusDto;
-    refresh: RefreshProviderInventoryResponse_unstable;
 };
 
 export type ProviderConfigStatusDto = {
     providerId: string;
     isConfigured: boolean;
 };
-
-/**
- * Refresh acknowledgement.
- */
-export type RefreshProviderInventoryResponse_unstable = {
-    /**
-     * Which providers will be refreshed.
-     */
-    started: Array<string>;
-    /**
-     * Which providers were skipped and why.
-     */
-    skipped?: Array<RefreshProviderInventorySkipDto>;
-};
-
-export type RefreshProviderInventorySkipDto = {
-    providerId: string;
-    reason: RefreshProviderInventorySkipReasonDto;
-};
-
-export type RefreshProviderInventorySkipReasonDto = 'unknown_provider' | 'not_configured' | 'does_not_support_refresh' | 'already_refreshing';
 
 /**
  * Read a declarative provider config. Custom configs are editable; bundled configs are read-only.
@@ -1280,7 +1306,6 @@ export type CustomProviderUpdateRequest_unstable = {
 export type CustomProviderUpdateResponse_unstable = {
     providerId: string;
     status: ProviderConfigStatusDto;
-    refresh: RefreshProviderInventoryResponse_unstable;
 };
 
 /**
@@ -1292,18 +1317,40 @@ export type CustomProviderDeleteRequest_unstable = {
 
 export type CustomProviderDeleteResponse_unstable = {
     providerId: string;
-    refresh: RefreshProviderInventoryResponse_unstable;
 };
 
 /**
- * Trigger a background refresh of provider inventories.
+ * Ask providers for their current models and save them. Responds after the
+ * refreshes finish. A provider that is already refreshing is skipped, not
+ * waited for.
  */
 export type RefreshProviderInventoryRequest_unstable = {
     /**
-     * Which providers to refresh. Empty means all known providers.
+     * Providers to refresh. Empty means all known providers.
      */
     providerIds?: Array<string>;
 };
+
+/**
+ * The providers refreshed, and the ones skipped.
+ */
+export type RefreshProviderInventoryResponse_unstable = {
+    /**
+     * Providers that were refreshed, successfully or not.
+     */
+    refreshed: Array<string>;
+    /**
+     * Providers that were not refreshed, with the reason.
+     */
+    skipped?: Array<RefreshProviderInventorySkipDto>;
+};
+
+export type RefreshProviderInventorySkipDto = {
+    providerId: string;
+    reason: RefreshProviderInventorySkipReasonDto;
+};
+
+export type RefreshProviderInventorySkipReasonDto = 'unknown_provider' | 'not_configured' | 'does_not_support_refresh' | 'already_refreshing';
 
 /**
  * Check whether an ACP provider can initialize and create a session.
@@ -1363,7 +1410,6 @@ export type ProviderConfigFieldUpdate = {
 
 export type ProviderConfigChangeResponse_unstable = {
     status: ProviderConfigStatusDto;
-    refresh: RefreshProviderInventoryResponse_unstable;
 };
 
 /**
@@ -1647,6 +1693,7 @@ export type RecipeDto = {
 };
 
 export type RecipeExtensionDto = {
+    type: 'builtin';
     name: string;
     description?: string | null;
     display_name?: string | null;
@@ -1656,8 +1703,8 @@ export type RecipeExtensionDto = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'builtin';
 } | {
+    type: 'platform';
     name: string;
     description?: string | null;
     display_name?: string | null;
@@ -1666,8 +1713,8 @@ export type RecipeExtensionDto = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'platform';
 } | {
+    type: 'stdio';
     name: string;
     description?: string | null;
     cmd: string;
@@ -1683,8 +1730,8 @@ export type RecipeExtensionDto = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'stdio';
 } | {
+    type: 'streamable_http';
     name: string;
     description?: string | null;
     uri: string;
@@ -1714,7 +1761,6 @@ export type RecipeExtensionDto = {
      * Tool allowlist for this extension. Omit this field to allow all tools.
      */
     available_tools?: Array<string> | null;
-    type: 'streamable_http';
 };
 
 export type RecipeSettingsDto = {
@@ -1743,7 +1789,7 @@ export type RecipeParameterInputTypeDto = 'string' | 'number' | 'boolean' | 'dat
 export type RecipeParameterRequirementDto = 'required' | 'optional' | 'user_prompt';
 
 export type RecipeResponseDto = {
-    json_schema?: unknown;
+    json_schema: unknown;
 };
 
 export type SubRecipeDto = {
@@ -1765,8 +1811,8 @@ export type RecipeRetryConfigDto = {
 };
 
 export type RecipeSuccessCheckDto = {
-    command: string;
     type: 'shell';
+    command: string;
 };
 
 export type EncodeRecipeResponse_unstable = {
@@ -2201,11 +2247,11 @@ export type SourceType = 'skill' | 'builtinSkill' | 'recipe' | 'subrecipe' | 'ag
 export type SourceScope = {
     scope: 'global';
 } | {
-    projectDir: string;
     scope: 'projectDir';
+    projectDir: string;
 } | {
-    projectId: string;
     scope: 'projectId';
+    projectId: string;
 };
 
 export type CreateSourceResponse_unstable = {
@@ -2614,17 +2660,17 @@ export type LocalInferenceModelSettingsDto = {
 export type LocalInferenceSamplingConfig = {
     type: 'Greedy';
 } | {
+    type: 'Temperature';
     temperature: number;
     topK: number;
     topP: number;
     minP: number;
     seed?: number | null;
-    type: 'Temperature';
 } | {
+    type: 'MirostatV2';
     tau: number;
     eta: number;
     seed?: number | null;
-    type: 'MirostatV2';
 };
 
 export type LocalInferenceToolCallingMode = 'auto' | 'force_native' | 'force_emulated';
@@ -2632,11 +2678,11 @@ export type LocalInferenceToolCallingMode = 'auto' | 'force_native' | 'force_emu
 export type LocalInferenceChatTemplate = {
     type: 'embedded';
 } | {
-    name: string;
     type: 'builtin';
+    name: string;
 } | {
-    template: string;
     type: 'custom_inline';
+    template: string;
 };
 
 /**
@@ -2829,11 +2875,11 @@ export type SessionUsageUpdate = {
 };
 
 export type StatusMessage = {
-    message: string;
     type: 'notice';
-} | {
     message: string;
+} | {
     type: 'progress';
+    message: string;
 };
 
 /**
@@ -2846,7 +2892,7 @@ export type StatusMessageUpdate = {
 
 /**
  * Wire mirror of the conversation `MessageUsage` (this crate cannot depend on
- * goose-provider-types); field names and serde casing MUST stay in parity.
+ * oi-kit-provider-types); field names and serde casing MUST stay in parity.
  */
 export type MessageUsageData = {
     inputTokens?: number | null;
@@ -2921,14 +2967,14 @@ export type RecipeParamsAction = 'submit' | 'cancel';
 export type ExtRequest = {
     id: string;
     method: string;
-    params?: AddSessionExtensionRequest_unstable | RemoveSessionExtensionRequest_unstable | GetToolsRequest_unstable | SetToolPermissionsRequest_unstable | GooseToolCallRequest_unstable | ReadResourceRequest_unstable | AppsListRequest_unstable | AppsExportRequest_unstable | AppsImportRequest_unstable | AppsDeleteRequest_unstable | UpdateWorkingDirRequest_unstable | SetSessionSystemPromptRequest_unstable | SteerSessionRequest_unstable | LiveVoiceAvailabilityRequest_unstable | LiveVoiceStartRequest_unstable | LiveVoiceStopRequest_unstable | DiagnosticsGetRequest_unstable | ContextReportRequest_unstable | ListPromptsRequest_unstable | GetPromptRequest_unstable | SavePromptRequest_unstable | ResetPromptRequest_unstable | GetConfigExtensionsRequest_unstable | AddConfigExtensionRequest_unstable | RemoveConfigExtensionRequest_unstable | SetConfigExtensionEnabledRequest_unstable | GetSessionExtensionsRequest_unstable | ListProvidersRequest_unstable | ProviderSupportedModelsListRequest_unstable | ProviderCatalogListRequest_unstable | ProviderSetupCatalogListRequest_unstable | ProviderCatalogTemplateRequest_unstable | CustomProviderCreateRequest_unstable | CustomProviderReadRequest_unstable | CustomProviderUpdateRequest_unstable | CustomProviderDeleteRequest_unstable | RefreshProviderInventoryRequest_unstable | ProviderReadinessCheckRequest_unstable | ProviderConfigReadRequest_unstable | ProviderConfigStatusRequest_unstable | ProviderConfigSaveRequest_unstable | ProviderConfigDeleteRequest_unstable | ProviderConfigAuthenticateRequest_unstable | ProviderSecretsListRequest_unstable | ProviderSecretDeleteRequest_unstable | CanonicalModelInfoRequest_unstable | PreferencesReadRequest_unstable | PreferencesSaveRequest_unstable | ConfigReadRequest_unstable | ConfigUpsertRequest_unstable | ConfigRemoveRequest_unstable | ConfigReadAllRequest_unstable | DefaultsReadRequest_unstable | DefaultsSaveRequest_unstable | DefaultsClearRequest_unstable | OnboardingImportScanRequest_unstable | OnboardingImportApplyRequest_unstable | ExportSessionRequest_unstable | ImportSessionRequest_unstable | EncodeRecipeRequest_unstable | DecodeRecipeRequest_unstable | ScanRecipeRequest_unstable | ListRecipesRequest_unstable | DeleteRecipeRequest_unstable | ScheduleRecipeRequest_unstable | SetRecipeSlashCommandRequest_unstable | SaveRecipeRequest_unstable | ParseRecipeRequest_unstable | RecipeToYamlRequest_unstable | HarnessPublishRecipeRequest_unstable | HarnessPublishAppRequest_unstable | HarnessListRequest_unstable | HarnessFetchRequest_unstable | HarnessUnpublishRequest_unstable | ListSchedulesRequest_unstable | ListScheduleSessionsRequest_unstable | CreateScheduleRequest_unstable | DeleteScheduleRequest_unstable | PauseScheduleRequest_unstable | UnpauseScheduleRequest_unstable | UpdateScheduleRequest_unstable | RunScheduleNowRequest_unstable | KillRunningJobRequest_unstable | InspectRunningJobRequest_unstable | GetSessionInfoRequest_unstable | TruncateSessionConversationRequest_unstable | UpdateSessionProjectRequest_unstable | RenameSessionRequest_unstable | ArchiveSessionRequest_unstable | UnarchiveSessionRequest_unstable | CreateSourceRequest_unstable | ListSourcesRequest_unstable | ListAgentMentionsRequest_unstable | ListSlashCommandsRequest_unstable | UpdateSourceRequest_unstable | DeleteSourceRequest_unstable | ExportSourceRequest_unstable | ImportSourcesRequest_unstable | DictationTranscribeRequest_unstable | DictationConfigRequest_unstable | DictationModelsListRequest_unstable | DictationModelDownloadRequest_unstable | DictationModelDownloadProgressRequest_unstable | DictationModelCancelRequest_unstable | DictationModelDeleteRequest_unstable | LocalInferenceModelsListRequest_unstable | LocalInferenceModelDownloadRequest_unstable | LocalInferenceModelDownloadProgressRequest_unstable | LocalInferenceModelDownloadCancelRequest_unstable | LocalInferenceModelDeleteRequest_unstable | LocalInferenceModelEvictRequest_unstable | LocalInferenceModelSettingsReadRequest_unstable | LocalInferenceModelSettingsUpdateRequest_unstable | LocalInferenceHuggingFaceSearchRequest_unstable | LocalInferenceHuggingFaceRepoVariantsRequest_unstable | LocalInferenceBuiltinChatTemplatesListRequest_unstable | {
+    params?: AddSessionExtensionRequest_unstable | RemoveSessionExtensionRequest_unstable | GetToolsRequest_unstable | SetToolPermissionsRequest_unstable | GooseToolCallRequest_unstable | ReadResourceRequest_unstable | AppsListRequest_unstable | AppsExportRequest_unstable | AppsImportRequest_unstable | AppsDeleteRequest_unstable | UpdateWorkingDirRequest_unstable | SetSessionSystemPromptRequest_unstable | SteerSessionRequest_unstable | LiveVoiceAvailabilityRequest_unstable | LiveVoiceStartRequest_unstable | LiveVoiceStopRequest_unstable | DiagnosticsGetRequest_unstable | ContextReportRequest_unstable | ListPromptsRequest_unstable | GetPromptRequest_unstable | SavePromptRequest_unstable | ResetPromptRequest_unstable | GetConfigExtensionsRequest_unstable | TestConfigExtensionRequest_unstable | AddConfigExtensionRequest_unstable | RemoveConfigExtensionRequest_unstable | SetConfigExtensionEnabledRequest_unstable | GetSessionExtensionsRequest_unstable | ListProvidersRequest_unstable | ProviderSupportedModelsListRequest_unstable | ProviderCatalogListRequest_unstable | ProviderSetupCatalogListRequest_unstable | ProviderCatalogTemplateRequest_unstable | CustomProviderCreateRequest_unstable | CustomProviderReadRequest_unstable | CustomProviderUpdateRequest_unstable | CustomProviderDeleteRequest_unstable | RefreshProviderInventoryRequest_unstable | ProviderReadinessCheckRequest_unstable | ProviderConfigReadRequest_unstable | ProviderConfigStatusRequest_unstable | ProviderConfigSaveRequest_unstable | ProviderConfigDeleteRequest_unstable | ProviderConfigAuthenticateRequest_unstable | ProviderSecretsListRequest_unstable | ProviderSecretDeleteRequest_unstable | CanonicalModelInfoRequest_unstable | PreferencesReadRequest_unstable | PreferencesSaveRequest_unstable | ConfigReadRequest_unstable | ConfigUpsertRequest_unstable | ConfigRemoveRequest_unstable | ConfigReadAllRequest_unstable | DefaultsReadRequest_unstable | DefaultsSaveRequest_unstable | DefaultsClearRequest_unstable | OnboardingImportScanRequest_unstable | OnboardingImportApplyRequest_unstable | ExportSessionRequest_unstable | ImportSessionRequest_unstable | EncodeRecipeRequest_unstable | DecodeRecipeRequest_unstable | ScanRecipeRequest_unstable | ListRecipesRequest_unstable | DeleteRecipeRequest_unstable | ScheduleRecipeRequest_unstable | SetRecipeSlashCommandRequest_unstable | SaveRecipeRequest_unstable | ParseRecipeRequest_unstable | RecipeToYamlRequest_unstable | HarnessPublishRecipeRequest_unstable | HarnessPublishAppRequest_unstable | HarnessListRequest_unstable | HarnessFetchRequest_unstable | HarnessUnpublishRequest_unstable | ListSchedulesRequest_unstable | ListScheduleSessionsRequest_unstable | CreateScheduleRequest_unstable | DeleteScheduleRequest_unstable | PauseScheduleRequest_unstable | UnpauseScheduleRequest_unstable | UpdateScheduleRequest_unstable | RunScheduleNowRequest_unstable | KillRunningJobRequest_unstable | InspectRunningJobRequest_unstable | GetSessionInfoRequest_unstable | TruncateSessionConversationRequest_unstable | UpdateSessionProjectRequest_unstable | RenameSessionRequest_unstable | ArchiveSessionRequest_unstable | UnarchiveSessionRequest_unstable | CreateSourceRequest_unstable | ListSourcesRequest_unstable | ListAgentMentionsRequest_unstable | ListSlashCommandsRequest_unstable | UpdateSourceRequest_unstable | DeleteSourceRequest_unstable | ExportSourceRequest_unstable | ImportSourcesRequest_unstable | DictationTranscribeRequest_unstable | DictationConfigRequest_unstable | DictationModelsListRequest_unstable | DictationModelDownloadRequest_unstable | DictationModelDownloadProgressRequest_unstable | DictationModelCancelRequest_unstable | DictationModelDeleteRequest_unstable | LocalInferenceModelsListRequest_unstable | LocalInferenceModelDownloadRequest_unstable | LocalInferenceModelDownloadProgressRequest_unstable | LocalInferenceModelDownloadCancelRequest_unstable | LocalInferenceModelDeleteRequest_unstable | LocalInferenceModelEvictRequest_unstable | LocalInferenceModelSettingsReadRequest_unstable | LocalInferenceModelSettingsUpdateRequest_unstable | LocalInferenceHuggingFaceSearchRequest_unstable | LocalInferenceHuggingFaceRepoVariantsRequest_unstable | LocalInferenceBuiltinChatTemplatesListRequest_unstable | {
         [key: string]: unknown;
     } | null;
 };
 
 export type ExtResponse = {
     id: string;
-    result?: EmptyResponse | GetToolsResponse_unstable | SetToolPermissionsResponse_unstable | GooseToolCallResponse_unstable | ReadResourceResponse_unstable | AppsListResponse_unstable | AppsExportResponse_unstable | AppsImportResponse_unstable | AppsDeleteResponse_unstable | SteerSessionResponse_unstable | LiveVoiceAvailabilityResponse_unstable | LiveVoiceStartResponse_unstable | DiagnosticsGetResponse_unstable | ContextReportResponse_unstable | ListPromptsResponse_unstable | GetPromptResponse_unstable | PromptOperationResponse_unstable | GetConfigExtensionsResponse_unstable | GetSessionExtensionsResponse_unstable | ListProvidersResponse_unstable | ProviderSupportedModelsListResponse_unstable | ProviderCatalogListResponse_unstable | ProviderSetupCatalogListResponse_unstable | ProviderCatalogTemplateResponse_unstable | CustomProviderCreateResponse_unstable | CustomProviderReadResponse_unstable | CustomProviderUpdateResponse_unstable | CustomProviderDeleteResponse_unstable | RefreshProviderInventoryResponse_unstable | ProviderReadinessCheckResponse_unstable | ProviderConfigReadResponse_unstable | ProviderConfigStatusResponse_unstable | ProviderConfigChangeResponse_unstable | ProviderSecretsListResponse_unstable | CanonicalModelInfoResponse_unstable | PreferencesReadResponse_unstable | ConfigReadResponse_unstable | ConfigReadAllResponse_unstable | DefaultsReadResponse_unstable | OnboardingImportScanResponse_unstable | OnboardingImportApplyResponse_unstable | ExportSessionResponse_unstable | ImportSessionResponse_unstable | EncodeRecipeResponse_unstable | DecodeRecipeResponse_unstable | ScanRecipeResponse_unstable | ListRecipesResponse_unstable | SaveRecipeResponse_unstable | ParseRecipeResponse_unstable | RecipeToYamlResponse_unstable | HarnessPublishResponse_unstable | HarnessListResponse_unstable | HarnessFetchResponse_unstable | ListSchedulesResponse_unstable | ListScheduleSessionsResponse_unstable | CreateScheduleResponse_unstable | UpdateScheduleResponse_unstable | RunScheduleNowResponse_unstable | KillRunningJobResponse_unstable | InspectRunningJobResponse_unstable | GetSessionInfoResponse_unstable | CreateSourceResponse_unstable | ListSourcesResponse_unstable | ListAgentMentionsResponse_unstable | ListSlashCommandsResponse_unstable | UpdateSourceResponse_unstable | ExportSourceResponse_unstable | ImportSourcesResponse_unstable | DictationTranscribeResponse_unstable | DictationConfigResponse_unstable | DictationModelsListResponse_unstable | DictationModelDownloadProgressResponse_unstable | LocalInferenceModelsListResponse_unstable | LocalInferenceModelDownloadResponse_unstable | LocalInferenceModelDownloadProgressResponse_unstable | LocalInferenceModelSettingsReadResponse_unstable | LocalInferenceModelSettingsUpdateResponse_unstable | LocalInferenceHuggingFaceSearchResponse_unstable | LocalInferenceHuggingFaceRepoVariantsResponse_unstable | LocalInferenceBuiltinChatTemplatesListResponse_unstable | unknown;
+    result?: EmptyResponse | GetToolsResponse_unstable | SetToolPermissionsResponse_unstable | GooseToolCallResponse_unstable | ReadResourceResponse_unstable | AppsListResponse_unstable | AppsExportResponse_unstable | AppsImportResponse_unstable | AppsDeleteResponse_unstable | SteerSessionResponse_unstable | LiveVoiceAvailabilityResponse_unstable | LiveVoiceStartResponse_unstable | DiagnosticsGetResponse_unstable | ContextReportResponse_unstable | ListPromptsResponse_unstable | GetPromptResponse_unstable | PromptOperationResponse_unstable | GetConfigExtensionsResponse_unstable | TestConfigExtensionResponse_unstable | GetSessionExtensionsResponse_unstable | ListProvidersResponse_unstable | ProviderSupportedModelsListResponse_unstable | ProviderCatalogListResponse_unstable | ProviderSetupCatalogListResponse_unstable | ProviderCatalogTemplateResponse_unstable | CustomProviderCreateResponse_unstable | CustomProviderReadResponse_unstable | CustomProviderUpdateResponse_unstable | CustomProviderDeleteResponse_unstable | RefreshProviderInventoryResponse_unstable | ProviderReadinessCheckResponse_unstable | ProviderConfigReadResponse_unstable | ProviderConfigStatusResponse_unstable | ProviderConfigChangeResponse_unstable | ProviderSecretsListResponse_unstable | CanonicalModelInfoResponse_unstable | PreferencesReadResponse_unstable | ConfigReadResponse_unstable | ConfigReadAllResponse_unstable | DefaultsReadResponse_unstable | OnboardingImportScanResponse_unstable | OnboardingImportApplyResponse_unstable | ExportSessionResponse_unstable | ImportSessionResponse_unstable | EncodeRecipeResponse_unstable | DecodeRecipeResponse_unstable | ScanRecipeResponse_unstable | ListRecipesResponse_unstable | SaveRecipeResponse_unstable | ParseRecipeResponse_unstable | RecipeToYamlResponse_unstable | HarnessPublishResponse_unstable | HarnessListResponse_unstable | HarnessFetchResponse_unstable | ListSchedulesResponse_unstable | ListScheduleSessionsResponse_unstable | CreateScheduleResponse_unstable | UpdateScheduleResponse_unstable | RunScheduleNowResponse_unstable | KillRunningJobResponse_unstable | InspectRunningJobResponse_unstable | GetSessionInfoResponse_unstable | CreateSourceResponse_unstable | ListSourcesResponse_unstable | ListAgentMentionsResponse_unstable | ListSlashCommandsResponse_unstable | UpdateSourceResponse_unstable | ExportSourceResponse_unstable | ImportSourcesResponse_unstable | DictationTranscribeResponse_unstable | DictationConfigResponse_unstable | DictationModelsListResponse_unstable | DictationModelDownloadProgressResponse_unstable | LocalInferenceModelsListResponse_unstable | LocalInferenceModelDownloadResponse_unstable | LocalInferenceModelDownloadProgressResponse_unstable | LocalInferenceModelSettingsReadResponse_unstable | LocalInferenceModelSettingsUpdateResponse_unstable | LocalInferenceHuggingFaceSearchResponse_unstable | LocalInferenceHuggingFaceRepoVariantsResponse_unstable | LocalInferenceBuiltinChatTemplatesListResponse_unstable | unknown;
 } | {
     error: {
         code: number;

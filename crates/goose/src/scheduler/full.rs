@@ -743,7 +743,7 @@ impl Scheduler {
         sched_id: &str,
         new_cron: String,
     ) -> Result<(), SchedulerError> {
-        let (old_uuid, updated_job) = {
+        let (old_uuid, cron_task) = {
             let mut jobs_guard = self.jobs.lock().await;
             match jobs_guard.get_mut(sched_id) {
                 Some((uuid, job)) => {
@@ -756,8 +756,11 @@ impl Scheduler {
                     if new_cron == job.cron {
                         return Ok(());
                     }
-                    job.cron = new_cron.clone();
-                    (*uuid, job.clone())
+                    let mut updated_job = job.clone();
+                    updated_job.cron = new_cron.clone();
+                    let cron_task = self.create_cron_task(updated_job)?;
+                    job.cron = new_cron;
+                    (*uuid, cron_task)
                 }
                 None => return Err(SchedulerError::JobNotFound(sched_id.to_string())),
             }
@@ -768,7 +771,6 @@ impl Scheduler {
             .await
             .map_err(|e| SchedulerError::SchedulerInternalError(e.to_string()))?;
 
-        let cron_task = self.create_cron_task(updated_job)?;
         let new_uuid = self
             .tokio_scheduler
             .add(cron_task)
@@ -872,7 +874,8 @@ async fn execute_job(
     .map_err(|e| anyhow!(e.to_string()))?;
 
     let (provider_name, model_config) =
-        resolve_provider_and_model_config(Config::global(), None, recipe.settings.as_ref()).await?;
+        resolve_provider_and_model_config(Config::global(), None, None, recipe.settings.as_ref())
+            .await?;
     let model_config = model_config.with_cache_ttl_clamped();
 
     let session = services
@@ -893,10 +896,7 @@ async fn execute_job(
             ));
         }
         for ext in &extensions {
-            services
-                .extension_manager
-                .enable(&session.id, ext.clone())
-                .await?;
+            services.enable_extension(&session.id, ext.clone()).await?;
         }
 
         services
@@ -1166,6 +1166,7 @@ impl SchedulerTrait for Scheduler {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::paths::IsolatedPathRoot;
     use std::fs::File;
     use tempfile::tempdir;
     use tokio::time::{sleep, Duration};
@@ -1360,11 +1361,62 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn test_update_schedule_rejects_invalid_cron_without_changing_job() {
+        let temp_dir = tempdir().unwrap();
+        let storage_path = temp_dir.path().join("schedule.json");
+        let recipe_path = create_test_recipe(temp_dir.path(), "update_job");
+        let session_manager = Arc::new(SessionManager::new(temp_dir.path().to_path_buf()));
+        let scheduler = Scheduler::new(storage_path, session_manager).await.unwrap();
+        let original_cron = "0 0 0 1 1 *";
+        let job = ScheduledJob {
+            id: "update_job".to_string(),
+            source: recipe_path.to_string_lossy().into_owned(),
+            cron: original_cron.to_string(),
+            last_run: None,
+            currently_running: false,
+            paused: false,
+            current_session_id: None,
+            process_start_time: None,
+            parameters: vec![],
+            recipe_base_dir: None,
+        };
+        scheduler.add_scheduled_job(job, false).await.unwrap();
+        let original_uuid = scheduler.jobs.lock().await["update_job"].0;
+        let mut cron_scheduler = scheduler.tokio_scheduler.clone();
+        let original_tick = cron_scheduler
+            .next_tick_for_job(original_uuid)
+            .await
+            .unwrap();
+        assert!(original_tick.is_some());
+
+        for invalid_cron in ["invalid", "0 0 25 * * *", "0 25 * * *"] {
+            for _ in 0..2 {
+                let error = scheduler
+                    .update_schedule("update_job", invalid_cron.to_string())
+                    .await
+                    .unwrap_err();
+                assert!(matches!(error, SchedulerError::CronParseError(_)));
+                let jobs = scheduler.list_scheduled_jobs().await;
+                assert_eq!(jobs.len(), 1);
+                assert_eq!(jobs[0].cron, original_cron);
+                assert_eq!(scheduler.jobs.lock().await["update_job"].0, original_uuid);
+                assert_eq!(
+                    cron_scheduler
+                        .next_tick_for_job(original_uuid)
+                        .await
+                        .unwrap(),
+                    original_tick
+                );
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn test_job_runs_on_schedule() {
         let _guard = env_lock::lock_env([
             ("GOOSE_PROVIDER", Some("openai")),
             ("GOOSE_MODEL", Some("gpt-4o")),
-            ("GOOSE_MODE", Some("chat")),
+            ("GOOSE_MODE", Some("approve")),
             ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),
             ("OPENAI_CUSTOM_HEADERS", Some("")),
         ]);
@@ -1486,7 +1538,11 @@ mod tests {
 
     #[tokio::test]
     async fn test_scheduled_run_uses_recipe_model_settings() {
-        let _guard = env_lock::lock_env([
+        // Session creation resolves prompts and extensions through Config::global()
+        // and the config dir, so an unisolated run reads the developer's
+        // ~/.config/goose -- with any extension enabled there, session creation
+        // blocks until this test's 10 s budget expires.
+        let _root = IsolatedPathRoot::with_env([
             ("GOOSE_PROVIDER", Some("openai")),
             ("GOOSE_MODEL", Some("gpt-4o")),
             ("OPENAI_API_KEY", Some("fake-openai-no-keyring")),

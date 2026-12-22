@@ -1,0 +1,25 @@
+{
+  "name": "cortecs",
+  "engine": "openai",
+  "display_name": "Cortecs",
+  "description": "EU-based AI router with a focus on privacy and security. Offers a wide range of GDPR-compliant AI models.",
+  "api_key_env": "CORTECS_API_KEY",
+  "base_url": "https://api.cortecs.ai/v1",
+  "headers": {
+    "x-cortecs-cost-unit": "USD"
+  },
+  "dynamic_models": true,
+  "supports_streaming": true,
+  "model_doc_link": "https://cortecs.ai/serverlessModels",
+  "setup": {
+    "category": "model",
+    "setup_method": "single_api_key",
+    "group": "additional",
+    "docs_url": "https://docs.cortecs.ai/"
+  },
+  "setup_steps": [
+    "Create an account at https://cortecs.ai",
+    "Create an API key",
+    "Paste the key above as CORTECS_API_KEY"
+  ]
+}

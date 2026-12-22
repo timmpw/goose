@@ -206,6 +206,12 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "10Router görevi tamamladı."
   },
+  "chatInput.attachmentImageLimit": {
+    "defaultMessage": "Mesaj başına en fazla {limit} görsel"
+  },
+  "chatInput.attachmentPathUnavailable": {
+    "defaultMessage": "Bu dosyaların yerel yolu alınamadı"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Dikte Hatası"
   },
@@ -734,9 +740,6 @@
   "customProviderForm.apiUrlRequired": {
     "defaultMessage": "API URL'si gerekli"
   },
-  "customProviderForm.attachments": {
-    "defaultMessage": "Ekler"
-  },
   "customProviderForm.authHint": {
     "defaultMessage": "Ollama gibi yerel LLM'ler genellikle API anahtarı gerektirmez."
   },
@@ -746,26 +749,11 @@
   "customProviderForm.availableModels": {
     "defaultMessage": "Mevcut Modeller (virgülle ayrılmış)"
   },
-  "customProviderForm.back": {
-    "defaultMessage": "← Geri"
-  },
   "customProviderForm.cancel": {
     "defaultMessage": "İptal"
   },
   "customProviderForm.cannotDeleteActive": {
     "defaultMessage": "Bu sağlayıcıyı şu anda kullanımdayken silemezsiniz. Lütfen önce farklı bir modele geçin."
-  },
-  "customProviderForm.chooseSetup": {
-    "defaultMessage": "Sağlayıcınızı nasıl ayarlamak istediğinizi seçin."
-  },
-  "customProviderForm.clear": {
-    "defaultMessage": "Temizle"
-  },
-  "customProviderForm.configureManually": {
-    "defaultMessage": "Manuel olarak yapılandır"
-  },
-  "customProviderForm.configureManuallyDesc": {
-    "defaultMessage": "Tüm sağlayıcı ayrıntılarını kendiniz girin"
   },
   "customProviderForm.confirmDelete": {
     "defaultMessage": "Silmeyi Onayla"
@@ -794,9 +782,6 @@
   "customProviderForm.displayNameRequired": {
     "defaultMessage": "Görünen ad gerekli"
   },
-  "customProviderForm.docs": {
-    "defaultMessage": "Dokümanlar"
-  },
   "customProviderForm.headerBothRequired": {
     "defaultMessage": "Hem başlık adı hem de değer girilmelidir"
   },
@@ -824,17 +809,8 @@
   "customProviderForm.providerType": {
     "defaultMessage": "Sağlayıcı Türü"
   },
-  "customProviderForm.reasoning": {
-    "defaultMessage": "muhakeme"
-  },
   "customProviderForm.requiresApiKey": {
     "defaultMessage": "Bu sağlayıcı bir API anahtarı gerektiriyor"
-  },
-  "customProviderForm.startFromTemplate": {
-    "defaultMessage": "Sağlayıcı şablonundan başlayın"
-  },
-  "customProviderForm.startFromTemplateDesc": {
-    "defaultMessage": "Bilinen bir sağlayıcı seçin, yapılandırmayı otomatik olarak dolduralım"
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Sağlayıcı kaydedilemedi. Lütfen yapılandırmanızı kontrol edip tekrar deneyin."
@@ -842,14 +818,8 @@
   "customProviderForm.supportsStreaming": {
     "defaultMessage": "Sağlayıcı akış yanıtlarını destekler"
   },
-  "customProviderForm.toolCalling": {
-    "defaultMessage": "Takım çağırma"
-  },
   "customProviderForm.updateProvider": {
     "defaultMessage": "Sağlayıcıyı Güncelle"
-  },
-  "customProviderForm.usingTemplate": {
-    "defaultMessage": "Şablonu kullanma: {name}"
   },
   "customProviderForm.valuePlaceholder": {
     "defaultMessage": "Değer"
@@ -1035,16 +1005,22 @@
     "defaultMessage": "10Router'nin sizden bazı bilgilere ihtiyacı var."
   },
   "elicitationRequest.expired": {
-    "defaultMessage": "Bu isteğin süresi doldu. Uzantının tekrar sorması gerekecek."
+    "defaultMessage": "Bu isteğin süresi doldu. İsteyen tarafın yeniden sorması gerekiyor."
+  },
+  "elicitationRequest.requestedBy": {
+    "defaultMessage": "İsteyen: {requester}"
   },
   "elicitationRequest.submit": {
     "defaultMessage": "Gönder"
   },
   "elicitationRequest.submitError": {
-    "defaultMessage": "This request is no longer active. The extension will need to ask again."
+    "defaultMessage": "Bu istek artık etkin değil. İsteyen tarafın yeniden sorması gerekiyor."
   },
   "elicitationRequest.submitted": {
     "defaultMessage": "Bilgiler gönderildi"
+  },
+  "elicitationRequest.unknownRequester": {
+    "defaultMessage": "Bilinmeyen ACP sunucusu"
   },
   "elicitationRequest.waitingForResponse": {
     "defaultMessage": "Yanıtınızı bekliyorum ({timeRemaining} kaldı)"
@@ -1102,6 +1078,27 @@
   },
   "extensionConfigFields.endpointRequired": {
     "defaultMessage": "Uç nokta URL'si gerekli"
+  },
+  "extensionConnectionTest.connected": {
+    "defaultMessage": "Bağlantı başarılı (MCP {version})"
+  },
+  "extensionConnectionTest.copy": {
+    "defaultMessage": "Hatayı kopyala"
+  },
+  "extensionConnectionTest.failed": {
+    "defaultMessage": "Bağlantı başarısız"
+  },
+  "extensionConnectionTest.requestFailed": {
+    "defaultMessage": "Goose bağlantı testini tamamlayamadı."
+  },
+  "extensionConnectionTest.signIn": {
+    "defaultMessage": "Oturum açmanız gerekiyor"
+  },
+  "extensionConnectionTest.test": {
+    "defaultMessage": "Bağlantıyı test et"
+  },
+  "extensionConnectionTest.testing": {
+    "defaultMessage": "Bağlantı test ediliyor…"
   },
   "extensionInfoFields.descriptionLabel": {
     "defaultMessage": "Açıklama"
@@ -1235,6 +1232,9 @@
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "Kaydedilmemiş Değişiklikler"
   },
+  "extensionTimeoutField.defaultTimeout": {
+    "defaultMessage": "Varsayılan zaman aşımını kullan"
+  },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "Zaman aşımı"
   },
@@ -1327,6 +1327,21 @@
   },
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/10Router/workspace"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Harici bir arka uca bağlıyken yalnızca görseller eklenebilir"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Yapılandırılmış sonuç toplanmadı"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Yapılandırılmış sonuç reddedildi"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Yapılandırılmış sonuç döndürüldü"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Yapılandırılmış sonuç döndürülüyor…"
   },
   "gitBranchIndicator.failedToSwitch": {
     "defaultMessage": "{branch} dalına geçilemedi"
@@ -1517,14 +1532,14 @@
   "imagePreview.altText": {
     "defaultMessage": "10Router resmi"
   },
-  "imagePreview.clickToCollapse": {
-    "defaultMessage": "Daraltmak için tıklayın"
-  },
   "imagePreview.clickToExpand": {
     "defaultMessage": "Genişletmek için tıklayın"
   },
   "imagePreview.unableToLoad": {
     "defaultMessage": "Resim yüklenemiyor"
+  },
+  "imagePreview.viewerTitle": {
+    "defaultMessage": "Görüntüleyici"
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "İptal"
@@ -2171,12 +2186,6 @@
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Özerk"
   },
-  "modeSelectionItem.chatOnlyDescription": {
-    "defaultMessage": "Araç veya uzantı kullanmadan seçilen sağlayıcıyla etkileşime geçin."
-  },
-  "modeSelectionItem.chatOnlyLabel": {
-    "defaultMessage": "Yalnızca sohbet"
-  },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Tüm araçlar, uzantılar ve dosya değişiklikleri insan onayı gerektirecektir"
   },
@@ -2753,42 +2762,6 @@
   "providerCard.unknownProvider": {
     "defaultMessage": "Bilinmeyen Sağlayıcı"
   },
-  "providerCatalogPicker.anthropicCompatible": {
-    "defaultMessage": "Anthropic Uyumlu"
-  },
-  "providerCatalogPicker.apiFormat": {
-    "defaultMessage": "API Biçimi"
-  },
-  "providerCatalogPicker.chooseProvider": {
-    "defaultMessage": "Sağlayıcıyı Seçin"
-  },
-  "providerCatalogPicker.errorPrefix": {
-    "defaultMessage": "Hata: {error}"
-  },
-  "providerCatalogPicker.loadingProviders": {
-    "defaultMessage": "Sağlayıcılar yükleniyor..."
-  },
-  "providerCatalogPicker.modelsAvailable": {
-    "defaultMessage": "{count} modelleri mevcut"
-  },
-  "providerCatalogPicker.noProvidersAvailable": {
-    "defaultMessage": "Sağlayıcı yok"
-  },
-  "providerCatalogPicker.noProvidersFound": {
-    "defaultMessage": "\"{query}\" için sağlayıcı bulunamadı"
-  },
-  "providerCatalogPicker.openaiCompatible": {
-    "defaultMessage": "OpenAI Uyumlu"
-  },
-  "providerCatalogPicker.requiresEnvVar": {
-    "defaultMessage": "• {envVar} gerektirir"
-  },
-  "providerCatalogPicker.searchProviders": {
-    "defaultMessage": "Sağlayıcıları arayın..."
-  },
-  "providerCatalogPicker.selectFormatDescription": {
-    "defaultMessage": "Bir API formatı ve sağlayıcı seçin. Yapılandırmayı sizin için otomatik olarak dolduracağız."
-  },
   "providerConfigurationModal.addApiKeyDescription": {
     "defaultMessage": "Bu sağlayıcının 10Router'a entegre olması için API anahtarlarınızı ekleyin"
   },
@@ -2881,9 +2854,6 @@
   },
   "providerGrid.editProvider": {
     "defaultMessage": "Sağlayıcıyı Düzenle"
-  },
-  "providerGrid.fromTemplateOrManual": {
-    "defaultMessage": "Şablondan veya manuel kurulumdan"
   },
   "providerGrid.noMatch": {
     "defaultMessage": "\"{query}\" ile eşleşen sağlayıcı yok"
@@ -3792,7 +3762,7 @@
     "defaultMessage": "Sohbetinize olası istem eklemeyi tespit etmek için makine öğrenimi modellerini kullanın"
   },
   "securityToggle.thresholdDescription": {
-    "defaultMessage": "Daha yüksek değerler daha katıdır (0,01 = çok yumuşak, 1,0 = maksimum katı)"
+    "defaultMessage": "Daha düşük değerler daha katıdır (0,01 = maksimum katı, 1,0 = çok yumuşak)"
   },
   "securityToggle.warpNotice": {
     "defaultMessage": "Komut enjeksiyonu algılama, WARP bağlantısı olduğunda en iyi şekilde çalışır (sınıflandırma hizmetine erişmek için gereklidir)."
@@ -4120,6 +4090,9 @@
   },
   "settings.language.description": {
     "defaultMessage": "10Router için görüntüleme dilini seçin"
+  },
+  "settings.language.dutch": {
+    "defaultMessage": "Felemenkçe"
   },
   "settings.language.english": {
     "defaultMessage": "İngilizce"

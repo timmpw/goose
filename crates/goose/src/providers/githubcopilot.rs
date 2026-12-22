@@ -9,9 +9,9 @@ use anyhow::Result;
 use async_trait::async_trait;
 use axum::http;
 use chrono::{DateTime, Utc};
-use goose_providers::errors::ProviderError;
-use goose_providers::formats::openai::is_openai_responses_model;
-use goose_providers::images::ImageFormat;
+use oi_kit_providers::errors::ProviderError;
+use oi_kit_providers::formats::openai::is_openai_responses_model;
+use oi_kit_providers::images::ImageFormat;
 use reqwest::{Client, Response};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -33,43 +33,20 @@ use super::base::{
 use super::openai_compatible::handle_response_openai_compat;
 use super::retry::ProviderRetry;
 use super::utils::get_model;
-use goose_providers::formats::openai::{create_request, get_usage, response_to_message};
-use goose_providers::formats::openai_responses::create_responses_request;
+use oi_kit_providers::formats::openai::{create_request, get_usage, response_to_message};
+use oi_kit_providers::formats::openai_responses::create_responses_request;
 
 use crate::config::{Config, ConfigError};
 use crate::conversation::message::{Message, MessageContent};
 
 use crate::providers::base::{ConfigKey, MessageStream};
 use futures::future::BoxFuture;
-use goose_providers::conversation::token_usage::{ProviderUsage, Usage};
-use goose_providers::model::ModelConfig;
-use goose_providers::request_log::{start_log, LoggerHandleExt};
+use oi_kit_providers::conversation::token_usage::{ProviderUsage, Usage};
+use oi_kit_providers::model::ModelConfig;
+use oi_kit_providers::request_log::{start_log, LoggerHandleExt};
 use rmcp::model::{ContentBlock, Tool};
 
 const GITHUB_COPILOT_PROVIDER_NAME: &str = "github_copilot";
-pub const GITHUB_COPILOT_DEFAULT_MODEL: &str = "gpt-4.1";
-pub const GITHUB_COPILOT_KNOWN_MODELS: &[&str] = &[
-    "claude-haiku-4.5",
-    "claude-opus-4.5",
-    "claude-opus-4.6",
-    "claude-opus-4.7",
-    "claude-sonnet-4",
-    "claude-sonnet-4.5",
-    "claude-sonnet-4.6",
-    "gemini-2.5-pro",
-    "gemini-3-flash-preview",
-    "gemini-3.1-pro-preview",
-    "gpt-4.1",
-    "gpt-4o",
-    "grok-code-fast-1",
-    "gpt-5-mini",
-    "gpt-5.2",
-    "gpt-5.2-codex",
-    "gpt-5.3-codex",
-    "gpt-5.4",
-    "gpt-5.4-mini",
-    "gpt-5.5",
-];
 
 // Models that support streaming on the /chat/completions path.
 // Models routed to /responses always stream and don't need to be listed here.
@@ -618,14 +595,12 @@ impl GithubCopilotProvider {
     }
 }
 
-impl goose_providers::base::ProviderDescriptor for GithubCopilotProvider {
+impl oi_kit_providers::base::ProviderDescriptor for GithubCopilotProvider {
     fn metadata() -> ProviderMetadata {
         ProviderMetadata::new(
             GITHUB_COPILOT_PROVIDER_NAME,
             "GitHub Copilot",
             "GitHub Copilot. Run `goose configure` and select copilot to set up.",
-            GITHUB_COPILOT_DEFAULT_MODEL,
-            GITHUB_COPILOT_KNOWN_MODELS.to_vec(),
             GITHUB_COPILOT_DOC_URL,
             vec![
                 ConfigKey::new_oauth_device_code("GITHUB_COPILOT_TOKEN", true, true, None, false),

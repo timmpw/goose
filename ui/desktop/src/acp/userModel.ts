@@ -1,5 +1,4 @@
 import type { Session } from '../types/session';
-import type { ModelInfo } from '../types/providers';
 import type { RecentModel } from '../utils/settings';
 import {
   acpGetProviderDetails,
@@ -16,14 +15,16 @@ export async function rememberUserModel(provider: string, model: string): Promis
   }
 }
 
-async function findAvailableModel({ provider, model }: RecentModel): Promise<ModelInfo | null> {
+async function findAvailableModel({
+  provider,
+  model,
+}: RecentModel): Promise<{ reasoning?: boolean | null } | null> {
   const details = await acpGetProviderDetails(provider);
   if (!details.is_configured) return null;
-  return (
-    details.metadata.known_models.find(
-      (known) => normalizeTenRouterModelId(provider, known.name) === model
-    ) ?? null
-  );
+  const models = details.models ?? [];
+  // An inventory that has not been fetched yet says nothing about whether the model is gone.
+  if (models.length === 0) return {};
+  return models.find((known) => normalizeTenRouterModelId(provider, known.id) === model) ?? null;
 }
 
 /**
@@ -40,7 +41,7 @@ export async function resolveUserModel(): Promise<(RecentModel & { reasoning?: b
       await window.electron.setSetting('userModel', null);
       return null;
     }
-    return { ...userModel, reasoning: available.reasoning };
+    return { ...userModel, reasoning: available.reasoning ?? undefined };
   } catch (error) {
     console.warn('Failed to resolve user model:', error);
     return null;

@@ -69,23 +69,24 @@ export const zMcpServer = z.union([
 
 export const zGooseExtension = z.union([
     z.object({
+        type: z.literal('builtin'),
         name: z.string(),
         description: z.string().nullish(),
         display_name: z.string().nullish(),
         timeout: z.int().gte(0).nullish(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('builtin')
+        available_tools: z.array(z.string()).nullish()
     }),
     z.object({
+        type: z.literal('platform'),
         name: z.string(),
         description: z.string().nullish(),
         display_name: z.string().nullish(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('platform')
+        available_tools: z.array(z.string()).nullish()
     }),
     z.object({
+        type: z.literal('mcp'),
         server: zMcpServer,
         envKeys: z.array(z.string()).optional(),
         description: z.string().nullish(),
@@ -95,8 +96,7 @@ export const zGooseExtension = z.union([
         clientSecretKey: z.string().nullish(),
         scopes: z.array(z.string()).optional(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('mcp')
+        available_tools: z.array(z.string()).nullish()
     })
 ]);
 
@@ -439,11 +439,12 @@ export const zLiveVoiceAvailabilityResponse_unstable = z.object({
 });
 
 /**
- * Get a diagnostic report for a session.
+ * Start a live voice interaction for a session.
  */
 export const zLiveVoiceStartRequest_unstable = z.object({
     sessionId: z.string(),
     offerSdp: z.string(),
+    instructions: z.string().nullish(),
     _meta: z.record(z.string(), z.unknown()).nullish()
 });
 
@@ -594,11 +595,36 @@ export const zGetConfigExtensionsResponse_unstable = z.object({
 });
 
 /**
- * Persist a new extension to the user's global goose config.
+ * Test an MCP connection without saving the configuration or starting OAuth.
+ */
+export const zTestConfigExtensionRequest_unstable = z.object({
+    extension: zGooseExtension,
+    configKey: z.string().nullish(),
+    envOverrides: z.record(z.string(), z.string()).optional()
+});
+
+export const zTestConfigExtensionResponse_unstable = z.union([
+    z.object({
+        status: z.literal('connected'),
+        protocolVersion: z.string()
+    }),
+    z.object({
+        status: z.literal('signInRequired')
+    }),
+    z.object({
+        status: z.literal('failed'),
+        message: z.string()
+    })
+]);
+
+/**
+ * Persist an extension to the user's global goose config.
  */
 export const zAddConfigExtensionRequest_unstable = z.object({
     extension: zGooseExtension,
-    enabled: z.boolean().optional().default(false)
+    enabled: z.boolean().optional().default(false),
+    configKey: z.string().nullish(),
+    updatedEnvKeys: z.array(z.string()).optional()
 });
 
 /**
@@ -668,10 +694,12 @@ export const zProviderInventoryEntryDto = z.object({
     providerId: z.string(),
     providerName: z.string(),
     description: z.string(),
-    defaultModel: z.string(),
+    configuredModel: z.string().nullish(),
+    suggestedModel: z.string().nullish(),
     configured: z.boolean(),
     available: z.boolean(),
     providerType: z.string(),
+    featured: z.boolean(),
     acp: z.boolean().optional().default(false),
     visibleInSetup: z.boolean(),
     deprecated: z.boolean(),
@@ -840,30 +868,9 @@ export const zProviderConfigStatusDto = z.object({
     isConfigured: z.boolean()
 });
 
-export const zRefreshProviderInventorySkipReasonDto = z.enum([
-    'unknown_provider',
-    'not_configured',
-    'does_not_support_refresh',
-    'already_refreshing'
-]);
-
-export const zRefreshProviderInventorySkipDto = z.object({
-    providerId: z.string(),
-    reason: zRefreshProviderInventorySkipReasonDto
-});
-
-/**
- * Refresh acknowledgement.
- */
-export const zRefreshProviderInventoryResponse_unstable = z.object({
-    started: z.array(z.string()),
-    skipped: z.array(zRefreshProviderInventorySkipDto).optional().default([])
-});
-
 export const zCustomProviderCreateResponse_unstable = z.object({
     providerId: z.string(),
-    status: zProviderConfigStatusDto,
-    refresh: zRefreshProviderInventoryResponse_unstable
+    status: zProviderConfigStatusDto
 });
 
 /**
@@ -917,8 +924,7 @@ export const zCustomProviderUpdateRequest_unstable = z.object({
 
 export const zCustomProviderUpdateResponse_unstable = z.object({
     providerId: z.string(),
-    status: zProviderConfigStatusDto,
-    refresh: zRefreshProviderInventoryResponse_unstable
+    status: zProviderConfigStatusDto
 });
 
 /**
@@ -929,15 +935,36 @@ export const zCustomProviderDeleteRequest_unstable = z.object({
 });
 
 export const zCustomProviderDeleteResponse_unstable = z.object({
-    providerId: z.string(),
-    refresh: zRefreshProviderInventoryResponse_unstable
+    providerId: z.string()
 });
 
 /**
- * Trigger a background refresh of provider inventories.
+ * Ask providers for their current models and save them. Responds after the
+ * refreshes finish. A provider that is already refreshing is skipped, not
+ * waited for.
  */
 export const zRefreshProviderInventoryRequest_unstable = z.object({
     providerIds: z.array(z.string()).optional().default([])
+});
+
+export const zRefreshProviderInventorySkipReasonDto = z.enum([
+    'unknown_provider',
+    'not_configured',
+    'does_not_support_refresh',
+    'already_refreshing'
+]);
+
+export const zRefreshProviderInventorySkipDto = z.object({
+    providerId: z.string(),
+    reason: zRefreshProviderInventorySkipReasonDto
+});
+
+/**
+ * The providers refreshed, and the ones skipped.
+ */
+export const zRefreshProviderInventoryResponse_unstable = z.object({
+    refreshed: z.array(z.string()),
+    skipped: z.array(zRefreshProviderInventorySkipDto).optional().default([])
 });
 
 /**
@@ -997,8 +1024,7 @@ export const zProviderConfigSaveRequest_unstable = z.object({
 });
 
 export const zProviderConfigChangeResponse_unstable = z.object({
-    status: zProviderConfigStatusDto,
-    refresh: zRefreshProviderInventoryResponse_unstable
+    status: zProviderConfigStatusDto
 });
 
 /**
@@ -1257,23 +1283,24 @@ export const zImportSessionResponse_unstable = z.object({
 
 export const zRecipeExtensionDto = z.union([
     z.object({
+        type: z.literal('builtin'),
         name: z.string(),
         description: z.string().nullish(),
         display_name: z.string().nullish(),
         timeout: z.int().gte(0).nullish(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('builtin')
+        available_tools: z.array(z.string()).nullish()
     }),
     z.object({
+        type: z.literal('platform'),
         name: z.string(),
         description: z.string().nullish(),
         display_name: z.string().nullish(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('platform')
+        available_tools: z.array(z.string()).nullish()
     }),
     z.object({
+        type: z.literal('stdio'),
         name: z.string(),
         description: z.string().nullish(),
         cmd: z.string(),
@@ -1283,10 +1310,10 @@ export const zRecipeExtensionDto = z.union([
         timeout: z.int().gte(0).nullish(),
         cwd: z.string().nullish(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('stdio')
+        available_tools: z.array(z.string()).nullish()
     }),
     z.object({
+        type: z.literal('streamable_http'),
         name: z.string(),
         description: z.string().nullish(),
         uri: z.string(),
@@ -1299,8 +1326,7 @@ export const zRecipeExtensionDto = z.union([
         client_secret_key: z.string().nullish(),
         scopes: z.array(z.string()).optional(),
         bundled: z.boolean().nullish(),
-        available_tools: z.array(z.string()).nullish(),
-        type: z.literal('streamable_http')
+        available_tools: z.array(z.string()).nullish()
     })
 ]);
 
@@ -1341,7 +1367,7 @@ export const zRecipeParameterDto = z.object({
 });
 
 export const zRecipeResponseDto = z.object({
-    json_schema: z.unknown().optional()
+    json_schema: z.unknown()
 });
 
 export const zSubRecipeDto = z.object({
@@ -1353,8 +1379,8 @@ export const zSubRecipeDto = z.object({
 });
 
 export const zRecipeSuccessCheckDto = z.object({
-    command: z.string(),
-    type: z.literal('shell')
+    type: z.literal('shell'),
+    command: z.string()
 });
 
 export const zRecipeRetryConfigDto = z.object({
@@ -1772,12 +1798,12 @@ export const zSourceScope = z.union([
         scope: z.literal('global')
     }),
     z.object({
-        projectDir: z.string(),
-        scope: z.literal('projectDir')
+        scope: z.literal('projectDir'),
+        projectDir: z.string()
     }),
     z.object({
-        projectId: z.string(),
-        scope: z.literal('projectId')
+        scope: z.literal('projectId'),
+        projectId: z.string()
     })
 ]);
 
@@ -2074,18 +2100,18 @@ export const zLocalInferenceSamplingConfig = z.union([
         type: z.literal('Greedy')
     }),
     z.object({
+        type: z.literal('Temperature'),
         temperature: z.number(),
         topK: z.int(),
         topP: z.number(),
         minP: z.number(),
-        seed: z.int().gte(0).nullish(),
-        type: z.literal('Temperature')
+        seed: z.int().gte(0).nullish()
     }),
     z.object({
+        type: z.literal('MirostatV2'),
         tau: z.number(),
         eta: z.number(),
-        seed: z.int().gte(0).nullish(),
-        type: z.literal('MirostatV2')
+        seed: z.int().gte(0).nullish()
     })
 ]);
 
@@ -2100,12 +2126,12 @@ export const zLocalInferenceChatTemplate = z.union([
         type: z.literal('embedded')
     }),
     z.object({
-        name: z.string(),
-        type: z.literal('builtin')
+        type: z.literal('builtin'),
+        name: z.string()
     }),
     z.object({
-        template: z.string(),
-        type: z.literal('custom_inline')
+        type: z.literal('custom_inline'),
+        template: z.string()
     })
 ]);
 
@@ -2318,12 +2344,12 @@ export const zSessionUsageUpdate = z.object({
 
 export const zStatusMessage = z.union([
     z.object({
-        message: z.string(),
-        type: z.literal('notice')
+        type: z.literal('notice'),
+        message: z.string()
     }),
     z.object({
-        message: z.string(),
-        type: z.literal('progress')
+        type: z.literal('progress'),
+        message: z.string()
     })
 ]);
 
@@ -2345,7 +2371,7 @@ export const zCostSourceData = z.union([
 
 /**
  * Wire mirror of the conversation `MessageUsage` (this crate cannot depend on
- * goose-provider-types); field names and serde casing MUST stay in parity.
+ * oi-kit-provider-types); field names and serde casing MUST stay in parity.
  */
 export const zMessageUsageData = z.object({
     inputTokens: z.int().nullish(),
@@ -2456,6 +2482,7 @@ export const zExtRequest = z.object({
             zSavePromptRequest_unstable,
             zResetPromptRequest_unstable,
             zGetConfigExtensionsRequest_unstable,
+            zTestConfigExtensionRequest_unstable,
             zAddConfigExtensionRequest_unstable,
             zRemoveConfigExtensionRequest_unstable,
             zSetConfigExtensionEnabledRequest_unstable,
@@ -2577,6 +2604,7 @@ export const zExtResponse = z.union([
                 zGetPromptResponse_unstable,
                 zPromptOperationResponse_unstable,
                 zGetConfigExtensionsResponse_unstable,
+                zTestConfigExtensionResponse_unstable,
                 zGetSessionExtensionsResponse_unstable,
                 zListProvidersResponse_unstable,
                 zProviderSupportedModelsListResponse_unstable,

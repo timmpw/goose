@@ -86,7 +86,7 @@ Two modes:
 ## code_execution
 
 ### Instructions
-Discover exact Goose tool names with list_functions and inspect unfamiliar parameters with get_function_details. Write JavaScript defining async function run() and execute it with execute_javascript. Call tools using await tools.call("extension__tool_name", { ... }); no imports or generated namespaces are needed. Await every tool call and batch independent operations with Promise.all. Return or log only information needed for the next step. JavaScript contexts are isolated, with no filesystem, shell, network, packages, or environment access; use discovered tools for authorized external operations.
+Discover exact Goose tool names with list_functions and inspect unfamiliar parameters with get_function_details. Pass JavaScript defining async function run() to execute_javascript. Goose calls run() automatically. Do not call run() yourself. Inside run(), call tools using await tools.call("extension__tool_name", { ... }); no imports or generated namespaces are needed. Await every tool call and batch independent operations with Promise.all. Return or log only information needed for the next step. JavaScript contexts are isolated, with no filesystem, shell, network, packages, or environment access; use discovered tools for authorized external operations.
 ## developer
 
 ### Instructions
@@ -108,14 +108,6 @@ When running Python scripts or commands, always use `python3` instead of `python
 
 ### Instructions
 Create, list, update, pause, resume, and remove scheduled recipe runs, and inspect the sessions they produced.
-## skills
-
-### Instructions
-
-
-You have these skills at your disposal, when it is clear they can help you solve a problem or you are asked to use them:
-• goose-doc-guide - Reference goose documentation to create, configure, or explain goose-specific features like recipes, extensions, sessions, and providers. You MUST read the relevant goose docs before answering. You MUST NOT rely on training data or assumptions for any goose-specific fields, values, names, syntax, or commands.
-• web-search - Search the web and extract page content using DuckDuckGo (no API key required), Tavily, or SearXNG. Use whenever the task needs current information, facts not in training data, or content from a specific URL.
 ## summarize
 
 

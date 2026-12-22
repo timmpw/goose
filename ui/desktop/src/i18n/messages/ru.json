@@ -1,4 +1,25 @@
 {
+  "acpReadinessPanel.adapterFound": {
+    "defaultMessage": "Адаптер ACP найден"
+  },
+  "acpReadinessPanel.adapterNotFound": {
+    "defaultMessage": "Адаптер ACP не найден"
+  },
+  "acpReadinessPanel.authenticationHelp": {
+    "defaultMessage": "Войдите через CLI провайдера, затем повторите проверку."
+  },
+  "acpReadinessPanel.checkAgain": {
+    "defaultMessage": "Проверить снова"
+  },
+  "acpReadinessPanel.checking": {
+    "defaultMessage": "Проверка..."
+  },
+  "acpReadinessPanel.connected": {
+    "defaultMessage": "Подключение выполнено"
+  },
+  "acpReadinessPanel.connectionNotChecked": {
+    "defaultMessage": "Проверьте подключение учетной записи, прежде чем продолжить."
+  },
   "announcementModal.gotIt": {
     "defaultMessage": "Понятно!"
   },
@@ -7,6 +28,9 @@
   },
   "appLayout.openNavigation": {
     "defaultMessage": "Открыть навигацию"
+  },
+  "appsView.appLibrary": {
+    "defaultMessage": "Каталог приложений"
   },
   "appsView.customApp": {
     "defaultMessage": "Пользовательское приложение"
@@ -41,6 +65,18 @@
   "appsView.noAppsTitle": {
     "defaultMessage": "Нет доступных приложений"
   },
+  "appsView.publishCreatedMsg": {
+    "defaultMessage": "«{title}» теперь в общей библиотеке"
+  },
+  "appsView.publishFailedTitle": {
+    "defaultMessage": "Не удалось опубликовать в 10router"
+  },
+  "appsView.publishSuccessTitle": {
+    "defaultMessage": "Опубликовано в 10router"
+  },
+  "appsView.publishUpdatedMsg": {
+    "defaultMessage": "Публикация «{title}» обновлена"
+  },
   "appsView.retiredChatApp": {
     "defaultMessage": "Чат-приложение удалено"
   },
@@ -49,6 +85,9 @@
   },
   "appsView.retry": {
     "defaultMessage": "Повторить"
+  },
+  "appsView.shareTo10Router": {
+    "defaultMessage": "Поделиться в 10router"
   },
   "appsView.title": {
     "defaultMessage": "Приложения"
@@ -166,6 +205,12 @@
   },
   "chat.notification.taskComplete.title": {
     "defaultMessage": "10Router завершил задачу."
+  },
+  "chatInput.attachmentImageLimit": {
+    "defaultMessage": "Максимум {limit} изображений на сообщение"
+  },
+  "chatInput.attachmentPathUnavailable": {
+    "defaultMessage": "Не удалось получить локальный путь к этим файлам"
   },
   "chatInput.dictationError": {
     "defaultMessage": "Ошибка диктовки"
@@ -307,6 +352,63 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Обработка..."
+  },
+  "contextWindowIndicator.open": {
+    "defaultMessage": "Использовано {used} из {limit} токенов. Показать содержимое контекстного окна"
+  },
+  "contextXray.autoCompactionPending": {
+    "defaultMessage": "Превышен порог автокомпактизации: разговор будет сжат перед отправкой следующего запроса."
+  },
+  "contextXray.category.additionalInstructions": {
+    "defaultMessage": "Инструкции и подсказки"
+  },
+  "contextXray.category.compactionSummary": {
+    "defaultMessage": "Сводка сжатия"
+  },
+  "contextXray.category.extensionInstructions": {
+    "defaultMessage": "Инструкции расширений"
+  },
+  "contextXray.category.messages": {
+    "defaultMessage": "Диалог"
+  },
+  "contextXray.category.systemPrompt": {
+    "defaultMessage": "Системный промпт"
+  },
+  "contextXray.category.toolDefinitions": {
+    "defaultMessage": "Определения инструментов"
+  },
+  "contextXray.category.turnContext": {
+    "defaultMessage": "Контекст хода"
+  },
+  "contextXray.compactNow": {
+    "defaultMessage": "Сжать сейчас"
+  },
+  "contextXray.free": {
+    "defaultMessage": "Свободно"
+  },
+  "contextXray.loadError": {
+    "defaultMessage": "Не удалось загрузить отчёт о контексте."
+  },
+  "contextXray.modelSummary": {
+    "defaultMessage": "{model} · контекстное окно {limit} токенов"
+  },
+  "contextXray.providerManagesContext": {
+    "defaultMessage": "{provider} хранит собственную историю разговора и получает от 10Router только последний запрос, поэтому разбирать нечего."
+  },
+  "contextXray.refresh": {
+    "defaultMessage": "Обновить"
+  },
+  "contextXray.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "contextXray.title": {
+    "defaultMessage": "Контекстное окно"
+  },
+  "contextXray.tokenizerNote": {
+    "defaultMessage": "Число токенов оценивается токенизатором o200k."
+  },
+  "contextXray.usage": {
+    "defaultMessage": "из {limit} токенов · {percent} контекстного окна"
   },
   "conversationLimitsDropdown.conversationLimits": {
     "defaultMessage": "Ограничения разговора"
@@ -638,9 +740,6 @@
   "customProviderForm.apiUrlRequired": {
     "defaultMessage": "Требуется URL API"
   },
-  "customProviderForm.attachments": {
-    "defaultMessage": "Вложения"
-  },
   "customProviderForm.authHint": {
     "defaultMessage": "Локальные LLM, такие как Ollama, обычно не требуют API-ключа."
   },
@@ -650,26 +749,11 @@
   "customProviderForm.availableModels": {
     "defaultMessage": "Доступные модели (через запятую)"
   },
-  "customProviderForm.back": {
-    "defaultMessage": "← Назад"
-  },
   "customProviderForm.cancel": {
     "defaultMessage": "Отмена"
   },
   "customProviderForm.cannotDeleteActive": {
     "defaultMessage": "Нельзя удалить этого провайдера, пока он используется. Сначала переключитесь на другую модель."
-  },
-  "customProviderForm.chooseSetup": {
-    "defaultMessage": "Выберите способ настройки провайдера."
-  },
-  "customProviderForm.clear": {
-    "defaultMessage": "Очистить"
-  },
-  "customProviderForm.configureManually": {
-    "defaultMessage": "Настроить вручную"
-  },
-  "customProviderForm.configureManuallyDesc": {
-    "defaultMessage": "Введите все данные провайдера самостоятельно"
   },
   "customProviderForm.confirmDelete": {
     "defaultMessage": "Подтвердить удаление"
@@ -698,9 +782,6 @@
   "customProviderForm.displayNameRequired": {
     "defaultMessage": "Требуется отображаемое имя"
   },
-  "customProviderForm.docs": {
-    "defaultMessage": "Документация"
-  },
   "customProviderForm.headerBothRequired": {
     "defaultMessage": "Необходимо ввести имя и заголовок"
   },
@@ -728,17 +809,8 @@
   "customProviderForm.providerType": {
     "defaultMessage": "Тип провайдера"
   },
-  "customProviderForm.reasoning": {
-    "defaultMessage": "Рассуждение"
-  },
   "customProviderForm.requiresApiKey": {
     "defaultMessage": "Этот провайдер требует API-ключ"
-  },
-  "customProviderForm.startFromTemplate": {
-    "defaultMessage": "Начать с шаблона провайдера"
-  },
-  "customProviderForm.startFromTemplateDesc": {
-    "defaultMessage": "Выберите известного провайдера, и мы автоматически заполним конфигурацию"
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Не удалось сохранить провайдера. Проверьте конфигурацию и повторите попытку."
@@ -746,14 +818,8 @@
   "customProviderForm.supportsStreaming": {
     "defaultMessage": "Провайдер поддерживает потоковые ответы"
   },
-  "customProviderForm.toolCalling": {
-    "defaultMessage": "Вызов инструментов"
-  },
   "customProviderForm.updateProvider": {
     "defaultMessage": "Обновить провайдера"
-  },
-  "customProviderForm.usingTemplate": {
-    "defaultMessage": "Используется шаблон: {name}"
   },
   "customProviderForm.valuePlaceholder": {
     "defaultMessage": "Значение"
@@ -908,11 +974,11 @@
   "dirSwitcher.enterPath": {
     "defaultMessage": "Введите путь"
   },
-  "dirSwitcher.enterPathPlaceholder": {
-    "defaultMessage": "Введите абсолютный путь (например, /home/10Router/workspace)"
-  },
   "dirSwitcher.enterPathInvalid": {
     "defaultMessage": "Рабочий каталог должен быть абсолютным путём"
+  },
+  "dirSwitcher.enterPathPlaceholder": {
+    "defaultMessage": "Введите абсолютный путь (например, /home/10Router/workspace)"
   },
   "dirSwitcher.failedToUpdateWorkingDir": {
     "defaultMessage": "Не удалось обновить рабочий каталог"
@@ -929,18 +995,6 @@
   "dirSwitcher.recentDirectories": {
     "defaultMessage": "Недавние каталоги"
   },
-  "gitBranchIndicator.failedToSwitch": {
-    "defaultMessage": "Не удалось переключиться на {branch}"
-  },
-  "gitBranchIndicator.noBranchesFound": {
-    "defaultMessage": "Ветки не найдены"
-  },
-  "gitBranchIndicator.searchBranches": {
-    "defaultMessage": "Поиск веток…"
-  },
-  "gitBranchIndicator.uncommittedChanges": {
-    "defaultMessage": "Возможно, у вас есть незакоммиченные изменения."
-  },
   "elicitationRequest.accept": {
     "defaultMessage": "Принять"
   },
@@ -951,7 +1005,10 @@
     "defaultMessage": "10Router нужна от вас дополнительная информация."
   },
   "elicitationRequest.expired": {
-    "defaultMessage": "Срок действия запроса истек. Расширению нужно будет запросить его снова."
+    "defaultMessage": "Срок действия запроса истёк. Отправителю нужно повторить запрос."
+  },
+  "elicitationRequest.requestedBy": {
+    "defaultMessage": "Кто запрашивает: {requester}"
   },
   "elicitationRequest.submit": {
     "defaultMessage": "Отправить"
@@ -961,6 +1018,9 @@
   },
   "elicitationRequest.submitted": {
     "defaultMessage": "Информация отправлена"
+  },
+  "elicitationRequest.unknownRequester": {
+    "defaultMessage": "Неизвестный сервер ACP"
   },
   "elicitationRequest.waitingForResponse": {
     "defaultMessage": "Ожидание вашего ответа (осталось {timeRemaining})"
@@ -1018,6 +1078,27 @@
   },
   "extensionConfigFields.endpointRequired": {
     "defaultMessage": "Требуется URL эндпоинта"
+  },
+  "extensionConnectionTest.connected": {
+    "defaultMessage": "Соединение установлено (MCP {version})"
+  },
+  "extensionConnectionTest.copy": {
+    "defaultMessage": "Скопировать ошибку"
+  },
+  "extensionConnectionTest.failed": {
+    "defaultMessage": "Не удалось подключиться"
+  },
+  "extensionConnectionTest.requestFailed": {
+    "defaultMessage": "Goose не удалось завершить проверку подключения."
+  },
+  "extensionConnectionTest.signIn": {
+    "defaultMessage": "Требуется вход"
+  },
+  "extensionConnectionTest.test": {
+    "defaultMessage": "Проверить подключение"
+  },
+  "extensionConnectionTest.testing": {
+    "defaultMessage": "Проверка подключения…"
   },
   "extensionInfoFields.descriptionLabel": {
     "defaultMessage": "Описание"
@@ -1151,6 +1232,9 @@
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "Несохраненные изменения"
   },
+  "extensionTimeoutField.defaultTimeout": {
+    "defaultMessage": "Использовать тайм-аут по умолчанию"
+  },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "Тайм-аут"
   },
@@ -1243,6 +1327,33 @@
   },
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/10Router/workspace"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "При подключении к внешнему бэкенду можно прикреплять только изображения"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Структурированный результат не получен"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Структурированный результат отклонён"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Структурированный результат возвращён"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Возвращается структурированный результат…"
+  },
+  "gitBranchIndicator.failedToSwitch": {
+    "defaultMessage": "Не удалось переключиться на {branch}"
+  },
+  "gitBranchIndicator.noBranchesFound": {
+    "defaultMessage": "Ветки не найдены"
+  },
+  "gitBranchIndicator.searchBranches": {
+    "defaultMessage": "Поиск веток…"
+  },
+  "gitBranchIndicator.uncommittedChanges": {
+    "defaultMessage": "Возможно, у вас есть незакоммиченные изменения."
   },
   "goosehintsModal.close": {
     "defaultMessage": "Закрыть"
@@ -1421,14 +1532,14 @@
   "imagePreview.altText": {
     "defaultMessage": "изображение 10Router"
   },
-  "imagePreview.clickToCollapse": {
-    "defaultMessage": "Нажмите, чтобы свернуть"
-  },
   "imagePreview.clickToExpand": {
     "defaultMessage": "Нажмите, чтобы развернуть"
   },
   "imagePreview.unableToLoad": {
     "defaultMessage": "Не удалось загрузить изображение"
+  },
+  "imagePreview.viewerTitle": {
+    "defaultMessage": "Просмотр изображений"
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "Отмена"
@@ -1922,6 +2033,18 @@
   "messageCopyLink.copy": {
     "defaultMessage": "Копировать"
   },
+  "messageList.hiddenMessages": {
+    "defaultMessage": "{count, plural, one {# сообщение скрыто} few {# сообщения скрыты} many {# сообщений скрыто} other {# сообщений скрыто}}"
+  },
+  "messageList.modelChanged": {
+    "defaultMessage": "Модель изменена: {previousModel} → {currentModel}"
+  },
+  "messageList.requestedModel": {
+    "defaultMessage": "{model} (запрошенная)"
+  },
+  "messageList.showAllMessages": {
+    "defaultMessage": "Показать все"
+  },
   "messageQueue.cancel": {
     "defaultMessage": "Отмена"
   },
@@ -2062,12 +2185,6 @@
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Автономный"
-  },
-  "modeSelectionItem.chatOnlyDescription": {
-    "defaultMessage": "Работать с выбранным провайдером без использования инструментов или расширений."
-  },
-  "modeSelectionItem.chatOnlyLabel": {
-    "defaultMessage": "Только чат"
   },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Все инструменты, расширения и изменения файлов будут требовать подтверждения человеком"
@@ -2282,17 +2399,32 @@
   "modelsBottomBar.loadingModels": {
     "defaultMessage": "Загрузка моделей…"
   },
-  "modelsBottomBar.models": {
-    "defaultMessage": "Модели"
-  },
   "modelsBottomBar.localModelSettings": {
     "defaultMessage": "Настройки локальной модели"
   },
   "modelsBottomBar.localModelSettingsTitle": {
     "defaultMessage": "Настройки локальной модели — {modelName}"
   },
+  "modelsBottomBar.longContext": {
+    "defaultMessage": "Контекстное окно 1M"
+  },
+  "modelsBottomBar.models": {
+    "defaultMessage": "Модели"
+  },
   "modelsBottomBar.selectModel": {
     "defaultMessage": "Выбрать модель"
+  },
+  "modelsBottomBar.tierCapable": {
+    "defaultMessage": "Самая мощная — для сложных задач"
+  },
+  "modelsBottomBar.tierCoding": {
+    "defaultMessage": "Заточена под агентную разработку"
+  },
+  "modelsBottomBar.tierEfficient": {
+    "defaultMessage": "Оптимальная для повседневных задач"
+  },
+  "modelsBottomBar.tierFast": {
+    "defaultMessage": "Самая быстрая — для коротких ответов"
   },
   "modelsSection.resetDescription": {
     "defaultMessage": "Очистить выбранную модель и настройки провайдера, чтобы начать заново"
@@ -2546,18 +2678,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Что мы собираем:"
   },
-  "messageList.hiddenMessages": {
-    "defaultMessage": "{count, plural, one {# сообщение скрыто} few {# сообщения скрыты} many {# сообщений скрыто} other {# сообщений скрыто}}"
-  },
-  "messageList.modelChanged": {
-    "defaultMessage": "Модель изменена: {previousModel} → {currentModel}"
-  },
-  "messageList.requestedModel": {
-    "defaultMessage": "{model} (запрошенная)"
-  },
-  "messageList.showAllMessages": {
-    "defaultMessage": "Показать все"
-  },
   "promptsSettings.allPromptsReset": {
     "defaultMessage": "Все промпты сброшены к значениям по умолчанию"
   },
@@ -2636,44 +2756,11 @@
   "promptsSettings.unsavedChanges": {
     "defaultMessage": "У вас есть несохраненные изменения"
   },
+  "providerCard.deprecatedReplacement": {
+    "defaultMessage": "Устарел — используйте вместо него {replacement}."
+  },
   "providerCard.unknownProvider": {
     "defaultMessage": "Неизвестный провайдер"
-  },
-  "providerCatalogPicker.anthropicCompatible": {
-    "defaultMessage": "Совместимо с Anthropic"
-  },
-  "providerCatalogPicker.apiFormat": {
-    "defaultMessage": "Формат API"
-  },
-  "providerCatalogPicker.chooseProvider": {
-    "defaultMessage": "Выберите провайдера"
-  },
-  "providerCatalogPicker.errorPrefix": {
-    "defaultMessage": "Ошибка: {error}"
-  },
-  "providerCatalogPicker.loadingProviders": {
-    "defaultMessage": "Загрузка провайдеров..."
-  },
-  "providerCatalogPicker.modelsAvailable": {
-    "defaultMessage": "Доступно моделей: {count}"
-  },
-  "providerCatalogPicker.noProvidersAvailable": {
-    "defaultMessage": "Нет доступных провайдеров"
-  },
-  "providerCatalogPicker.noProvidersFound": {
-    "defaultMessage": "Провайдеры по запросу «{query}» не найдены"
-  },
-  "providerCatalogPicker.openaiCompatible": {
-    "defaultMessage": "Совместимо с OpenAI"
-  },
-  "providerCatalogPicker.requiresEnvVar": {
-    "defaultMessage": "• Требуется {envVar}"
-  },
-  "providerCatalogPicker.searchProviders": {
-    "defaultMessage": "Поиск провайдеров..."
-  },
-  "providerCatalogPicker.selectFormatDescription": {
-    "defaultMessage": "Выберите формат API и провайдера. Мы автоматически заполним конфигурацию."
   },
   "providerConfigurationModal.addApiKeyDescription": {
     "defaultMessage": "Добавьте API-ключи для этого провайдера, чтобы интегрировать его в 10Router"
@@ -2690,6 +2777,9 @@
   "providerConfigurationModal.checkConfigAgain": {
     "defaultMessage": "Проверьте конфигурацию еще раз, чтобы использовать этого провайдера."
   },
+  "providerConfigurationModal.chooseModel": {
+    "defaultMessage": "Выбрать модель"
+  },
   "providerConfigurationModal.close": {
     "defaultMessage": "Закрыть"
   },
@@ -2702,8 +2792,17 @@
   "providerConfigurationModal.deleteConfirmation": {
     "defaultMessage": "Это навсегда удалит текущую конфигурацию провайдера."
   },
+  "providerConfigurationModal.deviceCodeAndEnter": {
+    "defaultMessage": "и введите:"
+  },
+  "providerConfigurationModal.deviceCodeCopy": {
+    "defaultMessage": "Копировать"
+  },
   "providerConfigurationModal.deviceCodeFlowHint": {
     "defaultMessage": "Откроется окно браузера. Код подтверждения появится здесь — введите его, чтобы завершить вход."
+  },
+  "providerConfigurationModal.deviceCodeVisit": {
+    "defaultMessage": "Перейдите на"
   },
   "providerConfigurationModal.errorCheckingConfig": {
     "defaultMessage": "При проверке конфигурации этого провайдера произошла ошибка."
@@ -2755,9 +2854,6 @@
   },
   "providerGrid.editProvider": {
     "defaultMessage": "Изменить провайдера"
-  },
-  "providerGrid.fromTemplateOrManual": {
-    "defaultMessage": "Из шаблона или вручную"
   },
   "providerGrid.noMatch": {
     "defaultMessage": "Нет провайдеров, соответствующих \"{query}\""
@@ -2830,6 +2926,69 @@
   },
   "recipeActivityEditor.messagePlaceholder": {
     "defaultMessage": "Введите вступительное сообщение для пользователя вашего рецепта (поддерживает **жирный**, *курсив*, `код` и т. д.)"
+  },
+  "recipeBook.descriptionApps": {
+    "defaultMessage": "Приложения, которыми поделились другие пользователи 10router. Установка добавляет приложение в ваши приложения."
+  },
+  "recipeBook.descriptionRecipes": {
+    "defaultMessage": "Рецепты, которыми поделились другие пользователи 10router. Установка сохраняет рецепт в ваши рецепты."
+  },
+  "recipeBook.emptyDescriptionApps": {
+    "defaultMessage": "Здесь появятся опубликованные приложения. Используйте «Поделиться в 10router» на карточке приложения."
+  },
+  "recipeBook.emptyDescriptionRecipes": {
+    "defaultMessage": "Здесь появятся опубликованные рецепты. Используйте «Поделиться в 10router» на карточке рецепта."
+  },
+  "recipeBook.emptyTitle": {
+    "defaultMessage": "Пока ничего не опубликовано"
+  },
+  "recipeBook.errorTitle": {
+    "defaultMessage": "Не удалось загрузить библиотеку"
+  },
+  "recipeBook.install": {
+    "defaultMessage": "Установить"
+  },
+  "recipeBook.installFailedTitle": {
+    "defaultMessage": "Не удалось установить"
+  },
+  "recipeBook.installed": {
+    "defaultMessage": "Установлено"
+  },
+  "recipeBook.installedAppMsg": {
+    "defaultMessage": "Приложение «{title}» добавлено"
+  },
+  "recipeBook.installedRecipeMsg": {
+    "defaultMessage": "Рецепт «{title}» сохранён в библиотеку"
+  },
+  "recipeBook.installing": {
+    "defaultMessage": "Установка…"
+  },
+  "recipeBook.loading": {
+    "defaultMessage": "Загрузка…"
+  },
+  "recipeBook.refresh": {
+    "defaultMessage": "Обновить"
+  },
+  "recipeBook.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "recipeBook.title": {
+    "defaultMessage": "Книга рецептов"
+  },
+  "recipeBook.titleApps": {
+    "defaultMessage": "Каталог приложений"
+  },
+  "recipeBook.unpublish": {
+    "defaultMessage": "Снять публикацию"
+  },
+  "recipeBook.unpublishFailedTitle": {
+    "defaultMessage": "Не удалось снять публикацию"
+  },
+  "recipeBook.unpublishedMsg": {
+    "defaultMessage": "«{title}» больше не опубликован"
+  },
+  "recipeBook.you": {
+    "defaultMessage": "вы"
   },
   "recipeExtensionSelector.description": {
     "defaultMessage": "Выберите расширения, доступные при запуске этого рецепта. Оставьте пустым, чтобы использовать расширения по умолчанию."
@@ -3068,6 +3227,21 @@
   "recipesView.openInNewWindow": {
     "defaultMessage": "Открыть в новом окне"
   },
+  "recipesView.publishCreatedMsg": {
+    "defaultMessage": "«{title}» теперь в общей библиотеке"
+  },
+  "recipesView.publishFailedTitle": {
+    "defaultMessage": "Не удалось опубликовать в 10router"
+  },
+  "recipesView.publishSuccessTitle": {
+    "defaultMessage": "Опубликовано в 10router"
+  },
+  "recipesView.publishUpdatedMsg": {
+    "defaultMessage": "Публикация «{title}» обновлена"
+  },
+  "recipesView.recipeBook": {
+    "defaultMessage": "Книга рецептов"
+  },
   "recipesView.recipeDeletedSuccess": {
     "defaultMessage": "Рецепт успешно удален"
   },
@@ -3113,8 +3287,14 @@
   "recipesView.searchRecipesPlaceholder": {
     "defaultMessage": "Поиск рецептов..."
   },
+  "recipesView.shareEnvWarningTitle": {
+    "defaultMessage": "Рецепт содержит значения переменных окружения расширений — они станут видны всем пользователям. Опубликовать?"
+  },
   "recipesView.shareRecipe": {
     "defaultMessage": "Поделиться рецептом"
+  },
+  "recipesView.shareTo10Router": {
+    "defaultMessage": "Поделиться в 10router"
   },
   "recipesView.slashCommandDescription": {
     "defaultMessage": "Задайте slash-команду, чтобы быстро запускать этот рецепт из любого чата"
@@ -3582,7 +3762,7 @@
     "defaultMessage": "Использовать ML-модели для обнаружения потенциального prompt injection в чате"
   },
   "securityToggle.thresholdDescription": {
-    "defaultMessage": "Чем выше значение, тем строже проверка (0.01 = очень мягко, 1.0 = максимально строго)"
+    "defaultMessage": "Чем ниже значение, тем строже проверка (0.01 = максимально строго, 1.0 = очень мягко)"
   },
   "securityToggle.warpNotice": {
     "defaultMessage": "Обнаружение внедрения команд работает лучше всего при подключении к WARP (требуется для доступа к сервису классификации)."
@@ -3797,6 +3977,96 @@
   "sessions.toast.updated": {
     "defaultMessage": "Описание сеанса успешно обновлено"
   },
+  "settings.agentLoop.operations.auto.placeholder": {
+    "defaultMessage": "Автоматически"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
+    "defaultMessage": "Настроено"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.label": {
+    "defaultMessage": "API-ключ TypeSafe"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
+    "defaultMessage": "Введите API-ключ"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
+    "defaultMessage": "Удалить ключ"
+  },
+  "settings.agentLoop.operations.autoEffort.apiKey.save": {
+    "defaultMessage": "Сохранить ключ"
+  },
+  "settings.agentLoop.operations.autoEffort.description": {
+    "defaultMessage": "Использует Jev для выбора уровня рассуждений для каждого запроса. Текст отправляется в TypeSafe AI; слеш-команды навыков и рецептов включают их развёрнутые локальные инструкции."
+  },
+  "settings.agentLoop.operations.autoEffort.title": {
+    "defaultMessage": "Автоматический уровень рассуждений"
+  },
+  "settings.agentLoop.operations.blockLimit.label": {
+    "defaultMessage": "Лимит блокировок"
+  },
+  "settings.agentLoop.operations.contextCompaction.description": {
+    "defaultMessage": "Сводит историю диалога до заполнения контекстного окна."
+  },
+  "settings.agentLoop.operations.contextCompaction.title": {
+    "defaultMessage": "Сжатие контекста"
+  },
+  "settings.agentLoop.operations.cutoff.label": {
+    "defaultMessage": "Порог отсечения"
+  },
+  "settings.agentLoop.operations.enable": {
+    "defaultMessage": "Включить {operation}"
+  },
+  "settings.agentLoop.operations.failureTimeout.label": {
+    "defaultMessage": "Тайм-аут ошибки"
+  },
+  "settings.agentLoop.operations.heading": {
+    "defaultMessage": "Настраиваемые операции"
+  },
+  "settings.agentLoop.operations.maxTurns.description": {
+    "defaultMessage": "Останавливает автономную работу и запрашивает подтверждение пользователя перед продолжением."
+  },
+  "settings.agentLoop.operations.maxTurns.title": {
+    "defaultMessage": "Максимум ходов"
+  },
+  "settings.agentLoop.operations.recipeRetry.description": {
+    "defaultMessage": "Повторно запускает проверки рецепта, если настроенная проверка успеха завершается неудачно."
+  },
+  "settings.agentLoop.operations.recipeRetry.title": {
+    "defaultMessage": "Повтор рецепта"
+  },
+  "settings.agentLoop.operations.retryTimeout.label": {
+    "defaultMessage": "Тайм-аут повтора"
+  },
+  "settings.agentLoop.operations.slashCommands.description": {
+    "defaultMessage": "Распознаёт команды, такие как /compact, /skills и ярлыки рецептов."
+  },
+  "settings.agentLoop.operations.slashCommands.title": {
+    "defaultMessage": "Слэш-команды"
+  },
+  "settings.agentLoop.operations.stopHooks.description": {
+    "defaultMessage": "Позволяет хукам блокировать завершение, предотвращая бесконечные циклы остановки."
+  },
+  "settings.agentLoop.operations.stopHooks.title": {
+    "defaultMessage": "Хуки остановки"
+  },
+  "settings.agentLoop.operations.threshold.label": {
+    "defaultMessage": "Порог %"
+  },
+  "settings.agentLoop.operations.tokenLimit.label": {
+    "defaultMessage": "Лимит токенов"
+  },
+  "settings.agentLoop.operations.toolPairCompaction.description": {
+    "defaultMessage": "Сводит старые запросы и ответы инструментов для экономии контекста. Если поле пусто, порог выбирается автоматически."
+  },
+  "settings.agentLoop.operations.toolPairCompaction.title": {
+    "defaultMessage": "Сжатие пар инструментов"
+  },
+  "settings.agentLoop.operations.turns.label": {
+    "defaultMessage": "Ходы"
+  },
+  "settings.agentLoop.title": {
+    "defaultMessage": "Цикл агента"
+  },
   "settings.appearance.description": {
     "defaultMessage": "Настройте, как 10Router отображается в вашей системе"
   },
@@ -3820,6 +4090,9 @@
   },
   "settings.language.description": {
     "defaultMessage": "Выберите язык интерфейса 10Router"
+  },
+  "settings.language.dutch": {
+    "defaultMessage": "Нидерландский"
   },
   "settings.language.english": {
     "defaultMessage": "Английский"
@@ -4322,6 +4595,39 @@
   "telemetrySettings.updateError": {
     "defaultMessage": "Не удалось обновить настройки телеметрии."
   },
+  "tenRouterKeyForm.connect": {
+    "defaultMessage": "Подключиться"
+  },
+  "tenRouterKeyForm.connecting": {
+    "defaultMessage": "Подключение..."
+  },
+  "tenRouterKeyForm.description": {
+    "defaultMessage": "Введите API-ключ 10router (начинается с 10r_). Список моделей подтянется автоматически с <link>10r.sokolov.io</link>."
+  },
+  "tenRouterKeyForm.fetchModelsError": {
+    "defaultMessage": "Не удалось получить список моделей от 10router: {detail}"
+  },
+  "tenRouterKeyForm.invalidKey": {
+    "defaultMessage": "10router отклонил ключ. Проверьте его и попробуйте ещё раз."
+  },
+  "tenRouterKeyForm.keyLabel": {
+    "defaultMessage": "API-ключ"
+  },
+  "tenRouterKeyForm.keyPlaceholder": {
+    "defaultMessage": "10r_…"
+  },
+  "tenRouterKeyForm.noModels": {
+    "defaultMessage": "10router не вернул моделей для этого ключа."
+  },
+  "tenRouterKeyForm.requiredError": {
+    "defaultMessage": "Введите API-ключ"
+  },
+  "tenRouterKeyForm.savedKeyHint": {
+    "defaultMessage": "Ключ уже сохранён — нажмите «Подключиться», чтобы продолжить с ним, или введите новый."
+  },
+  "tenRouterKeyForm.title": {
+    "defaultMessage": "Подключение к 10router"
+  },
   "themeSelector.aura": {
     "defaultMessage": "Aura"
   },
@@ -4504,338 +4810,5 @@
   },
   "userMessage.removeImageFromEdit": {
     "defaultMessage": "Удалить изображение из сообщения"
-  },
-  "providerConfigurationModal.chooseModel": {
-    "defaultMessage": "Выбрать модель"
-  },
-  "providerCard.deprecatedReplacement": {
-    "defaultMessage": "Устарел — используйте вместо него {replacement}."
-  },
-  "acpReadinessPanel.adapterFound": {
-    "defaultMessage": "Адаптер ACP найден"
-  },
-  "acpReadinessPanel.adapterNotFound": {
-    "defaultMessage": "Адаптер ACP не найден"
-  },
-  "acpReadinessPanel.authenticationHelp": {
-    "defaultMessage": "Войдите через CLI провайдера, затем повторите проверку."
-  },
-  "acpReadinessPanel.checkAgain": {
-    "defaultMessage": "Проверить снова"
-  },
-  "acpReadinessPanel.checking": {
-    "defaultMessage": "Проверка..."
-  },
-  "acpReadinessPanel.connected": {
-    "defaultMessage": "Подключение выполнено"
-  },
-  "acpReadinessPanel.connectionNotChecked": {
-    "defaultMessage": "Проверьте подключение учетной записи, прежде чем продолжить."
-  },
-  "providerConfigurationModal.deviceCodeAndEnter": {
-    "defaultMessage": "и введите:"
-  },
-  "providerConfigurationModal.deviceCodeCopy": {
-    "defaultMessage": "Копировать"
-  },
-  "providerConfigurationModal.deviceCodeVisit": {
-    "defaultMessage": "Перейдите на"
-  },
-  "contextWindowIndicator.open": {
-    "defaultMessage": "Использовано {used} из {limit} токенов. Показать содержимое контекстного окна"
-  },
-  "contextXray.compactNow": {
-    "defaultMessage": "Сжать сейчас"
-  },
-  "contextXray.free": {
-    "defaultMessage": "Свободно"
-  },
-  "contextXray.loadError": {
-    "defaultMessage": "Не удалось загрузить отчёт о контексте."
-  },
-  "contextXray.modelSummary": {
-    "defaultMessage": "{model} · контекстное окно {limit} токенов"
-  },
-  "contextXray.refresh": {
-    "defaultMessage": "Обновить"
-  },
-  "contextXray.retry": {
-    "defaultMessage": "Повторить"
-  },
-  "contextXray.title": {
-    "defaultMessage": "Контекстное окно"
-  },
-  "contextXray.tokenizerNote": {
-    "defaultMessage": "Число токенов оценивается токенизатором o200k."
-  },
-  "contextXray.usage": {
-    "defaultMessage": "из {limit} токенов · {percent} контекстного окна"
-  },
-  "contextXray.category.additionalInstructions": {
-    "defaultMessage": "Инструкции и подсказки"
-  },
-  "contextXray.category.compactionSummary": {
-    "defaultMessage": "Сводка сжатия"
-  },
-  "contextXray.category.extensionInstructions": {
-    "defaultMessage": "Инструкции расширений"
-  },
-  "contextXray.category.messages": {
-    "defaultMessage": "Диалог"
-  },
-  "contextXray.category.systemPrompt": {
-    "defaultMessage": "Системный промпт"
-  },
-  "contextXray.category.toolDefinitions": {
-    "defaultMessage": "Определения инструментов"
-  },
-  "contextXray.category.turnContext": {
-    "defaultMessage": "Контекст хода"
-  },
-  "settings.agentLoop.operations.auto.placeholder": {
-    "defaultMessage": "Автоматически"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.configured": {
-    "defaultMessage": "Настроено"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.label": {
-    "defaultMessage": "API-ключ TypeSafe"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.placeholder": {
-    "defaultMessage": "Введите API-ключ"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.remove": {
-    "defaultMessage": "Удалить ключ"
-  },
-  "settings.agentLoop.operations.autoEffort.apiKey.save": {
-    "defaultMessage": "Сохранить ключ"
-  },
-  "settings.agentLoop.operations.autoEffort.description": {
-    "defaultMessage": "Использует Jev для выбора уровня рассуждений для каждого запроса. Текст отправляется в TypeSafe AI; слеш-команды навыков и рецептов включают их развёрнутые локальные инструкции."
-  },
-  "settings.agentLoop.operations.autoEffort.title": {
-    "defaultMessage": "Автоматический уровень рассуждений"
-  },
-  "settings.agentLoop.operations.blockLimit.label": {
-    "defaultMessage": "Лимит блокировок"
-  },
-  "settings.agentLoop.operations.contextCompaction.description": {
-    "defaultMessage": "Сводит историю диалога до заполнения контекстного окна."
-  },
-  "settings.agentLoop.operations.contextCompaction.title": {
-    "defaultMessage": "Сжатие контекста"
-  },
-  "settings.agentLoop.operations.cutoff.label": {
-    "defaultMessage": "Порог отсечения"
-  },
-  "settings.agentLoop.operations.enable": {
-    "defaultMessage": "Включить {operation}"
-  },
-  "settings.agentLoop.operations.failureTimeout.label": {
-    "defaultMessage": "Тайм-аут ошибки"
-  },
-  "settings.agentLoop.operations.heading": {
-    "defaultMessage": "Настраиваемые операции"
-  },
-  "settings.agentLoop.operations.maxTurns.description": {
-    "defaultMessage": "Останавливает автономную работу и запрашивает подтверждение пользователя перед продолжением."
-  },
-  "settings.agentLoop.operations.maxTurns.title": {
-    "defaultMessage": "Максимум ходов"
-  },
-  "settings.agentLoop.operations.recipeRetry.description": {
-    "defaultMessage": "Повторно запускает проверки рецепта, если настроенная проверка успеха завершается неудачно."
-  },
-  "settings.agentLoop.operations.recipeRetry.title": {
-    "defaultMessage": "Повтор рецепта"
-  },
-  "settings.agentLoop.operations.retryTimeout.label": {
-    "defaultMessage": "Тайм-аут повтора"
-  },
-  "settings.agentLoop.operations.slashCommands.description": {
-    "defaultMessage": "Распознаёт команды, такие как /compact, /skills и ярлыки рецептов."
-  },
-  "settings.agentLoop.operations.slashCommands.title": {
-    "defaultMessage": "Слэш-команды"
-  },
-  "settings.agentLoop.operations.stopHooks.description": {
-    "defaultMessage": "Позволяет хукам блокировать завершение, предотвращая бесконечные циклы остановки."
-  },
-  "settings.agentLoop.operations.stopHooks.title": {
-    "defaultMessage": "Хуки остановки"
-  },
-  "settings.agentLoop.operations.threshold.label": {
-    "defaultMessage": "Порог %"
-  },
-  "settings.agentLoop.operations.tokenLimit.label": {
-    "defaultMessage": "Лимит токенов"
-  },
-  "settings.agentLoop.operations.toolPairCompaction.description": {
-    "defaultMessage": "Сводит старые запросы и ответы инструментов для экономии контекста. Если поле пусто, порог выбирается автоматически."
-  },
-  "settings.agentLoop.operations.toolPairCompaction.title": {
-    "defaultMessage": "Сжатие пар инструментов"
-  },
-  "settings.agentLoop.operations.turns.label": {
-    "defaultMessage": "Ходы"
-  },
-  "settings.agentLoop.title": {
-    "defaultMessage": "Цикл агента"
-  },
-  "contextXray.providerManagesContext": {
-    "defaultMessage": "{provider} хранит собственную историю разговора и получает от 10Router только последний запрос, поэтому разбирать нечего."
-  },
-  "contextXray.autoCompactionPending": {
-    "defaultMessage": "Превышен порог автокомпактизации: разговор будет сжат перед отправкой следующего запроса."
-  },
-  "tenRouterKeyForm.title": {
-    "defaultMessage": "Подключение к 10router"
-  },
-  "tenRouterKeyForm.description": {
-    "defaultMessage": "Введите API-ключ 10router (начинается с 10r_). Список моделей подтянется автоматически с <link>10r.sokolov.io</link>."
-  },
-  "tenRouterKeyForm.keyLabel": {
-    "defaultMessage": "API-ключ"
-  },
-  "tenRouterKeyForm.keyPlaceholder": {
-    "defaultMessage": "10r_…"
-  },
-  "tenRouterKeyForm.connect": {
-    "defaultMessage": "Подключиться"
-  },
-  "tenRouterKeyForm.connecting": {
-    "defaultMessage": "Подключение..."
-  },
-  "tenRouterKeyForm.requiredError": {
-    "defaultMessage": "Введите API-ключ"
-  },
-  "tenRouterKeyForm.invalidKey": {
-    "defaultMessage": "10router отклонил ключ. Проверьте его и попробуйте ещё раз."
-  },
-  "tenRouterKeyForm.fetchModelsError": {
-    "defaultMessage": "Не удалось получить список моделей от 10router: {detail}"
-  },
-  "tenRouterKeyForm.noModels": {
-    "defaultMessage": "10router не вернул моделей для этого ключа."
-  },
-  "tenRouterKeyForm.savedKeyHint": {
-    "defaultMessage": "Ключ уже сохранён — нажмите «Подключиться», чтобы продолжить с ним, или введите новый."
-  },
-  "recipesView.shareTo10Router": {
-    "defaultMessage": "Поделиться в 10router"
-  },
-  "recipesView.shareEnvWarningTitle": {
-    "defaultMessage": "Рецепт содержит значения переменных окружения расширений — они станут видны всем пользователям. Опубликовать?"
-  },
-  "recipesView.publishSuccessTitle": {
-    "defaultMessage": "Опубликовано в 10router"
-  },
-  "recipesView.publishCreatedMsg": {
-    "defaultMessage": "«{title}» теперь в общей библиотеке"
-  },
-  "recipesView.publishUpdatedMsg": {
-    "defaultMessage": "Публикация «{title}» обновлена"
-  },
-  "recipesView.publishFailedTitle": {
-    "defaultMessage": "Не удалось опубликовать в 10router"
-  },
-  "recipesView.recipeBook": {
-    "defaultMessage": "Книга рецептов"
-  },
-  "appsView.shareTo10Router": {
-    "defaultMessage": "Поделиться в 10router"
-  },
-  "appsView.publishSuccessTitle": {
-    "defaultMessage": "Опубликовано в 10router"
-  },
-  "appsView.publishCreatedMsg": {
-    "defaultMessage": "«{title}» теперь в общей библиотеке"
-  },
-  "appsView.publishUpdatedMsg": {
-    "defaultMessage": "Публикация «{title}» обновлена"
-  },
-  "appsView.publishFailedTitle": {
-    "defaultMessage": "Не удалось опубликовать в 10router"
-  },
-  "recipeBook.title": {
-    "defaultMessage": "Книга рецептов"
-  },
-  "recipeBook.refresh": {
-    "defaultMessage": "Обновить"
-  },
-  "recipeBook.loading": {
-    "defaultMessage": "Загрузка…"
-  },
-  "recipeBook.emptyTitle": {
-    "defaultMessage": "Пока ничего не опубликовано"
-  },
-  "recipeBook.errorTitle": {
-    "defaultMessage": "Не удалось загрузить библиотеку"
-  },
-  "recipeBook.retry": {
-    "defaultMessage": "Повторить"
-  },
-  "recipeBook.install": {
-    "defaultMessage": "Установить"
-  },
-  "recipeBook.installing": {
-    "defaultMessage": "Установка…"
-  },
-  "recipeBook.installed": {
-    "defaultMessage": "Установлено"
-  },
-  "recipeBook.unpublish": {
-    "defaultMessage": "Снять публикацию"
-  },
-  "recipeBook.installedRecipeMsg": {
-    "defaultMessage": "Рецепт «{title}» сохранён в библиотеку"
-  },
-  "recipeBook.installedAppMsg": {
-    "defaultMessage": "Приложение «{title}» добавлено"
-  },
-  "recipeBook.installFailedTitle": {
-    "defaultMessage": "Не удалось установить"
-  },
-  "recipeBook.unpublishedMsg": {
-    "defaultMessage": "«{title}» больше не опубликован"
-  },
-  "recipeBook.unpublishFailedTitle": {
-    "defaultMessage": "Не удалось снять публикацию"
-  },
-  "recipeBook.you": {
-    "defaultMessage": "вы"
-  },
-  "recipeBook.titleApps": {
-    "defaultMessage": "Каталог приложений"
-  },
-  "recipeBook.descriptionRecipes": {
-    "defaultMessage": "Рецепты, которыми поделились другие пользователи 10router. Установка сохраняет рецепт в ваши рецепты."
-  },
-  "recipeBook.descriptionApps": {
-    "defaultMessage": "Приложения, которыми поделились другие пользователи 10router. Установка добавляет приложение в ваши приложения."
-  },
-  "recipeBook.emptyDescriptionRecipes": {
-    "defaultMessage": "Здесь появятся опубликованные рецепты. Используйте «Поделиться в 10router» на карточке рецепта."
-  },
-  "recipeBook.emptyDescriptionApps": {
-    "defaultMessage": "Здесь появятся опубликованные приложения. Используйте «Поделиться в 10router» на карточке приложения."
-  },
-  "appsView.appLibrary": {
-    "defaultMessage": "Каталог приложений"
-  },
-  "modelsBottomBar.tierCapable": {
-    "defaultMessage": "Самая мощная — для сложных задач"
-  },
-  "modelsBottomBar.tierEfficient": {
-    "defaultMessage": "Оптимальная для повседневных задач"
-  },
-  "modelsBottomBar.tierFast": {
-    "defaultMessage": "Самая быстрая — для коротких ответов"
-  },
-  "modelsBottomBar.tierCoding": {
-    "defaultMessage": "Заточена под агентную разработку"
-  },
-  "modelsBottomBar.longContext": {
-    "defaultMessage": "Контекстное окно 1M"
   }
 }

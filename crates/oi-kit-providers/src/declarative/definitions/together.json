@@ -1,0 +1,19 @@
+{
+  "name": "together",
+  "engine": "openai",
+  "display_name": "Together AI",
+  "description": "Open-source and custom AI models via Together AI's OpenAI-compatible API.",
+  "api_key_env": "TOGETHER_API_KEY",
+  "base_url": "https://api.together.xyz/v1",
+  "catalog_provider_id": "togetherai",
+  "dynamic_models": true,
+  "preserves_thinking": true,
+  "supports_streaming": true,
+  "model_doc_link": "https://docs.together.ai/docs/inference-models",
+  "setup_steps": [
+    "Sign in to https://api.together.xyz",
+    "Navigate to API Keys in your account settings",
+    "Create a new API key",
+    "Copy the key and paste it above"
+  ]
+}

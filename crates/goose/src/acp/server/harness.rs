@@ -1,5 +1,5 @@
 use agent_client_protocol::Error;
-use goose_sdk_types::custom_requests::{
+use goose_acp_types::custom_requests::{
     EmptyResponse, HarnessFetchRequest, HarnessFetchResponse, HarnessKindDto, HarnessListItemDto,
     HarnessListRequest, HarnessListResponse, HarnessPublishAppRequest, HarnessPublishRecipeRequest,
     HarnessPublishResponse, HarnessUnpublishRequest,

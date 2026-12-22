@@ -206,6 +206,12 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "10Router đã hoàn thành tác vụ."
   },
+  "chatInput.attachmentImageLimit": {
+    "defaultMessage": "Tối đa {limit} hình ảnh mỗi tin nhắn"
+  },
+  "chatInput.attachmentPathUnavailable": {
+    "defaultMessage": "Không thể lấy đường dẫn cục bộ của các tệp này"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Lỗi đọc chính tả"
   },
@@ -734,9 +740,6 @@
   "customProviderForm.apiUrlRequired": {
     "defaultMessage": "URL API là bắt buộc"
   },
-  "customProviderForm.attachments": {
-    "defaultMessage": "Tệp đính kèm"
-  },
   "customProviderForm.authHint": {
     "defaultMessage": "Các LLM cục bộ như Ollama thường không yêu cầu khóa API."
   },
@@ -746,26 +749,11 @@
   "customProviderForm.availableModels": {
     "defaultMessage": "Các mô hình khả dụng (phân tách bằng dấu phẩy)"
   },
-  "customProviderForm.back": {
-    "defaultMessage": "← Quay lại"
-  },
   "customProviderForm.cancel": {
     "defaultMessage": "Hủy"
   },
   "customProviderForm.cannotDeleteActive": {
     "defaultMessage": "Bạn không thể xóa nhà cung cấp này khi nó đang được sử dụng. Vui lòng chuyển sang mô hình khác trước."
-  },
-  "customProviderForm.chooseSetup": {
-    "defaultMessage": "Chọn cách bạn muốn thiết lập nhà cung cấp của mình."
-  },
-  "customProviderForm.clear": {
-    "defaultMessage": "Xóa"
-  },
-  "customProviderForm.configureManually": {
-    "defaultMessage": "Cấu hình thủ công"
-  },
-  "customProviderForm.configureManuallyDesc": {
-    "defaultMessage": "Tự nhập tất cả thông tin chi tiết của nhà cung cấp"
   },
   "customProviderForm.confirmDelete": {
     "defaultMessage": "Xác nhận xóa"
@@ -794,9 +782,6 @@
   "customProviderForm.displayNameRequired": {
     "defaultMessage": "Tên hiển thị là bắt buộc"
   },
-  "customProviderForm.docs": {
-    "defaultMessage": "Tài liệu"
-  },
   "customProviderForm.headerBothRequired": {
     "defaultMessage": "Phải nhập cả tên và giá trị tiêu đề"
   },
@@ -824,17 +809,8 @@
   "customProviderForm.providerType": {
     "defaultMessage": "Loại nhà cung cấp"
   },
-  "customProviderForm.reasoning": {
-    "defaultMessage": "Suy luận"
-  },
   "customProviderForm.requiresApiKey": {
     "defaultMessage": "Nhà cung cấp này yêu cầu khóa API"
-  },
-  "customProviderForm.startFromTemplate": {
-    "defaultMessage": "Bắt đầu từ mẫu nhà cung cấp"
-  },
-  "customProviderForm.startFromTemplateDesc": {
-    "defaultMessage": "Chọn một nhà cung cấp đã biết và chúng tôi sẽ tự động điền cấu hình"
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Không thể lưu nhà cung cấp. Vui lòng kiểm tra cấu hình của bạn và thử lại."
@@ -842,14 +818,8 @@
   "customProviderForm.supportsStreaming": {
     "defaultMessage": "Nhà cung cấp hỗ trợ phản hồi theo luồng (streaming)"
   },
-  "customProviderForm.toolCalling": {
-    "defaultMessage": "Gọi công cụ"
-  },
   "customProviderForm.updateProvider": {
     "defaultMessage": "Cập nhật nhà cung cấp"
-  },
-  "customProviderForm.usingTemplate": {
-    "defaultMessage": "Đang dùng mẫu: {name}"
   },
   "customProviderForm.valuePlaceholder": {
     "defaultMessage": "Giá trị"
@@ -1035,16 +1005,22 @@
     "defaultMessage": "10Router cần một số thông tin từ bạn."
   },
   "elicitationRequest.expired": {
-    "defaultMessage": "Yêu cầu này đã hết hạn. Tiện ích mở rộng sẽ cần hỏi lại."
+    "defaultMessage": "Yêu cầu này đã hết hạn. Bên yêu cầu cần gửi lại."
+  },
+  "elicitationRequest.requestedBy": {
+    "defaultMessage": "Bên yêu cầu: {requester}"
   },
   "elicitationRequest.submit": {
     "defaultMessage": "Gửi"
   },
   "elicitationRequest.submitError": {
-    "defaultMessage": "Yêu cầu này không còn hiệu lực. Tiện ích mở rộng sẽ cần hỏi lại."
+    "defaultMessage": "Yêu cầu này không còn hiệu lực. Bên yêu cầu cần gửi lại."
   },
   "elicitationRequest.submitted": {
     "defaultMessage": "Đã gửi thông tin"
+  },
+  "elicitationRequest.unknownRequester": {
+    "defaultMessage": "Máy chủ ACP không xác định"
   },
   "elicitationRequest.waitingForResponse": {
     "defaultMessage": "Đang chờ phản hồi của bạn (còn {timeRemaining})"
@@ -1102,6 +1078,27 @@
   },
   "extensionConfigFields.endpointRequired": {
     "defaultMessage": "Bắt buộc nhập URL điểm cuối"
+  },
+  "extensionConnectionTest.connected": {
+    "defaultMessage": "Kết nối thành công (MCP {version})"
+  },
+  "extensionConnectionTest.copy": {
+    "defaultMessage": "Sao chép lỗi"
+  },
+  "extensionConnectionTest.failed": {
+    "defaultMessage": "Kết nối thất bại"
+  },
+  "extensionConnectionTest.requestFailed": {
+    "defaultMessage": "Goose không thể hoàn tất việc kiểm tra kết nối."
+  },
+  "extensionConnectionTest.signIn": {
+    "defaultMessage": "Cần đăng nhập"
+  },
+  "extensionConnectionTest.test": {
+    "defaultMessage": "Kiểm tra kết nối"
+  },
+  "extensionConnectionTest.testing": {
+    "defaultMessage": "Đang kiểm tra kết nối…"
   },
   "extensionInfoFields.descriptionLabel": {
     "defaultMessage": "Mô tả"
@@ -1235,6 +1232,9 @@
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "Thay đổi chưa lưu"
   },
+  "extensionTimeoutField.defaultTimeout": {
+    "defaultMessage": "Dùng thời gian chờ mặc định"
+  },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "Thời gian chờ"
   },
@@ -1327,6 +1327,21 @@
   },
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/10Router/workspace"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Chỉ có thể đính kèm hình ảnh khi kết nối với backend bên ngoài"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Chưa thu thập được kết quả có cấu trúc"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Kết quả có cấu trúc đã bị từ chối"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Đã trả về kết quả có cấu trúc"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Đang trả về kết quả có cấu trúc…"
   },
   "gitBranchIndicator.failedToSwitch": {
     "defaultMessage": "Không thể chuyển sang {branch}"
@@ -1517,14 +1532,14 @@
   "imagePreview.altText": {
     "defaultMessage": "hình ảnh 10Router"
   },
-  "imagePreview.clickToCollapse": {
-    "defaultMessage": "Nhấp để thu gọn"
-  },
   "imagePreview.clickToExpand": {
     "defaultMessage": "Nhấp để mở rộng"
   },
   "imagePreview.unableToLoad": {
     "defaultMessage": "Không thể tải hình ảnh"
+  },
+  "imagePreview.viewerTitle": {
+    "defaultMessage": "Trình xem ảnh"
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "Hủy"
@@ -2171,12 +2186,6 @@
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Tự động"
   },
-  "modeSelectionItem.chatOnlyDescription": {
-    "defaultMessage": "Tương tác với nhà cung cấp đã chọn mà không sử dụng công cụ hoặc tiện ích mở rộng."
-  },
-  "modeSelectionItem.chatOnlyLabel": {
-    "defaultMessage": "Chỉ trò chuyện"
-  },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Tất cả công cụ, tiện ích mở rộng và chỉnh sửa tệp sẽ yêu cầu sự phê duyệt của con người"
   },
@@ -2753,42 +2762,6 @@
   "providerCard.unknownProvider": {
     "defaultMessage": "Nhà cung cấp không xác định"
   },
-  "providerCatalogPicker.anthropicCompatible": {
-    "defaultMessage": "Tương thích Anthropic"
-  },
-  "providerCatalogPicker.apiFormat": {
-    "defaultMessage": "Định dạng API"
-  },
-  "providerCatalogPicker.chooseProvider": {
-    "defaultMessage": "Chọn nhà cung cấp"
-  },
-  "providerCatalogPicker.errorPrefix": {
-    "defaultMessage": "Lỗi: {error}"
-  },
-  "providerCatalogPicker.loadingProviders": {
-    "defaultMessage": "Đang tải nhà cung cấp..."
-  },
-  "providerCatalogPicker.modelsAvailable": {
-    "defaultMessage": "{count} mô hình khả dụng"
-  },
-  "providerCatalogPicker.noProvidersAvailable": {
-    "defaultMessage": "Không có nhà cung cấp nào khả dụng"
-  },
-  "providerCatalogPicker.noProvidersFound": {
-    "defaultMessage": "Không tìm thấy nhà cung cấp nào cho \"{query}\""
-  },
-  "providerCatalogPicker.openaiCompatible": {
-    "defaultMessage": "Tương thích OpenAI"
-  },
-  "providerCatalogPicker.requiresEnvVar": {
-    "defaultMessage": "• Yêu cầu {envVar}"
-  },
-  "providerCatalogPicker.searchProviders": {
-    "defaultMessage": "Tìm kiếm nhà cung cấp..."
-  },
-  "providerCatalogPicker.selectFormatDescription": {
-    "defaultMessage": "Chọn một định dạng API và nhà cung cấp. Chúng tôi sẽ tự động điền cấu hình cho bạn."
-  },
   "providerConfigurationModal.addApiKeyDescription": {
     "defaultMessage": "Thêm khóa API của bạn cho nhà cung cấp này để tích hợp vào 10Router"
   },
@@ -2881,9 +2854,6 @@
   },
   "providerGrid.editProvider": {
     "defaultMessage": "Chỉnh sửa nhà cung cấp"
-  },
-  "providerGrid.fromTemplateOrManual": {
-    "defaultMessage": "Từ mẫu hoặc thiết lập thủ công"
   },
   "providerGrid.noMatch": {
     "defaultMessage": "Không có nhà cung cấp nào khớp với \"{query}\""
@@ -3792,7 +3762,7 @@
     "defaultMessage": "Sử dụng các mô hình ML để phát hiện việc chèn lời nhắc tiềm ẩn trong cuộc trò chuyện của bạn"
   },
   "securityToggle.thresholdDescription": {
-    "defaultMessage": "Giá trị cao hơn thì nghiêm ngặt hơn (0.01 = rất khoan dung, 1.0 = nghiêm ngặt tối đa)"
+    "defaultMessage": "Giá trị thấp hơn thì nghiêm ngặt hơn (0.01 = nghiêm ngặt tối đa, 1.0 = rất khoan dung)"
   },
   "securityToggle.warpNotice": {
     "defaultMessage": "Phát hiện chèn lệnh hoạt động tốt nhất khi được kết nối với WARP (bắt buộc để truy cập dịch vụ phân loại)."
@@ -4120,6 +4090,9 @@
   },
   "settings.language.description": {
     "defaultMessage": "Chọn ngôn ngữ hiển thị cho 10Router"
+  },
+  "settings.language.dutch": {
+    "defaultMessage": "Tiếng Hà Lan"
   },
   "settings.language.english": {
     "defaultMessage": "English"

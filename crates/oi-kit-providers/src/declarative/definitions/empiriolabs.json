@@ -1,0 +1,15 @@
+{
+  "name": "empiriolabs",
+  "engine": "openai",
+  "display_name": "EmpirioLabs AI",
+  "description": "Specialized AI model hosting for open, proprietary, and custom stacks, with streaming chat models",
+  "api_key_env": "EMPIRIOLABS_API_KEY",
+  "base_url": "https://api.empiriolabs.ai/v1/chat/completions",
+  "supports_streaming": true,
+  "model_doc_link": "https://docs.empiriolabs.ai",
+  "setup_steps": [
+    "Go to https://platform.empiriolabs.ai/dashboard/api-keys",
+    "Create or copy an existing API key",
+    "Paste the key above as EMPIRIOLABS_API_KEY"
+  ]
+}

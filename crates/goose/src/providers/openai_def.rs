@@ -1,19 +1,19 @@
 use anyhow::Result;
 use futures::future::BoxFuture;
-use goose_providers::base::ProviderDescriptor;
+use oi_kit_providers::base::ProviderDescriptor;
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::config::declarative_providers::DeclarativeProviderConfig;
 use crate::config::Config;
 use crate::providers::base::{ProviderDef, DEFAULT_PROVIDER_TIMEOUT_SECS};
-use crate::providers::command_auth::CommandAuthProvider;
+use crate::providers::command_auth::{restrict_redirects_if_custom_header, CommandAuthProvider};
 use crate::providers::custom_provider_config::ConfigKeyResolver;
 use crate::session_context::{
     session_id_request_builder, session_id_request_builder_with_header_override,
 };
-use goose_providers::api_client::{ApiClient, AuthMethod};
-use goose_providers::openai::{
+use oi_kit_providers::api_client::{ApiClient, AuthMethod};
+use oi_kit_providers::openai::{
     parse_custom_headers, parse_openai_base_url, OpenAiProvider, OpenAiProviderBuilder,
     OpenAiSessionIdProvider, OPEN_AI_DEFAULT_BASE_PATH, OPEN_AI_VERSIONLESS_BASE_PATH,
 };
@@ -21,7 +21,7 @@ use goose_providers::openai::{
 pub struct OpenAiProviderDef;
 
 impl ProviderDescriptor for OpenAiProviderDef {
-    fn metadata() -> goose_providers::base::ProviderMetadata {
+    fn metadata() -> oi_kit_providers::base::ProviderMetadata {
         OpenAiProvider::metadata().with_setup(
             crate::providers::catalog::ProviderSetupMetadata::new(
                 crate::providers::catalog::ProviderSetupCategory::Model,
@@ -51,7 +51,7 @@ impl ProviderDef for OpenAiProviderDef {
 }
 
 pub async fn from_env(
-    tls_config: Option<goose_providers::api_client::TlsConfig>,
+    tls_config: Option<oi_kit_providers::api_client::TlsConfig>,
 ) -> Result<OpenAiProvider> {
     let config = crate::config::Config::global();
 
@@ -208,30 +208,32 @@ pub fn resolve_api_key(
 
 pub fn from_custom_config(
     config: DeclarativeProviderConfig,
-    tls_config: Option<goose_providers::api_client::TlsConfig>,
+    tls_config: Option<oi_kit_providers::api_client::TlsConfig>,
 ) -> Result<OpenAiProvider> {
     let auth_override = config.auth.clone();
     let request_builder = session_id_request_builder_with_header_override(
         config.session_id_header_override.as_deref(),
     )?;
-    goose_providers::openai::from_declarative_config(
+    oi_kit_providers::openai::from_declarative_config(
         config,
         tls_config,
         ConfigKeyResolver::new(Config::global()),
     )
-    .map(|builder| {
+    .and_then(|builder| {
         builder
-            .map_api_client(|api_client| {
+            .try_map_api_client(|api_client| {
                 let api_client = api_client.with_request_builder(request_builder);
                 match auth_override {
-                    Some(auth_config) => api_client.with_auth(AuthMethod::Custom(Box::new(
-                        CommandAuthProvider::new(&auth_config, "Authorization", "Bearer "),
-                    ))),
-                    None => api_client,
+                    Some(auth_config) => restrict_redirects_if_custom_header(
+                        api_client.with_auth(AuthMethod::Custom(Box::new(
+                            CommandAuthProvider::new(&auth_config, "Authorization", "Bearer "),
+                        ))),
+                        &auth_config,
+                    ),
+                    None => Ok(api_client),
                 }
             })
-            .session_id_provider(session_id_provider())
-            .build()
+            .map(|builder| builder.session_id_provider(session_id_provider()).build())
     })
 }
 

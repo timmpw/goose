@@ -278,6 +278,7 @@ You are an AI assistant called [YourName], created by [YourCompany].
    - Set build/release environment variables consistently:
      - `GITHUB_OWNER` and `GITHUB_REPO` for publisher + updater repository lookup
      - `GOOSE_BUNDLE_NAME` for bundle/debug scripts and updater asset naming (defaults to `Goose`)
+     - `GOOSE_DISABLE_UPDATES=true` if you deliver updates yourself: the desktop app then never checks for or downloads goose updates, and Settings has no Updates section. It is read when the app is built, not when it runs
 
 Example:
 
@@ -325,7 +326,7 @@ ws://localhost:3284/acp?token=a-long-random-secret
 
 For browser clients served from a non-loopback origin, pass the exact UI origin with `--allowed-origin`. When you pass `--allowed-origin`, it replaces the default loopback origin allowlist, so include every origin the client needs.
 
-For the ACP protocol and client flow, see [Use goose as an ACP agent](documentation/docs/gdk/acp/index.md).
+For the ACP protocol and client flow, see [Use goose as an ACP agent](documentation/docs/oi-kit/acp/index.md).
 
 ### Option 2: Agent Client Protocol (ACP) over stdio
 

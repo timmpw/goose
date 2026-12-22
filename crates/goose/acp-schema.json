@@ -25,6 +25,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "builtin"
+            },
             "name": {
               "type": "string"
             },
@@ -62,10 +66,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "builtin"
             }
           },
           "required": [
@@ -76,6 +76,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "platform"
+            },
             "name": {
               "type": "string"
             },
@@ -106,10 +110,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "platform"
             }
           },
           "required": [
@@ -120,6 +120,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "mcp"
+            },
             "server": {
               "$ref": "#/$defs/McpServer"
             },
@@ -184,10 +188,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "mcp"
             }
           },
           "required": [
@@ -1353,6 +1353,13 @@
         "offerSdp": {
           "type": "string"
         },
+        "instructions": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Added after goose's live voice instructions, including any configured\nones, for this interaction only. Blank text adds nothing."
+        },
         "_meta": {
           "type": [
             "object",
@@ -1365,7 +1372,7 @@
         "sessionId",
         "offerSdp"
       ],
-      "description": "Get a diagnostic report for a session.",
+      "description": "Start a live voice interaction for a session.",
       "x-side": "agent",
       "x-method": "_goose/unstable/session/live-voice/start"
     },
@@ -1790,6 +1797,84 @@
         "enabled"
       ]
     },
+    "TestConfigExtensionRequest_unstable": {
+      "type": "object",
+      "properties": {
+        "extension": {
+          "$ref": "#/$defs/GooseExtension"
+        },
+        "configKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Original saved configuration when testing edits to an existing extension."
+        },
+        "envOverrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Unsaved environment values, used only for this handshake."
+        }
+      },
+      "required": [
+        "extension"
+      ],
+      "description": "Test an MCP connection without saving the configuration or starting OAuth.",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/config/extensions/test"
+    },
+    "TestConfigExtensionResponse_unstable": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "connected"
+            },
+            "protocolVersion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "protocolVersion"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "signInRequired"
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "failed"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "message"
+          ]
+        }
+      ],
+      "x-side": "agent",
+      "x-method": "_goose/unstable/config/extensions/test"
+    },
     "AddConfigExtensionRequest_unstable": {
       "type": "object",
       "properties": {
@@ -1799,12 +1884,26 @@
         "enabled": {
           "type": "boolean",
           "default": false
+        },
+        "configKey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Original saved configuration when updating an existing extension."
+        },
+        "updatedEnvKeys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Environment secret keys updated separately for this edit."
         }
       },
       "required": [
         "extension"
       ],
-      "description": "Persist a new extension to the user's global goose config.",
+      "description": "Persist an extension to the user's global goose config.",
       "x-side": "agent",
       "x-method": "_goose/unstable/config/extensions/add"
     },
@@ -1933,9 +2032,19 @@
           "type": "string",
           "description": "Description of the provider's capabilities."
         },
-        "defaultModel": {
-          "type": "string",
-          "description": "The default/recommended model for this provider."
+        "configuredModel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Model resolved from configuration or a provider-native token, never a catalog suggestion."
+        },
+        "suggestedModel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Setup suggestion only; not a configured model."
         },
         "configured": {
           "type": "boolean",
@@ -1947,7 +2056,11 @@
         },
         "providerType": {
           "type": "string",
-          "description": "Provider classification such as `Preferred`, `Builtin`, `Declarative`, or `Custom`."
+          "description": "Where the provider comes from: `Builtin`, `Declarative`, `Custom`, or `Catalog`."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether setup UIs list this provider before the user searches."
         },
         "acp": {
           "type": "boolean",
@@ -2028,10 +2141,10 @@
         "providerId",
         "providerName",
         "description",
-        "defaultModel",
         "configured",
         "available",
         "providerType",
+        "featured",
         "visibleInSetup",
         "deprecated",
         "configKeys",
@@ -2597,15 +2710,11 @@
         },
         "status": {
           "$ref": "#/$defs/ProviderConfigStatusDto"
-        },
-        "refresh": {
-          "$ref": "#/$defs/RefreshProviderInventoryResponse_unstable"
         }
       },
       "required": [
         "providerId",
-        "status",
-        "refresh"
+        "status"
       ],
       "x-side": "agent",
       "x-method": "_goose/unstable/providers/custom/create"
@@ -2623,56 +2732,6 @@
       "required": [
         "providerId",
         "isConfigured"
-      ]
-    },
-    "RefreshProviderInventoryResponse_unstable": {
-      "type": "object",
-      "properties": {
-        "started": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Which providers will be refreshed."
-        },
-        "skipped": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/RefreshProviderInventorySkipDto"
-          },
-          "description": "Which providers were skipped and why.",
-          "default": []
-        }
-      },
-      "required": [
-        "started"
-      ],
-      "description": "Refresh acknowledgement.",
-      "x-side": "agent",
-      "x-method": "_goose/unstable/providers/inventory/refresh"
-    },
-    "RefreshProviderInventorySkipDto": {
-      "type": "object",
-      "properties": {
-        "providerId": {
-          "type": "string"
-        },
-        "reason": {
-          "$ref": "#/$defs/RefreshProviderInventorySkipReasonDto"
-        }
-      },
-      "required": [
-        "providerId",
-        "reason"
-      ]
-    },
-    "RefreshProviderInventorySkipReasonDto": {
-      "type": "string",
-      "enum": [
-        "unknown_provider",
-        "not_configured",
-        "does_not_support_refresh",
-        "already_refreshing"
       ]
     },
     "CustomProviderReadRequest_unstable": {
@@ -2873,15 +2932,11 @@
         },
         "status": {
           "$ref": "#/$defs/ProviderConfigStatusDto"
-        },
-        "refresh": {
-          "$ref": "#/$defs/RefreshProviderInventoryResponse_unstable"
         }
       },
       "required": [
         "providerId",
-        "status",
-        "refresh"
+        "status"
       ],
       "x-side": "agent",
       "x-method": "_goose/unstable/providers/custom/update"
@@ -2905,14 +2960,10 @@
       "properties": {
         "providerId": {
           "type": "string"
-        },
-        "refresh": {
-          "$ref": "#/$defs/RefreshProviderInventoryResponse_unstable"
         }
       },
       "required": [
-        "providerId",
-        "refresh"
+        "providerId"
       ],
       "x-side": "agent",
       "x-method": "_goose/unstable/providers/custom/delete"
@@ -2925,13 +2976,63 @@
           "items": {
             "type": "string"
           },
-          "description": "Which providers to refresh. Empty means all known providers.",
+          "description": "Providers to refresh. Empty means all known providers.",
           "default": []
         }
       },
-      "description": "Trigger a background refresh of provider inventories.",
+      "description": "Ask providers for their current models and save them. Responds after the\nrefreshes finish. A provider that is already refreshing is skipped, not\nwaited for.",
       "x-side": "agent",
       "x-method": "_goose/unstable/providers/inventory/refresh"
+    },
+    "RefreshProviderInventoryResponse_unstable": {
+      "type": "object",
+      "properties": {
+        "refreshed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Providers that were refreshed, successfully or not."
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RefreshProviderInventorySkipDto"
+          },
+          "description": "Providers that were not refreshed, with the reason.",
+          "default": []
+        }
+      },
+      "required": [
+        "refreshed"
+      ],
+      "description": "The providers refreshed, and the ones skipped.",
+      "x-side": "agent",
+      "x-method": "_goose/unstable/providers/inventory/refresh"
+    },
+    "RefreshProviderInventorySkipDto": {
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/$defs/RefreshProviderInventorySkipReasonDto"
+        }
+      },
+      "required": [
+        "providerId",
+        "reason"
+      ]
+    },
+    "RefreshProviderInventorySkipReasonDto": {
+      "type": "string",
+      "enum": [
+        "unknown_provider",
+        "not_configured",
+        "does_not_support_refresh",
+        "already_refreshing"
+      ]
     },
     "ProviderReadinessCheckRequest_unstable": {
       "type": "object",
@@ -3102,14 +3203,10 @@
       "properties": {
         "status": {
           "$ref": "#/$defs/ProviderConfigStatusDto"
-        },
-        "refresh": {
-          "$ref": "#/$defs/RefreshProviderInventoryResponse_unstable"
         }
       },
       "required": [
-        "status",
-        "refresh"
+        "status"
       ],
       "x-side": "agent"
     },
@@ -3929,6 +4026,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "builtin"
+            },
             "name": {
               "type": "string"
             },
@@ -3966,10 +4067,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "builtin"
             }
           },
           "required": [
@@ -3980,6 +4077,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "platform"
+            },
             "name": {
               "type": "string"
             },
@@ -4010,10 +4111,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "platform"
             }
           },
           "required": [
@@ -4024,6 +4121,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "stdio"
+            },
             "name": {
               "type": "string"
             },
@@ -4082,10 +4183,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "stdio"
             }
           },
           "required": [
@@ -4097,6 +4194,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "streamable_http"
+            },
             "name": {
               "type": "string"
             },
@@ -4176,10 +4277,6 @@
                 "type": "string"
               },
               "description": "Tool allowlist for this extension. Omit this field to allow all tools."
-            },
-            "type": {
-              "type": "string",
-              "const": "streamable_http"
             }
           },
           "required": [
@@ -4299,7 +4396,10 @@
       "type": "object",
       "properties": {
         "json_schema": {}
-      }
+      },
+      "required": [
+        "json_schema"
+      ]
     },
     "SubRecipeDto": {
       "type": "object",
@@ -4379,12 +4479,12 @@
         {
           "type": "object",
           "properties": {
-            "command": {
-              "type": "string"
-            },
             "type": {
               "type": "string",
               "const": "shell"
+            },
+            "command": {
+              "type": "string"
             }
           },
           "required": [
@@ -5407,12 +5507,12 @@
         {
           "type": "object",
           "properties": {
-            "projectDir": {
-              "type": "string"
-            },
             "scope": {
               "type": "string",
               "const": "projectDir"
+            },
+            "projectDir": {
+              "type": "string"
             }
           },
           "required": [
@@ -5423,12 +5523,12 @@
         {
           "type": "object",
           "properties": {
-            "projectId": {
-              "type": "string"
-            },
             "scope": {
               "type": "string",
               "const": "projectId"
+            },
+            "projectId": {
+              "type": "string"
             }
           },
           "required": [
@@ -6431,6 +6531,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "Temperature"
+            },
             "temperature": {
               "type": "number",
               "format": "float"
@@ -6452,10 +6556,6 @@
                 "null"
               ],
               "minimum": 0
-            },
-            "type": {
-              "type": "string",
-              "const": "Temperature"
             }
           },
           "required": [
@@ -6469,6 +6569,10 @@
         {
           "type": "object",
           "properties": {
+            "type": {
+              "type": "string",
+              "const": "MirostatV2"
+            },
             "tau": {
               "type": "number",
               "format": "float"
@@ -6483,10 +6587,6 @@
                 "null"
               ],
               "minimum": 0
-            },
-            "type": {
-              "type": "string",
-              "const": "MirostatV2"
             }
           },
           "required": [
@@ -6522,12 +6622,12 @@
         {
           "type": "object",
           "properties": {
-            "name": {
-              "type": "string"
-            },
             "type": {
               "type": "string",
               "const": "builtin"
+            },
+            "name": {
+              "type": "string"
             }
           },
           "required": [
@@ -6538,12 +6638,12 @@
         {
           "type": "object",
           "properties": {
-            "template": {
-              "type": "string"
-            },
             "type": {
               "type": "string",
               "const": "custom_inline"
+            },
+            "template": {
+              "type": "string"
             }
           },
           "required": [
@@ -7150,12 +7250,12 @@
         {
           "type": "object",
           "properties": {
-            "message": {
-              "type": "string"
-            },
             "type": {
               "type": "string",
               "const": "notice"
+            },
+            "message": {
+              "type": "string"
             }
           },
           "required": [
@@ -7166,12 +7266,12 @@
         {
           "type": "object",
           "properties": {
-            "message": {
-              "type": "string"
-            },
             "type": {
               "type": "string",
               "const": "progress"
+            },
+            "message": {
+              "type": "string"
             }
           },
           "required": [
@@ -7264,7 +7364,7 @@
           "default": false
         }
       },
-      "description": "Wire mirror of the conversation `MessageUsage` (this crate cannot depend on\ngoose-provider-types); field names and serde casing MUST stay in parity."
+      "description": "Wire mirror of the conversation `MessageUsage` (this crate cannot depend on\noi-kit-provider-types); field names and serde casing MUST stay in parity."
     },
     "CostSourceData": {
       "oneOf": [
@@ -7618,6 +7718,15 @@
                   ],
                   "description": "Params for _goose/unstable/config/extensions/list",
                   "title": "GetConfigExtensionsRequest_unstable"
+                },
+                {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/TestConfigExtensionRequest_unstable"
+                    }
+                  ],
+                  "description": "Params for _goose/unstable/config/extensions/test",
+                  "title": "TestConfigExtensionRequest_unstable"
                 },
                 {
                   "allOf": [
@@ -8629,6 +8738,14 @@
                         }
                       ],
                       "title": "GetConfigExtensionsResponse_unstable"
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/$defs/TestConfigExtensionResponse_unstable"
+                        }
+                      ],
+                      "title": "TestConfigExtensionResponse_unstable"
                     },
                     {
                       "allOf": [

@@ -1,0 +1,13 @@
+{
+  "name": "fireworks-ai",
+  "engine": "openai",
+  "display_name": "Fireworks AI",
+  "description": "Fast serverless inference for open models with an OpenAI-compatible API",
+  "api_key_env": "FIREWORKS_API_KEY",
+  "base_url": "https://api.fireworks.ai/inference/v1/chat/completions",
+  "catalog_provider_id": "fireworks-ai",
+  "dynamic_models": false,
+  "preserves_thinking": true,
+  "supports_streaming": true,
+  "model_doc_link": "https://fireworks.ai/models"
+}

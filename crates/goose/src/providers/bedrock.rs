@@ -3,12 +3,12 @@ use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::base::{
-    model_info_for_provider_model, ConfigKey, MessageStream, ModelInfo, Provider, ProviderDef,
-    ProviderMetadata, DEFAULT_CONNECT_TIMEOUT_SECS, DEFAULT_PROVIDER_TIMEOUT_SECS,
+    ConfigKey, MessageStream, Provider, ProviderDef, ProviderMetadata,
+    DEFAULT_CONNECT_TIMEOUT_SECS, DEFAULT_PROVIDER_TIMEOUT_SECS,
 };
 use super::openai_compatible::{handle_status, stream_responses_compat};
 use super::retry::{ProviderRetry, RetryConfig};
-use crate::conversation::message::Message;
+use crate::conversation::message::{Message, MessageContent};
 use crate::session_context::SESSION_ID_HEADER;
 use anyhow::Result;
 use async_stream::try_stream;
@@ -20,12 +20,12 @@ use aws_sdk_bedrockruntime::types::error::ConverseStreamOutputError;
 use aws_sdk_bedrockruntime::{types as bedrock, Client};
 use base64::Engine;
 use futures::future::BoxFuture;
-use goose_providers::conversation::token_usage::{ProviderUsage, Usage};
-use goose_providers::errors::ProviderError;
-use goose_providers::formats::openai::extract_reasoning_effort;
-use goose_providers::formats::openai_responses::create_responses_request;
-use goose_providers::model::ModelConfig;
-use goose_providers::request_log::{start_log, LoggerHandleExt};
+use oi_kit_providers::conversation::token_usage::{ProviderUsage, Usage};
+use oi_kit_providers::errors::ProviderError;
+use oi_kit_providers::formats::openai::extract_reasoning_effort;
+use oi_kit_providers::formats::openai_responses::create_responses_request;
+use oi_kit_providers::model::ModelConfig;
+use oi_kit_providers::request_log::{start_log, LoggerHandleExt};
 use reqwest::header::{HeaderName, HeaderValue, AUTHORIZATION};
 use rmcp::model::{object, CallToolRequestParams, ErrorCode, ErrorData, Tool};
 use serde_json::Value;
@@ -38,147 +38,15 @@ use super::formats::bedrock::{
 };
 
 pub(crate) const BEDROCK_PROVIDER_NAME: &str = "aws_bedrock";
+const BEDROCK_CATALOG_PROVIDER_ID: &str = "amazon-bedrock";
 pub const BEDROCK_DOC_LINK: &str =
     "https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html";
 
-pub const BEDROCK_DEFAULT_MODEL: &str = "us.anthropic.claude-sonnet-4-5-20250929-v1:0";
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum BedrockEndpoint {
-    Converse,
-    MantleResponses,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct BedrockModelEntry {
-    name: &'static str,
-    wire_model_id: &'static str,
-    endpoint: BedrockEndpoint,
-    context_limit: Option<u32>,
-}
-
-const BEDROCK_MODEL_TABLE: &[BedrockModelEntry] = &[
-    BedrockModelEntry {
-        name: "global.anthropic.claude-sonnet-5",
-        wire_model_id: "global.anthropic.claude-sonnet-5",
-        endpoint: BedrockEndpoint::Converse,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
-        wire_model_id: "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
-        endpoint: BedrockEndpoint::Converse,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "us.anthropic.claude-sonnet-4-20250514-v1:0",
-        wire_model_id: "us.anthropic.claude-sonnet-4-20250514-v1:0",
-        endpoint: BedrockEndpoint::Converse,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "us.anthropic.claude-3-7-sonnet-20250219-v1:0",
-        wire_model_id: "us.anthropic.claude-3-7-sonnet-20250219-v1:0",
-        endpoint: BedrockEndpoint::Converse,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "us.anthropic.claude-opus-4-20250514-v1:0",
-        wire_model_id: "us.anthropic.claude-opus-4-20250514-v1:0",
-        endpoint: BedrockEndpoint::Converse,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "us.anthropic.claude-opus-4-1-20250805-v1:0",
-        wire_model_id: "us.anthropic.claude-opus-4-1-20250805-v1:0",
-        endpoint: BedrockEndpoint::Converse,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "openai.gpt-5.5",
-        wire_model_id: "openai.gpt-5.5",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "openai.gpt-5.4",
-        wire_model_id: "openai.gpt-5.4",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "openai.gpt-5.6-sol",
-        wire_model_id: "openai.gpt-5.6-sol",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "openai.gpt-5.6-terra",
-        wire_model_id: "openai.gpt-5.6-terra",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "openai.gpt-5.6-luna",
-        wire_model_id: "openai.gpt-5.6-luna",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: None,
-    },
-    BedrockModelEntry {
-        name: "google.gemma-4-31b",
-        wire_model_id: "google.gemma-4-31b",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: Some(262144),
-    },
-    BedrockModelEntry {
-        name: "google.gemma-4-26b-a4b",
-        wire_model_id: "google.gemma-4-26b-a4b",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: Some(262144),
-    },
-    BedrockModelEntry {
-        name: "google.gemma-4-e2b",
-        wire_model_id: "google.gemma-4-e2b",
-        endpoint: BedrockEndpoint::MantleResponses,
-        context_limit: None,
-    },
-];
-
-pub(crate) fn local_context_limit(model: &str) -> Option<usize> {
-    BEDROCK_MODEL_TABLE
-        .iter()
-        .find(|entry| entry.name.eq_ignore_ascii_case(model))
-        .and_then(|entry| entry.context_limit)
-        .map(|limit| limit as usize)
-}
-
-fn find_model_entry(name: &str) -> Option<&'static BedrockModelEntry> {
-    // Direct lookup first (handles exact names like "google.gemma-4-31b")
-    if let Some(entry) = BEDROCK_MODEL_TABLE.iter().find(|e| e.name == name) {
-        return Some(entry);
-    }
-    // For openai.* names, strip the prefix, extract effort suffix, then reconstruct
-    if let Some(without_prefix) = name.strip_prefix("openai.") {
-        let (base, _) = extract_reasoning_effort(without_prefix);
-        let candidate = format!("openai.{}", base);
-        return BEDROCK_MODEL_TABLE.iter().find(|e| e.name == candidate);
-    }
-    // For other names, try stripping effort suffix directly
-    let (base_name, _) = extract_reasoning_effort(name);
-    if let Some(entry) = BEDROCK_MODEL_TABLE.iter().find(|e| e.name == base_name) {
-        return Some(entry);
-    }
-    let candidate = format!("openai.{}", base_name);
-    BEDROCK_MODEL_TABLE.iter().find(|e| e.name == candidate)
-}
-
-/// Model ID to send to Mantle, or `None` for Converse. Bedrock serves the
-/// closed-weight OpenAI GPT models by bare ID only on Mantle (Converse needs a
-/// `us.`/`global.` inference profile), so those route by ID shape without a
-/// table row. GPT OSS, inference profiles and ARNs stay on Converse.
+/// Closed-weight GPT models by bare ID and Gemma 4 use Mantle. GPT OSS,
+/// inference profiles and ARNs stay on Converse.
 fn mantle_model_id(name: &str) -> Option<String> {
-    if let Some(entry) = find_model_entry(name) {
-        return (entry.endpoint == BedrockEndpoint::MantleResponses)
-            .then(|| entry.wire_model_id.to_string());
+    if name.starts_with("google.gemma-4-") && !name.contains(':') {
+        return Some(name.to_string());
     }
     let (base, _) = extract_reasoning_effort(name.strip_prefix("openai.").unwrap_or(name));
     base.strip_prefix("gpt-")?
@@ -420,7 +288,7 @@ impl BedrockProvider {
             }
         }
 
-        let response = goose_providers::http_status::send_bounded(
+        let response = oi_kit_providers::http_status::send_bounded(
             req,
             std::time::Duration::from_secs(DEFAULT_PROVIDER_TIMEOUT_SECS),
         )
@@ -538,7 +406,14 @@ impl BedrockProvider {
         system: &str,
         messages: &[Message],
         tools: &[Tool],
-    ) -> Result<(bedrock::Message, Option<bedrock::TokenUsage>), ProviderError> {
+    ) -> Result<
+        (
+            bedrock::Message,
+            Option<bedrock::TokenUsage>,
+            bedrock::StopReason,
+        ),
+        ProviderError,
+    > {
         let parts = self.build_request_parts(model, system, messages, tools)?;
 
         let mut request = self
@@ -603,7 +478,9 @@ impl BedrockProvider {
             })?;
 
         match response.output {
-            Some(bedrock::ConverseOutput::Message(message)) => Ok((message, response.usage)),
+            Some(bedrock::ConverseOutput::Message(message)) => {
+                Ok((message, response.usage, response.stop_reason))
+            }
             _ => Err(ProviderError::RequestFailed(
                 "No output from Bedrock".to_string(),
             )),
@@ -681,7 +558,7 @@ impl BedrockProvider {
         tools: &[Tool],
         model_name: &str,
     ) -> Result<MessageStream, ProviderError> {
-        let (bedrock_message, bedrock_usage) = self
+        let (bedrock_message, bedrock_usage, stop_reason) = self
             .with_retry(|| {
                 self.send_with_document_fallback(|| {
                     self.converse(model, session_id, system, messages, tools)
@@ -694,7 +571,25 @@ impl BedrockProvider {
             .map(from_bedrock_usage)
             .unwrap_or_default();
 
-        let message = from_bedrock_message(&bedrock_message)?;
+        let mut message = from_bedrock_message(&bedrock_message)?;
+        message.metadata.output_token_limit_reached = stop_reason == bedrock::StopReason::MaxTokens;
+        if message.metadata.output_token_limit_reached {
+            // Converse can return truncated tool arguments as valid JSON.
+            for content in &mut message.content {
+                if let MessageContent::ToolRequest(request) = content {
+                    if let Ok(call) = &request.tool_call {
+                        request.tool_call = Err(ErrorData::new(
+                            ErrorCode::INVALID_PARAMS,
+                            format!(
+                                "Tool arguments for {} (id {}) were truncated because the model reached its output token limit",
+                                call.name, request.id
+                            ),
+                            None,
+                        ));
+                    }
+                }
+            }
+        }
 
         // Add debug trace with input context
         let debug_payload = serde_json::json!({
@@ -708,7 +603,8 @@ impl BedrockProvider {
             Some(&usage),
         )?;
 
-        let provider_usage = ProviderUsage::new(model_name.to_string(), usage);
+        let provider_usage = ProviderUsage::new(model_name.to_string(), usage)
+            .with_finish_reasons(vec![stop_reason.as_str().to_string()]);
         Ok(super::base::stream_from_single_message(
             message,
             provider_usage,
@@ -729,6 +625,14 @@ struct StreamBlockState {
     redacted_blocks: HashMap<i32, Vec<u8>>,
     /// StopReason carried by the stream's MessageStop event, if seen
     stop_reason: Option<bedrock::StopReason>,
+}
+
+fn is_model_output(event: &bedrock::ConverseStreamOutput) -> bool {
+    matches!(
+        event,
+        bedrock::ConverseStreamOutput::ContentBlockStart(_)
+            | bedrock::ConverseStreamOutput::ContentBlockDelta(_)
+    )
 }
 
 /// Convert a single `ConverseStream` event into zero or more [`Message`]s
@@ -837,7 +741,7 @@ fn process_stream_event(
                             }),
                         Err(_) => Err(ErrorData::new(
                             ErrorCode::INVALID_PARAMS,
-                            goose_providers::json::truncation_error_message(&input_json)
+                            oi_kit_providers::json::truncation_error_message(&input_json)
                                 .unwrap_or_else(|| {
                                     format!("Could not parse tool arguments: {}", input_json)
                                 }),
@@ -927,23 +831,12 @@ fn output_token_limit_marker(
     }
 }
 
-impl goose_providers::base::ProviderDescriptor for BedrockProvider {
+impl oi_kit_providers::base::ProviderDescriptor for BedrockProvider {
     fn metadata() -> ProviderMetadata {
-        let models = BEDROCK_MODEL_TABLE
-            .iter()
-            .map(|entry| {
-                entry.context_limit.map_or_else(
-                    || model_info_for_provider_model(BEDROCK_PROVIDER_NAME, entry.name),
-                    |limit| ModelInfo::new(entry.name).with_context_limit(limit as usize),
-                )
-            })
-            .collect();
-        ProviderMetadata::with_models(
+        ProviderMetadata::new(
             BEDROCK_PROVIDER_NAME,
             "Amazon Bedrock",
             "Run models through Amazon Bedrock. Supports AWS SSO profiles - run 'aws sso login --profile <profile-name>' before using. Configure with AWS_PROFILE and AWS_REGION, use environment variables/credentials, or use AWS_BEARER_TOKEN_BEDROCK for bearer token authentication. Region is required for bearer token auth (can be set via AWS_REGION, AWS_DEFAULT_REGION, or AWS profile). Prompt caching can be enabled for Anthropic Claude models by setting BEDROCK_ENABLE_CACHING=true. Responses stream via the ConverseStream API; set BEDROCK_DISABLE_STREAMING=true to fall back to blocking Converse calls.",
-            BEDROCK_DEFAULT_MODEL,
-            models,
             BEDROCK_DOC_LINK,
             vec![
                 ConfigKey::new("AWS_PROFILE", false, false, Some("default"), true),
@@ -959,6 +852,7 @@ impl goose_providers::base::ProviderDescriptor for BedrockProvider {
                 ),
             ],
         )
+        .with_catalog_provider_id(BEDROCK_CATALOG_PROVIDER_ID)
         .with_setup(
             crate::providers::catalog::ProviderSetupMetadata::new(
                 crate::providers::catalog::ProviderSetupCategory::Model,
@@ -987,27 +881,12 @@ impl Provider for BedrockProvider {
         &self.name
     }
 
+    fn catalog_provider_id(&self) -> &str {
+        BEDROCK_CATALOG_PROVIDER_ID
+    }
+
     fn retry_config(&self) -> RetryConfig {
         self.retry_config.clone()
-    }
-
-    async fn get_context_limit(&self, model: &str, override_limit: Option<usize>) -> usize {
-        let configured_limits = BEDROCK_MODEL_TABLE.iter().filter_map(|entry| {
-            entry
-                .context_limit
-                .map(|limit| (entry.name.to_string(), limit as usize))
-        });
-        goose_providers::context_limit::ContextLimitResolver::new(&self.name)
-            .with_configured_limits(configured_limits)
-            .resolve(model, override_limit, || async { Ok(None) })
-            .await
-    }
-
-    async fn fetch_supported_models(&self) -> Result<Vec<String>, ProviderError> {
-        Ok(BEDROCK_MODEL_TABLE
-            .iter()
-            .map(|e| e.name.to_string())
-            .collect())
     }
 
     async fn stream(
@@ -1097,6 +976,7 @@ impl Provider for BedrockProvider {
             let message_id = format!("msg_{}", uuid::Uuid::new_v4());
             let mut full_text = String::new();
             let mut final_usage: Option<ProviderUsage> = None;
+            let mut first_token_at = None;
 
             loop {
                 let event = event_stream.recv().await.map_err(|err| {
@@ -1146,6 +1026,10 @@ impl Provider for BedrockProvider {
                 })?;
                 let Some(event) = event else { break };
 
+                if is_model_output(&event) {
+                    first_token_at.get_or_insert_with(chrono::Utc::now);
+                }
+
                 let (messages, usage) = process_stream_event(event, &mut state, &message_id);
                 if let Some(usage) = usage {
                     final_usage = Some(ProviderUsage::new(model_name.clone(), usage));
@@ -1173,9 +1057,9 @@ impl Provider for BedrockProvider {
                 yield (Some(message), None);
             }
 
-            let mut usage = final_usage.unwrap_or_else(|| {
-                ProviderUsage::new(model_name.clone(), Usage::default())
-            });
+            let mut usage = final_usage
+                .unwrap_or_else(|| ProviderUsage::new(model_name.clone(), Usage::default()))
+                .with_first_token_at(first_token_at);
             if let Some(reason) = stop_reason.as_ref().map(|reason| reason.as_str().to_string()) {
                 usage.finish_reasons = Some(vec![reason]);
             }
@@ -1228,7 +1112,7 @@ fn map_converse_stream_error(err: ConverseStreamError) -> ProviderError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use goose_providers::base::ProviderDescriptor as _;
+    use oi_kit_providers::base::ProviderDescriptor as _;
     use serial_test::serial;
 
     fn create_mock_provider_and_model(model_name: &str) -> (BedrockProvider, ModelConfig) {
@@ -1262,6 +1146,129 @@ mod tests {
                 request_headers: None,
             },
         )
+    }
+
+    async fn converse_via_mock(
+        stop_reason: &str,
+        content: Value,
+    ) -> Vec<(Option<Message>, Option<ProviderUsage>)> {
+        use futures::StreamExt;
+        use wiremock::matchers::{method, path_regex};
+        use wiremock::{Mock, MockServer, ResponseTemplate};
+
+        let server = MockServer::start().await;
+        let body = serde_json::json!({
+            "output": {"message": {"role": "assistant", "content": content}},
+            "stopReason": stop_reason,
+            "usage": {"inputTokens": 10, "outputTokens": 5, "totalTokens": 15},
+            "metrics": {"latencyMs": 12}
+        });
+        Mock::given(method("POST"))
+            .and(path_regex(r"^/model/.+/converse$"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(body))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let sdk_config = aws_config::SdkConfig::builder()
+            .behavior_version(aws_config::BehaviorVersion::latest())
+            .region(aws_config::Region::new("us-east-1"))
+            .http_client(ReqwestHttpClient::new())
+            .endpoint_url(server.uri())
+            .build();
+        let bedrock_config = aws_sdk_bedrockruntime::Config::new(&sdk_config)
+            .to_builder()
+            .bearer_token(aws_sdk_bedrockruntime::config::Token::new(
+                "test-token",
+                None,
+            ))
+            .auth_scheme_preference([
+                aws_smithy_runtime_api::client::auth::http::HTTP_BEARER_AUTH_SCHEME_ID,
+            ])
+            .build();
+        let (mut provider, model) =
+            create_mock_provider_and_model("us.anthropic.claude-sonnet-4-5-20250929-v1:0");
+        provider.client = Client::from_conf(bedrock_config);
+
+        let messages = vec![Message::user().with_text("hi")];
+        let stream = provider
+            .stream_via_converse(&model, None, "", &messages, &[], &model.model_name)
+            .await
+            .unwrap();
+        stream.map(|item| item.unwrap()).collect().await
+    }
+
+    #[tokio::test]
+    async fn test_converse_max_tokens_marks_output_token_limit() {
+        let items = converse_via_mock(
+            "max_tokens",
+            serde_json::json!([{"text": "partial answer"}]),
+        )
+        .await;
+        let message = items.iter().find_map(|(m, _)| m.as_ref()).expect("message");
+        assert_eq!(message.content[0].as_text(), Some("partial answer"));
+        assert!(message.metadata.output_token_limit_reached);
+        let usage = items.iter().find_map(|(_, u)| u.as_ref()).expect("usage");
+        assert_eq!(usage.finish_reasons, Some(vec!["max_tokens".to_string()]));
+    }
+
+    #[tokio::test]
+    async fn test_converse_end_turn_does_not_mark_output_token_limit() {
+        let items =
+            converse_via_mock("end_turn", serde_json::json!([{"text": "partial answer"}])).await;
+        let message = items.iter().find_map(|(m, _)| m.as_ref()).expect("message");
+        assert_eq!(message.content[0].as_text(), Some("partial answer"));
+        assert!(!message.metadata.output_token_limit_reached);
+        let usage = items.iter().find_map(|(_, u)| u.as_ref()).expect("usage");
+        assert_eq!(usage.finish_reasons, Some(vec!["end_turn".to_string()]));
+    }
+
+    #[tokio::test]
+    async fn test_converse_max_tokens_rejects_truncated_tool_calls() {
+        for input in [
+            serde_json::json!({}),
+            serde_json::json!({"path": "nums.txt"}),
+        ] {
+            let items = converse_via_mock(
+                "max_tokens",
+                serde_json::json!([
+                    {"text": "Writing the file"},
+                    {"toolUse": {"toolUseId": "tooluse_1", "name": "write_file", "input": input}}
+                ]),
+            )
+            .await;
+            let message = items.iter().find_map(|(m, _)| m.as_ref()).expect("message");
+            assert!(message.metadata.output_token_limit_reached);
+            assert_eq!(message.content[0].as_text(), Some("Writing the file"));
+            let request = message.content[1].as_tool_request().expect("tool request");
+            assert_eq!(request.id, "tooluse_1");
+            let error = request.tool_call.as_ref().expect_err("truncated tool call");
+            assert_eq!(error.code, ErrorCode::INVALID_PARAMS);
+            assert_eq!(error.message, "Tool arguments for write_file (id tooluse_1) were truncated because the model reached its output token limit");
+            let usage = items.iter().find_map(|(_, u)| u.as_ref()).expect("usage");
+            assert_eq!(usage.finish_reasons, Some(vec!["max_tokens".to_string()]));
+        }
+    }
+
+    #[tokio::test]
+    async fn test_converse_tool_use_preserves_complete_tool_call() {
+        let input = serde_json::json!({"path": "nums.txt", "content": "1, 2, 3"});
+        let items = converse_via_mock(
+            "tool_use",
+            serde_json::json!([
+                {"toolUse": {"toolUseId": "tooluse_1", "name": "write_file", "input": input}}
+            ]),
+        )
+        .await;
+        let message = items.iter().find_map(|(m, _)| m.as_ref()).expect("message");
+        assert!(!message.metadata.output_token_limit_reached);
+        let request = message.content[0].as_tool_request().expect("tool request");
+        assert_eq!(request.id, "tooluse_1");
+        let call = request.tool_call.as_ref().expect("complete tool call");
+        assert_eq!(call.name, "write_file");
+        assert_eq!(call.arguments, input.as_object().cloned());
+        let usage = items.iter().find_map(|(_, u)| u.as_ref()).expect("usage");
+        assert_eq!(usage.finish_reasons, Some(vec!["tool_use".to_string()]));
     }
 
     #[test]
@@ -1507,6 +1514,7 @@ mod tests {
         let sse_body = [
             r#"data: {"type":"response.output_text.delta","sequence_number":1,"item_id":"msg_1","output_index":0,"content_index":0,"delta":"Hello"}"#,
             r#"data: {"type":"response.output_text.delta","sequence_number":2,"item_id":"msg_1","output_index":0,"content_index":0,"delta":" world"}"#,
+            r#"data: {"type":"response.completed","sequence_number":3,"response":{"id":"resp_1","object":"response","created_at":1737368310,"status":"completed","model":"openai.gpt-5.5","output":[],"usage":{"input_tokens":10,"output_tokens":4,"total_tokens":14}}}"#,
             "data: [DONE]",
         ]
         .join("\n");
@@ -1572,6 +1580,7 @@ mod tests {
         let sse_body = [
             r#"data: {"type":"response.output_text.delta","sequence_number":1,"item_id":"msg_1","output_index":0,"content_index":0,"delta":"Hello"}"#,
             r#"data: {"type":"response.output_text.delta","sequence_number":2,"item_id":"msg_1","output_index":0,"content_index":0,"delta":" world"}"#,
+            r#"data: {"type":"response.completed","sequence_number":3,"response":{"id":"resp_1","object":"response","created_at":1737368310,"status":"completed","model":"openai.gpt-5.6-terra","output":[],"usage":{"input_tokens":10,"output_tokens":4,"total_tokens":14}}}"#,
             "data: [DONE]",
         ]
         .join("\n");
@@ -1935,6 +1944,19 @@ mod tests {
     }
 
     #[test]
+    fn test_is_model_output() {
+        assert!(is_model_output(&tool_start_event(0, "tool-1", "shell")));
+        assert!(is_model_output(&delta_event(
+            0,
+            bedrock::ContentBlockDelta::Text("Hi".to_string())
+        )));
+        assert!(!is_model_output(&stop_event(0)));
+        assert!(!is_model_output(&message_stop(
+            bedrock::StopReason::EndTurn
+        )));
+    }
+
+    #[test]
     fn test_stream_interleaved_text_and_tool_blocks() {
         // Bedrock interleaves block indices: text at index 0, tool at index 1.
         // Text yields immediately even while a tool block is mid-accumulation.
@@ -2064,36 +2086,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn test_gemma_no_reasoning_effort() {
-        let entry = find_model_entry("google.gemma-4-31b").unwrap();
-        assert_eq!(entry.endpoint, BedrockEndpoint::MantleResponses);
-
-        let entry_26b = find_model_entry("google.gemma-4-26b-a4b").unwrap();
-        assert_eq!(entry_26b.endpoint, BedrockEndpoint::MantleResponses);
-
-        let entry_e2b = find_model_entry("google.gemma-4-e2b").unwrap();
-        assert_eq!(entry_e2b.endpoint, BedrockEndpoint::MantleResponses);
-    }
-
-    #[test]
-    fn test_metadata_includes_gemma_models() {
-        let meta = BedrockProvider::metadata();
-        let model_names: Vec<&str> = meta.known_models.iter().map(|m| m.name.as_str()).collect();
-        assert!(
-            model_names.contains(&"google.gemma-4-31b"),
-            "metadata should include google.gemma-4-31b"
-        );
-        assert!(
-            model_names.contains(&"google.gemma-4-26b-a4b"),
-            "metadata should include google.gemma-4-26b-a4b"
-        );
-        assert!(
-            model_names.contains(&"google.gemma-4-e2b"),
-            "metadata should include google.gemma-4-e2b"
-        );
-    }
-
     #[tokio::test]
     async fn test_mantle_stream_gemma_4_31b() {
         use futures::StreamExt;
@@ -2105,6 +2097,7 @@ mod tests {
         let sse_body = [
             r#"data: {"type":"response.output_text.delta","sequence_number":1,"item_id":"msg_1","output_index":0,"content_index":0,"delta":"Hello"}"#,
             r#"data: {"type":"response.output_text.delta","sequence_number":2,"item_id":"msg_1","output_index":0,"content_index":0,"delta":" world"}"#,
+            r#"data: {"type":"response.completed","sequence_number":3,"response":{"id":"resp_1","object":"response","created_at":1737368310,"status":"completed","model":"google.gemma-4-31b","output":[],"usage":{"input_tokens":10,"output_tokens":4,"total_tokens":14}}}"#,
             "data: [DONE]",
         ]
         .join("\n");
@@ -2176,24 +2169,14 @@ mod tests {
     }
 
     #[test]
-    fn test_gpt_routing_entry_with_effort_suffix() {
-        let entry = find_model_entry("openai.gpt-5.5-high").unwrap();
-        assert_eq!(entry.endpoint, BedrockEndpoint::MantleResponses);
-        assert_eq!(entry.wire_model_id, "openai.gpt-5.5");
-    }
-
-    #[test]
-    fn test_bare_gpt_name_routes_to_mantle() {
-        for model in ["gpt-5.5", "gpt-5.5-high"] {
-            let entry = find_model_entry(model).unwrap();
-            assert_eq!(entry.endpoint, BedrockEndpoint::MantleResponses);
-        }
-    }
-
-    #[test]
     fn test_gpt_routes_to_mantle_by_id_shape() {
         for (model, expected) in [
             ("openai.gpt-6-sol", Some("openai.gpt-6-sol")),
+            ("openai.gpt-5.5-high", Some("openai.gpt-5.5")),
+            ("gpt-5.5", Some("openai.gpt-5.5")),
+            ("gpt-5.5-high", Some("openai.gpt-5.5")),
+            ("google.gemma-4-e2b", Some("google.gemma-4-e2b")),
+            ("google.gemma-4-26b-a4b", Some("google.gemma-4-26b-a4b")),
             ("openai.gpt-6.1-sol-high", Some("openai.gpt-6.1-sol")),
             ("gpt-6-astra", Some("openai.gpt-6-astra")),
             ("openai.gpt-5.6-sol", Some("openai.gpt-5.6-sol")),
@@ -2211,17 +2194,6 @@ mod tests {
         }
     }
 
-    #[test]
-    fn test_gemma_context_limit_in_metadata() {
-        let metadata = BedrockProvider::metadata();
-        let model = metadata
-            .known_models
-            .iter()
-            .find(|model| model.name == "google.gemma-4-31b")
-            .unwrap();
-        assert!(model.context_limit.is_some_and(|limit| limit >= 262144));
-    }
-
     #[tokio::test]
     async fn test_gemma_context_limit_resolution() {
         let (provider, _) = create_mock_provider_and_model("google.gemma-4-31b");
@@ -2236,12 +2208,6 @@ mod tests {
             64_000
         );
     }
-    #[test]
-    fn test_converse_model_not_mantle() {
-        let entry = find_model_entry("us.anthropic.claude-sonnet-4-5-20250929-v1:0").unwrap();
-        assert_eq!(entry.endpoint, BedrockEndpoint::Converse);
-    }
-
     fn stream_tool_call(state: &mut StreamBlockState, input: &str) {
         process_stream_event(
             bedrock::ConverseStreamOutput::ContentBlockStart(

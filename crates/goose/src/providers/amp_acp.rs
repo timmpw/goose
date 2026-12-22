@@ -3,9 +3,7 @@ use futures::future::BoxFuture;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use crate::acp::{
-    extension_configs_to_mcp_servers, AcpProvider, AcpProviderConfig, ACP_CURRENT_MODEL,
-};
+use crate::acp::{extension_configs_to_mcp_servers, AcpProvider, AcpProviderConfig};
 use crate::config::search_path::SearchPaths;
 use crate::config::{Config, GooseMode};
 use crate::providers::base::{
@@ -19,14 +17,12 @@ pub(crate) const AMP_ACP_BINARY: &str = "amp-acp";
 
 pub struct AmpAcpProvider;
 
-impl goose_providers::base::ProviderDescriptor for AmpAcpProvider {
+impl oi_kit_providers::base::ProviderDescriptor for AmpAcpProvider {
     fn metadata() -> ProviderMetadata {
         ProviderMetadata::new(
             AMP_ACP_PROVIDER_NAME,
             "Amp",
             "Use goose with your Amp subscription via the amp-acp adapter.",
-            ACP_CURRENT_MODEL,
-            vec![],
             AMP_ACP_DOC_URL,
             vec![],
         )
@@ -37,7 +33,6 @@ impl goose_providers::base::ProviderDescriptor for AmpAcpProvider {
         ])
         .with_setup(
             ProviderSetupMetadata::cli_agent(AMP_ACP_BINARY, &["amp-acp", "amp"])
-                .with_acp()
                 .with_docs_url("https://ampcode.com")
                 .with_capabilities(true, true, true),
         )
@@ -72,13 +67,11 @@ impl ProviderDef for AmpAcpProvider {
                 // "default" prompts before risky actions.
                 (GooseMode::Approve, vec!["default".to_string()]),
                 (GooseMode::SmartApprove, vec!["default".to_string()]),
-                (GooseMode::Chat, vec!["default".to_string()]),
             ]);
 
             let provider_config = AcpProviderConfig {
                 command: resolved_command,
                 args: vec![],
-                env: vec![],
                 env_remove: vec![],
                 work_dir: working_dir,
                 mcp_servers: extension_configs_to_mcp_servers(&extensions),
@@ -86,7 +79,6 @@ impl ProviderDef for AmpAcpProvider {
                 session_config_options: vec![],
                 model_config_option_id: None,
                 mode_mapping,
-                notification_callback: None,
             };
 
             let metadata = Self::metadata();

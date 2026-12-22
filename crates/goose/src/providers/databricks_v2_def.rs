@@ -1,11 +1,11 @@
 use anyhow::Result;
 use futures::future::BoxFuture;
-use goose_providers::api_client::TlsConfig;
-use goose_providers::base::ProviderDescriptor;
-use goose_providers::databricks_auth::{
+use oi_kit_providers::api_client::TlsConfig;
+use oi_kit_providers::base::ProviderDescriptor;
+use oi_kit_providers::databricks_auth::{
     DatabricksAuth, DatabricksOauthTokenProvider, DatabricksRefreshHook, DatabricksTokenResolver,
 };
-use goose_providers::databricks_v2::DatabricksV2Provider;
+use oi_kit_providers::databricks_v2::DatabricksV2Provider;
 use std::sync::Arc;
 
 use crate::config::{Config, ConfigError, ExtensionConfig};
@@ -14,7 +14,7 @@ use crate::providers::base::ProviderDef;
 pub struct DatabricksV2ProviderDef;
 
 impl ProviderDescriptor for DatabricksV2ProviderDef {
-    fn metadata() -> goose_providers::base::ProviderMetadata {
+    fn metadata() -> oi_kit_providers::base::ProviderMetadata {
         DatabricksV2Provider::metadata().with_setup(
             crate::providers::catalog::ProviderSetupMetadata::new(
                 crate::providers::catalog::ProviderSetupCategory::Model,
@@ -61,7 +61,7 @@ pub async fn from_env(tls_config: Option<TlsConfig>) -> Result<DatabricksV2Provi
         DatabricksAuth::oauth(host.clone())
     };
 
-    DatabricksV2Provider::new(
+    Ok(DatabricksV2Provider::new(
         host,
         auth,
         retry_config,
@@ -70,7 +70,8 @@ pub async fn from_env(tls_config: Option<TlsConfig>) -> Result<DatabricksV2Provi
         Some(token_resolver()),
         Some(crate::session_context::session_id_request_builder()),
         Some(refresh_hook()),
-    )
+    )?
+    .with_prompt_cache_key_provider(Arc::new(crate::session_context::session_cache_key)))
 }
 
 pub async fn cleanup() -> Result<()> {

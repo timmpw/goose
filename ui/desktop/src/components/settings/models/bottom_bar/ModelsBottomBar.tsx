@@ -125,6 +125,7 @@ interface ModelsBottomBarProps {
   sessionProvider?: string | null;
   onModelChanged: (override: { model: string; provider: string }) => void;
   sessionLoaded?: boolean;
+  disabled: boolean;
 }
 
 export default function ModelsBottomBar({
@@ -134,6 +135,7 @@ export default function ModelsBottomBar({
   sessionProvider,
   onModelChanged,
   sessionLoaded,
+  disabled,
 }: ModelsBottomBarProps) {
   // ChatInput owns the override state and passes effective model/provider as sessionModel/sessionProvider.
   // Fall back to config defaults when no session-specific model is available.
@@ -164,15 +166,19 @@ export default function ModelsBottomBar({
   const displayModel = currentModel || providerDefaultModel;
 
   useEffect(() => {
+    let cancelled = false;
     if (!currentProvider) return;
     getProviderMetadata(currentProvider)
       .then((metadata) => {
-        setDisplayProvider(metadata.display_name || currentProvider);
+        if (!cancelled) setDisplayProvider(metadata.display_name || currentProvider);
       })
       .catch(() => {
-        setDisplayProvider(currentProvider);
+        if (!cancelled) setDisplayProvider(currentProvider);
       });
-  }, [currentProvider, currentModel]);
+    return () => {
+      cancelled = true;
+    };
+  }, [currentProvider]);
 
   // Fetch provider default model when provider changes and no current model
   useEffect(() => {
@@ -180,7 +186,7 @@ export default function ModelsBottomBar({
       (async () => {
         try {
           const metadata = await getProviderMetadata(currentProvider);
-          setProviderDefaultModel(metadata.default_model);
+          setProviderDefaultModel(metadata.configured_model ?? metadata.suggested_model ?? null);
         } catch (error) {
           console.error('Failed to get provider default model:', error);
           setProviderDefaultModel(null);
@@ -331,7 +337,10 @@ export default function ModelsBottomBar({
   return (
     <div className="relative flex items-center" ref={dropdownRef}>
       <DropdownMenu open={isModelMenuOpen} onOpenChange={setIsModelMenuOpen}>
-        <DropdownMenuTrigger className="flex items-center hover:cursor-pointer max-w-[180px] md:max-w-[200px] lg:max-w-[380px] min-w-0 text-text-primary/70 hover:text-text-primary transition-colors">
+        <DropdownMenuTrigger
+          disabled={disabled}
+          className="flex items-center hover:cursor-pointer max-w-[180px] md:max-w-[200px] lg:max-w-[380px] min-w-0 text-text-primary/70 hover:text-text-primary transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        >
           <div className="flex items-center gap-1 truncate max-w-[130px] md:max-w-[200px] lg:max-w-[360px] min-w-0">
             <Bot className="h-4 w-4 shrink-0" />
             {isModelLoading ? (

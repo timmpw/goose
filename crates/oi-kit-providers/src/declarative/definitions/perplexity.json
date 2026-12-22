@@ -1,0 +1,18 @@
+{
+  "name": "perplexity",
+  "engine": "openai",
+  "openai_compat": { "map_responses_effort": true },
+  "display_name": "Perplexity",
+  "description": "Frontier models via the Perplexity Agent API",
+  "api_key_env": "PERPLEXITY_API_KEY",
+  "base_url": "https://api.perplexity.ai",
+  "base_path": "v1/responses",
+  "catalog_provider_id": "perplexity-agent",
+  "supports_streaming": true,
+  "model_doc_link": "https://docs.perplexity.ai/docs/agent-api/models",
+  "setup_steps": [
+    "Go to https://www.perplexity.ai/account/api/keys",
+    "Create or copy an existing API key",
+    "Paste the key above as PERPLEXITY_API_KEY"
+  ]
+}

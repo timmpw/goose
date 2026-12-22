@@ -206,6 +206,12 @@
   "chat.notification.taskComplete.title": {
     "defaultMessage": "10Router telah menyelesaikan tugas."
   },
+  "chatInput.attachmentImageLimit": {
+    "defaultMessage": "Maksimal {limit} gambar per pesan"
+  },
+  "chatInput.attachmentPathUnavailable": {
+    "defaultMessage": "Tidak dapat memperoleh jalur lokal untuk berkas ini"
+  },
   "chatInput.dictationError": {
     "defaultMessage": "Kesalahan Dikte"
   },
@@ -734,9 +740,6 @@
   "customProviderForm.apiUrlRequired": {
     "defaultMessage": "URL API wajib diisi"
   },
-  "customProviderForm.attachments": {
-    "defaultMessage": "Lampiran"
-  },
   "customProviderForm.authHint": {
     "defaultMessage": "LLM lokal seperti Ollama biasanya tidak memerlukan kunci API."
   },
@@ -746,26 +749,11 @@
   "customProviderForm.availableModels": {
     "defaultMessage": "Model yang Tersedia (dipisahkan koma)"
   },
-  "customProviderForm.back": {
-    "defaultMessage": "← Kembali"
-  },
   "customProviderForm.cancel": {
     "defaultMessage": "Batal"
   },
   "customProviderForm.cannotDeleteActive": {
     "defaultMessage": "Anda tidak dapat menghapus penyedia ini selama sedang digunakan. Harap beralih ke model lain terlebih dahulu."
-  },
-  "customProviderForm.chooseSetup": {
-    "defaultMessage": "Pilih cara Anda ingin menyiapkan penyedia Anda."
-  },
-  "customProviderForm.clear": {
-    "defaultMessage": "Bersihkan"
-  },
-  "customProviderForm.configureManually": {
-    "defaultMessage": "Konfigurasikan secara manual"
-  },
-  "customProviderForm.configureManuallyDesc": {
-    "defaultMessage": "Masukkan sendiri semua detail penyedia"
   },
   "customProviderForm.confirmDelete": {
     "defaultMessage": "Konfirmasi Hapus"
@@ -794,9 +782,6 @@
   "customProviderForm.displayNameRequired": {
     "defaultMessage": "Nama tampilan wajib diisi"
   },
-  "customProviderForm.docs": {
-    "defaultMessage": "Dokumentasi"
-  },
   "customProviderForm.headerBothRequired": {
     "defaultMessage": "Nama dan nilai header keduanya harus diisi"
   },
@@ -824,17 +809,8 @@
   "customProviderForm.providerType": {
     "defaultMessage": "Tipe Penyedia"
   },
-  "customProviderForm.reasoning": {
-    "defaultMessage": "Penalaran"
-  },
   "customProviderForm.requiresApiKey": {
     "defaultMessage": "Penyedia ini memerlukan kunci API"
-  },
-  "customProviderForm.startFromTemplate": {
-    "defaultMessage": "Mulai dari templat penyedia"
-  },
-  "customProviderForm.startFromTemplateDesc": {
-    "defaultMessage": "Pilih penyedia yang dikenal dan kami akan mengisi konfigurasi secara otomatis"
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Gagal menyimpan penyedia. Harap periksa konfigurasi Anda dan coba lagi."
@@ -842,14 +818,8 @@
   "customProviderForm.supportsStreaming": {
     "defaultMessage": "Penyedia mendukung respons streaming"
   },
-  "customProviderForm.toolCalling": {
-    "defaultMessage": "Pemanggilan alat"
-  },
   "customProviderForm.updateProvider": {
     "defaultMessage": "Perbarui Penyedia"
-  },
-  "customProviderForm.usingTemplate": {
-    "defaultMessage": "Menggunakan templat: {name}"
   },
   "customProviderForm.valuePlaceholder": {
     "defaultMessage": "Nilai"
@@ -1035,16 +1005,22 @@
     "defaultMessage": "10Router memerlukan beberapa informasi dari Anda."
   },
   "elicitationRequest.expired": {
-    "defaultMessage": "Permintaan ini telah kedaluwarsa. Ekstensi perlu menanyakan lagi."
+    "defaultMessage": "Permintaan ini telah kedaluwarsa. Peminta perlu mengajukannya kembali."
+  },
+  "elicitationRequest.requestedBy": {
+    "defaultMessage": "Diminta oleh: {requester}"
   },
   "elicitationRequest.submit": {
     "defaultMessage": "Kirim"
   },
   "elicitationRequest.submitError": {
-    "defaultMessage": "Permintaan ini tidak lagi aktif. Ekstensi perlu menanyakan lagi."
+    "defaultMessage": "Permintaan ini tidak lagi aktif. Peminta perlu mengajukannya kembali."
   },
   "elicitationRequest.submitted": {
     "defaultMessage": "Informasi terkirim"
+  },
+  "elicitationRequest.unknownRequester": {
+    "defaultMessage": "Server ACP tidak dikenal"
   },
   "elicitationRequest.waitingForResponse": {
     "defaultMessage": "Menunggu respons Anda ({timeRemaining} tersisa)"
@@ -1102,6 +1078,27 @@
   },
   "extensionConfigFields.endpointRequired": {
     "defaultMessage": "URL endpoint diperlukan"
+  },
+  "extensionConnectionTest.connected": {
+    "defaultMessage": "Koneksi berhasil (MCP {version})"
+  },
+  "extensionConnectionTest.copy": {
+    "defaultMessage": "Salin pesan kesalahan"
+  },
+  "extensionConnectionTest.failed": {
+    "defaultMessage": "Koneksi gagal"
+  },
+  "extensionConnectionTest.requestFailed": {
+    "defaultMessage": "Goose tidak dapat menyelesaikan pengujian koneksi."
+  },
+  "extensionConnectionTest.signIn": {
+    "defaultMessage": "Anda perlu masuk"
+  },
+  "extensionConnectionTest.test": {
+    "defaultMessage": "Uji koneksi"
+  },
+  "extensionConnectionTest.testing": {
+    "defaultMessage": "Menguji koneksi…"
   },
   "extensionInfoFields.descriptionLabel": {
     "defaultMessage": "Deskripsi"
@@ -1235,6 +1232,9 @@
   "extensionModal.unsavedChangesTitle": {
     "defaultMessage": "Perubahan Belum Disimpan"
   },
+  "extensionTimeoutField.defaultTimeout": {
+    "defaultMessage": "Gunakan batas waktu default"
+  },
   "extensionTimeoutField.timeoutLabel": {
     "defaultMessage": "Batas Waktu"
   },
@@ -1327,6 +1327,21 @@
   },
   "externalBackendSection.workingDirPlaceholder": {
     "defaultMessage": "/home/10Router/workspace"
+  },
+  "fileDrop.remoteAttachmentUnsupported": {
+    "defaultMessage": "Hanya gambar yang dapat dilampirkan saat terhubung ke backend eksternal"
+  },
+  "finalOutputLine.notCollected": {
+    "defaultMessage": "Hasil terstruktur tidak dikumpulkan"
+  },
+  "finalOutputLine.rejected": {
+    "defaultMessage": "Hasil terstruktur ditolak"
+  },
+  "finalOutputLine.returned": {
+    "defaultMessage": "Hasil terstruktur dikembalikan"
+  },
+  "finalOutputLine.returning": {
+    "defaultMessage": "Mengembalikan hasil terstruktur…"
   },
   "gitBranchIndicator.failedToSwitch": {
     "defaultMessage": "Gagal beralih ke {branch}"
@@ -1517,14 +1532,14 @@
   "imagePreview.altText": {
     "defaultMessage": "gambar 10Router"
   },
-  "imagePreview.clickToCollapse": {
-    "defaultMessage": "Klik untuk menciutkan"
-  },
   "imagePreview.clickToExpand": {
     "defaultMessage": "Klik untuk memperluas"
   },
   "imagePreview.unableToLoad": {
     "defaultMessage": "Tidak dapat memuat gambar"
+  },
+  "imagePreview.viewerTitle": {
+    "defaultMessage": "Penampil gambar"
   },
   "importRecipeForm.cancel": {
     "defaultMessage": "Batal"
@@ -2171,12 +2186,6 @@
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "Otonom"
   },
-  "modeSelectionItem.chatOnlyDescription": {
-    "defaultMessage": "Berinteraksi dengan penyedia yang dipilih tanpa menggunakan alat atau ekstensi."
-  },
-  "modeSelectionItem.chatOnlyLabel": {
-    "defaultMessage": "Obrolan saja"
-  },
   "modeSelectionItem.manualDescription": {
     "defaultMessage": "Semua alat, ekstensi, dan modifikasi file akan memerlukan persetujuan manusia"
   },
@@ -2753,42 +2762,6 @@
   "providerCard.unknownProvider": {
     "defaultMessage": "Penyedia Tidak Dikenal"
   },
-  "providerCatalogPicker.anthropicCompatible": {
-    "defaultMessage": "Kompatibel dengan Anthropic"
-  },
-  "providerCatalogPicker.apiFormat": {
-    "defaultMessage": "Format API"
-  },
-  "providerCatalogPicker.chooseProvider": {
-    "defaultMessage": "Pilih Penyedia"
-  },
-  "providerCatalogPicker.errorPrefix": {
-    "defaultMessage": "Kesalahan: {error}"
-  },
-  "providerCatalogPicker.loadingProviders": {
-    "defaultMessage": "Memuat penyedia..."
-  },
-  "providerCatalogPicker.modelsAvailable": {
-    "defaultMessage": "{count} model tersedia"
-  },
-  "providerCatalogPicker.noProvidersAvailable": {
-    "defaultMessage": "Tidak ada penyedia yang tersedia"
-  },
-  "providerCatalogPicker.noProvidersFound": {
-    "defaultMessage": "Tidak ada penyedia yang ditemukan untuk \"{query}\""
-  },
-  "providerCatalogPicker.openaiCompatible": {
-    "defaultMessage": "Kompatibel dengan OpenAI"
-  },
-  "providerCatalogPicker.requiresEnvVar": {
-    "defaultMessage": "• Memerlukan {envVar}"
-  },
-  "providerCatalogPicker.searchProviders": {
-    "defaultMessage": "Cari penyedia..."
-  },
-  "providerCatalogPicker.selectFormatDescription": {
-    "defaultMessage": "Pilih format API dan penyedia. Kami akan mengisi konfigurasi secara otomatis untuk Anda."
-  },
   "providerConfigurationModal.addApiKeyDescription": {
     "defaultMessage": "Tambahkan kunci API Anda untuk penyedia ini agar terintegrasi ke dalam 10Router"
   },
@@ -2881,9 +2854,6 @@
   },
   "providerGrid.editProvider": {
     "defaultMessage": "Edit Penyedia"
-  },
-  "providerGrid.fromTemplateOrManual": {
-    "defaultMessage": "Dari templat atau penyiapan manual"
   },
   "providerGrid.noMatch": {
     "defaultMessage": "Tidak ada penyedia yang cocok dengan \"{query}\""
@@ -3792,7 +3762,7 @@
     "defaultMessage": "Gunakan model ML untuk mendeteksi potensi injeksi prompt dalam obrolan Anda"
   },
   "securityToggle.thresholdDescription": {
-    "defaultMessage": "Nilai yang lebih tinggi lebih ketat (0,01 = sangat longgar, 1,0 = paling ketat)"
+    "defaultMessage": "Nilai yang lebih rendah lebih ketat (0,01 = paling ketat, 1,0 = sangat longgar)"
   },
   "securityToggle.warpNotice": {
     "defaultMessage": "Deteksi injeksi perintah bekerja paling baik saat terhubung ke WARP (diperlukan untuk menjangkau layanan klasifikasi)."
@@ -4120,6 +4090,9 @@
   },
   "settings.language.description": {
     "defaultMessage": "Pilih bahasa tampilan untuk 10Router"
+  },
+  "settings.language.dutch": {
+    "defaultMessage": "Bahasa Belanda"
   },
   "settings.language.english": {
     "defaultMessage": "English"

@@ -150,14 +150,6 @@ impl<'a> SystemPromptBuilder<'a, PromptManager> {
             extras.insert("hints".to_string(), hints);
         }
 
-        if goose_mode == GooseMode::Chat {
-            extras.insert(
-                "chat_mode".to_string(),
-                "Right now you are in the chat only mode, no access to any tool use and system."
-                    .to_string(),
-            );
-        }
-
         let extras = extras
             .into_iter()
             .map(|(key, extra)| (key, sanitize_unicode_tags(&extra)))
@@ -258,6 +250,7 @@ mod tests {
     use insta::assert_snapshot;
 
     use super::*;
+    use crate::config::paths::IsolatedPathRoot;
 
     fn session_with_override(system_prompt_override: &str) -> Session {
         Session {
@@ -293,6 +286,9 @@ mod tests {
 
     #[test]
     fn test_build_system_prompt_sanitizes_extras() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let malicious_extra = "Extra instruction\u{E0041}\u{E0042}\u{E0043}hidden";
 
         let result = PromptManager::new()
@@ -408,6 +404,9 @@ mod tests {
 
     #[test]
     fn test_build_system_prompt_sanitizes_multiple_extras() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let result = PromptManager::new()
             .builder()
             .with_prompt_extras([
@@ -431,6 +430,9 @@ mod tests {
 
     #[test]
     fn test_build_system_prompt_preserves_legitimate_unicode_in_extras() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let legitimate_unicode = "Instruction with 世界 and 🌍 emojis";
 
         let result = PromptManager::new()
@@ -447,6 +449,9 @@ mod tests {
 
     #[test]
     fn test_build_system_prompt_sanitizes_extension_instructions() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let manager = PromptManager::new();
         let malicious_extension_info = ExtensionInfo::new(
             "test_extension",
@@ -479,6 +484,9 @@ mod tests {
 
     #[test]
     fn test_basic() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let manager = PromptManager::with_timestamp(DateTime::<Utc>::from_timestamp(0, 0).unwrap());
 
         let system_prompt = manager.builder().build().unwrap();
@@ -488,6 +496,9 @@ mod tests {
 
     #[test]
     fn test_one_extension() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let manager = PromptManager::with_timestamp(DateTime::<Utc>::from_timestamp(0, 0).unwrap());
 
         let system_prompt = manager
@@ -505,6 +516,9 @@ mod tests {
 
     #[test]
     fn test_typical_setup() {
+        // The prompt template and the goose mode both resolve through the config
+        // dir, so an unisolated test reads the developer's ~/.config/goose.
+        let _root = IsolatedPathRoot::new();
         let manager = PromptManager::with_timestamp(DateTime::<Utc>::from_timestamp(0, 0).unwrap());
 
         let system_prompt = manager
@@ -540,12 +554,8 @@ mod tests {
         use crate::session::SessionManager;
         use std::sync::Arc;
 
+        let _root = IsolatedPathRoot::new();
         let tmp_dir = tempfile::tempdir().unwrap();
-        let temp_root = tmp_dir.path().display().to_string();
-        let _guard = env_lock::lock_env([
-            ("HOME", Some(temp_root.as_str())),
-            ("GOOSE_PATH_ROOT", Some(temp_root.as_str())),
-        ]);
         let session_manager = Arc::new(SessionManager::new(tmp_dir.path().to_path_buf()));
         let session = session_manager
             .create_session(
@@ -563,7 +573,6 @@ mod tests {
         .await
         .unwrap();
         let context = PlatformExtensionContext {
-            extension_manager: None,
             providers: Default::default(),
             session_manager,
             scheduler: Some(scheduler),

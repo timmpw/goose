@@ -19,18 +19,15 @@ const COPILOT_ACP_DOC_URL: &str = "https://github.com/github/copilot-cli";
 pub(crate) const COPILOT_ACP_BINARY: &str = "copilot";
 
 const MODE_AGENT: &str = "https://agentclientprotocol.com/protocol/session-modes#agent";
-const MODE_PLAN: &str = "https://agentclientprotocol.com/protocol/session-modes#plan";
 
 pub struct CopilotAcpProvider;
 
-impl goose_providers::base::ProviderDescriptor for CopilotAcpProvider {
+impl oi_kit_providers::base::ProviderDescriptor for CopilotAcpProvider {
     fn metadata() -> ProviderMetadata {
         ProviderMetadata::new(
             COPILOT_ACP_PROVIDER_NAME,
             "GitHub Copilot CLI (ACP)",
             "Use goose with your GitHub Copilot subscription via the Copilot CLI.",
-            ACP_CURRENT_MODEL,
-            vec![],
             COPILOT_ACP_DOC_URL,
             vec![],
         )
@@ -43,7 +40,6 @@ impl goose_providers::base::ProviderDescriptor for CopilotAcpProvider {
                 COPILOT_ACP_BINARY,
                 &["copilot-acp", "github_copilot", "github_copilot_cli"],
             )
-            .with_acp()
             .with_docs_url("https://docs.github.com/en/copilot/github-copilot-in-the-cli")
             .with_capabilities(true, true, false),
         )
@@ -80,13 +76,11 @@ impl CopilotAcpProvider {
                 (GooseMode::Auto, vec![MODE_AGENT.to_string()]),
                 (GooseMode::Approve, vec![MODE_AGENT.to_string()]),
                 (GooseMode::SmartApprove, vec![MODE_AGENT.to_string()]),
-                (GooseMode::Chat, vec![MODE_PLAN.to_string()]),
             ]);
 
             let provider_config = AcpProviderConfig {
                 command: resolved_command,
                 args,
-                env: vec![],
                 env_remove: vec![],
                 work_dir: working_dir,
                 mcp_servers: extension_configs_to_mcp_servers(&extensions),
@@ -94,7 +88,6 @@ impl CopilotAcpProvider {
                 session_config_options,
                 model_config_option_id: Some("model".to_string()),
                 mode_mapping,
-                notification_callback: None,
             };
 
             let metadata = Self::metadata();
