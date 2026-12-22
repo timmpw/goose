@@ -113,7 +113,14 @@ const BUNDLED_WITHOUT_CATALOG_ENTRY: &[&str] = &[
     "routerplex",
     "routstr",
     "tanzu_ai",
+    "tenrouter",
 ];
+
+/// The 10router gateway serves models that models.dev does not know, so its
+/// bundled definition keeps the model list that supplies their context limits
+/// and reasoning support.
+#[cfg(test)]
+const BUNDLED_WITH_MODEL_LIST: &[&str] = &["tenrouter"];
 
 pub fn bundled_catalog_mismatches(
     registry: &crate::canonical::CanonicalModelRegistry,
@@ -725,7 +732,10 @@ mod tests {
             );
             assert!(!config.base_url.is_empty(), "{path} has an empty base_url");
 
-            assert!(config.models.is_empty(), "{path} maintains a model list");
+            assert!(
+                config.models.is_empty() || BUNDLED_WITH_MODEL_LIST.contains(&config.id()),
+                "{path} maintains a model list"
+            );
 
             let declared: HashSet<&str> = config
                 .env_vars
