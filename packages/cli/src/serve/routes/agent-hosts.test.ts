@@ -357,7 +357,7 @@ it('refuses a v1 Host heartbeat with an upgrade notice and never records it', as
 
   const response = await setup().beat({
     workspaceCwd: '/remote',
-    providers: ['Qwen Code ACP'],
+    providers: ['10Router ACP'],
   });
 
   // Not 401: a v1 Host deletes its credential on that.
@@ -409,7 +409,7 @@ it('never hands work to a v1 Host', async () => {
     ...V2_HOST,
     protocol: undefined,
     programs: undefined,
-    providers: ['Qwen Code ACP'],
+    providers: ['10Router ACP'],
   });
 
   const response = await setup().poll(0);

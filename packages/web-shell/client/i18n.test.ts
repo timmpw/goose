@@ -1226,7 +1226,7 @@ describe('web-shell ru locale', () => {
 
   it.each([
     ['ui.disableWorkflowKeywordTrigger', ['workflow', 'ultracode', 'SDK']],
-    ['privacy.usageStatisticsEnabled', ['обновление каталога models.dev']],
+    ['privacy.usageStatisticsEnabled', ['не собирает статистику']],
     [
       'policy.permissionStrategy',
       ['анонимен', 'X-Qwen-Client-Id', 'outcome:"cancelled"'],

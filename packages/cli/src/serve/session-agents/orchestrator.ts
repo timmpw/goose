@@ -696,7 +696,7 @@ function squadUnavailableError(
 }
 
 const PROGRAM_LABELS: Readonly<Record<SessionAgentProgram, string>> = {
-  qwen: 'Qwen Code',
+  qwen: '10Router',
   claude: 'Claude Code',
   codex: 'Codex',
 };

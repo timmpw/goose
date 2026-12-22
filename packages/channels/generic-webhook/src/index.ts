@@ -44,7 +44,7 @@ export const plugin: ChannelPlugin = {
         label: 'Allow local and private targets',
         kind: 'boolean',
         description:
-          'Allow this configured receiver on local or private HTTP(S) addresses. Local refers to the machine running Qwen Code.',
+          'Allow this configured receiver on local or private HTTP(S) addresses. Local refers to the machine running 10Router.',
       },
     ],
     validateConfig: (config) => {

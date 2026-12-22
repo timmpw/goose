@@ -631,7 +631,7 @@ export interface CapabilitiesEnvelope {
    */
   protocolVersions?: ServeProtocolVersions;
   /**
-   * Qwen Code CLI/SDK version served by this daemon. Optional because this is
+   * 10Router CLI/SDK version served by this daemon. Optional because this is
    * additive to v=1; older v=1 daemons omit it.
    */
   qwenCodeVersion?: string;

@@ -47,13 +47,6 @@ const FAMILY_PATTERNS: ReadonlyArray<readonly [ModelVendor, RegExp]> = [
   ['hunyuan', /^(hunyuan|tencent)/],
 ];
 
-const QWEN_HOSTS: readonly string[] = [
-  'dashscope.aliyuncs.com',
-  'dashscope-intl.aliyuncs.com',
-  'dashscope-us.aliyuncs.com',
-  'maas.aliyuncs.com',
-];
-
 const HOST_VENDORS: ReadonlyArray<readonly [string, ModelVendor]> = [
   ['deepseek.com', 'deepseek'],
   ['anthropic.com', 'anthropic'],
@@ -76,8 +69,6 @@ const ENV_VENDORS: Readonly<Record<string, ModelVendor>> = {
   DASHSCOPE_API_KEY: 'qwen',
   BAILIAN_CODING_PLAN_API_KEY: 'qwen',
   BAILIAN_TOKEN_PLAN_API_KEY: 'qwen',
-  QWENCLOUD_API_KEY: 'qwen',
-  QWENCLOUD_TOKEN_PLAN_API_KEY: 'qwen',
   DEEPSEEK_API_KEY: 'deepseek',
   ANTHROPIC_API_KEY: 'anthropic',
   OPENAI_API_KEY: 'openai',
@@ -129,9 +120,6 @@ function vendorFromBaseUrl(baseUrl: string | undefined) {
     hostname = new URL(baseUrl).hostname.toLowerCase();
   } catch {
     return undefined;
-  }
-  if (QWEN_HOSTS.some((domain) => isHostOrSubdomain(hostname, domain))) {
-    return 'qwen' as const;
   }
   for (const [domain, vendor] of HOST_VENDORS) {
     if (isHostOrSubdomain(hostname, domain)) return vendor;

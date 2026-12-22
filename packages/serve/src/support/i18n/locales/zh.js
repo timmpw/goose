@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Chinese translations for Qwen Code CLI
+// Chinese translations for 10Router CLI
 
 export default {
   user: '用户',
@@ -88,8 +88,8 @@ export default {
 
   'User level': '用户级',
   'Project level': '项目级',
-  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.':
-    '剪贴板图片粘贴不可用，因为原生剪贴板模块加载失败。请重新安装 Qwen Code，或改用 npm 安装方式。',
+  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.':
+    '剪贴板图片粘贴不可用，因为原生剪贴板模块加载失败。请重新安装 10Router，或改用 npm 安装方式。',
   'Clipboard image paste is unavailable: no supported clipboard tool was reached. On Linux, install `wl-clipboard` (Wayland) or `xclip` (X11), or set DISPLAY/WAYLAND_DISPLAY if running headless.':
     '剪贴板图片粘贴不可用：未找到受支持的剪贴板工具。Linux 下请安装 `wl-clipboard`（Wayland）或 `xclip`（X11），无显示器环境下请设置 DISPLAY/WAYLAND_DISPLAY。',
 
@@ -398,7 +398,7 @@ export default {
   'For a full list of shortcuts, see {{docPath}}':
     '完整快捷键列表，请参阅 {{docPath}}',
   'docs/keyboard-shortcuts.md': 'docs/keyboard-shortcuts.md',
-  'for help on Qwen Code': '获取 Qwen Code 帮助',
+  'for help on 10Router': '获取 10Router 帮助',
   'show version info': '显示版本信息',
   'show paths for current session files and logs': '显示当前会话文件和日志路径',
   'submit a bug report': '提交错误报告',
@@ -407,7 +407,7 @@ export default {
   // ============================================================================
   // System Information Fields
   // ============================================================================
-  'Qwen Code': 'Qwen Code',
+  '10Router': '10Router',
   Runtime: '运行环境',
   OS: '操作系统',
   Auth: '认证',
@@ -425,8 +425,8 @@ export default {
   // ============================================================================
   'Analyzes the project and creates a tailored QWEN.md file.':
     '分析项目并创建定制的 QWEN.md 文件',
-  'List available Qwen Code tools. Usage: /tools [desc]':
-    '列出可用的 Qwen Code 工具。用法：/tools [desc]',
+  'List available 10Router tools. Usage: /tools [desc]':
+    '列出可用的 10Router 工具。用法：/tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
     '打开技能面板（浏览、搜索、启停、选择）。',
   'Move this session to a new working directory': '将此会话移动到新的工作目录',
@@ -466,7 +466,7 @@ export default {
   // this file. `Bundled` is new — only the SkillsManagerDialog uses it
   // as a level label so far.
   Bundled: '内置',
-  'Available Qwen Code CLI tools:': '可用的 Qwen Code CLI 工具：',
+  'Available 10Router CLI tools:': '可用的 10Router CLI 工具：',
   'No tools available': '没有可用工具',
   'View or change the approval mode for tool usage':
     '查看或更改工具使用的审批模式',
@@ -543,8 +543,8 @@ export default {
     '通过摘要替换来压缩上下文',
   'Fast context compression without AI. Strips old tool outputs and thinking parts.':
     '无需 AI 的快速上下文压缩。清理旧工具输出并剥离思考过程。',
-  'open full Qwen Code documentation in your browser':
-    '在浏览器中打开完整的 Qwen Code 文档',
+  'open full 10Router documentation in your browser':
+    '在浏览器中打开完整的 10Router 文档',
   'Configuration not available.': '配置不可用',
   'Connect an LLM provider': '连接 LLM 提供商',
   'Copy to clipboard: reply, code (by lang), LaTeX, or Mermaid. N = Nth-latest message, index = block number':
@@ -691,7 +691,7 @@ export default {
   // Agents - Creation Wizard Steps
   'Step {{n}}: Choose Location': '步骤 {{n}}: 选择位置',
   'Step {{n}}: Choose Generation Method': '步骤 {{n}}: 选择生成方式',
-  'Generate with Qwen Code (Recommended)': '使用 Qwen Code 生成（推荐）',
+  'Generate with 10Router (Recommended)': '使用 10Router 生成（推荐）',
   'Manual Creation': '手动创建',
   'Describe what this subagent should do and when it should be used. (Be comprehensive for best results)':
     '描述此子智能体应该做什么以及何时使用它。（为了获得最佳效果，请全面描述）',
@@ -827,10 +827,10 @@ export default {
   'Setting tools.approvalMode to "yolo" is blocked via /config for security reasons. Edit settings.json directly if you understand the risks.':
     '出于安全原因，禁止通过 /config 将 tools.approvalMode 设置为 "yolo"。如果您了解相关风险，请直接编辑 settings.json。',
   '(empty)': '（空）',
-  'View and edit Qwen Code settings': '查看和编辑 Qwen Code 设置',
+  'View and edit 10Router settings': '查看和编辑 10Router 设置',
   Settings: '设置',
-  'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.':
-    '要查看更改，必须重启 Qwen Code。按 r 退出并立即应用更改。',
+  'To see changes, 10Router must be restarted. Press r to exit and apply changes now.':
+    '要查看更改，必须重启 10Router。按 r 退出并立即应用更改。',
   // ============================================================================
   // Settings Labels
   // ============================================================================
@@ -1017,8 +1017,8 @@ export default {
   'These workflow scripts changed since the installed version: {{names}}.':
     '以下工作流脚本与已安装版本相比有改动：{{names}}。',
   'Installation cancelled for "{{name}}".': '已取消安装 "{{name}}"。',
-  'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
-    '您正在安装来自 {{originSource}} 的扩展。某些功能可能无法完美兼容 Qwen Code。',
+  'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.':
+    '您正在安装来自 {{originSource}} 的扩展。某些功能可能无法完美兼容 10Router。',
   'Extension "{{name}}" installed successfully and enabled.':
     '扩展 "{{name}}" 安装成功并已启用。',
   Description: '描述',
@@ -1145,8 +1145,8 @@ export default {
     '安装 {{ideName}} 所需的 IDE 配套工具',
   'enable IDE integration': '启用 IDE 集成',
   'disable IDE integration': '禁用 IDE 集成',
-  'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.':
-    '您当前环境不支持 IDE 集成。要使用此功能，请在以下支持的 IDE 之一中运行 Qwen Code：VS Code 或 VS Code 分支版本。',
+  'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.':
+    '您当前环境不支持 IDE 集成。要使用此功能，请在以下支持的 IDE 之一中运行 10Router：VS Code 或 VS Code 分支版本。',
   'Set up GitHub Actions': '设置 GitHub Actions',
   'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)':
     '配置终端按键绑定以支持多行输入（VS Code、Cursor、Windsurf、Trae）',
@@ -1178,7 +1178,7 @@ export default {
   // ============================================================================
   // Commands - Hooks
   // ============================================================================
-  'Manage Qwen Code hooks': '管理 Qwen Code Hook',
+  'Manage 10Router hooks': '管理 10Router Hook',
   'List all configured hooks': '列出所有已配置的 Hook',
   'No hooks were loaded.': '未加载任何 Hook。',
   'skipped (invalid args)': '已跳过（args 无效）',
@@ -1244,8 +1244,8 @@ export default {
   'StatusLine will not be displayed': '不会显示状态栏',
   'Tool operations will proceed without hook validation':
     '工具操作将在没有 Hook 验证的情况下继续',
-  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.':
-    '要重新启用 Hook，请从 settings.json 中删除 "disableAllHooks" 或询问 Qwen Code。',
+  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.':
+    '要重新启用 Hook，请从 settings.json 中删除 "disableAllHooks" 或询问 10Router。',
   // Hooks - Source
   Project: '项目',
   User: '用户',
@@ -1264,7 +1264,7 @@ export default {
   'When the user submits a prompt': '用户提交提示时',
   'When a slash command expands into a prompt': '斜杠命令展开为提示时',
   'When a new session is started': '新会话开始时',
-  'Right before Qwen Code concludes its response': 'Qwen Code 结束响应之前',
+  'Right before 10Router concludes its response': '10Router 结束响应之前',
   'When a subagent (Agent tool call) is started':
     '子智能体（Agent 工具调用）启动时',
   'Right before a subagent concludes its response': '子智能体结束响应之前',
@@ -1709,8 +1709,8 @@ export default {
     '麦克风访问被拒绝。请在系统设置 → 隐私与安全性 → 麦克风中允许当前终端访问，然后重新启动语音听写。',
   'Voice dictation is not supported on {{platform}}.':
     '语音听写不支持 {{platform}}。',
-  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run Qwen Code on a host with a microphone.':
-    '语音听写需要麦克风访问，但当前 WSL 会话不可用。请使用 WSLg/PulseAudio，或在带麦克风的宿主机上运行 Qwen Code。',
+  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run 10Router on a host with a microphone.':
+    '语音听写需要麦克风访问，但当前 WSL 会话不可用。请使用 WSLg/PulseAudio，或在带麦克风的宿主机上运行 10Router。',
   'Voice dictation needs microphone access. macOS will ask the first time you record — approve it, then start again. Your first recording may be empty while the dialog is open.':
     '语音听写需要麦克风访问。macOS 会在你首次录音时弹出授权请求——请同意后重新开始。弹窗打开期间的首次录音可能为空。',
   'Voice: recording': '语音：录音中',
@@ -1837,32 +1837,17 @@ export default {
     '必须连接一个服务商才能继续。再次按 Ctrl+C 退出',
   'Terms of Services and Privacy Notice': '服务条款和隐私声明',
   'Qwen OAuth': 'Qwen OAuth (免费)',
-  'Discontinued — switch to Coding Plan or API Key':
-    '已停用 — 请切换到 Coding Plan 或 API Key',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.':
-    'Qwen OAuth 免费额度已于 2026-04-15 停用。请选择 Coding Plan 或 API Key。',
   'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.':
     'Qwen OAuth免费层已于2026-04-15停止服务。请选择其他提供商的模型或运行 /auth 切换。',
   '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n':
     '\n⚠ Qwen OAuth 免费额度已于 2026-04-15 停用。请选择其他选项。\n',
-  'Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models':
-    '付费 \u00B7 每 5 小时最多 6,000 次请求 \u00B7 支持阿里云百炼 Coding Plan 全部模型',
-  'For teams \u00B7 Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models':
-    '适合团队 \u00B7 付费 \u00B7 每 5 小时最多 6,000 次请求 \u00B7 支持阿里云百炼 Coding Plan 全部模型',
   'For individual developers \u00B7 Pay per model call \u00B7 5-hour/weekly quotas':
     '适合个人开发场景 \u00B7 按模型调用次数计费 \u00B7 每 5 小时/每周限额',
   Subscribe: '订阅计划',
   'Select Subscription Plan': '选择订阅计划',
-  'Alibaba Cloud Coding Plan': '阿里云百炼 Coding Plan',
-  'Alibaba Cloud Token Plan': '阿里云百炼 Token Plan',
-  'For individuals \u00B7 Pay-as-you-go tokens \u00B7 Dedicated Token Plan endpoint':
-    '适合个人 \u00B7 按 Token 付费 \u00B7 使用独立 Token Plan Endpoint',
   'For teams/companies \u00B7 Credits deducted by token usage \u00B7 Dedicated API key and base URL':
     '适合一人公司/团队/企业 \u00B7 按 Token 消耗抵扣 Credits \u00B7 专属 API Key 和 Base URL',
-  'Token Plan documentation': 'Token Plan 参考文档',
   'Bring your own API key': '使用自己的 API Key',
-  'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)':
-    '基于浏览器的第三方提供商认证（例如 OpenRouter、ModelScope）',
   'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.':
     '认证方式被强制设置为 {{enforcedType}}，但您当前使用的是 {{currentType}}',
   'Qwen Subscription': 'Qwen Subscription',
@@ -1876,8 +1861,8 @@ export default {
     '身份验证超时。请重试或选择其他身份验证方式。',
   'Signed in as {{email}}': '已登录为 {{email}}',
   'Signed in successfully · {{email}}': '登录成功 · {{email}}',
-  'Current plan: Qwen {{plan}}. Qwen Code is ready.':
-    '当前套餐：Qwen {{plan}}，已可使用 Qwen Code',
+  'Current plan: Qwen {{plan}}. 10Router is ready.':
+    '当前套餐：Qwen {{plan}}，已可使用 10Router',
   'Model: {{model}}. Run /upgrade to upgrade your plan, /usage to view usage, /model to switch models, or /effort to change reasoning effort.':
     '模型：{{model}}，输入 /upgrade 升级套餐，/usage 查看用量，/model 切换模型，/effort 修改思考强度。',
   'Common commands: /usage   /upgrade   /model   /effort   /status   /logout':
@@ -1887,34 +1872,31 @@ export default {
   'Qwen {{plan}} is active · usage is included with your plan':
     'Qwen {{plan}} 已生效 · 用量包含在你的套餐中',
   'Model: {{model}}': '模型：{{model}}',
-  'Qwen Code is included with Qwen Plus and Pro':
-    'Qwen Plus 和 Pro 包含 Qwen Code',
-  "You're signed in with a {{plan}} account, which doesn't include Qwen Code. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
-    '你已使用 {{plan}} 账号登录，该账号不包含 Qwen Code。请在浏览器中选择 Plus 或 Pro；订阅后此终端将自动继续。',
+  '10Router is included with Qwen Plus and Pro':
+    'Qwen Plus 和 Pro 包含 10Router',
+  "You're signed in with a {{plan}} account, which doesn't include 10Router. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
+    '你已使用 {{plan}} 账号登录，该账号不包含 10Router。请在浏览器中选择 Plus 或 Pro；订阅后此终端将自动继续。',
   'Waiting for your subscription to become active…': '正在等待你的订阅生效…',
   'Your Qwen session has expired. Run /auth to sign in again.':
     '你的 Qwen 登录已过期，请运行 /auth 重新登录。',
   'Checking your subscription…': '正在检查你的订阅…',
   'Retry Connection': '重试',
   'View Plans': '查看套餐',
-  'Opens the Qwen Code plans page in your browser':
-    '在浏览器中打开 Qwen Code 套餐页',
+  'Opens the 10Router plans page in your browser':
+    '在浏览器中打开 10Router 套餐页',
   'Switch Provider': '切换供应商',
   'Use another account': '使用其他账号',
   'Choose another model provider': '选择其他模型供应商',
   'Sign out': '退出登录',
   'Enter to select, ↑↓ to navigate · Esc to close':
     '按 Enter 选择，↑↓ 切换 · 按 Esc 关闭',
-  'Qwen OAuth Authentication': 'Qwen OAuth 认证',
   'Please visit this URL to authorize:': '请访问此 URL 进行授权：',
   'Waiting for authorization': '等待授权中',
   'Time remaining:': '剩余时间：',
-  'Qwen OAuth Authentication Timeout': 'Qwen OAuth 认证超时',
   'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.':
     'OAuth token 已过期（超过 {{seconds}} 秒）。请重新选择认证方法',
   'Press any key to return to authentication type selection.':
     '按任意键返回认证类型选择',
-  'Waiting for Qwen OAuth authentication...': '正在等待 Qwen OAuth 认证...',
   'Missing API key for OpenAI-compatible auth. Set settings.security.auth.apiKey, or set the {{envKeyHint}} environment variable.':
     '缺少 OpenAI 兼容认证的 API Key。请设置 settings.security.auth.apiKey 或设置 {{envKeyHint}} 环境变量。',
   '{{envKeyHint}} environment variable not found. Please set it in your .env file or environment variables.':
@@ -1992,12 +1974,12 @@ export default {
   Ask: '询问',
   Deny: '拒绝',
   Workspace: '工作区',
-  "Qwen Code won't ask before using allowed tools.":
-    'Qwen Code 使用已允许的工具前不会询问。',
-  'Qwen Code will ask before using these tools.':
-    'Qwen Code 使用这些工具前会先询问。',
-  'Qwen Code is not allowed to use denied tools.':
-    'Qwen Code 不允许使用被拒绝的工具。',
+  "10Router won't ask before using allowed tools.":
+    '10Router 使用已允许的工具前不会询问。',
+  '10Router will ask before using these tools.':
+    '10Router 使用这些工具前会先询问。',
+  '10Router is not allowed to use denied tools.':
+    '10Router 不允许使用被拒绝的工具。',
   'Manage trusted directories for this workspace.':
     '管理此工作区的受信任目录。',
   'Any use of the {{tool}} tool': '{{tool}} 工具的任何使用',
@@ -2031,10 +2013,10 @@ export default {
   // Workspace directory management
   'Add directory…': '添加目录…',
   'Add directory to workspace': '添加工作区目录',
-  'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.':
-    'Qwen Code 可以读取工作区中的文件，并在自动接受编辑模式开启时进行编辑。',
-  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.':
-    'Qwen Code 将能够读取此目录中的文件，并在自动接受编辑模式开启时进行编辑。',
+  '10Router can read files in the workspace, and make edits when auto-accept edits is on.':
+    '10Router 可以读取工作区中的文件，并在自动接受编辑模式开启时进行编辑。',
+  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.':
+    '10Router 将能够读取此目录中的文件，并在自动接受编辑模式开启时进行编辑。',
   'Enter the path to the directory:': '输入目录路径：',
   'Enter directory path…': '输入目录路径…',
   'Tab to complete · Enter to add · Esc to cancel':
@@ -2123,8 +2105,8 @@ export default {
   'Use /bug to submit issues to the maintainers when something goes off.':
     '遇到问题时，用 /bug 将问题提交给维护者。',
   'Switch auth type quickly with /auth.': '用 /auth 快速切换认证方式。',
-  'You can run any shell commands from Qwen Code using ! (e.g. !ls).':
-    '在 Qwen Code 中使用 ! 可运行任意 shell 命令（例如 !ls）。',
+  'You can run any shell commands from 10Router using ! (e.g. !ls).':
+    '在 10Router 中使用 ! 可运行任意 shell 命令（例如 !ls）。',
   'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.':
     '输入 / 打开命令弹窗；按 Tab 自动补全斜杠命令和保存的提示词。',
   'You can resume a previous conversation by running qwen --continue or qwen --resume.':
@@ -2135,8 +2117,8 @@ export default {
     '按 Tab 或输入 /approval-mode 可快速切换权限模式。',
   'Try /insight to generate personalized insights from your chat history.':
     '试试 /insight，从聊天记录中生成个性化洞察。',
-  'Add a QWEN.md file to give Qwen Code persistent project context.':
-    '添加 QWEN.md 文件，为 Qwen Code 提供持久的项目上下文。',
+  'Add a QWEN.md file to give 10Router persistent project context.':
+    '添加 QWEN.md 文件，为 10Router 提供持久的项目上下文。',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     '用 /btw 快速问一个小问题，不会打断当前对话。',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -2153,7 +2135,7 @@ export default {
   // ============================================================================
   // Exit Screen / Stats
   // ============================================================================
-  'Agent powering down. Goodbye!': 'Qwen Code 正在关闭，再见！',
+  'Agent powering down. Goodbye!': '10Router 正在关闭，再见！',
   'To continue this session, run': '要继续此会话，请运行',
   'Interaction Summary': '交互摘要',
   'Session ID:': '会话 ID：',
@@ -2292,26 +2274,8 @@ export default {
   // Coding Plan Authentication
   // ============================================================================
   'API key cannot be empty.': 'API Key 不能为空。',
-  'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.':
-    '无效的 API Key。Coding Plan API Key 以 "sk-sp-" 开头，请检查。',
-  'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.':
-    '无效的 API Key。按量付费 Key 以 "sk-" 或 "sk-ws-" 开头。Token Plan Key（"sk-sp-"）请使用 Token Plan 入口。',
-  'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.':
-    '无效的 API Key。Token Plan API Key 以 "sk-sp-" 开头。请从 Token Plan 控制台生成，或使用 Standard API Key 入口绑定按量付费 Key。',
-  'You can get your Coding Plan API key here':
-    '您可以在这里获取 Coding Plan API Key',
-  'You can get your Token Plan API key here':
-    '您可以在这里获取 Token Plan API Key',
   'API key is stored in settings.env. You can migrate it to a .env file for better security.':
     'API Key 已存储在 settings.env 中。您可以将其迁移到 .env 文件以获得更好的安全性。',
-  'New model configurations are available for Alibaba Cloud Coding Plan. Update now?':
-    '阿里云百炼 Coding Plan 有新模型配置可用。是否立即更新？',
-  'Coding Plan configuration updated successfully. New models are now available.':
-    'Coding Plan 配置更新成功。新模型现已可用。',
-  'Coding Plan API key not found. Please re-authenticate with Coding Plan.':
-    '未找到 Coding Plan API Key。请重新通过 Coding Plan 认证。',
-  'Failed to update Coding Plan configuration: {{message}}':
-    '更新 Coding Plan 配置失败：{{message}}',
 
   // ============================================================================
   // Custom API Key Configuration
@@ -2324,8 +2288,6 @@ export default {
   // Auth Dialog - View Titles and Labels
   // ============================================================================
   'Coding Plan': 'Coding Plan',
-  QwenCloud: '千问AI平台',
-  'QwenCloud · Access Method': '千问AI平台 · 接入方式',
   'Official recommended setup: Token Plan or Standard API Key':
     '官方推荐配置：Token Plan 或 Standard API Key',
   'Pay-as-you-go · Connect with an existing platform API key':
@@ -2333,14 +2295,10 @@ export default {
   'Subscription with a monthly Credit quota · Dedicated endpoint (Personal and Team editions)':
     '按月 Credit 额度订阅 · 专用 endpoint（个人版与团队版）',
   'China — 千问AI平台': '中国 — 千问AI平台',
-  'International — QwenCloud': '国际 — QwenCloud',
   Platform: '平台',
   Custom: '自定义',
-  'Select Region for Coding Plan': '选择 Coding Plan 区域',
   'Choose based on where your account is registered':
     '请根据您的账号注册地区选择',
-  'Enter Coding Plan API Key': '输入 Coding Plan API Key',
-  'Enter Token Plan API Key': '输入 Token Plan API Key',
 
   // ============================================================================
   // Coding Plan International Updates
@@ -2387,8 +2345,6 @@ export default {
   '{{region}} configuration updated successfully.': '{{region}} 配置更新成功。',
   'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.':
     '成功通过 {{region}} 认证。API Key 和模型配置已保存至 settings.json。',
-  'Tip: Use /model to switch between available Coding Plan models.':
-    '提示：使用 /model 切换可用的 Coding Plan 模型。',
   'Type something...': '输入内容...',
   Submit: '提交',
   'Submit answers': '提交答案',
@@ -2407,51 +2363,24 @@ export default {
     '↑/↓: 导航 | Space: 切换 | Enter: 确认 | Esc: 取消',
   '↑/↓: Navigate | Enter: Select | Esc: Cancel':
     '↑/↓: 导航 | Enter: 选择 | Esc: 取消',
-  'Authenticate using Qwen OAuth': '使用 Qwen OAuth 进行认证',
-  'Authenticate using Alibaba Cloud Coding Plan':
-    '使用阿里云百炼 Coding Plan 进行认证',
-  'Region for Coding Plan (china/global)': 'Coding Plan 区域 (china/global)',
-  'API key for Coding Plan': 'Coding Plan 的 API Key',
   'Show current authentication status': '显示当前认证状态',
   'Authentication completed successfully.': '认证完成。',
-  'Starting Qwen OAuth authentication...': '正在启动 Qwen OAuth 认证...',
-  'Successfully authenticated with Qwen OAuth.': '已成功通过 Qwen OAuth 认证。',
-  'Failed to authenticate with Qwen OAuth: {{error}}':
-    'Qwen OAuth 认证失败：{{error}}',
-  'Processing Alibaba Cloud Coding Plan authentication...':
-    '正在处理阿里云百炼 Coding Plan 认证...',
-  'Successfully authenticated with Alibaba Cloud Coding Plan.':
-    '已成功通过阿里云百炼 Coding Plan 认证。',
-  'Failed to authenticate with Coding Plan: {{error}}':
-    'Coding Plan 认证失败：{{error}}',
   Global: '全球',
-  'Select region for Coding Plan:': '选择 Coding Plan 区域：',
-  'Enter your Coding Plan API key: ': '请输入您的 Coding Plan API Key：',
   'Select authentication method:': '选择认证方式：',
   '\n=== Authentication Status ===\n': '\n=== 认证状态 ===\n',
   '⚠  No authentication method configured.\n': '⚠  未配置认证方式。\n',
   'Run one of the following commands to get started:\n':
     '运行以下命令之一开始配置：\n',
-  '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)':
-    '  qwen auth qwen-oauth     - 使用 Qwen OAuth 登录（已停用）',
   'Or simply run:': '或者直接运行：',
   '  qwen auth                - Interactive authentication setup\n':
     '  qwen auth                - 交互式认证配置\n',
-  '✓ Authentication Method: Qwen OAuth': '✓ 认证方式：Qwen OAuth',
   '  Type: Free tier (discontinued 2026-04-15)':
     '  类型：免费额度（2026-04-15 已停用）',
   '  Limit: No longer available': '  限额：已不可用',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.':
-    'Qwen OAuth 免费额度已于 2026-04-15 停用。请运行 /auth 切换到 Coding Plan、OpenRouter、Fireworks AI 或其他服务商。',
-  '✓ Authentication Method: Alibaba Cloud Coding Plan':
-    '✓ 认证方式：阿里云百炼 Coding Plan',
-  'Global - Alibaba Cloud': '全球 - Alibaba Cloud',
   '  Region: {{region}}': '  区域：{{region}}',
   '  Current Model: {{model}}': '  当前模型：{{model}}',
   '  Config Version: {{version}}': '  配置版本：{{version}}',
   '  Status: API key configured\n': '  状态：API Key 已配置\n',
-  '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)':
-    '⚠  认证方式：阿里云百炼 Coding Plan（不完整）',
   '  Issue: API key not found in environment or settings\n':
     '  问题：在环境变量或设置中未找到 API Key\n',
   '  Run `qwen auth coding-plan` to re-configure.\n':
@@ -2481,7 +2410,7 @@ export default {
     '已处于计划模式。使用 "/plan exit" 退出计划模式。',
   'Not in plan mode. Use "/plan" to enter plan mode first.':
     '未处于计划模式。请先使用 "/plan" 进入计划模式。',
-  "Set up Qwen Code's status line UI": '配置 Qwen Code 的状态栏',
+  "Set up 10Router's status line UI": '配置 10Router 的状态栏',
 
   // === Core: added from PR #3328 ===
   'Ask a quick side question without affecting the main conversation':
@@ -2722,18 +2651,17 @@ export default {
   'start server': '启动服务器',
   '中国 (China)': '中国',
   '中国 (China) - 阿里云百炼': '中国 - 阿里云百炼',
-  '阿里云百炼 (aliyun.com)': '阿里云百炼（aliyun.com）',
   'No compression needed.': '无需压缩。',
   // Update command
   'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.':
     '指定版本升级需要独立安装。请使用当前安装方式手动安装 {{version}} 版本。',
-  'Check for Qwen Code updates and install if available':
-    '检查 Qwen Code 更新并安装（如果可用）',
-  'Qwen Code update available! {{current}} → {{latest}}':
-    'Qwen Code 有可用更新！{{current}} → {{latest}}',
-  'A new version of Qwen Code is available! {{current}} → {{latest}}':
-    'Qwen Code 有新版本可用！{{current}} → {{latest}}',
-  'Qwen Code {{version}} is up to date!': 'Qwen Code {{version}} 已是最新！',
+  'Check for 10Router updates and install if available':
+    '检查 10Router 更新并安装（如果可用）',
+  '10Router update available! {{current}} → {{latest}}':
+    '10Router 有可用更新！{{current}} → {{latest}}',
+  'A new version of 10Router is available! {{current}} → {{latest}}':
+    '10Router 有新版本可用！{{current}} → {{latest}}',
+  '10Router {{version}} is up to date!': '10Router {{version}} 已是最新！',
   'Failed to check for updates ({{reason}}). Please check your network or registry configuration.':
     '检查更新失败（{{reason}}）。请检查网络或 registry 配置。',
   'Update check skipped ({{reason}}) — run /update to retry.':
@@ -2745,14 +2673,14 @@ export default {
   'Unable to check for updates: {{reason}}': '无法检查更新：{{reason}}',
   'Update successful! The new version will be used on your next run.':
     '更新成功！新版本将在下次运行时生效。',
-  'An update is already in progress. Restart Qwen Code when it finishes.':
-    '更新正在进行中。请在更新完成后重新启动 Qwen Code。',
+  'An update is already in progress. Restart 10Router when it finishes.':
+    '更新正在进行中。请在更新完成后重新启动 10Router。',
   'Update downloaded. It will be applied after you exit this session.':
     '更新已下载。将在退出当前会话后应用。',
   'Update failed: {{error}}': '更新失败：{{error}}',
   'Downloading update...': '正在下载更新...',
-  'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.':
-    '更新成功！请重启 Qwen Code 以使用新版本。重启前切换模型提供商可能无法正常工作。',
+  'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.':
+    '更新成功！请重启 10Router 以使用新版本。重启前切换模型提供商可能无法正常工作。',
   'Automatic update failed. Please try updating manually.':
     '自动更新失败。请尝试手动更新。',
   'Automatic update failed: {{error}}. Re-run the installer to update manually.':
@@ -2776,12 +2704,12 @@ export default {
   'Run the following to update:': '运行以下命令进行更新：',
   'Unable to auto-update this standalone installation. Please reinstall from:':
     '无法自动更新此独立安装。请从以下地址重新安装：',
-  'Manual update required. Please reinstall Qwen Code.':
-    '需要手动更新。请重新安装 Qwen Code。',
-  'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.':
-    '此会话使用自定义沙箱镜像 {{image}}。请更新该镜像并重启 Qwen Code。',
-  'Update Qwen Code on the host, then restart the sandbox.':
-    '请在宿主机上更新 Qwen Code，然后重启沙箱。',
+  'Manual update required. Please reinstall 10Router.':
+    '需要手动更新。请重新安装 10Router。',
+  'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.':
+    '此会话使用自定义沙箱镜像 {{image}}。请更新该镜像并重启 10Router。',
+  'Update 10Router on the host, then restart the sandbox.':
+    '请在宿主机上更新 10Router，然后重启沙箱。',
   'The update will be installed after you exit this session.':
     '退出当前会话后将自动安装更新。',
   'Run /update to install the update on the host.':
@@ -2890,8 +2818,8 @@ export default {
   'Auto-skill curator changes are only available in trusted workspaces. Trust this folder via `/trust` and try again.':
     '仅受信任的工作区可以更改自动技能管理器。请通过 `/trust` 信任此文件夹后重试。',
   'Kept model as {{model}}': '模型保持为 {{model}}',
-  'Review messages held from other Qwen Code sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
-    '查看其他 Qwen Code 会话发来的待处理消息（accept | deny），并管理受信任控制器（controllers | revoke）',
+  'Review messages held from other 10Router sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
+    '查看其他 10Router 会话发来的待处理消息（accept | deny），并管理受信任控制器（controllers | revoke）',
   'Create a git commit with an AI-drafted message':
     '使用 AI 起草的提交信息创建 git 提交',
   'Could not request an authorization link. Please try signing in again.':
@@ -2921,8 +2849,6 @@ export default {
   'Sign out of your Qwen account': '退出 Qwen 账号',
   'This connection does not require /logout. Use /auth to switch model providers.':
     '当前连接无需通过 /logout 退出。如需切换模型服务，请使用 /auth。',
-  'This command is only available with Qwen Subscription login. Use /auth to sign in to Qwen Subscription.':
-    '此命令仅适用于 Qwen 订阅登录。如需使用 Qwen 订阅，请通过 /auth 登录。',
   'Wait for the current response to finish before signing out.':
     '请等待当前回复结束后再退出登录。',
   'You are signed out, but the saved authentication selection could not be cleared.':
@@ -3041,8 +2967,8 @@ export default {
     '空格或 d 切换 · Enter 选择 · Esc 返回',
   'Press Space or d to toggle this hook.': '按空格或 d 切换此 Hook。',
   'Space or d to toggle · Esc to go back': '空格或 d 切换 · Esc 返回',
-  'To add or modify hooks, edit settings.json directly or ask Qwen Code.':
-    '要添加或修改 Hook，请直接编辑 settings.json 或询问 Qwen Code。',
+  'To add or modify hooks, edit settings.json directly or ask 10Router.':
+    '要添加或修改 Hook，请直接编辑 settings.json 或询问 10Router。',
   'Memories are advisory context, not enforced rules. Use /permissions for rules that must be enforced.':
     '记忆仅为建议性上下文，并非强制规则。必须强制执行的规则请使用 /permissions。',
   'advisory context only; use /permissions for enforced rules':

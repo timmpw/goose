@@ -332,7 +332,7 @@ test('nightly versions and update remain readable in More with a narrow sidebar'
   await expect(button).toContainText('Update');
   const buttonBox = (await button.boundingBox())!;
   expect(buttonBox.width).toBeGreaterThan(60);
-  const badge = page.getByTitle(`Qwen Code v${version}`, { exact: true });
+  const badge = page.getByTitle(`10Router v${version}`, { exact: true });
   await expect(badge).toHaveCSS('text-overflow', 'ellipsis');
   await expect(badge).toBeVisible();
   const badgeBox = (await badge.boundingBox())!;

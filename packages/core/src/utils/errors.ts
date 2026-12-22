@@ -61,8 +61,8 @@ export function wrapLazyModuleLoadError(
   }
 
   return new Error(
-    `Qwen Code was updated in the background and needs to be restarted.\n` +
-      `Please exit and restart Qwen Code to use ${feature}.`,
+    `10Router was updated in the background and needs to be restarted.\n` +
+      `Please exit and restart 10Router to use ${feature}.`,
     { cause: moduleNotFoundError },
   );
 }

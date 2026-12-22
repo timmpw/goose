@@ -1465,7 +1465,7 @@ const username = os.userInfo().username;
 const key = scryptSync('qwen-code-oauth', os.hostname() + '-' + username + '-qwen-code', 32);
 const iv = randomBytes(16);
 const cipher = createCipheriv('aes-256-gcm', key, iv);
-const plaintext = JSON.stringify({ ['Qwen Code Extensions ' + name + ' ' + id]: { [envVar]: secret, [bundleKey]: JSON.stringify({ [envVar]: secret }) } });
+const plaintext = JSON.stringify({ ['10Router Extensions ' + name + ' ' + id]: { [envVar]: secret, [bundleKey]: JSON.stringify({ [envVar]: secret }) } });
 const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
 fs.writeFileSync(path.join(home, 'extension-secrets-v1.json'), [iv.toString('hex'), cipher.getAuthTag().toString('hex'), encrypted.toString('hex')].join(':'), { mode: 0o600 });
 console.log(JSON.stringify({ username, node: process.versions.node, id }));

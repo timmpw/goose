@@ -437,7 +437,7 @@ function resolveCallbackBinding(
     }
     if (parsed.protocol !== 'http:') {
       throw new Error(
-        `OAuth redirectUri "${config.redirectUri}" uses https on a loopback host, but Qwen Code does not terminate TLS; use an http:// loopback URL, or a public https URL reverse-proxied to the local listener.`,
+        `OAuth redirectUri "${config.redirectUri}" uses https on a loopback host, but 10Router does not terminate TLS; use an http:// loopback URL, or a public https URL reverse-proxied to the local listener.`,
       );
     }
     // WHATWG normalization blanks the protocol-default port, so `:80` on http
@@ -776,7 +776,7 @@ export class MCPOAuthProvider {
             <html>
               <body>
                 <h1>Authentication Successful!</h1>
-                <p>You can close this window and return to Qwen Code.</p>
+                <p>You can close this window and return to 10Router.</p>
                 <script>window.close();</script>
               </body>
             </html>

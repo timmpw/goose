@@ -226,7 +226,7 @@ export const RU_PART3: Record<
   'workflowRuns.emptyHistory': 'Сохранённых запусков воркфлоу пока нет.',
   'workflowRuns.emptySaved': 'Сохранённых воркфлоу для повторного запуска нет.',
   'workflowRuns.emptySavedHint':
-    'Нажмите «Создать», чтобы сделать воркфлоу с Qwen Code, сохраните завершённый запуск из терминала или добавьте файл .js в .qwen/workflows.',
+    'Нажмите «Создать», чтобы сделать воркфлоу с 10Router, сохраните завершённый запуск из терминала или добавьте файл .js в .qwen/workflows.',
   'workflowRuns.project': 'Проект',
   'workflowRuns.user': 'Пользователь',
   'workflowRuns.projectDescription': 'Доступно в этом проекте',

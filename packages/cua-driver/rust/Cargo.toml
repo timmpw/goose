@@ -21,7 +21,7 @@ version = "0.27.0"
 edition = "2021"
 authors = ["trycua"]
 license = "MIT"
-repository = "https://github.com/QwenLM/qwen-code"
+repository = "https://github.com/timmpw/goose"
 
 [workspace.dependencies]
 tokio = { version = "1", features = ["full"] }

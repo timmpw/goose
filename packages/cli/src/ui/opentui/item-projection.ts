@@ -88,7 +88,7 @@ export function projectAbout(systemInfo: Record<string, unknown>): string {
   const cliVersion = String(systemInfo['cliVersion'] ?? '');
   const gitCommit = systemInfo['gitCommit'];
   addField(
-    'Qwen Code',
+    '10Router',
     cliVersion + (gitCommit ? ` (${String(gitCommit)})` : ''),
   );
   const nodeVersion = String(systemInfo['nodeVersion'] ?? '');
@@ -157,7 +157,7 @@ export function projectToolsList(
   }>,
   showDescriptions: boolean,
 ): string {
-  const lines = ['Available Qwen Code CLI tools:', ''];
+  const lines = ['Available 10Router CLI tools:', ''];
   if (tools.length === 0) {
     lines.push(' No tools available');
     return lines.join('\n');

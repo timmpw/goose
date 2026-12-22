@@ -9,7 +9,6 @@ import { useWorkspaceFileChanges } from './artifacts/useWorkspaceFileChanges';
 import { useModelRefresh } from '../hooks/useModelRefresh';
 import { useDaemonModelHealth } from '../daemon/workspace/hooks/useDaemonModelHealth.js';
 import { ModelHealthEnabledContext } from '../ModelHealthEnabledContext.js';
-import { useSubscriptionLogout } from '../hooks/useSubscriptionLogout';
 import {
   isCoarsePointerDevice,
   useIsTouchComposer,
@@ -875,35 +874,6 @@ export function ChatPane({
   modelManagementRef.current = modelManagementPolicy;
   const onSlashCommandRef = useRef(onSlashCommand);
   onSlashCommandRef.current = onSlashCommand;
-  const {
-    available: subscriptionAvailable,
-    handleCommand: handleSubscriptionLogout,
-  } = useSubscriptionLogout({
-    t,
-    onCommand: (text) =>
-      invokeSlashCommandHandler(text, onSlashCommandRef.current, reportError),
-    workspaceCwd: paneSettingsCwd,
-    isBlocked: () =>
-      streamingStateRef.current !== 'idle' ||
-      sessionHasActivePromptRef.current ||
-      isGoalGateBlocked({
-        sessionId: connectionRef.current.sessionId,
-        goalState: connectionRef.current.goalState,
-      }),
-    onBlocked: () => {
-      onImageIngestionNotice?.('warning', t('queue.commandBlocked'));
-      return false;
-    },
-    onNotice: (_kind, message) =>
-      store.dispatch([
-        {
-          type: 'status',
-          promptId: `local-command:${randomUUID()}`,
-          text: message,
-        },
-      ]),
-    onError: reportError,
-  });
   const pendingApproval = useMemo(
     () => extractPendingPermission(blocks),
     [blocks],
@@ -1367,9 +1337,6 @@ export function ChatPane({
         return false;
       }
       transcriptViewportRef.current?.scrollToBottom();
-      // Account commands must pass login and model checks before host overrides.
-      const subscriptionHandled = handleSubscriptionLogout(text);
-      if (subscriptionHandled !== undefined) return subscriptionHandled;
       if (
         trimmed &&
         invokeSlashCommandHandler(text, onSlashCommandRef.current, reportError)
@@ -1823,7 +1790,6 @@ export function ChatPane({
       connection.sessionId,
       connection.status,
       controlGoal,
-      handleSubscriptionLogout,
       enqueuePrompt,
       onFirstPromptAdmitted,
       onImageIngestionNotice,
@@ -2225,10 +2191,7 @@ export function ChatPane({
   // session's own actions; the SDK reflects the change back on `connection`.
   const commands = useMemo(() => {
     return localizeBuiltinDescriptions(
-      mergeCommands(
-        connection.commands ?? [],
-        getLocalCommands(t, { subscriptionAvailable }),
-      ),
+      mergeCommands(connection.commands ?? [], getLocalCommands(t)),
       t,
       { allowCompressInstructions: !backendCompressContext },
     )
@@ -2237,7 +2200,6 @@ export function ChatPane({
       )
       .filter(
         (command) =>
-          subscriptionAvailable ||
           !['logout', 'upgrade'].includes(command.name) ||
           Boolean(command.source && command.source !== 'builtin-command'),
       )
@@ -2260,7 +2222,6 @@ export function ChatPane({
     backendCaps,
     backendCompressContext,
     modelManagementPolicy.allowAdd,
-    subscriptionAvailable,
     t,
   ]);
   const skills = useMemo(() => {

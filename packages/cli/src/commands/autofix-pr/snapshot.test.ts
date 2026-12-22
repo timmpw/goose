@@ -145,7 +145,7 @@ describe('buildSnapshot', () => {
             databaseId: 32985578813,
             url: 'https://github.com/o/r/actions/runs/32985578813',
             event: 'pull_request',
-            workflow: { databaseId: 176254679, name: 'Qwen Code CI' },
+            workflow: { databaseId: 176254679, name: '10Router CI' },
           },
         },
         {
@@ -166,10 +166,10 @@ describe('buildSnapshot', () => {
       events: [
         {
           type: 'ci_failed',
-          check: 'Qwen Code CI',
+          check: '10Router CI',
           runId: 32985578813,
           startupFailure: true,
-          key: `Qwen Code CI@${HEAD}@#startup:176254679:pull_request`,
+          key: `10Router CI@${HEAD}@#startup:176254679:pull_request`,
         },
       ],
     });
@@ -179,7 +179,7 @@ describe('buildSnapshot', () => {
         data,
         state({
           handledChecks: [
-            `Qwen Code CI@${HEAD}@#startup:176254679:pull_request`,
+            `10Router CI@${HEAD}@#startup:176254679:pull_request`,
           ],
         }),
       ).action,

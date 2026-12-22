@@ -324,7 +324,7 @@ describe('DaemonStatusDialog toolbar controls and usage prefetch', () => {
 
       expect(writeText).toHaveBeenCalledTimes(1);
       const copiedText = (writeText.mock.calls[0] as unknown as [string])[0];
-      expect(copiedText).toContain('Qwen Code Daemon Diagnostics');
+      expect(copiedText).toContain('10Router Daemon Diagnostics');
       expect(copiedText).toContain('Version: 0.9.0');
       expect(copiedText).toContain('PID: 4242');
       expect(copiedText).toContain('maxTotalSessions=16');

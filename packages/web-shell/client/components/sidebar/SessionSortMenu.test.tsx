@@ -44,7 +44,7 @@ const workspaces: DaemonWorkspaceCapability[] = [
   {
     id: 'qwen',
     cwd: '/tmp/qwen-code',
-    displayName: 'Qwen Code',
+    displayName: '10Router',
     primary: true,
     trusted: true,
   },
@@ -323,7 +323,7 @@ describe('SessionSortMenu', () => {
     expect(items.map((item) => item.textContent)).toEqual([
       'All',
       'No workspace',
-      'Qwen Code',
+      '10Router',
       'opencode',
       'Live sessions',
     ]);
@@ -335,7 +335,7 @@ describe('SessionSortMenu', () => {
       onWorkspaceChange,
     });
     await openMenu();
-    expect(menuItem('Workspace')?.textContent).toContain('Qwen Code');
+    expect(menuItem('Workspace')?.textContent).toContain('10Router');
     await openSubmenu('Workspace');
     const selectedItems = radioItems();
     expect(selectedItems[0]!.getAttribute('aria-checked')).toBe('false');

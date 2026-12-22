@@ -785,7 +785,7 @@ async function configureGenericWebhook(page: Page, testInfo: TestInfo) {
   );
 
   await page.goto(`/session/${encodeURIComponent(scenario.sessionId)}`);
-  await expect(page).toHaveTitle('Qwen Code Web chat');
+  await expect(page).toHaveTitle('10Router Web chat');
   await expect(page).toHaveURL(new RegExp(`/session/${scenario.sessionId}$`));
   await expect(
     page.locator('[data-web-shell-root]:not([data-web-shell-gate])'),
@@ -834,7 +834,7 @@ async function configureGenericWebhook(page: Page, testInfo: TestInfo) {
   await expect(privateNetwork).not.toBeChecked();
   await privateNetwork.check();
   await expect(editor).toContainText(
-    'Localhost refers to the Qwen Code daemon host or container.',
+    'Localhost refers to the 10Router daemon host or container.',
   );
   await expect(editor.getByRole('button', { name: /send.*test/i })).toHaveCount(
     0,

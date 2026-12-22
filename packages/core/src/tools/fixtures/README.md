@@ -1,12 +1,12 @@
 # Edit stale-recovery fixtures
 
 `edit-stale-recovery.json` selects two unchanged anonymous case objects from
-[QwenLM/qwen-code PR #17216](https://github.com/QwenLM/qwen-code/pull/17216),
+[QwenLM/qwen-code PR #17216](https://github.com/timmpw/goose/pull/17216),
 commit `405575cfe2c1bf08ae77b96447889d12b7ddac34`:
 
-- [Public corpus](https://github.com/QwenLM/qwen-code/blob/405575cfe2c1bf08ae77b96447889d12b7ddac34/packages/core/src/tools/fixtures/edit-recovery-cases.json)
-- [Original provenance and anonymization notes](https://github.com/QwenLM/qwen-code/blob/405575cfe2c1bf08ae77b96447889d12b7ddac34/packages/core/src/tools/fixtures/README.md)
-- [Apache-2.0 license](https://github.com/QwenLM/qwen-code/blob/405575cfe2c1bf08ae77b96447889d12b7ddac34/LICENSE)
+- [Public corpus](https://github.com/timmpw/goose/blob/405575cfe2c1bf08ae77b96447889d12b7ddac34/packages/core/src/tools/fixtures/edit-recovery-cases.json)
+- [Original provenance and anonymization notes](https://github.com/timmpw/goose/blob/405575cfe2c1bf08ae77b96447889d12b7ddac34/packages/core/src/tools/fixtures/README.md)
+- [Apache-2.0 license](https://github.com/timmpw/goose/blob/405575cfe2c1bf08ae77b96447889d12b7ddac34/LICENSE)
 
 The public corpus uses per-case neutral tokens instead of original identifiers,
 content, paths and URLs. No private provenance or original-to-anonymous mapping

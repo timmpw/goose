@@ -394,7 +394,7 @@ export function registerWorkspaceManagementRoutes(
   };
   // Case-folded containment is deliberately conservative: on a
   // case-insensitive filesystem `Documents/qwen code` is the physical
-  // ancestor of `Documents/Qwen Code/Conversations`, and a clone target there
+  // ancestor of `Documents/10Router/Conversations`, and a clone target there
   // must not own the reserved root's cleanup scope.
   const isWithinOrEqual = (child: string, parent: string): boolean =>
     child === parent ||

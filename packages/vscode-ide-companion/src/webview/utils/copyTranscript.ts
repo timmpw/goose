@@ -175,7 +175,7 @@ export function formatBlocksForCopyAll(
     } else if (block.kind === 'thought') {
       parts.push(`**Thinking:** ${content}`);
     } else {
-      parts.push(`**Qwen Code:** ${content}`);
+      parts.push(`**10Router:** ${content}`);
     }
   }
   return parts.join('\n\n---\n\n');

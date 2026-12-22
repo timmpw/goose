@@ -424,7 +424,7 @@ it.skipIf(process.platform === 'win32')(
     await expect(transport.start()).rejects.toMatchObject({
       code: 'BROWSER_DISCONNECTED',
       message: expect.stringContaining(
-        'install the Qwen Code extension or enable it at chrome://extensions',
+        'install the 10Router extension or enable it at chrome://extensions',
       ),
     });
     expect(transport.isConnected()).toBe(false);
@@ -440,12 +440,12 @@ it('names Windows as unsupported instead of advising an extension install', () =
   expect(other).toContain('freebsd');
   expect(other).not.toContain('Windows');
   for (const message of [windows, other]) {
-    expect(message).not.toContain('install the Qwen Code extension');
+    expect(message).not.toContain('install the 10Router extension');
     expect(message).not.toContain('chrome://extensions');
     // The reason and the next step are the whole point of this branch, and
     // both platforms share this tail verbatim.
     expect(message).toContain(
-      'because its Native Messaging host is only registered on macOS and Linux. Run Qwen Code on macOS or Linux to use Browser Use.',
+      'because its Native Messaging host is only registered on macOS and Linux. Run 10Router on macOS or Linux to use Browser Use.',
     );
     // The real diagnostic stays visible on this branch too.
     expect(message).toContain('Chrome extension disconnected');
@@ -454,7 +454,7 @@ it('names Windows as unsupported instead of advising an extension install', () =
     expect(
       disconnectedMessage('Chrome extension disconnected', platform),
     ).toContain(
-      'install the Qwen Code extension or enable it at chrome://extensions, then retry. Chrome extension disconnected',
+      'install the 10Router extension or enable it at chrome://extensions, then retry. Chrome extension disconnected',
     );
   }
 });
@@ -476,7 +476,7 @@ it('reports Windows as unsupported when discovery finds no host', async () => {
     expect(error).toMatchObject({ code: 'BROWSER_DISCONNECTED' });
     const message = error?.message ?? '';
     expect(message).toContain('Windows');
-    expect(message).not.toContain('install the Qwen Code extension');
+    expect(message).not.toContain('install the 10Router extension');
   } finally {
     platform.mockRestore();
     vi.restoreAllMocks();

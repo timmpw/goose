@@ -1485,13 +1485,13 @@ describe('toolHookTriggers', () => {
       [
         'permission_prompt',
         NotificationType.PermissionPrompt,
-        'Qwen Code needs your permission to use Bash',
+        '10Router needs your permission to use Bash',
         'Permission needed',
       ],
       [
         'idle_prompt',
         NotificationType.IdlePrompt,
-        'Qwen Code is waiting for your input',
+        '10Router is waiting for your input',
         'Waiting for input',
       ],
       [

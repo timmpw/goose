@@ -148,9 +148,6 @@ export const RU_PART2: Record<
   'common.auto': 'авто',
   'common.runtime': 'Runtime',
   'common.failedToLoad': 'Не удалось загрузить',
-  'auth.notSet': '(не задано)',
-  'auth.apiKeyPlaceholder': 'sk-...',
-  'auth.modelsPlaceholder': 'model-id-1, model-id-2',
   'model.usingModel': (v) =>
     `Используется ${v?.isRuntime ? 'runtime ' : ''}модель: ${v?.modelId ?? ''}`,
   'mermaid.label': 'mermaid',

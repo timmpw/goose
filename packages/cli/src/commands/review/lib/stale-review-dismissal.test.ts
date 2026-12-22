@@ -43,7 +43,7 @@ const BASE_ELIGIBLE = {
 
 function ledgerBody(round: number, withFooter = true): string {
   const footer = withFooter
-    ? '\n\n_— qwen3.7-max via Qwen Code /review (v0.30.0)_'
+    ? '\n\n_— qwen3.7-max via 10Router /review (v0.30.0)_'
     : '';
   return `Blocking findings follow.${footer}\n\n<!-- qwen-review-ledger {"v":1,"round":${round},"findings":[]} -->`;
 }
@@ -167,7 +167,7 @@ describe('isOwnReviewPipelineReview & trailingReviewLedger', () => {
 
   it('recognizes pre-ledger /review bodies via canonical trailing footer', () => {
     const preLedger =
-      'Blocking findings follow.\n\n_— qwen3.7-max via Qwen Code /review (v0.21.0)_';
+      'Blocking findings follow.\n\n_— qwen3.7-max via 10Router /review (v0.21.0)_';
     expect(trailingReviewLedger(preLedger)).toBeNull();
     expect(isOwnReviewPipelineReview(preLedger)).toBe(true);
   });
@@ -181,13 +181,13 @@ describe('isOwnReviewPipelineReview & trailingReviewLedger', () => {
     ).toBe(false);
     expect(
       isOwnReviewPipelineReview(
-        'Please re-run via Qwen Code /review after addressing triage items.',
+        'Please re-run via 10Router /review after addressing triage items.',
       ),
     ).toBe(false);
     const fencedFooter = [
       'Triage noted this output:',
       '```markdown',
-      '_— qwen3.7-max via Qwen Code /review (v0.30.0)_',
+      '_— qwen3.7-max via 10Router /review (v0.30.0)_',
       '```',
     ].join('\n');
     expect(isOwnReviewPipelineReview(fencedFooter)).toBe(false);
@@ -248,13 +248,13 @@ describe('selectStaleOwnReviewsToDismiss', () => {
         id: 22,
         author: 'qwen-code-review-bot',
         state: 'CHANGES_REQUESTED',
-        body: 'Legacy blocker.\n\n_— qwen3.7-max via Qwen Code /review (v0.19.0)_',
+        body: 'Legacy blocker.\n\n_— qwen3.7-max via 10Router /review (v0.19.0)_',
       },
       {
         id: 22,
         author: 'qwen-code-review-bot',
         state: 'CHANGES_REQUESTED',
-        body: 'Legacy blocker.\n\n_— qwen3.7-max via Qwen Code /review (v0.19.0)_',
+        body: 'Legacy blocker.\n\n_— qwen3.7-max via 10Router /review (v0.19.0)_',
       },
       {
         id: 28,

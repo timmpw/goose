@@ -335,7 +335,7 @@ export function OpenTuiSettingsDialog(props: OpenTuiSettingsDialogProps) {
 
   const showRestartPrompt = restartRequiredSettings.size > 0;
   const restartText = t(
-    'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.',
+    'To see changes, 10Router must be restarted. Press r to exit and apply changes now.',
   );
 
   // Rebase the pending snapshot on scope switches, mirroring the ink effect.

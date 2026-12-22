@@ -81,7 +81,7 @@ function GeneralHelp(props: { layout: HelpWidthLayout }) {
       <box marginBottom={1} width={layout.bodyWidth}>
         <text fg={C.text}>
           {t(
-            'Qwen Code understands your codebase, makes edits with your permission, and executes commands right from your terminal.',
+            '10Router understands your codebase, makes edits with your permission, and executes commands right from your terminal.',
           )}
         </text>
       </box>
@@ -223,7 +223,7 @@ export function HelpOverlay(props: {
         >
           <box flexDirection="row">
             <text fg={C.accent} attributes={1}>
-              Qwen Code
+              10Router
             </text>
             <text fg={C.dim}> </text>
             {HELP_TABS.map(({ tab: tabId, label }) => {

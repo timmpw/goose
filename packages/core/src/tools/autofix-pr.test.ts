@@ -871,7 +871,7 @@ describe('resolveAutofixPrLaunch', () => {
 
   it('refuses when there is nothing to run', () => {
     expect(() => resolveAutofixPrLaunch({}, ['/usr/bin/node'])).toThrow(
-      /cannot find the Qwen Code CLI/,
+      /cannot find the 10Router CLI/,
     );
   });
 });
@@ -2369,7 +2369,7 @@ describe('background fixes', () => {
 
     it('tells the round to go on with the options the session scheduled', () => {
       expect(fix.followUp()).toBe(
-        'Written by Qwen Code, not by the agent: this agent was the background ' +
+        'Written by 10Router, not by the agent: this agent was the background ' +
           'fix of /autofix-pr for o/r#12. Go on with its round now: invoke the ' +
           'autofix-pr skill with these arguments:\n' +
           `after-fix o/r#12 --task feedc0ffee12 --attempt ${fix.attempt} --no-reply -- keep the API`,

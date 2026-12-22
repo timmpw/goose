@@ -82,7 +82,7 @@ export interface ModLog {
 
 export interface ModSessionUsage {
   startedAt: number;
-  // Claude Code declares `tokens` optional; Qwen Code always reports it.
+  // Claude Code declares `tokens` optional; 10Router always reports it.
   context: { tokens?: number; window: number; percent?: number };
   rateLimits: Array<{ kind: string; percentUsed: number; resetsAt?: string }>;
 }
@@ -95,7 +95,7 @@ export interface ModSessionFacts {
   model: string;
   turns: number;
   usage: ModSessionUsage;
-  /** How the session is authenticated; Qwen Code names no account. */
+  /** How the session is authenticated; 10Router names no account. */
   identity: { kind: string; isVerified: false };
 }
 

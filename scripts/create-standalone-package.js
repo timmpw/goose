@@ -448,7 +448,7 @@ function readOptionValue(argv, index, optionName) {
 }
 
 function printUsage() {
-  console.log(`Qwen Code standalone package builder
+  console.log(`10Router standalone package builder
 
 Usage:
   npm run package:standalone -- --target TARGET --node-archive PATH [OPTIONS]
@@ -481,7 +481,7 @@ Options:
                           packages are fatal when this is supplied.
   --out-dir DIR           Output directory. Defaults to dist/standalone,
                           or dist/managed-local for a Managed package.
-  --version VERSION       Qwen Code version. Defaults to package.json version.
+  --version VERSION       10Router version. Defaults to package.json version.
   --skip-checksums        Do not update SHA256SUMS. Used by release packaging.
   -h, --help              Show this help message.`);
 }

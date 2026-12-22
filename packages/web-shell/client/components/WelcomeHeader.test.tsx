@@ -50,18 +50,18 @@ describe('WelcomeHeader brand', () => {
     renderHeader('QiuQiu Code');
 
     expect(container.textContent).toContain('QiuQiu Code');
-    expect(container.textContent).not.toContain('Qwen Code');
+    expect(container.textContent).not.toContain('10Router');
   });
 
   it('renders the built-in name when no brand is configured', () => {
     renderHeader();
 
-    expect(container.textContent).toContain('Qwen Code');
+    expect(container.textContent).toContain('10Router');
   });
 
   it('renders the built-in name for an empty brand name', () => {
     renderHeader('');
 
-    expect(container.textContent).toContain('Qwen Code');
+    expect(container.textContent).toContain('10Router');
   });
 });

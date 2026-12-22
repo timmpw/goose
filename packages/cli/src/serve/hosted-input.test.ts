@@ -26,7 +26,7 @@ const file = {
 };
 
 describe('Hosted immutable attachment input', () => {
-  it('keeps the public image format contract aligned with ordinary Qwen Code', () => {
+  it('keeps the public image format contract aligned with ordinary 10Router', () => {
     const spec = JSON.parse(
       readFileSync(
         new URL(

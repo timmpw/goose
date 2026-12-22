@@ -86,7 +86,7 @@ export function parseManagedSkillContent(content: string, file: string) {
     throw new ManagedSkillCompatibilityError(
       'Managed Skill model override is unsupported.',
     );
-  // Match local Qwen Code daemon behavior: parse `allowedTools` (YAML string
+  // Match local 10Router daemon behavior: parse `allowedTools` (YAML string
   // array) and ignore `allowed-tools` without granting permissions.
   const allowedTools = parseManagedSkillAllowedTools(metadata['allowedTools']);
   const skill = parseSkillContent(content, file);

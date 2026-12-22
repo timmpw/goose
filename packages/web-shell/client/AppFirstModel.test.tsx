@@ -10,7 +10,7 @@ import { act } from 'react';
 import { expect, it } from 'vitest';
 import { DaemonHttpError } from '@qwen-code/sdk/daemon';
 
-const dialog = '[data-dialog-title="Connect a Provider"]';
+const dialog = '[data-dialog-title="Connect to 10Router"]';
 
 it.each([
   'empty',

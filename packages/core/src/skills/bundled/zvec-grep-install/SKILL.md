@@ -1,6 +1,6 @@
 ---
 name: zvec-grep-install
-description: Install zvec-grep (zg) and connect it to Qwen Code.
+description: Install zvec-grep (zg) and connect it to 10Router.
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -15,7 +15,7 @@ If the user asks how to install zg, explain the commands without running them.
 
 1. If shell execution is sandboxed, tell the user to run the installation on
    the host and stop.
-2. Without editing them, check the user and workspace Qwen Code settings for
+2. Without editing them, check the user and workspace 10Router settings for
    `mcpServers.zvec_grep`, and check whether `zg` is available on `PATH`.
 3. Tell the user that continuing may install a global npm package, register zg
    with `trust: true` and `alwaysLoadTools: true` in
@@ -45,13 +45,13 @@ If the user asks how to install zg, explain the commands without running them.
    If installation fails, report the error and stop. Do not use `sudo` or
    modify npm or shell configuration.
 
-5. Connect zg to Qwen Code:
+5. Connect zg to 10Router:
 
    ```bash
    zg install --target qwen --yes
    ```
 
-6. Tell the user to start a new Qwen Code session, then stop.
+6. Tell the user to start a new 10Router session, then stop.
 
-Do not edit Qwen Code configuration or instruction files manually. After the
+Do not edit 10Router configuration or instruction files manually. After the
 installer succeeds, do not run additional zg commands.

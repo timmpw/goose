@@ -82,7 +82,7 @@ describe('Agent Plugins v1 skills', () => {
   it('validates standard metadata fields', () => {
     const filePath = path.join(pluginRoot, 'skills', 'portable', 'SKILL.md');
     const valid =
-      '---\nname: portable\ndescription: Portable skill\nlicense: Apache-2.0\ncompatibility: Qwen Code\nmetadata:\n  author: qwen\nallowed-tools: Read\n---\nBody';
+      '---\nname: portable\ndescription: Portable skill\nlicense: Apache-2.0\ncompatibility: 10Router\nmetadata:\n  author: qwen\nallowed-tools: Read\n---\nBody';
     expect(parseAgentPluginSkill(valid, filePath)).toMatchObject({
       name: 'portable',
       description: 'Portable skill',

@@ -70,75 +70,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   '{{count}} days': (v) => `${v?.['count'] ?? ''}天`,
   '1 hour': '1小時',
   '{{count}} hours': (v) => `${v?.['count'] ?? ''}小時`,
-  'Third-party Providers': '第三方供應商',
-  'Custom Provider': '自定義供應商',
-  'Official recommended setup: Token Plan or Standard API Key':
-    '官方推薦配置：Token Plan 或標準 API Key',
-  'Official recommended setup: Coding Plan, Token Plan, or Standard API Key':
-    '官方推薦配置：Coding Plan、Token Plan 或標準 API Key',
-  'Choose a built-in provider and connect with an API key':
-    '選擇內建供應商並使用 API Key 連線',
-  'Manually connect a local server, proxy, or unsupported provider':
-    '手動連線本地服務、代理或其他供應商',
-  'subscription.entryTitle': 'Qwen 會員帳號',
-  'subscription.entryDescription':
-    '在 chat.qwen.ai 訂閱 Plus/Pro，解鎖 Qwen Code 和 Agent 能力',
-  'subscription.new': '新',
-  'subscription.openPlansDescription': '在瀏覽器中開啟 Qwen Code 套餐頁',
-  'subscription.switchProviderDescription': '選擇其他模型供應商',
-  'subscription.upgradeDescription': '開啟 Qwen 訂閱套餐頁面',
-  'subscription.commandUnavailable':
-    '請先登入 Qwen 並選擇 Qwen 訂閱模型，再使用此命令。',
-  'subscription.upgradeFailed': '無法開啟 Qwen 訂閱套餐頁面，請重試。',
-  'subscription.signOutDescription': '斷開此裝置與你的 Qwen 帳號的連線',
-  'subscription.title': 'Qwen 訂閱',
-  'subscription.waiting':
-    '正在瀏覽器中開啟 chat.qwen.ai… 請在那裡登入以連線 Qwen Code。',
-  'subscription.browserFallback': '如果瀏覽器未開啟，請訪問：',
-  'subscription.pending': '正在等待登入…',
-  'subscription.checking': '正在檢查你的訂閱…',
-  'subscription.waitingForPurchase': '正在等待你的訂閱生效…',
-  'subscription.included': 'Qwen Plus 和 Pro 包含 Qwen Code',
-  'subscription.openAuthorization': '開啟授權頁',
-  'subscription.openPlans': '檢視套餐',
-  'subscription.checkAgain': '重試',
-  'subscription.switchProvider': '切換供應商',
-  'subscription.useAnotherAccount': '使用其他帳號',
-  'subscription.successTitle': '登入成功',
-  'subscription.successDescription': '已成功登入，現在可以使用 Qwen Code。',
-  'subscription.accountLabel': '帳號',
-  'subscription.planLabel': '套餐',
-  'subscription.modelLabel': '模型',
-  'subscription.startUsing': '開始使用',
-  'subscription.signOut': '退出登入',
-  'subscription.signedOut': '已退出 Qwen 登入。使用 /auth 重新登入。',
-  'subscription.signedOutLocally': '已在本地退出登入，但未能撤銷遠端會話。',
-  'subscription.signOutFailed': '無法退出 Qwen 登入，請重試。',
-  'subscription.logoutNotRequired':
-    '當前連線無需透過 /logout 退出。如需切換模型服務，請使用 /auth。',
-  'subscription.unavailable': '當前版本暫不支援 Qwen 訂閱。',
-  'subscription.cancel': '取消',
-  'subscription.connecting': '正在載入模型…',
-  'subscription.refreshFailed': '無法重新整理 Qwen 登入憑證，請重試。',
-  'subscription.credentialsFailed':
-    '無法讀取或儲存 Qwen 憑證，請檢查本地檔案權限和磁碟空間。',
-  'subscription.rateLimited': '請求過多，請稍後重試。',
-  'subscription.networkFailed': '網路請求失敗或超時。',
-  'subscription.modelsUnavailable': '無法載入模型。已保留登入態，請重試。',
-  'subscription.connected': (v) =>
-    `✓ 登入成功 · ${v?.email ?? ''}  \n✓ 當前套餐：Qwen ${v?.plan ?? ''}，已可使用 Qwen Code${v?.model ? `  \n模型：${v.model}，輸入 /upgrade 升級套餐，/usage 檢視用量，/model 切換模型。` : ''}${v?.url ? `  \n如果瀏覽器未開啟，請訪問：  \n${v.url}` : ''}  \n常用命令：/usage   /upgrade   /model   /status   /logout`,
-  'subscription.signedIn': (v) => `登入成功 · ${v?.email ?? ''}`,
-  'subscription.modelSummary': (v) =>
-    `模型：${v?.model ?? ''}，輸入 /upgrade 升級套餐，/usage 檢視用量，/model 切換模型。`,
-  'subscription.commonCommands':
-    '常用命令：/usage   /upgrade   /model   /status   /logout',
   'subscription.loginRequired': '登入憑證已失效，請執行 /auth 重新登入。',
-  'subscription.signedInWithPlan': (v) =>
-    `已登入為 ${v?.email ?? ''}（Qwen ${v?.plan ?? ''}）`,
-  'subscription.ready': (v) =>
-    `當前套餐：Qwen ${v?.plan ?? ''}，已可使用 Qwen Code`,
-  'subscription.purchase-required': (v) =>
-    `你已使用 ${v?.plan ?? ''} 帳號登入，該帳號不包含 Qwen Code。請在瀏覽器中選擇 Plus 或 Pro；訂閱後 Qwen Code 將自動繼續。`,
   'remoteAccess.title': '允許遠端連線',
   'remoteAccess.description':
     '無需重啟即可開放當前伺服器，本地會話和任務繼續執行。',
@@ -903,8 +835,8 @@ export const ZH_TW: Record<string, MessageValue> = {
   'agent.create.location': '選擇位置',
   'agent.create.method': '選擇生成方式',
   'agent.create.method.manual': '手動建立',
-  'agent.create.method.qwen': '使用 Qwen Code 生成',
-  'agent.create.method.qwen.recommended': '使用 Qwen Code 生成（推薦）',
+  'agent.create.method.qwen': '使用 10Router 生成',
+  'agent.create.method.qwen.recommended': '使用 10Router 生成（推薦）',
   'agent.create.method.qwen.desc': 'LLM 生成描述和系統提示詞',
   'agent.create.name': '名稱',
   'agent.create.namePlaceholder': 'my-agent',
@@ -1191,9 +1123,6 @@ export const ZH_TW: Record<string, MessageValue> = {
   'common.failedToLoad': '載入失敗',
   'common.rightPanel': '右側面板',
   'spinner.label': '載入中…',
-  'auth.notSet': '（未設定）',
-  'auth.apiKeyPlaceholder': 'sk-...',
-  'auth.modelsPlaceholder': '模型ID-1, 模型ID-2',
   'model.usingModel': (v) =>
     `正在使用${v?.isRuntime ? '執行時' : ''}模型：${v?.modelId ?? ''}`,
   'mermaid.label': 'mermaid',
@@ -2098,7 +2027,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'workflowRuns.emptyHistory': '暫時沒有已儲存的工作流記錄。',
   'workflowRuns.emptySaved': '還沒有可複用的工作流。',
   'workflowRuns.emptySavedHint':
-    '可以點選“新建”讓 Qwen Code 建立、在終端中儲存一次已完成的執行，或在 .qwen/workflows 下新增 .js 檔案。',
+    '可以點選“新建”讓 10Router 建立、在終端中儲存一次已完成的執行，或在 .qwen/workflows 下新增 .js 檔案。',
   'workflowRuns.project': '專案',
   'workflowRuns.user': '使用者',
   'workflowRuns.projectDescription': '僅在當前專案中可用',
@@ -3362,7 +3291,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'help.emptyCustom': '當前沒有可用的自定義命令。',
   'help.footer': 'Tab/Shift+Tab 切換標籤 · ↑/↓ 或 PgUp/PgDn 滾動 · Esc 關閉',
   'help.intro':
-    'Qwen Code 可以理解程式碼庫，在你的許可下修改檔案，並直接執行命令。',
+    '10Router 可以理解程式碼庫，在你的許可下修改檔案，並直接執行命令。',
   'help.section.shortcuts': '快捷鍵',
   'help.search': '搜尋命令',
   'help.shortcut.addContext': '新增檔案或目錄作為上下文',
@@ -3594,14 +3523,14 @@ export const ZH_TW: Record<string, MessageValue> = {
   'local.log': '顯示工作區的提交歷史',
   'local.prs': '顯示工作區開放的 GitHub 拉取請求',
   'local.directory': '管理工作區目錄',
-  'local.docs': '開啟完整的 Qwen Code 文件',
+  'local.docs': '開啟完整的 10Router 文件',
   'local.doctor': '執行安裝和環境診斷',
   'local.dream': '整合託管的自動記憶主題檔案',
   'local.effort': '設定推理模型的思考強度',
   'local.export': '將當前會話歷史匯出到檔案',
   'local.forget': '從託管的自動記憶中移除匹配的條目',
   'local.pr': '將 GitHub 拉取請求繫結到本會話',
-  'local.hooks': '管理 Qwen Code 鉤子',
+  'local.hooks': '管理 10Router 鉤子',
   'local.importConfig': '從 Claude 配置匯入 MCP 伺服器',
   'local.init': '分析專案並建立 QWEN.md 檔案',
   'local.insight': '根據聊天歷史生成程式設計洞察',
@@ -3612,13 +3541,13 @@ export const ZH_TW: Record<string, MessageValue> = {
   'skilldesc.autofixPr': '盯住一個 PR，修復其 CI、評審意見和衝突',
   'skilldesc.batch': '並行批次處理多個檔案',
   'skilldesc.dataviz': '圖表與資料視覺化設計指南',
-  'skilldesc.extensionCreator': '建立、測試和定製 Qwen Code 擴充',
+  'skilldesc.extensionCreator': '建立、測試和定製 10Router 擴充',
   'skilldesc.goalDraft': '將模糊意圖改寫為可驗證的 /goal 目標',
   'skilldesc.loop': '按計劃或自定節奏迴圈執行提示詞',
-  'skilldesc.qcHelper': '解答 Qwen Code 使用相關問題',
+  'skilldesc.qcHelper': '解答 10Router 使用相關問題',
   'skilldesc.review': '審查程式碼變更的正確性、安全、品質與效能',
   'skilldesc.simplify': '清理近期程式碼變更（複用與精簡）',
-  'skilldesc.stuck': '診斷卡死或緩慢的 Qwen Code 會話',
+  'skilldesc.stuck': '診斷卡死或緩慢的 10Router 會話',
   'skilldesc.agentReproduceAlign':
     '將已移植的 Codex/Claude Code 功能與原版對齊',
   'skilldesc.agentReproduceFeature': '復現 Codex/Claude Code 的現有功能',
@@ -3628,78 +3557,27 @@ export const ZH_TW: Record<string, MessageValue> = {
   'skilldesc.createIssue': '根據想法或 bug 描述起草並提交 GitHub issue',
   'skilldesc.docsAuditAndRefresh': '對照程式碼庫審計並重新整理 docs/ 文件',
   'skilldesc.docsUpdateFromDiff': '按本地 git diff 更新官方文件',
-  'skilldesc.e2eTesting': '執行 Qwen Code CLI 的端到端測試',
+  'skilldesc.e2eTesting': '執行 10Router CLI 的端到端測試',
   'skilldesc.featDev': '實現非平凡功能的端到端工作流',
   'skilldesc.memoryLeakDebug': '用堆快照診斷 CLI 記憶體洩漏',
   'skilldesc.preparePr': '從當前分支準備 GitHub PR 標題和正文',
-  'skilldesc.qwenCodeClaw': '將 Qwen Code 用作程式碼理解智慧體',
+  'skilldesc.qwenCodeClaw': '將 10Router 用作程式碼理解智慧體',
   'skilldesc.structuredDebugging': '假設驅動的疑難 bug 除錯方法',
   'skilldesc.terminalCapture': '自動化終端 UI 截圖測試',
   'skilldesc.tmuxRealUserTesting': '用 tmux 做真實使用者測試並儲存日誌',
-  'skilldesc.triage': '把關和審查 Qwen Code 的 issue 與 PR',
+  'skilldesc.triage': '把關和審查 10Router 的 issue 與 PR',
   'local.approvalMode': '切換審批模式',
   'local.auth': '連線模型供應商',
-  'auth.title': '連線供應商',
+  'auth.title': '連線到 10Router',
   'auth.connectModel': '連線模型',
   'auth.required': '請先連線模型，再傳送訊息。',
-  'auth.saved': '已儲存模型設定。',
-  'auth.step.group': '型別',
-  'auth.step.authorization': '授權',
-  'auth.step.provider': '供應商',
-  'auth.step.protocol': '協議',
-  'auth.step.api': 'API',
-  'auth.step.baseUrl': 'Base URL',
-  'auth.step.apiKey': 'API Key',
-  'auth.step.models': '模型 ID',
-  'auth.step.advanced': '高階配置',
-  'auth.format': '介面格式',
-  'auth.optionalAdvanced': '高階配置（選填）',
-  'auth.reviewConfig': '核對配置',
-  'auth.protocol.openai': 'OpenAI 相容',
-  'auth.protocol.openaiDesc': '標準 OpenAI API 格式（最常用）',
-  'auth.protocol.anthropic': 'Anthropic 相容',
-  'auth.protocol.anthropicDesc': 'Anthropic Messages API 格式',
-  'auth.protocol.gemini': 'Gemini 相容',
-  'auth.protocol.geminiDesc': 'Google Gemini API 格式',
-  'auth.api.chatCompletions': 'Chat Completions',
-  'auth.api.responses': 'Responses',
-  'auth.apiKeyRequired': 'API key 不能為空。',
-  'auth.baseUrlInvalid':
-    '請輸入不含使用者名稱與密碼的有效 HTTP 或 HTTPS 網址。',
-  'auth.baseUrlPrompt': '輸入此協議的 API endpoint。',
-  'auth.baseUrlRequired': 'Base URL 不能為空。',
-  'auth.documentation': '文件',
-  'auth.modelsRequired': '模型 ID 不能為空。',
-  'auth.review': '確認',
-  'auth.reviewText': '儲存前請確認連線資訊和模型參數。',
-  'auth.save': '儲存',
-  'auth.saving': '正在儲存...',
-  'auth.termsTitle': '服務條款和隱私宣告',
-  'auth.continue': '繼續',
-  'auth.modelsPrompt': (v) =>
-    `輸入以逗號分隔的模型 ID。例如：${v?.modelIds ?? ''}`,
-  'auth.advanced.prompt': '可選：配置高階生成設定。',
-  'auth.advanced.thinking': '啟用 thinking',
-  'auth.advanced.thinkingDesc': '啟用擴充推理；不勾選時保留模型預設行為。',
-  'auth.advanced.modality': '啟用多模態',
-  'auth.advanced.modalityDesc': '啟用圖片、影片等多模態輸入能力。',
   'auth.advanced.modalityImage': '圖片',
   'auth.advanced.modalityVideo': '影片',
   'auth.advanced.modalityAudio': '音訊',
   'auth.advanced.modalityPdf': 'PDF',
   'auth.advanced.contextWindow': '上下文視窗',
-  'auth.advanced.contextDesc':
-    '模型的上下文視窗 Token 容量，留空根據模型 ID 自動推斷。',
-  'auth.advanced.contextPlaceholder': '上下文視窗（可選）',
-  'auth.advanced.maxTokens': '最大輸出 Token',
-  'auth.advanced.maxTokensDesc':
-    '每次回覆的最大 Token 數，留空根據模型 ID 自動推斷。',
   'auth.advanced.tokenLimitInvalid': (v) =>
     `${v?.field ?? 'Token 上限'}必須是 1 到 10,000,000 之間的整數。`,
-  'auth.advanced.modalitiesRequired':
-    '請至少選擇一種輸入型別，或關閉多模態選項。',
-  'auth.advanced.defaults': '使用模型預設值',
-  'auth.apiKeySet': '已設定（隱藏）',
   'local.btw': '快速問一個不影響主對話的側邊問題。用法：/btw <your question>',
   'btw.empty': '請提供一個問題。用法：/btw <你的問題>',
   'btw.side.empty': '請提供一個問題。用法：/btw side <你的問題>',
@@ -4280,17 +4158,9 @@ export const ZH_TW: Record<string, MessageValue> = {
   'model.setFast': '設定 Fast Model',
   'model.setCompaction': '設定壓縮模型',
   'model.setVoice': '設定語音模型',
-  'auth.purpose.label': '模型用途',
   'auth.purpose.chat': '對話',
-  'auth.purpose.chatHint':
-    '將此提供商用於對話。配置包含當前模型時會保留當前選擇。',
   'auth.purpose.image': '生圖',
   'auth.purpose.voice': '語音轉寫',
-  'auth.purpose.realtime': '實時語音',
-  'auth.purpose.imageHint':
-    '支援 DashScope 或 MiniMax 相容生圖介面，請使用不含查詢參數或片段的 HTTPS 地址。新增後保留當前對話模型。',
-  'auth.purpose.voiceHint':
-    '請選擇 OpenAI Chat Completions API，使用 qwen3-asr-flash 或 qwen3-asr-flash-realtime 等受支援的轉寫模型。新增後保留當前對話模型。',
   'model.setAdvisor': '設定顧問模型',
   'model.setImage': '設定生圖模型',
   'model.useMain': '使用主模型',
@@ -5490,7 +5360,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'splitView.pickerSearchLabel': '篩選要新增的會話',
   'splitView.pickerNoMatches': '沒有符合的會話',
   'channels.title': '頻道',
-  'channels.description': '讓 Qwen Code 在團隊日常使用的平臺中收發訊息。',
+  'channels.description': '讓 10Router 在團隊日常使用的平臺中收發訊息。',
   'channels.summary': (v) =>
     `${v?.workspace ?? ''} · 已配置 ${v?.count ?? 0} 個`,
   'channels.workspace.current': '當前工作區',
@@ -5522,13 +5392,13 @@ export const ZH_TW: Record<string, MessageValue> = {
   'channels.statusDescription.connected': '線上，可以正常接收訊息。',
   'channels.statusDescription.partial': '已經連線，但部分能力暫不可用。',
   'channels.statusDescription.error': '需要處理問題後才能重新連線。',
-  'channels.startsWithServe': 'Qwen Code 啟動時自動連線',
-  'channels.startsWithServe.description': 'Qwen Code 啟動後自動讓該頻道上線。',
+  'channels.startsWithServe': '10Router 啟動時自動連線',
+  'channels.startsWithServe.description': '10Router 啟動後自動讓該頻道上線。',
   'channels.unsupported.title': '當前版本不支援頻道管理',
-  'channels.unsupported.description': '請升級 Qwen Code 到支援頻道管理的版本。',
+  'channels.unsupported.description': '請升級 10Router 到支援頻道管理的版本。',
   'channels.readOnly.title': '頻道管理為只讀模式',
   'channels.readOnly.description':
-    '請使用 bearer token 重啟 Qwen Code，以控制頻道。',
+    '請使用 bearer token 重啟 10Router，以控制頻道。',
   'channels.loadError.title': '無法載入頻道',
   'channels.empty.title': '尚未配置支援的頻道',
   'channels.empty.description':
@@ -6383,7 +6253,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.liveSetup.install.error': '安裝需要處理',
   'settings.liveSetup.confirmTitle': '啟用實驗性 Qwen Live？',
   'settings.liveSetup.confirmDescription':
-    'Qwen Code 將自動下載、校驗、安裝並開啟已簽名的 Qwen Live Host。之後 macOS 會要求授予麥克風、輔助功能和螢幕錄製權限。',
+    '10Router 將自動下載、校驗、安裝並開啟已簽名的 Qwen Live Host。之後 macOS 會要求授予麥克風、輔助功能和螢幕錄製權限。',
   'settings.liveSetup.conflict':
     '編輯期間設定已在其他地方發生變化，當前草稿尚未儲存。請載入最新設定，重新核對修改後再儲存。',
   'settings.liveSetup.reloadSettings': '放棄草稿並載入最新設定',
@@ -6476,7 +6346,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   // --- end session agents (chat) ---
   'collab.runtime.addTitle': '新增 Runtime',
   'collab.runtime.addDescription':
-    '讓另一臺電腦為這個工作區執行 Qwen Code Agent。',
+    '讓另一臺電腦為這個工作區執行 10Router Agent。',
   'collab.runtime.replaceTitle': (v) => `替換 ${v?.name}`,
   'collab.runtime.replaceDescription': (v) =>
     `使用一次性加入命令，用新主機替換 ${v?.name}。`,
@@ -6494,7 +6364,7 @@ export const ZH_TW: Record<string, MessageValue> = {
     'localhost 只在這臺電腦上有效。請換成它的區域網地址（例如 http://192.168.1.8:4170），另一臺電腦才能連上。',
   'collab.runtime.generate': '生成加入命令',
   'collab.runtime.runThis': '在那臺電腦的專案目錄裡執行：',
-  'collab.runtime.noQwen': '那臺電腦沒裝 Qwen Code？用這條也行：',
+  'collab.runtime.noQwen': '那臺電腦沒裝 10Router？用這條也行：',
   'collab.runtime.copy': '複製',
   'collab.runtime.copied': '已複製',
   'collab.runtime.expires': (v) =>
@@ -6511,7 +6381,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'collab.runtime.offers': (v) => `提供 ${v?.programs}`,
   'collab.runtime.done': '完成',
   'collab.runtime.createAgentOn': (v) => `在 ${v?.name} 上新建 Agent`,
-  'collab.runtime.remoteUrl': '它的 Qwen Code 地址',
+  'collab.runtime.remoteUrl': '它的 10Router 地址',
   'collab.runtime.remoteToken': '它的訪問令牌',
   'collab.runtime.remoteCwd': '那臺電腦上的專案目錄',
   'collab.runtime.program': '執行程式',
@@ -6581,7 +6451,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'collab.noWorkspace': '先開啟一個工作區，才能和 Agent 協作。',
   'collab.agent.empty': '還沒有 Agent。新建一個，然後在任意對話裡 @ 它。',
   'collab.runtime.localNote':
-    '這臺電腦。它上面的 Agent 用 Qwen Code 在這個工作區裡執行。',
+    '這臺電腦。它上面的 Agent 用 10Router 在這個工作區裡執行。',
   'collab.runtime.remoteNote':
     '加入了這個工作區的另一臺電腦。分配給它的 Agent 在那邊執行。',
   'collab.runtime.programs': '程式',
@@ -6633,7 +6503,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   // --- runtime join (agents page) ---
   'collab.runtime.methodJoin': '加入協調方',
   'collab.runtime.joinDescription':
-    '讓這臺電腦成為另一個 Qwen Code 的 Runtime：貼上對方在「Runtime › 新增 Runtime」裡給出的加入連結和令牌。',
+    '讓這臺電腦成為另一個 10Router 的 Runtime：貼上對方在「Runtime › 新增 Runtime」裡給出的加入連結和令牌。',
   'collab.runtime.joinLink': '加入連結',
   'collab.runtime.joinToken': '加入令牌',
   'collab.runtime.joinBadLink':
@@ -6765,7 +6635,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.requiresRestartItems': (v) => `待生效項：${v?.items ?? ''}`,
   'settings.localControl.title': '本地控制',
   'settings.localControl.description':
-    '透過同一受信任網路中的手機繼續當前 Qwen Code 會話。',
+    '透過同一受信任網路中的手機繼續當前 10Router 會話。',
   'settings.localControl.on': '已開啟',
   'settings.localControl.off': '關閉',
   'settings.localControl.network': '本地網路',
@@ -6921,10 +6791,10 @@ export const ZH_TW: Record<string, MessageValue> = {
     '~/.qwen/file-history/ 中用於 /rewind 的會話備份、以及 runtime debug/ 目錄下的會話 debug 日誌的保留天數。後臺清理最多每天執行一次。設為 0 表示最小保留（約 1 小時），仍會保護最近一小時觸碰過的會話和當前活動會話。',
   'settings.label.general.gitCoAuthor.commit': '歸因：commit',
   'settings.description.general.gitCoAuthor.commit':
-    '透過 Qwen Code 建立 commit 時，新增 Co-authored-by trailer，並寫入逐檔案 AI 歸因 git note。關閉後兩者都會跳過。',
+    '透過 10Router 建立 commit 時，新增 Co-authored-by trailer，並寫入逐檔案 AI 歸因 git note。關閉後兩者都會跳過。',
   'settings.label.general.gitCoAuthor.pr': '歸因：PR',
   'settings.description.general.gitCoAuthor.pr':
-    '執行 gh pr create 時，在 PR 描述中追加 Qwen Code 歸因行。',
+    '執行 gh pr create 時，在 PR 描述中追加 10Router 歸因行。',
   'settings.label.general.language': '語言：介面',
   'settings.description.general.language':
     '使用者介面的語言。使用 auto 可根據系統設定自動檢測；也可以在 ~/.qwen/locales/ 中放置 JS 語言檔案來使用自定義語言程式碼。',
@@ -6944,10 +6814,10 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.option.general.displayLanguage.ja': '日語',
   'settings.label.general.preventSystemSleep': '執行時防止系統睡眠',
   'settings.description.general.preventSystemSleep':
-    '當 Qwen Code 正在流式生成模型回覆或執行工具時防止系統睡眠。空閒輸入狀態和權限確認狀態不會阻止睡眠。',
+    '當 10Router 正在流式生成模型回覆或執行工具時防止系統睡眠。空閒輸入狀態和權限確認狀態不會阻止睡眠。',
   'settings.label.review.attribution': '歸因：review',
   'settings.description.review.attribution':
-    '向 GitHub 釋出的 review 正文和行內評論會追加標註模型與 CLI 版本的歸因頁尾（例如“_— qwen3-coder via Qwen Code /review (v0.21.2)_”）。關閉後釋出的 review 不帶可見 AI 歸因：沒有頁尾，評論和正文列表中也沒有“**[Critical]**”/“**[Suggestion]**”嚴重級別標記。無歸因內容在原始文字中仍可識別：每條評論攜帶不可見的嚴重級別標記（“<!-- qwen-review critical -->”），review 正文攜帶 ledger 標記（“<!-- qwen-review-ledger ... -->”）——讀取評論內容的自動化（GitHub API 自動化、與此設定聯動的工作流）仍能識別 /review 產物，presubmit 重複檢測也能憑嚴重級別標記識別評審帳號的歷史評論（其他帳號的無歸因評論除外）。另一影響：qwen-autofix 的僅 Critical 模式（第 5 輪後啟用，或計數視窗的 diff 增長預算觸發時提前啟用）將無法把已釋出的發現識別為 Critical 而推遲處理。僅在 User、System、SystemDefaults 作用域生效；Workspace 作用域的值會被忽略，倉庫無法為其評審者設定評審策略。',
+    '向 GitHub 釋出的 review 正文和行內評論會追加標註模型與 CLI 版本的歸因頁尾（例如“_— qwen3-coder via 10Router /review (v0.21.2)_”）。關閉後釋出的 review 不帶可見 AI 歸因：沒有頁尾，評論和正文列表中也沒有“**[Critical]**”/“**[Suggestion]**”嚴重級別標記。無歸因內容在原始文字中仍可識別：每條評論攜帶不可見的嚴重級別標記（“<!-- qwen-review critical -->”），review 正文攜帶 ledger 標記（“<!-- qwen-review-ledger ... -->”）——讀取評論內容的自動化（GitHub API 自動化、與此設定聯動的工作流）仍能識別 /review 產物，presubmit 重複檢測也能憑嚴重級別標記識別評審帳號的歷史評論（其他帳號的無歸因評論除外）。另一影響：qwen-autofix 的僅 Critical 模式（第 5 輪後啟用，或計數視窗的 diff 增長預算觸發時提前啟用）將無法把已釋出的發現識別為 Critical 而推遲處理。僅在 User、System、SystemDefaults 作用域生效；Workspace 作用域的值會被忽略，倉庫無法為其評審者設定評審策略。',
   'settings.label.review.effort': '預設 effort：review',
   'settings.description.review.effort':
     '/review 在未給出 --effort、也沒有專案記住的顯式強度時的預設強度。“auto”保持內建規則（PR 用 high，本地改動用 medium）。顯式指定或被記住的強度仍然優先；生效的 --comment 仍強制 high，--fix 仍保底 medium。僅在 User、System、SystemDefaults 作用域生效；Workspace 作用域的值會被忽略，倉庫無法為其評審者設定評審策略。',
@@ -7019,7 +6889,7 @@ export const ZH_TW: Record<string, MessageValue> = {
     '開啟後，提示詞中提到 `workflow` 一詞不再會把本輪軟引導向 Workflow 工具（頁尾的 `workflow active` 指示也會被抑制）。僅在啟用 workflow 功能時生效。',
   'settings.label.ui.showStatusInTitle': '在標題欄顯示狀態',
   'settings.description.ui.showStatusInTitle':
-    '在終端視窗標題中顯示 Qwen Code 會話名稱和狀態。',
+    '在終端視窗標題中顯示 10Router 會話名稱和狀態。',
   'settings.label.ui.showResponseTokensPerSecond': '顯示回覆 Tokens/秒',
   'settings.description.ui.showResponseTokensPerSecond':
     '模型流式輸出時，在回覆 token 計數旁顯示實時的 tokens/秒估值。下個會話生效。',
@@ -7045,7 +6915,8 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.description.ui.showToolCallDetails':
     '內聯顯示工具的參數和結果。關閉後普通工具呼叫渲染為單行摘要；在虛擬化歷史中點選摘要或按 Ctrl+O 可展開詳情。審批提示、使用者主動發起的 shell 命令和獲得焦點的互動式 shell 保持展開。',
   'settings.label.privacy.usageStatisticsEnabled': '啟用使用統計',
-  'settings.description.privacy.usageStatisticsEnabled': '啟用使用統計收集。',
+  'settings.description.privacy.usageStatisticsEnabled':
+    '此版本不收集使用統計；保留此設定僅為相容。',
   'settings.label.fastModel': '快速模型',
   'settings.description.fastModel':
     '用於生成提示建議和推測執行的模型。留空則使用主模型。較小/更快的模型（例如 qwen3-coder-flash）可以降低延遲和成本。',

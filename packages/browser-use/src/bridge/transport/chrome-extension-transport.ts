@@ -604,7 +604,7 @@ function isCompatible(profile: ChromeProfileEndpoint): boolean {
 function versionMismatch(): BrowserRuntimeError {
   return new BrowserRuntimeError(
     'EXTENSION_VERSION_MISMATCH',
-    'Browser Use CLI, Native Host and Chrome extension versions must match. Update Qwen Code, run native-host-setup.js install, and reload the extension at chrome://extensions.',
+    'Browser Use CLI, Native Host and Chrome extension versions must match. Update 10Router, run native-host-setup.js install, and reload the extension at chrome://extensions.',
   );
 }
 
@@ -646,9 +646,9 @@ export function disconnectedMessage(
   if (platform !== 'darwin' && platform !== 'linux') {
     const target =
       platform === 'win32' ? 'Windows' : `this platform (${platform})`;
-    return `Qwen Chrome extension is not connected: Browser Use does not support ${target}, because its Native Messaging host is only registered on macOS and Linux. Run Qwen Code on macOS or Linux to use Browser Use. ${lastError}`;
+    return `Qwen Chrome extension is not connected: Browser Use does not support ${target}, because its Native Messaging host is only registered on macOS and Linux. Run 10Router on macOS or Linux to use Browser Use. ${lastError}`;
   }
-  return `Qwen Chrome extension is not connected. Open Chrome and, in the profile you want to use, install the Qwen Code extension or enable it at chrome://extensions, then retry. ${lastError}`;
+  return `Qwen Chrome extension is not connected. Open Chrome and, in the profile you want to use, install the 10Router extension or enable it at chrome://extensions, then retry. ${lastError}`;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

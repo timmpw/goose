@@ -48,7 +48,7 @@ describe('SidebarHeader', () => {
     const row = host!.querySelector(`.${styles.topRow}`)!;
     expect(row.querySelector('[data-testid="qwen-brand-mark"]')).not.toBeNull();
     expect(row.querySelector(`.${styles.brandName}`)!.textContent).toBe(
-      'Qwen Code',
+      '10Router',
     );
     expect(row.querySelector(`.${styles.topRowActions}`)).not.toBeNull();
   });

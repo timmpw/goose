@@ -122,7 +122,7 @@ export function shouldRunAutoModeForCall(
 
 /**
  * Leaf filenames protected from auto-approval because modifying them can
- * affect later execution. Includes Qwen Code Next's `DANGEROUS_FILES` and
+ * affect later execution. Includes 10Router Next's `DANGEROUS_FILES` and
  * Core's existing build and task configuration.
  */
 const DANGEROUS_FILES: ReadonlySet<string> = new Set([
@@ -149,7 +149,7 @@ const DANGEROUS_FILES: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Directory segments protected from auto-approval. Aligned with Qwen Code
+ * Directory segments protected from auto-approval. Aligned with 10Router
  * Next's `DANGEROUS_DIRECTORIES`.
  */
 const DANGEROUS_DIRECTORIES: ReadonlySet<string> = new Set([

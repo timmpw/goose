@@ -302,9 +302,9 @@ describe('fullCommentBody', () => {
 });
 
 describe('isReviewWorthShowing', () => {
-  const LEGACY_FOOTER = '_— qwen3.7-max via Qwen Code /review_';
+  const LEGACY_FOOTER = '_— qwen3.7-max via 10Router /review_';
   const VERSIONED_FOOTER =
-    '_— qwen3.8-max-preview via Qwen Code /review (v0.21.2)_';
+    '_— qwen3.8-max-preview via 10Router /review (v0.21.2)_';
 
   it('filters the exact canonical LGTM template, with or without either footer', () => {
     expect(isReviewWorthShowing('No issues found. LGTM! ✅')).toBe(false);

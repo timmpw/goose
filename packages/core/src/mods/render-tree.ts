@@ -6,7 +6,7 @@
 
 // The trees a `ui.render` hook draws, judged by Claude Code 2.1.332's rules.
 // The worker checks each hook's answer and the host the tree the chain settles
-// on, so a tree Qwen Code accepts is one Claude Code accepts.
+// on, so a tree 10Router accepts is one Claude Code accepts.
 
 export const MOD_RENDER_SITES = [
   'AbovePrompt',
@@ -112,7 +112,7 @@ export interface ModAssistantMessageProps {
 
 /**
  * One block of the model's thinking, raised once the block is complete and
- * shown expanded. Qwen Code's own site. A hook rewrites `text` to change what
+ * shown expanded. 10Router's own site. A hook rewrites `text` to change what
  * the expanded block shows; the collapsed line and the stored thought stay as
  * they were.
  */
@@ -414,7 +414,7 @@ export function validateRenderTree(tree: unknown): void {
     if (typeof type !== 'string') throw new Error('an element has no type');
     if (!DRAWN.has(type)) {
       if ((TERMINAL_ELEMENTS as readonly string[]).includes(type))
-        throw new Error(`${type} is not drawn by Qwen Code yet`);
+        throw new Error(`${type} is not drawn by 10Router yet`);
       throw new Error(`${type} is not an element of the terminal`);
     }
     if (type === 'Progress') {

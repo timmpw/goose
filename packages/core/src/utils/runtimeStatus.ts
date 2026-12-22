@@ -3,14 +3,14 @@
  * Copyright 2025 Qwen Team
  * SPDX-License-Identifier: Apache-2.0
  *
- * Runtime status sidecar for an active interactive Qwen Code session.
+ * Runtime status sidecar for an active interactive 10Router session.
  *
  * This module writes a small JSON file alongside the session's chat log
  * while an interactive session is alive. It exists so that **external**
  * tools (terminal multiplexers, tab managers, IDE integrations,
  * observability daemons) can answer the question:
  *
- *     "Which Qwen Code session is the running PID X serving?"
+ *     "Which 10Router session is the running PID X serving?"
  *
  * The CLI does not embed the session id in `argv` for fresh
  * (non-resumed) sessions, and the OS process title can be truncated, so
@@ -43,7 +43,7 @@ import { readPidNamespaceId, readProcStartToken } from './process-liveness.js';
 
 export const RUNTIME_STATUS_SCHEMA_VERSION = 1;
 
-/** Snapshot of a live Qwen Code session process for external observers. */
+/** Snapshot of a live 10Router session process for external observers. */
 export interface RuntimeStatus {
   schemaVersion: number;
   pid: number;
@@ -160,7 +160,7 @@ export async function writeRuntimeStatus(
  * coerces null/array/object into a string just to satisfy the
  * dataclass.
  *
- * Note: a returned record only proves that *some* Qwen Code process
+ * Note: a returned record only proves that *some* 10Router process
  * once claimed this session. The PID may already be dead (clean quit
  * or crash) or reused. Consumers must verify liveness and, when
  * `procStart` is non-null, process identity before treating the record

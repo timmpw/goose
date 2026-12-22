@@ -177,7 +177,7 @@ describe('session context', () => {
           },
           {
             id: '6899bd1e20ba5254',
-            cwd: '/Users/me/Documents/Qwen Code/Conversations',
+            cwd: '/Users/me/Documents/10Router/Conversations',
             displayName: 'Conversations',
             primary: false,
             trusted: true,
@@ -185,7 +185,7 @@ describe('session context', () => {
           },
         ],
       }),
-    ).toBe('/Users/me/Documents/Qwen Code/Conversations');
+    ).toBe('/Users/me/Documents/10Router/Conversations');
   });
 
   it('fails closed for missing, ambiguous, or untrusted Live runtimes', () => {

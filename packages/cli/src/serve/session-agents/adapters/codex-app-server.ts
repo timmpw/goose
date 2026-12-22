@@ -859,7 +859,7 @@ export function createCodexAppServerAdapter(
       await request(
         'initialize',
         {
-          clientInfo: { name: 'qwen-code', title: 'Qwen Code', version: '1' },
+          clientInfo: { name: 'qwen-code', title: '10Router', version: '1' },
           capabilities: { experimentalApi: true },
         },
         timeouts.handshakeMs,

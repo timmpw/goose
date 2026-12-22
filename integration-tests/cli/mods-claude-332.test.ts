@@ -6,7 +6,7 @@
 
 /**
  * A Mod written for Claude Code 2.1.332 on the built CLI in headless runs: it
- * hooks events Qwen Code does not run, registers a command with an alias and
+ * hooks events 10Router does not run, registers a command with an alias and
  * one for the terminal alone, and answers turn.complete with `by`.
  */
 

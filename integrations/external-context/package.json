@@ -2,7 +2,7 @@
   "name": "@qwen-code/external-context",
   "version": "0.31.0",
   "private": true,
-  "description": "Provider-bound external context for Qwen Code",
+  "description": "Provider-bound external context for 10Router",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

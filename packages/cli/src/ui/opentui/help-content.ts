@@ -295,12 +295,12 @@ export function formatHelpText(
   const tabLabels = HELP_TABS.map(({ tab, label }) =>
     tab === 'general' ? `[${t(label)}]` : ` ${t(label)} `,
   );
-  out.push(`Qwen Code ${tabLabels.join('')}`);
+  out.push(`10Router ${tabLabels.join('')}`);
 
   out.push('');
   out.push(
     t(
-      'Qwen Code understands your codebase, makes edits with your permission, and executes commands right from your terminal.',
+      '10Router understands your codebase, makes edits with your permission, and executes commands right from your terminal.',
     ),
   );
   out.push('');

@@ -15,7 +15,7 @@ export const commandMetadata = {
   },
   extensions: {
     command: 'extensions <command>',
-    describe: 'Manage Qwen Code extensions.',
+    describe: 'Manage 10Router extensions.',
   },
   auth: {
     command: 'auth',
@@ -37,7 +37,7 @@ export const commandMetadata = {
   serve: {
     command: 'serve',
     describe:
-      'Run Qwen Code as a local HTTP daemon (Stage 1 experimental: --http-bridge)',
+      'Run 10Router as a local HTTP daemon (Stage 1 experimental: --http-bridge)',
   },
   daemon: {
     command: 'daemon',
@@ -49,7 +49,7 @@ export const commandMetadata = {
   },
   sessions: {
     command: 'sessions',
-    describe: 'Manage Qwen Code sessions',
+    describe: 'Manage 10Router sessions',
   },
   agents: {
     command: 'agents',

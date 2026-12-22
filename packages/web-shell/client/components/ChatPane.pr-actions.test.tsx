@@ -132,9 +132,7 @@ vi.mock('@qwen-code/web-shell/daemon-react-sdk', () => ({
   usePromptStatus: () => 'idle',
   useOptionalWorkspace: () => undefined,
   useWorkspaceActions: () => ({
-    getSubscriptionConfig: vi.fn().mockResolvedValue({ enabled: false }),
     loadProviders: vi.fn().mockResolvedValue({ current: null }),
-    signOutSubscription: vi.fn().mockResolvedValue(undefined),
   }),
   useWorkspace: () => ({
     baseUrl: 'https://pane.example/daemon/proxy',

@@ -973,8 +973,6 @@ const {
     }),
     loadSkillsStatus,
     loadProviders: vi.fn().mockResolvedValue({ current: null }),
-    getSubscriptionConfig: vi.fn().mockResolvedValue({ enabled: false }),
-    signOutSubscription: vi.fn().mockResolvedValue(undefined),
     loadPreflight: vi.fn().mockResolvedValue(null),
     loadEnv: vi.fn().mockResolvedValue(null),
     loadMcpStatus: vi.fn().mockResolvedValue({ servers: [] }),
@@ -5178,12 +5176,6 @@ beforeEach(() => {
     modifiedMs: 0,
   });
   mockWorkspaceActions.loadProviders.mockResolvedValue({ current: null });
-  mockWorkspaceActions.getSubscriptionConfig.mockReset();
-  mockWorkspaceActions.getSubscriptionConfig.mockResolvedValue({
-    enabled: false,
-  });
-  mockWorkspaceActions.signOutSubscription.mockReset();
-  mockWorkspaceActions.signOutSubscription.mockResolvedValue(undefined);
   mockSessionActions.refreshModels.mockReset().mockResolvedValue(undefined);
   mockWorkspaceActions.controlGoal.mockResolvedValue({
     snapshot: { v: 2, activity: 'idle', goal: null },

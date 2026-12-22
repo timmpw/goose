@@ -31,7 +31,7 @@ bower_components
 .worktrees/
 .atlarix/
 
-# Qwen Code Configs
+# 10Router Configs
 .qwen/*
 !.qwen/pr-automation-reports.json
 !.qwen/commands/

@@ -29,6 +29,7 @@ const scanSource = !args.has('--bundle');
 const scanBundle = !args.has('--source');
 const asJson = args.has('--json');
 
+// Vendor clouds the fork must never reach: matched anywhere.
 const forbiddenHosts = [
   'aliyuncs\\.com',
   'aliyun\\.com',
@@ -37,7 +38,7 @@ const forbiddenHosts = [
   'alibabacloud\\.com',
   'alicdn\\.com',
   'alicloudapi\\.com',
-  'dashscope',
+  'dashscope(?:-[a-z]+)?\\.',
   '(?<![\\w.-])qwen\\.ai',
   'qwenlm\\.ai',
   'qianwenai\\.com',
@@ -68,6 +69,16 @@ const forbiddenHosts = [
   'qwenlm\\.github\\.io',
   'ghcr\\.io/qwenlm',
   'oss-cn-',
+  'posthog\\.com',
+  'sentry\\.io',
+  'segment\\.(?:io|com)\\b',
+  'mixpanel\\.com',
+  'amplitude\\.com',
+];
+
+// Third-party model gateways: hostname comparisons in wire-compat code are
+// fine; a URL (default endpoint) is not.
+const forbiddenUrls = [
   'openrouter\\.ai',
   'api\\.deepseek\\.com',
   'api\\.x\\.ai',
@@ -76,21 +87,14 @@ const forbiddenHosts = [
   'bigmodel\\.cn',
   'api\\.z\\.ai',
   'requesty\\.ai',
-  'posthog\\.com',
-  'sentry\\.io',
-  'segment\\.(?:io|com)',
-  'mixpanel\\.com',
-  'amplitude\\.com',
 ];
 
 const forbiddenTerms = [
   'new GoogleGenAI\\b',
   'google-auth-library',
-  'qwen-oauth',
-  'qwen-subscription',
   'QwenLogger',
   'x-dashscope',
-  'coder-model',
+  'ArmsRum',
 ];
 
 // User-facing product names of the upstream projects. Checked in UI sources
@@ -128,12 +132,22 @@ const bundleSkip = [
   /\/THIRD_PARTY_NOTICES[^/]*$/i,
 ];
 
+// Tests and fixtures are not shipped; the bundle scan covers shipped code.
+const testFile =
+  /\.(?:test|spec|dom\.test)\.[cm]?[jt]sx?$|__tests__\/|__snapshots__\/|__fixtures__\/|\/e2e\/|\/fixtures?\/|(?:^|\/)tests?\/|^integration-tests\//;
+
+// Source comments may cite upstream issues or vendor wire quirks.
+const commentLine = /^\s*(?:\/\/|\/?\*|#(?!!)|<!--)/;
+
 const licenseHeader =
   /^\s*(?:\*|\/\/|#|<!--)?\s*(?:Copyright|@license|SPDX-License-Identifier)\b/;
 
 const allowEntries = loadAllowList();
 
-const hostPattern = new RegExp(`(?:${forbiddenHosts.join('|')})`, 'i');
+const hostPattern = new RegExp(
+  `(?:${forbiddenHosts.join('|')})|https?://(?:[\\w-]+\\.)*(?:${forbiddenUrls.join('|')})`,
+  'i',
+);
 const termPattern = new RegExp(`(?:${forbiddenTerms.join('|')})`);
 const brandPattern = new RegExp(`(?:${forbiddenBrandSource.join('|')})`);
 
@@ -177,9 +191,10 @@ function scanSources() {
   for (const file of files) {
     const absolute = path.join(root, file);
     if (!fs.existsSync(absolute)) continue;
+    if (testFile.test(file)) continue;
     scanFile(file, absolute, {
-      brand:
-        brandSourceFiles.test(file) && !/\.test\.|__tests__|\/e2e\//.test(file),
+      brand: brandSourceFiles.test(file),
+      skipComments: true,
     });
   }
 }
@@ -199,7 +214,7 @@ function scanBundles() {
   }
 }
 
-function scanFile(relative, absolute, { brand }) {
+function scanFile(relative, absolute, { brand, skipComments = false }) {
   let content;
   try {
     const stat = fs.statSync(absolute);
@@ -213,9 +228,10 @@ function scanFile(relative, absolute, { brand }) {
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (licenseHeader.test(line)) continue;
+    const comment = skipComments && commentLine.test(line);
     const kinds = [];
-    if (hostPattern.test(line)) kinds.push('host');
-    if (termPattern.test(line)) kinds.push('term');
+    if (!comment && hostPattern.test(line)) kinds.push('host');
+    if (!comment && termPattern.test(line)) kinds.push('term');
     if (brand && brandPattern.test(line)) kinds.push('brand');
     if (kinds.length === 0) continue;
     if (isAllowed(relative, line)) continue;

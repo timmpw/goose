@@ -120,7 +120,7 @@ describe('generateImage', () => {
     );
 
     const result = await run(fetchFn, {
-      prompt: 'A Qwen Code poster',
+      prompt: 'A 10Router poster',
       size: '1536*864',
     });
 
@@ -145,7 +145,7 @@ describe('generateImage', () => {
     expect(JSON.parse(String(requestInit?.body))).toEqual({
       model: 'qwen-image-2.0',
       input: {
-        messages: [{ role: 'user', content: [{ text: 'A Qwen Code poster' }] }],
+        messages: [{ role: 'user', content: [{ text: 'A 10Router poster' }] }],
       },
       parameters: {
         n: 1,

@@ -306,8 +306,8 @@ describe('wrapLazyModuleLoadError', () => {
     ) as Error;
 
     expect(wrapped.message).toBe(
-      'Qwen Code was updated in the background and needs to be restarted.\n' +
-        'Please exit and restart Qwen Code to use the feature.',
+      '10Router was updated in the background and needs to be restarted.\n' +
+        'Please exit and restart 10Router to use the feature.',
     );
     expect(wrapped.cause).toBe(missing);
   });

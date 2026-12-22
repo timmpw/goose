@@ -795,7 +795,6 @@ import {
   useAppTranscriptSummary,
 } from './hooks/useAppTranscriptSummary';
 import { useSessionSources } from './hooks/useSessionSources';
-import { useSubscriptionLogout } from './hooks/useSubscriptionLogout';
 import type { SessionSource } from '@qwen-code/sdk/daemon';
 import { useSessionArtifacts } from './hooks/useSessionArtifacts';
 import { useSessionArtifactsChange } from './hooks/useSessionArtifactsChange';
@@ -16768,24 +16767,6 @@ export function App({
   // stable — pull it out so callbacks can depend on the function alone without
   // re-creating on every render (and without an exhaustive-deps warning).
   const reloadProviders = providersState.reload;
-  const {
-    available: subscriptionAvailable,
-    handleCommand: handleSubscriptionLogout,
-  } = useSubscriptionLogout({
-    t,
-    onCommand: (text) =>
-      invokeSlashCommandHandler(text, onSlashCommandRef.current, reportError),
-    workspaceCwd: workspaceContextActive
-      ? getComposerWorkspaceCwd()
-      : undefined,
-    isBlocked: () =>
-      streamingStateRef.current !== 'idle' ||
-      sessionHasActivePromptRef.current ||
-      isGoalGateBlocked(),
-    onBlocked: blockCommand,
-    onNotice: pushToast,
-    onError: reportError,
-  });
   const [modelActionBusy, setModelActionBusy] = useState(false);
   const modelActionTokenRef = useRef(0);
   useLayoutEffect(() => {
@@ -22809,9 +22790,6 @@ export function App({
         pushToast('warning', t('session.recoveryBlocksAction'));
         return false;
       }
-      // Account commands must pass login and model checks before host overrides.
-      const subscriptionHandled = handleSubscriptionLogout(text);
-      if (subscriptionHandled !== undefined) return subscriptionHandled;
       if (
         invokeSlashCommandHandler(text, onSlashCommandRef.current, reportError)
       ) {
@@ -24098,19 +24076,7 @@ export function App({
                   runtimeParts.push(`Node.js v${sys.nodeVersion}`);
                 if (sys.npmVersion) runtimeParts.push(`npm ${sys.npmVersion}`);
 
-                let formattedAuth = '';
-                if (authSource) {
-                  if (authSource === 'qwen-subscription') {
-                    formattedAuth = 'Qwen Subscription';
-                  } else if (
-                    authSource.startsWith('oauth') ||
-                    authSource === 'qwen-oauth'
-                  ) {
-                    formattedAuth = 'Qwen OAuth';
-                  } else {
-                    formattedAuth = `API Key - ${authSource}`;
-                  }
-                }
+                const formattedAuth = authSource ? '10Router API key' : '';
 
                 const platformStr = `${sys.platform} ${sys.arch}`.trim();
                 const curModel = currentModelRef.current;
@@ -24388,7 +24354,6 @@ export function App({
       gitHubPrsSupported,
       handleOpenPrs,
       handleGoalSlashCommand,
-      handleSubscriptionLogout,
       handleThemeChange,
       handleSetMode,
       setComposerMode,
@@ -25509,94 +25474,6 @@ export function App({
     ],
   );
 
-  const subscriptionModelRefreshes = useRef(new Map<string, string>());
-  const refreshSubscriptionModels = useCallback(() => {
-    const { status, sessionId, workspaceCwd, currentModel } =
-      connectionRef.current;
-    const key = getLogicalSessionKey(sessionId, workspaceCwd);
-    const modelId = key && subscriptionModelRefreshes.current.get(key);
-    if (
-      status !== 'connected' ||
-      !key ||
-      !modelId ||
-      currentModel !== modelId
-    ) {
-      return;
-    }
-    const owner = sessionOwnerGuard.capture({ includeRecovery: true });
-    if (!owner.isCurrent()) return;
-    return sessionActions
-      .refreshModels(
-        (target) => {
-          if (
-            getLogicalSessionKey(target.sessionId, target.workspaceCwd) !== key
-          )
-            throw new Error('Session changed.');
-        },
-        { reloadProviders: false },
-      )
-      .then(() => {
-        const current = connectionRef.current;
-        if (
-          owner.isCurrent() &&
-          current.status === 'connected' &&
-          getLogicalSessionKey(current.sessionId, current.workspaceCwd) ===
-            key &&
-          current.currentModel === modelId &&
-          subscriptionModelRefreshes.current.get(key) === modelId
-        ) {
-          subscriptionModelRefreshes.current.delete(key);
-        }
-      })
-      .catch(() => {
-        // The model picker's refresh remains available if this read fails.
-      });
-  }, [sessionActions, sessionOwnerGuard]);
-  useEffect(() => {
-    void refreshSubscriptionModels();
-  }, [
-    connection.currentModel,
-    connection.status,
-    logicalSessionKey,
-    refreshSubscriptionModels,
-  ]);
-
-  const activateSessionSubscriptionModel = useCallback(
-    async (
-      workspaceCwd: string | undefined,
-      sessionId: string,
-      modelId: string,
-    ) => {
-      const key = getLogicalSessionKey(sessionId, workspaceCwd);
-      const isTarget = () => {
-        const current = connectionRef.current;
-        return (
-          getLogicalSessionKey(current.sessionId, current.workspaceCwd) === key
-        );
-      };
-      if (!key || !isTarget()) {
-        throw new DOMException('Subscription target changed.', 'AbortError');
-      }
-      if (isDesktopShell()) {
-        await workspace.client.setSessionModel(
-          sessionId,
-          modelId,
-          connectionRef.current.clientId,
-          { persistDefault: false },
-        );
-      } else if (connectionRef.current.status === 'connected') {
-        await sessionActions.setModel(modelId);
-      } else {
-        // The daemon can switch a live session while its event stream reconnects.
-        await workspace.client.setSessionModel(sessionId, modelId);
-      }
-      if (!isTarget()) return;
-      subscriptionModelRefreshes.current.set(key, modelId);
-      await refreshSubscriptionModels();
-    },
-    [refreshSubscriptionModels, sessionActions, workspace.client],
-  );
-
   const handleWorkflowModeChange = useCallback(
     (requested: boolean) => {
       if (sessionWriteBlockedRef.current || !connectionRef.current.sessionId) {
@@ -26211,7 +26088,6 @@ export function App({
         refreshedSkillCommands,
         getLocalCommands(t, {
           sideTaskAvailable: sideTasksAvailable,
-          subscriptionAvailable,
           sendAvailable: sendCommandAvailable,
           sendDaemonAvailable,
         }),
@@ -26226,7 +26102,6 @@ export function App({
       )
       .filter(
         (command) =>
-          subscriptionAvailable ||
           !['logout', 'upgrade'].includes(command.name) ||
           Boolean(command.source && command.source !== 'builtin-command'),
       )
@@ -26257,7 +26132,6 @@ export function App({
       });
   }, [
     additionalSlashCommands,
-    subscriptionAvailable,
     backendCompressContext,
     resolvedBackendCaps,
     modelManagementPolicy.allowAdd,
@@ -28671,19 +28545,12 @@ export function App({
           {modelManagementPolicy.allowAdd && showAuthDialog && (
             <AuthMessage
               dialog
-              standalone={isDesktopShell() && sessionIsStandalone}
-              allowAdd={modelManagementPolicy.allowAdd}
-              getWorkspaceCwd={getComposerWorkspaceCwd}
-              onModelActivated={
-                isDesktopShell() ? selectSubscriptionDraftModel : selectWelcomeModel
-              }
               onChatProviderConfigured={() => {
                 if (subscriptionDraftModelRef.current) {
                   setPendingModel(connectionRef.current.currentModel ?? '');
                   explicitWelcomeSelection.current = undefined;
                 }
               }}
-              activateSessionSubscriptionModel={activateSessionSubscriptionModel}
               onMessage={(text, type = 'status') => {
                 store.dispatch([
                   type === 'error'

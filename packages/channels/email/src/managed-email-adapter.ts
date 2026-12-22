@@ -1147,7 +1147,7 @@ export class ManagedEmailAdapter {
         try {
           await this.smtp!.sendMail({
             from: {
-              name: 'Qwen Code Agent',
+              name: '10Router Agent',
               address: this.settings.address,
             },
             to: target.recipient,

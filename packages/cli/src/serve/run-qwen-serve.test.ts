@@ -5500,7 +5500,7 @@ describe('runQwenServe Conversations directory configuration', () => {
     async (source) => {
       const expectedRoot =
         source === 'default'
-          ? path.join(temporary, 'Documents', 'Qwen Code', 'Conversations')
+          ? path.join(temporary, 'Documents', '10Router', 'Conversations')
           : path.join(temporary, `${source} conversations`);
       const laterRoot = path.join(temporary, 'later-root');
       vi.stubEnv(

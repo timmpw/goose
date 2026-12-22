@@ -169,7 +169,7 @@ async function buildDaemonPreflightCells(
       hint:
         detail.source === 'QWEN_CLI_ENTRY'
           ? 'Unset QWEN_CLI_ENTRY or point it to the current CLI script.'
-          : 'Check the Qwen Code installation.',
+          : 'Check the 10Router installation.',
       locality: 'daemon',
       detail,
     };

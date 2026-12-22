@@ -107,7 +107,7 @@ const HEADING = /^ {0,3}#{1,6}\s/;
 // giant text however well-formed the Markdown is.
 const HEADING_TITLE_MAX = 120;
 const FOOTER =
-  /^_— .+ via Qwen Code \/verify-pr \(v[^;]+; skill [0-9a-f]{12}\)_$/;
+  /^_— .+ via 10Router \/verify-pr \(v[^;]+; skill [0-9a-f]{12}\)_$/;
 
 const HELP = `Usage: node scripts/verify-pr-check.mjs [--context <snapshot>] [--context-root <pr-clone>] [--context-sha256 <digest>] [--execution-record <record>] [--execution-record-sha256 <digest>] [--guard <verdict>] [--guard-sha256 <digest>] [--guard-max-age-sec <sec>] [--require-guard] [--publish-lane] <artifact-dir>
 
@@ -2193,7 +2193,7 @@ export function checkArtifacts({
     const lines = comment.split('\n').filter((line) => line.trim() !== '');
     if (!FOOTER.test(lines[lines.length - 1] ?? '')) {
       warnings.push(
-        'comment.md does not end with the attribution footer `_— <model> via Qwen Code /verify-pr (v<version>; skill <12-hex>)_`: append the resolved footer before posting — omit it only when the model cannot be resolved',
+        'comment.md does not end with the attribution footer `_— <model> via 10Router /verify-pr (v<version>; skill <12-hex>)_`: append the resolved footer before posting — omit it only when the model cannot be resolved',
       );
     }
   }

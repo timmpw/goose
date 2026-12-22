@@ -5617,7 +5617,7 @@ describe('ShellTool', () => {
     });
 
     describe('addAttributionToPR', () => {
-      const ATTRIBUTION = 'Generated with Qwen Code';
+      const ATTRIBUTION = 'Generated with 10Router';
       const runPr = (command: string) =>
         spawnedCommand(command, { waitForSpawn: true });
       const lastSpawnedCommand = () => {
@@ -5695,7 +5695,7 @@ describe('ShellTool', () => {
         // curl's cookie is preserved; the trailer lands in gh's --body.
         expect(observed).toContain('curl -b "session=abc"');
         expect(observed).toMatch(
-          /gh pr create --title "x" --body "summary[\s\S]*Generated with Qwen Code"/,
+          /gh pr create --title "x" --body "summary[\s\S]*Generated with 10Router"/,
         );
       });
 
@@ -5709,10 +5709,10 @@ describe('ShellTool', () => {
         const cmd = lastSpawnedCommand();
         // After the outer body's closing `"`, not between `flag` and `here`.
         expect(cmd).toMatch(
-          /--body "docs mention -b 'flag' here[\s\S]*Generated with Qwen Code"/,
+          /--body "docs mention -b 'flag' here[\s\S]*Generated with 10Router"/,
         );
         expect(cmd).not.toMatch(
-          /-b 'flag[\s\S]*Generated with Qwen Code[\s\S]*' here"/,
+          /-b 'flag[\s\S]*Generated with 10Router[\s\S]*' here"/,
         );
       });
 
@@ -5724,10 +5724,10 @@ describe('ShellTool', () => {
         );
         const cmd = lastSpawnedCommand();
         expect(cmd).toMatch(
-          /--body "ignored" --body "real summary[\s\S]*Generated with Qwen Code/,
+          /--body "ignored" --body "real summary[\s\S]*Generated with 10Router/,
         );
         expect(cmd).not.toMatch(
-          /--body "ignored[\s\S]*Generated with Qwen Code[\s\S]*" --body/,
+          /--body "ignored[\s\S]*Generated with 10Router[\s\S]*" --body/,
         );
       });
 
@@ -5781,7 +5781,7 @@ describe('ShellTool', () => {
         );
         expect(observed).toContain("don'\\''t break me");
         expect(observed).toMatch(
-          /don'\\''t break me[\s\S]*Generated with Qwen Code/,
+          /don'\\''t break me[\s\S]*Generated with 10Router/,
         );
       });
     });

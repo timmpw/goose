@@ -29,7 +29,7 @@ export const aboutCommand: SlashCommand = {
     if (context.executionMode !== 'interactive') {
       const authLabel = systemInfo.selectedAuthType;
       const lines = [
-        `Qwen Code v${systemInfo.cliVersion}`,
+        `10Router v${systemInfo.cliVersion}`,
         `Model: ${systemInfo.modelVersion}`,
         `Fast Model: ${systemInfo.fastModel ?? 'not set'}`,
         `Auth: ${authLabel}`,

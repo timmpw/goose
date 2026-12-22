@@ -62,9 +62,9 @@ describe('validateRenderTree', () => {
     ['a root string', 'hello', 'the root must be an element'],
     ['a root array', [box()], 'the root must be an element'],
     [
-      'an element the terminal has but Qwen Code does not draw yet',
+      'an element the terminal has but 10Router does not draw yet',
       box({}, [{ type: 'Button', props: { key: 'go', label: 'Go' } }]),
-      'Button is not drawn by Qwen Code yet',
+      'Button is not drawn by 10Router yet',
     ],
     [
       'an element the terminal lacks',

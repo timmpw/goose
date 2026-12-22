@@ -111,9 +111,7 @@ const paneWorkspaceClient = {
   sessionStatus: vi.fn(async () => ({})),
 };
 const subscriptionActions = {
-  getSubscriptionConfig: vi.fn(async () => ({ enabled: false })),
   loadProviders: vi.fn(async () => ({ current: null })),
-  signOutSubscription: vi.fn(async () => undefined),
 };
 const ownerGuard = { capture: () => ({ isCurrent: () => true }) };
 const transcriptScrollToBottom = vi.fn();

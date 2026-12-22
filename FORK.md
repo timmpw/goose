@@ -22,8 +22,38 @@ Packages: `harness/*`, `qwen`, `qwen-live`, `live-host`, `mobile-mcp`,
 `wecom`, `weixin`.
 
 Tooling: every upstream GitHub workflow, `.github/scripts` (except the desktop
-notarization and updater-manifest scripts) and `scripts/tests` (meta-tests of
-upstream CI).
+notarization and updater-manifest scripts), `scripts/tests` (meta-tests of
+upstream CI), the `verify-pr` VM/sandbox tooling (Aliyun sandbox), OSS upload
+and changelog scripts, `scripts/ci/ephemeral-runner`.
+
+Features: Qwen OAuth and subscription, DashScope/ModelStudio/ModelScope and
+Gemini/Vertex clients, all third-party provider presets, usage statistics (ARMS
+RUM), cua-driver PostHog telemetry (`telemetry.rs` is an inert stub), npm and
+standalone self-update, models.dev catalog refresh, web search, DashScope
+voice/omni/OSS uploads, Live Voice, Aone review, `qwen batch`, remote extension
+sources, CDN assets.
+
+## Purge gate
+
+`node scripts/10r/purge-gate.mjs [--source|--bundle] [--json]`
+
+- Vendor-cloud hosts (Alibaba, Qwen, Google APIs, analytics SDKs) are forbidden
+  anywhere. Third-party model gateways are forbidden only as URLs; hostname
+  comparisons in wire-compat code are fine.
+- The source scan skips comments and test/fixture files; the bundle scan has no
+  such exemptions and is the real egress check.
+- `.purge-allow` holds narrow exceptions (`<path regex> :: <line regex> # reason`);
+  entries that stop matching fail the gate.
+
+## Known leftovers
+
+- The managed/hosted runtime under `packages/cli/src/serve/managed-*` and
+  `hosted-*` (~120k lines) is kept. It only connects to a URL the operator
+  passes via `--experimental-managed-*` flags and has no vendor endpoints.
+  Candidate for removal.
+- Legacy `AuthType` values (`qwen-oauth`, `qwen-subscription`) and the OpenAI
+  wire pipelines stay as inert code so upstream merges stay tractable; the
+  content generator only constructs the Anthropic-protocol hub client.
 
 ## Syncing with upstream
 

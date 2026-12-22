@@ -625,7 +625,7 @@ describe('Mods in an ACP session', () => {
         expect(docs.stopReason, stderr).toBe('end_turn');
         await vi.waitFor(() =>
           expect(agentMessages.slice(messageOffset)).toContainEqual(
-            expect.stringMatching(/^Qwen Code documentation: https:\/\//),
+            expect.stringMatching(/^10Router documentation: https:\/\//),
           ),
         );
         expect(server.requests.slice(requestOffset)).toEqual([]);

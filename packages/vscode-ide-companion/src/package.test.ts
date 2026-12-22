@@ -58,9 +58,7 @@ describe('package.json command metadata', () => {
     );
     const messageKey = command?.title?.match(/^%([^%]+)%$/)?.[1];
 
-    expect(messageKey && english[messageKey]).toBe(
-      'Qwen Code: Focus Chat View',
-    );
+    expect(messageKey && english[messageKey]).toBe('10Router: Focus Chat View');
   });
 
   it('resolves every manifest placeholder in all three catalogs', () => {
@@ -126,9 +124,9 @@ describe('package.json command metadata', () => {
       resolve(import.meta.dirname, '..'),
       true,
     );
-    expect(packaged.displayName).toBe('Qwen Code Companion');
+    expect(packaged.displayName).toBe('10Router Companion');
     expect(packaged.description).toBe(
-      'Enable Qwen Code with direct access to your VS Code workspace.',
+      'Enable 10Router with direct access to your VS Code workspace.',
     );
     expect(placeholders(packaged)).toEqual(new Set());
 

@@ -6,11 +6,11 @@
 # config directories.
 #
 # Usage (one-liner — recommended):
-#   irm https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.ps1 | iex
+#   irm https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.ps1 | iex
 #
 # Force (skip all prompts):
 #   $env:CUA_DRIVER_RS_UNINSTALL_FORCE = '1'
-#   irm https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.ps1 | iex
+#   irm https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.ps1 | iex
 #
 # Why an env var and not a `-Force` parameter: `iex` (Invoke-Expression)
 # refuses to parse a script that opens with `[CmdletBinding()] param(...)`
@@ -543,7 +543,7 @@ if (-not $Purge) {
     Write-Host "To delete them too, re-run with:"
     Write-Host ""
     Write-Host "  `$env:CUA_DRIVER_RS_UNINSTALL_PURGE = '1'"
-    Write-Host "  irm https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.ps1 | iex"
+    Write-Host "  irm https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.ps1 | iex"
     Write-Host ""
 }
 Write-Host "Claude Code MCP registrations:" -ForegroundColor Yellow

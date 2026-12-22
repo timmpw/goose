@@ -120,74 +120,8 @@ const EN: Messages = {
   '{{count}} days': (v) => `${v?.['count'] ?? ''} days`,
   '1 hour': '1 hour',
   '{{count}} hours': (v) => `${v?.['count'] ?? ''} hours`,
-  'subscription.entryTitle': 'Qwen Account with Subscription',
-  'subscription.entryDescription':
-    'Unlock Qwen Code + Agent with Plus/Pro Plan at chat.qwen.ai',
-  'subscription.new': 'New',
-  'subscription.openPlansDescription':
-    'Opens the Qwen Code plans page in your browser',
-  'subscription.switchProviderDescription': 'Choose another model provider',
-  'subscription.upgradeDescription': 'Open Qwen subscription plans',
-  'subscription.commandUnavailable':
-    'Sign in to Qwen and select a Qwen subscription model to use this command.',
-  'subscription.upgradeFailed':
-    'Could not open Qwen subscription plans. Please try again.',
-  'subscription.signOutDescription':
-    'Disconnect this device from your Qwen account',
-  'subscription.title': 'Qwen Subscription',
-  'subscription.waiting':
-    'Opening chat.qwen.ai in your browser… Sign in there to connect Qwen Code.',
-  'subscription.browserFallback': "If the browser didn't open, visit:",
-  'subscription.pending': 'Waiting for sign-in…',
-  'subscription.checking': 'Checking your subscription…',
-  'subscription.waitingForPurchase':
-    'Waiting for your subscription to become active…',
-  'subscription.included': 'Qwen Code is included with Qwen Plus and Pro',
-  'subscription.openAuthorization': 'Open authorization page',
-  'subscription.openPlans': 'View Plans',
-  'subscription.checkAgain': 'Retry Connection',
-  'subscription.switchProvider': 'Switch Provider',
-  'subscription.useAnotherAccount': 'Use another account',
-  'subscription.successTitle': 'Signed in successfully',
-  'subscription.successDescription': 'You can now use Qwen Code.',
-  'subscription.accountLabel': 'Account',
-  'subscription.planLabel': 'Plan',
-  'subscription.modelLabel': 'Model',
-  'subscription.startUsing': 'Start Using',
-  'subscription.signOut': 'Sign out',
-  'subscription.signedOut': 'Signed out of Qwen. Use /auth to sign in again.',
-  'subscription.signedOutLocally':
-    'You are signed out locally, but the remote session could not be revoked.',
-  'subscription.signOutFailed': 'Could not sign out of Qwen. Please try again.',
-  'subscription.logoutNotRequired':
-    'This connection does not require /logout. Use /auth to switch model providers.',
-  'subscription.unavailable':
-    'Qwen subscription is not available in this build.',
-  'subscription.cancel': 'Cancel',
-  'subscription.connecting': 'Loading models from provider…',
-  'subscription.refreshFailed':
-    'Could not refresh your Qwen session. Please try again.',
-  'subscription.credentialsFailed':
-    'Could not read or save Qwen credentials. Check local file permissions and disk space.',
-  'subscription.rateLimited': 'Too many requests. Please try again later.',
-  'subscription.networkFailed': 'The network request failed or timed out.',
-  'subscription.modelsUnavailable':
-    'Could not load models. Your account is still signed in. Please try again.',
-  'subscription.connected': (v) =>
-    `✓ Signed in successfully · ${v?.email ?? ''}  \n✓ Current plan: Qwen ${v?.plan ?? ''}. Qwen Code is ready.${v?.model ? `  \nModel: ${v.model}. Run /upgrade to upgrade your plan, /usage to view usage, or /model to switch models.` : ''}${v?.url ? `  \nIf the browser didn't open, visit:  \n${v.url}` : ''}  \nCommon commands: /usage   /upgrade   /model   /status   /logout`,
-  'subscription.signedIn': (v) => `Signed in successfully · ${v?.email ?? ''}`,
-  'subscription.modelSummary': (v) =>
-    `Model: ${v?.model ?? ''}. Run /upgrade to upgrade your plan, /usage to view usage, or /model to switch models.`,
-  'subscription.commonCommands':
-    'Common commands: /usage   /upgrade   /model   /status   /logout',
   'subscription.loginRequired':
     'Your login credentials are no longer valid. Run /auth to sign in again.',
-  'subscription.signedInWithPlan': (v) =>
-    `Signed in as ${v?.email ?? ''} (Qwen ${v?.plan ?? ''})`,
-  'subscription.ready': (v) =>
-    `Current plan: Qwen ${v?.plan ?? ''}. Qwen Code is ready.`,
-  'subscription.purchase-required': (v) =>
-    `You're signed in with a ${v?.plan ?? ''} account, which doesn't include Qwen Code. Choose Plus or Pro in your browser; Qwen Code continues automatically after you subscribe.`,
   'remoteAccess.title': 'Allow remote connections',
   'remoteAccess.description':
     'Enable access to this server without restarting it. Local sessions and tasks keep running.',
@@ -932,9 +866,9 @@ const EN: Messages = {
   'agent.create.location': 'Choose Location',
   'agent.create.method': 'Choose Generation Method',
   'agent.create.method.manual': 'Manual Creation',
-  'agent.create.method.qwen': 'Generate with Qwen Code',
+  'agent.create.method.qwen': 'Generate with 10Router',
   'agent.create.method.qwen.recommended':
-    'Generate with Qwen Code (Recommended)',
+    'Generate with 10Router (Recommended)',
   'agent.create.method.qwen.desc':
     'LLM generates the description and system prompt',
   'agent.create.name': 'Name',
@@ -1244,9 +1178,6 @@ const EN: Messages = {
   'common.failedToLoad': 'Failed to load',
   'common.rightPanel': 'Right panel',
   'spinner.label': 'Loading',
-  'auth.notSet': '(not set)',
-  'auth.apiKeyPlaceholder': 'sk-...',
-  'auth.modelsPlaceholder': 'model-id-1, model-id-2',
   'model.usingModel': (v) =>
     `Using ${v?.isRuntime ? 'runtime ' : ''}model: ${v?.modelId ?? ''}`,
   'mermaid.label': 'mermaid',
@@ -2294,7 +2225,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'workflowRuns.emptyHistory': 'No saved workflow runs yet.',
   'workflowRuns.emptySaved': 'No reusable workflows saved yet.',
   'workflowRuns.emptySavedHint':
-    'Select New to create one with Qwen Code, save a completed run from the terminal, or add a .js file under .qwen/workflows.',
+    'Select New to create one with 10Router, save a completed run from the terminal, or add a .js file under .qwen/workflows.',
   'workflowRuns.project': 'Project',
   'workflowRuns.user': 'User',
   'workflowRuns.projectDescription': 'Available in this project',
@@ -3422,7 +3353,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'help.footer':
     'Tab/Shift+Tab to switch tabs · ↑/↓ or PgUp/PgDn to scroll · Esc to close',
   'help.intro':
-    'Qwen Code understands your codebase, makes edits with your permission, and executes commands right from your terminal.',
+    '10Router understands your codebase, makes edits with your permission, and executes commands right from your terminal.',
   'help.section.shortcuts': 'Shortcuts',
   'help.search': 'Search commands',
   'help.shortcut.addContext': 'Add files or folders as context',
@@ -3682,14 +3613,14 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'local.log': 'Show commit history for the workspace',
   'local.prs': 'Show open GitHub pull requests for the workspace',
   'local.directory': 'Manage workspace directories',
-  'local.docs': 'Open the full Qwen Code documentation',
+  'local.docs': 'Open the full 10Router documentation',
   'local.doctor': 'Run installation and environment diagnostics',
   'local.dream': 'Consolidate managed auto-memory topic files',
   'local.effort': 'Set reasoning effort for capable models',
   'local.export': 'Export the current session history to a file',
   'local.forget': 'Remove matching entries from managed auto-memory',
   'local.pr': 'Bind a GitHub pull request to this session',
-  'local.hooks': 'Manage Qwen Code hooks',
+  'local.hooks': 'Manage 10Router hooks',
   'local.importConfig': 'Import MCP servers from Claude configs',
   'local.init': 'Analyze the project and create a QWEN.md file',
   'local.insight': 'Generate programming insights from chat history',
@@ -3703,14 +3634,14 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'skilldesc.batch': 'Run batch operations across many files in parallel',
   'skilldesc.dataviz': 'Design guidance for charts and data visualizations',
   'skilldesc.extensionCreator':
-    'Create, test, and customize Qwen Code extensions',
+    'Create, test, and customize 10Router extensions',
   'skilldesc.goalDraft':
     'Turn a fuzzy intention into a verifiable /goal objective',
   'skilldesc.loop': 'Run a prompt on a schedule or self-paced wakeups',
-  'skilldesc.qcHelper': 'Answer questions about using Qwen Code',
+  'skilldesc.qcHelper': 'Answer questions about using 10Router',
   'skilldesc.review': 'Review changed code for bugs, security, and quality',
   'skilldesc.simplify': 'Clean up recent changes for reuse and simplicity',
-  'skilldesc.stuck': 'Diagnose frozen or slow Qwen Code sessions',
+  'skilldesc.stuck': 'Diagnose frozen or slow 10Router sessions',
   'skilldesc.agentReproduceAlign':
     'Align a ported Codex/Claude Code feature with the original',
   'skilldesc.agentReproduceFeature':
@@ -3723,80 +3654,42 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'skilldesc.docsAuditAndRefresh':
     'Audit and refresh docs/ against the codebase',
   'skilldesc.docsUpdateFromDiff': 'Update official docs from local git diff',
-  'skilldesc.e2eTesting': 'Run end-to-end tests of the Qwen Code CLI',
+  'skilldesc.e2eTesting': 'Run end-to-end tests of the 10Router CLI',
   'skilldesc.featDev': 'End-to-end workflow for a non-trivial feature',
   'skilldesc.memoryLeakDebug': 'Diagnose CLI memory leaks via heap snapshots',
   'skilldesc.preparePr': 'Prepare a GitHub PR title and body from the branch',
-  'skilldesc.qwenCodeClaw': 'Use Qwen Code as a code-understanding agent',
+  'skilldesc.qwenCodeClaw': 'Use 10Router as a code-understanding agent',
   'skilldesc.structuredDebugging':
     'Hypothesis-driven methodology for hard bugs',
   'skilldesc.terminalCapture': 'Automate terminal UI screenshot testing',
   'skilldesc.tmuxRealUserTesting': 'Real-user testing with tmux, saving logs',
-  'skilldesc.triage': 'Triage and review Qwen Code issues and PRs',
+  'skilldesc.triage': 'Triage and review 10Router issues and PRs',
   'local.approvalMode': 'Change approval mode',
   'local.auth': 'Connect an LLM provider',
-  'auth.title': 'Connect a Provider',
+  'auth.title': 'Connect to 10Router',
+  'auth.tenrouter.apiKey': 'API key',
+  'auth.tenrouter.description':
+    'Enter your 10Router API key. It is checked against 10r.sokolov.io before it is saved.',
+  'auth.tenrouter.submit': 'Connect',
+  'auth.tenrouter.checking': 'Checking key…',
+  'auth.tenrouter.saved': 'Connected to 10Router.',
+  'auth.tenrouter.error.format':
+    '10Router API keys start with "10r_" followed by at least 16 letters, digits, "-" or "_".',
+  'auth.tenrouter.error.invalid':
+    '10Router rejected this API key. Check the key and try again.',
+  'auth.tenrouter.error.network':
+    'Cannot reach 10Router. Check your network connection and try again.',
+  'auth.tenrouter.error.server':
+    '10Router could not verify the key right now. Try again later.',
   'auth.connectModel': 'Connect model',
   'auth.required': 'Connect a model before sending your message.',
-  'auth.saved': 'Model configuration saved.',
-  'auth.step.group': 'Type',
-  'auth.step.authorization': 'Authorization',
-  'auth.step.provider': 'Provider',
-  'auth.step.protocol': 'Protocol',
-  'auth.step.api': 'API',
-  'auth.step.baseUrl': 'Base URL',
-  'auth.step.apiKey': 'API Key',
-  'auth.step.models': 'Model IDs',
-  'auth.step.advanced': 'Advanced Config',
-  'auth.format': 'API format',
-  'auth.optionalAdvanced': 'Advanced Config (optional)',
-  'auth.reviewConfig': 'Review configuration',
-  'auth.protocol.openai': 'OpenAI-compatible',
-  'auth.protocol.openaiDesc': 'Standard OpenAI API format (most common)',
-  'auth.protocol.anthropic': 'Anthropic-compatible',
-  'auth.protocol.anthropicDesc': 'Anthropic Messages API format',
-  'auth.protocol.gemini': 'Gemini-compatible',
-  'auth.protocol.geminiDesc': 'Google Gemini API format',
-  'auth.api.chatCompletions': 'Chat Completions',
-  'auth.api.responses': 'Responses',
-  'auth.apiKeyRequired': 'API key cannot be empty.',
-  'auth.baseUrlInvalid': 'Enter a valid HTTP or HTTPS URL without credentials.',
-  'auth.baseUrlPrompt': 'Enter the API endpoint for this protocol.',
-  'auth.baseUrlRequired': 'Base URL cannot be empty.',
-  'auth.documentation': 'Documentation',
-  'auth.modelsRequired': 'Model IDs cannot be empty.',
-  'auth.review': 'Review',
-  'auth.reviewText': 'Review the connection and model settings before saving.',
-  'auth.save': 'Save',
-  'auth.saving': 'Saving...',
-  'auth.termsTitle': 'Terms of Services and Privacy Notice',
-  'auth.continue': 'Continue',
-  'auth.modelsPrompt': (v) =>
-    `Enter model IDs separated by commas. Examples: ${v?.modelIds ?? ''}`,
-  'auth.advanced.prompt': 'Optional: configure advanced generation settings.',
-  'auth.advanced.thinking': 'Enable thinking',
-  'auth.advanced.thinkingDesc':
-    'Enable extended reasoning. Leave off to use the model default.',
-  'auth.advanced.modality': 'Enable modality',
-  'auth.advanced.modalityDesc':
-    'Enables multimodal input capabilities (image, video, etc.).',
   'auth.advanced.modalityImage': 'Image',
   'auth.advanced.modalityVideo': 'Video',
   'auth.advanced.modalityAudio': 'Audio',
   'auth.advanced.modalityPdf': 'PDF',
   'auth.advanced.contextWindow': 'Context window',
-  'auth.advanced.contextDesc':
-    'Context window capacity in tokens. Leave empty to infer the limit from the model ID.',
-  'auth.advanced.contextPlaceholder': 'Context window (optional)',
-  'auth.advanced.maxTokens': 'Maximum output tokens',
-  'auth.advanced.maxTokensDesc':
-    'Maximum tokens per response. Leave empty to infer the limit from the model ID.',
   'auth.advanced.tokenLimitInvalid': (v) =>
     `${v?.field ?? 'Token limit'} must be a whole number between 1 and 10,000,000.`,
-  'auth.advanced.modalitiesRequired':
-    'Select at least one input type or turn off modality.',
-  'auth.advanced.defaults': 'Use model defaults',
-  'auth.apiKeySet': 'Set (hidden)',
   'local.btw':
     'Ask a quick side question without affecting the main conversation. Usage: /btw <your question>',
   'btw.empty': 'Please provide a question. Usage: /btw <your question>',
@@ -4442,17 +4335,9 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'reasoning.updateFailed': 'Failed to update reasoning options',
   'model.setFast': 'Set Fast Model',
   'model.setVoice': 'Set Voice Model',
-  'auth.purpose.label': 'Model purpose',
   'auth.purpose.chat': 'Conversation',
-  'auth.purpose.chatHint':
-    'Use this provider for conversation. The current model is retained when it is included in the configuration.',
   'auth.purpose.image': 'Image generation',
   'auth.purpose.voice': 'Voice transcription',
-  'auth.purpose.realtime': 'Live Voice',
-  'auth.purpose.imageHint':
-    'Use a DashScope- or MiniMax-compatible HTTPS image-generation endpoint without query or fragment. Adding this model keeps your conversation model.',
-  'auth.purpose.voiceHint':
-    'Use OpenAI Chat Completions with qwen3-asr-flash or qwen3-asr-flash-realtime. Adding this model keeps your conversation model.',
   'model.setAdvisor': 'Set Advisor Model',
   'model.setImage': 'Set Image Model',
   'model.useMain': 'Use main model',
@@ -5481,7 +5366,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'splitView.pickerNoMatches': 'No matching sessions',
   'channels.title': 'Channels',
   'channels.description':
-    'Connect Qwen Code to the places where your team already works.',
+    'Connect 10Router to the places where your team already works.',
   'channels.summary': (v) =>
     `${v?.workspace ?? ''} · ${v?.count ?? 0} configured`,
   'channels.workspace.current': 'Current workspace',
@@ -5520,15 +5405,15 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'channels.statusDescription.partial':
     'Connected, but some capabilities are unavailable.',
   'channels.statusDescription.error': 'Needs attention before it can connect.',
-  'channels.startsWithServe': 'Connect when Qwen Code starts',
+  'channels.startsWithServe': 'Connect when 10Router starts',
   'channels.startsWithServe.description':
-    'Automatically bring this Channel online after Qwen Code starts.',
+    'Automatically bring this Channel online after 10Router starts.',
   'channels.unsupported.title': 'Channel management is not supported',
   'channels.unsupported.description':
-    'Update Qwen Code to a version that supports Channel management.',
+    'Update 10Router to a version that supports Channel management.',
   'channels.readOnly.title': 'Channel management is read-only',
   'channels.readOnly.description':
-    'Restart Qwen Code with a bearer token to control channels.',
+    'Restart 10Router with a bearer token to control channels.',
   'channels.loadError.title': 'Channels could not be loaded',
   'channels.empty.title': 'No supported channels configured',
   'channels.empty.description':
@@ -5617,7 +5502,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'channels.editor.field.genericWebhook.networkDescription':
     'Network access for this endpoint.',
   'channels.editor.field.genericWebhook.allowPrivateNetwork.description':
-    'Allow this endpoint to use local or private addresses, including HTTP. Localhost refers to the Qwen Code daemon host or container. Public endpoints still require HTTPS.',
+    'Allow this endpoint to use local or private addresses, including HTTP. Localhost refers to the 10Router daemon host or container. Public endpoints still require HTTPS.',
   'channels.editor.field.github.token': 'Personal Access Token',
   'channels.editor.field.github.token.description':
     'Optional classic PAT with "notifications" scope. Overrides local gh authentication',

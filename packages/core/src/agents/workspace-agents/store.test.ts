@@ -188,14 +188,14 @@ describe('agent versioned store', () => {
       token: first.token,
       name: 'worker',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
     });
     const fresh = await issueAgentHostEnrollment(PROJECT_ROOT);
 
     await expect(
       heartbeatAgentHost(PROJECT_ROOT, enrolled.host.id, enrolled.secret, {
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         enrollmentToken: fresh.token,
       }),
     ).resolves.toMatchObject({ id: enrolled.host.id });
@@ -204,7 +204,7 @@ describe('agent versioned store', () => {
         token: fresh.token,
         name: 'other',
         workspaceCwd: '/other',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
       }),
     ).rejects.toThrow('Invalid or expired Agent Host enrollment token.');
   });
@@ -421,7 +421,7 @@ describe('agent versioned store', () => {
       PROJECT_ROOT,
       enrolled.host.id,
       enrolled.secret,
-      { workspaceCwd: '/worker', providers: ['Qwen Code ACP'] },
+      { workspaceCwd: '/worker', providers: ['10Router ACP'] },
     );
     expect(v1?.programs).toBeUndefined();
     expect(v1?.protocol).toBeUndefined();
@@ -450,14 +450,14 @@ describe('agent versioned store', () => {
       token: first.token,
       name: 'worker',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
     });
     const fresh = await issueAgentHostEnrollment(PROJECT_ROOT);
 
     await expect(
       heartbeatAgentHost(PROJECT_ROOT, enrolled.host.id, 'invalid', {
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         enrollmentToken: fresh.token,
       }),
     ).resolves.toBeUndefined();
@@ -466,7 +466,7 @@ describe('agent versioned store', () => {
         token: fresh.token,
         name: 'replacement',
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
       }),
     ).resolves.toMatchObject({ host: { name: 'replacement' } });
   });
@@ -488,7 +488,7 @@ describe('removing and replacing an Agent Host', () => {
   const enroll = async (
     name: string,
     supersedesHostId?: string,
-    providers = ['Qwen Code ACP'],
+    providers = ['10Router ACP'],
   ) => {
     const { token } = await issueAgentHostEnrollment(
       PROJECT_ROOT,
@@ -848,7 +848,7 @@ describe('removing and replacing an Agent Host', () => {
       token,
       name: 'new',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
     };
     // The new identity is saved, then moving the bindings fails.
     renameFailure.path = getAgentsFilePath(PROJECT_ROOT);
@@ -901,7 +901,7 @@ describe('removing and replacing an Agent Host', () => {
       token,
       name: 'new',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
       secret: 'r'.repeat(43),
     };
     renameFailure.path = getAgentsFilePath(PROJECT_ROOT);
@@ -965,14 +965,14 @@ describe('removing and replacing an Agent Host', () => {
         token: (await issueAgentHostEnrollment(PROJECT_ROOT)).token,
         name: 'stranded',
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         ...(holder === 'stranded' ? { secret } : {}),
       });
       const old = await enrollAgentHost(PROJECT_ROOT, {
         token: (await issueAgentHostEnrollment(PROJECT_ROOT)).token,
         name: 'old',
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         ...(holder === 'old' ? { secret } : {}),
       });
       await updateWorkspaceAgents(PROJECT_ROOT, () => [
@@ -989,7 +989,7 @@ describe('removing and replacing an Agent Host', () => {
         token,
         name: 'new',
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
       };
 
       const error = await enrollAgentHost(PROJECT_ROOT, {
@@ -1026,7 +1026,7 @@ describe('removing and replacing an Agent Host', () => {
       token: (await issueAgentHostEnrollment(PROJECT_ROOT)).token,
       name: 'stranded',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
       secret,
     });
     const old = await enroll('old');
@@ -1038,7 +1038,7 @@ describe('removing and replacing an Agent Host', () => {
         token,
         name: 'new',
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         secret,
       }).catch((failure: unknown) => failure);
       expect(error).toHaveProperty('message', AGENT_HOST_ALREADY_ENROLLED);
@@ -1054,7 +1054,7 @@ describe('removing and replacing an Agent Host', () => {
       token: (await issueAgentHostEnrollment(PROJECT_ROOT)).token,
       name: 'worker',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
       secret,
     });
     const old = await enroll('old');
@@ -1066,7 +1066,7 @@ describe('removing and replacing an Agent Host', () => {
         token: 'spent',
         name: 'worker',
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         secret,
       }),
     ).resolves.toMatchObject({ host: { id: enrolled.host.id }, secret });
@@ -1079,7 +1079,7 @@ describe('removing and replacing an Agent Host', () => {
     await expect(
       heartbeatAgentHost(PROJECT_ROOT, old.host.id, old.secret, {
         workspaceCwd: '/worker',
-        providers: ['Qwen Code ACP'],
+        providers: ['10Router ACP'],
         enrollmentToken: token,
       }),
     ).rejects.toThrow(AGENT_HOST_REPLACEMENT_REQUIRED);
@@ -1091,7 +1091,7 @@ describe('removing and replacing an Agent Host', () => {
       token,
       name: 'new',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
     });
     expect(replacement.host.id).not.toBe(old.host.id);
     expect((await readAgentHosts(PROJECT_ROOT)).map((host) => host.id)).toEqual(
@@ -1110,7 +1110,7 @@ describe('removing and replacing an Agent Host', () => {
       token,
       name: 'new',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
     }).catch((error: unknown) => error);
     expect((refusal as Error).message).toBe('Agent Host to replace not found.');
     // Refused, so a Host that replaced its saved secret puts it back.
@@ -1206,7 +1206,7 @@ describe('retiring an agent', () => {
       token: enrollment.token,
       name: 'worker',
       workspaceCwd: '/worker',
-      providers: ['Qwen Code ACP'],
+      providers: ['10Router ACP'],
     });
     const results = await Promise.all([
       updateWorkspaceAgent(PROJECT_ROOT, ALICE.id, {

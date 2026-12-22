@@ -695,7 +695,7 @@ export const InputPrompt: React.FC<InputPromptProps> = ({
     const messageKey =
       process.platform === 'linux'
         ? 'Clipboard image paste is unavailable: no supported clipboard tool was reached. On Linux, install `wl-clipboard` (Wayland) or `xclip` (X11), or set DISPLAY/WAYLAND_DISPLAY if running headless.'
-        : 'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.';
+        : 'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.';
     uiState.historyManager?.addItem(
       {
         type: 'error',

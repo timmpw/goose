@@ -157,7 +157,7 @@ export const SETTINGS_MESSAGES_EN: Record<string, SettingsMessage> = {
   'desktopConversations.description':
     'Where standalone conversations keep their working files. Choose a local folder outside iCloud to keep these files off iCloud storage. With no folder chosen, the daemon’s default applies.',
   'desktopConversations.warning':
-    'Changing the folder restarts Qwen Code. Existing conversations stay in the old folder — nothing is moved or deleted — and only new conversations use the new folder.',
+    'Changing the folder restarts 10Router. Existing conversations stay in the old folder — nothing is moved or deleted — and only new conversations use the new folder.',
   'desktopConversations.daemonDefault': 'Daemon default',
   'desktopConversations.default': 'Default',
   'desktopConversations.choose': 'Choose folder…',
@@ -166,7 +166,7 @@ export const SETTINGS_MESSAGES_EN: Record<string, SettingsMessage> = {
   'desktopConversations.loadFailed':
     'Could not read the Conversations folder setting.',
   'desktopConversations.restarting':
-    'Saved. Qwen Code is restarting with the new folder.',
+    'Saved. 10Router is restarting with the new folder.',
   'desktopConversations.changeFailed': 'Could not change the folder',
   'settings.title': 'Settings',
   'settings.loading': 'Loading settings...',
@@ -235,7 +235,7 @@ export const SETTINGS_MESSAGES_EN: Record<string, SettingsMessage> = {
   'settings.requiresRestartItems': (v) => `Pending: ${v?.items ?? ''}`,
   'settings.localControl.title': 'Local Control',
   'settings.localControl.description':
-    'Continue this Qwen Code session from a phone on the same trusted network.',
+    'Continue this 10Router session from a phone on the same trusted network.',
   'settings.localControl.on': 'On',
   'settings.localControl.off': 'Off',
   'settings.localControl.network': 'Local network',
@@ -541,7 +541,7 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'settings.requiresRestartItems': (v) => `待生效项：${v?.items ?? ''}`,
   'settings.localControl.title': '本地控制',
   'settings.localControl.description':
-    '通过同一受信任网络中的手机继续当前 Qwen Code 会话。',
+    '通过同一受信任网络中的手机继续当前 10Router 会话。',
   'settings.localControl.on': '已开启',
   'settings.localControl.off': '关闭',
   'settings.localControl.network': '本地网络',
@@ -684,14 +684,14 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'desktopConversations.description':
     '独立会话存放工作文件的位置。选择 iCloud 之外的本地文件夹，可避免这些文件占用 iCloud 存储空间。未选择文件夹时，使用守护进程的默认位置。',
   'desktopConversations.warning':
-    '更换文件夹会重启 Qwen Code。已有会话仍保留在旧文件夹中——不会移动或删除任何文件——只有新会话使用新文件夹。',
+    '更换文件夹会重启 10Router。已有会话仍保留在旧文件夹中——不会移动或删除任何文件——只有新会话使用新文件夹。',
   'desktopConversations.daemonDefault': '守护进程默认',
   'desktopConversations.default': '默认',
   'desktopConversations.choose': '选择文件夹…',
   'desktopConversations.reset': '使用默认位置',
   'desktopConversations.loading': '加载中…',
   'desktopConversations.loadFailed': '无法读取会话文件夹设置。',
-  'desktopConversations.restarting': '已保存，Qwen Code 正在用新文件夹重启。',
+  'desktopConversations.restarting': '已保存，10Router 正在用新文件夹重启。',
   'desktopConversations.changeFailed': '无法更换文件夹',
   'settings.category.Experimental': '实验性',
   'settings.category.Advanced': '高级',
@@ -709,10 +709,10 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
     '~/.qwen/file-history/ 中用于 /rewind 的会话备份、以及 runtime debug/ 目录下的会话 debug 日志的保留天数。后台清理最多每天运行一次。设为 0 表示最小保留（约 1 小时），仍会保护最近一小时触碰过的会话和当前活动会话。',
   'settings.label.general.gitCoAuthor.commit': '归因：commit',
   'settings.description.general.gitCoAuthor.commit':
-    '通过 Qwen Code 创建 commit 时，添加 Co-authored-by trailer，并写入逐文件 AI 归因 git note。关闭后两者都会跳过。',
+    '通过 10Router 创建 commit 时，添加 Co-authored-by trailer，并写入逐文件 AI 归因 git note。关闭后两者都会跳过。',
   'settings.label.general.gitCoAuthor.pr': '归因：PR',
   'settings.description.general.gitCoAuthor.pr':
-    '运行 gh pr create 时，在 PR 描述中追加 Qwen Code 归因行。',
+    '运行 gh pr create 时，在 PR 描述中追加 10Router 归因行。',
   'settings.label.general.language': '语言：界面',
   'settings.description.general.language':
     '用户界面的语言。使用 auto 可根据系统设置自动检测；也可以在 ~/.qwen/locales/ 中放置 JS 语言文件来使用自定义语言代码。',
@@ -732,10 +732,10 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'settings.option.general.displayLanguage.ja': '日语',
   'settings.label.general.preventSystemSleep': '运行时防止系统睡眠',
   'settings.description.general.preventSystemSleep':
-    '当 Qwen Code 正在流式生成模型回复或执行工具时防止系统睡眠。空闲输入状态和权限确认状态不会阻止睡眠。',
+    '当 10Router 正在流式生成模型回复或执行工具时防止系统睡眠。空闲输入状态和权限确认状态不会阻止睡眠。',
   'settings.label.review.attribution': '归因：review',
   'settings.description.review.attribution':
-    '向 GitHub 发布的 review 正文和行内评论会追加标注模型与 CLI 版本的归因页脚（例如“_— qwen3-coder via Qwen Code /review (v0.21.2)_”）。关闭后发布的 review 不带可见 AI 归因：没有页脚，评论和正文列表中也没有“**[Critical]**”/“**[Suggestion]**”严重级别标记。无归因内容在原始文本中仍可识别：每条评论携带不可见的严重级别标记（“<!-- qwen-review critical -->”），review 正文携带 ledger 标记（“<!-- qwen-review-ledger ... -->”）——读取评论内容的自动化（GitHub API 自动化、与此设置联动的工作流）仍能识别 /review 产物，presubmit 重复检测也能凭严重级别标记识别评审账号的历史评论（其他账号的无归因评论除外）。另一影响：qwen-autofix 的仅 Critical 模式（第 5 轮后启用，或计数窗口的 diff 增长预算触发时提前启用）将无法把已发布的发现识别为 Critical 而推迟处理。仅在 User、System、SystemDefaults 作用域生效；Workspace 作用域的值会被忽略，仓库无法为其评审者设定评审策略。',
+    '向 GitHub 发布的 review 正文和行内评论会追加标注模型与 CLI 版本的归因页脚（例如“_— qwen3-coder via 10Router /review (v0.21.2)_”）。关闭后发布的 review 不带可见 AI 归因：没有页脚，评论和正文列表中也没有“**[Critical]**”/“**[Suggestion]**”严重级别标记。无归因内容在原始文本中仍可识别：每条评论携带不可见的严重级别标记（“<!-- qwen-review critical -->”），review 正文携带 ledger 标记（“<!-- qwen-review-ledger ... -->”）——读取评论内容的自动化（GitHub API 自动化、与此设置联动的工作流）仍能识别 /review 产物，presubmit 重复检测也能凭严重级别标记识别评审账号的历史评论（其他账号的无归因评论除外）。另一影响：qwen-autofix 的仅 Critical 模式（第 5 轮后启用，或计数窗口的 diff 增长预算触发时提前启用）将无法把已发布的发现识别为 Critical 而推迟处理。仅在 User、System、SystemDefaults 作用域生效；Workspace 作用域的值会被忽略，仓库无法为其评审者设定评审策略。',
   'settings.label.review.effort': '默认 effort：review',
   'settings.description.review.effort':
     '/review 在未给出 --effort、也没有项目记住的显式强度时的默认强度。“auto”保持内置规则（PR 用 high，本地改动用 medium）。显式指定或被记住的强度仍然优先；生效的 --comment 仍强制 high，--fix 仍保底 medium。仅在 User、System、SystemDefaults 作用域生效；Workspace 作用域的值会被忽略，仓库无法为其评审者设定评审策略。',
@@ -807,7 +807,7 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
     '开启后，提示词中提到 `workflow` 一词不再会把本轮软引导向 Workflow 工具（页脚的 `workflow active` 指示也会被抑制）。仅在启用 workflow 功能时生效。',
   'settings.label.ui.showStatusInTitle': '在标题栏显示状态',
   'settings.description.ui.showStatusInTitle':
-    '在终端窗口标题中显示 Qwen Code 会话名称和状态。',
+    '在终端窗口标题中显示 10Router 会话名称和状态。',
   'settings.label.ui.showResponseTokensPerSecond': '显示回复 Tokens/秒',
   'settings.description.ui.showResponseTokensPerSecond':
     '模型流式输出时，在回复 token 计数旁显示实时的 tokens/秒估值。下个会话生效。',
@@ -833,7 +833,8 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'settings.description.ui.showToolCallDetails':
     '内联显示工具的参数和结果。关闭后普通工具调用渲染为单行摘要；在虚拟化历史中点击摘要或按 Ctrl+O 可展开详情。审批提示、用户主动发起的 shell 命令和获得焦点的交互式 shell 保持展开。',
   'settings.label.privacy.usageStatisticsEnabled': '启用使用统计',
-  'settings.description.privacy.usageStatisticsEnabled': '启用使用统计收集。',
+  'settings.description.privacy.usageStatisticsEnabled':
+    '此版本不收集使用统计；保留此设置仅为兼容。',
   'settings.label.fastModel': '快速模型',
   'settings.description.fastModel':
     '用于生成提示建议和推测执行的模型。留空则使用主模型。较小/更快的模型（例如 qwen3-coder-flash）可以降低延迟和成本。',
@@ -1132,7 +1133,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
   'desktopConversations.description':
     'Где автономные разговоры хранят рабочие файлы. Выберите локальную папку вне iCloud, чтобы эти файлы не занимали хранилище iCloud. Если папка не выбрана, применяется значение по умолчанию демона.',
   'desktopConversations.warning':
-    'Смена папки перезапускает Qwen Code. Существующие разговоры остаются в старой папке — ничего не перемещается и не удаляется — и только новые разговоры используют новую папку.',
+    'Смена папки перезапускает 10Router. Существующие разговоры остаются в старой папке — ничего не перемещается и не удаляется — и только новые разговоры используют новую папку.',
   'desktopConversations.daemonDefault': 'По умолчанию демона',
   'desktopConversations.default': 'По умолчанию',
   'desktopConversations.choose': 'Выбрать папку…',
@@ -1141,7 +1142,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
   'desktopConversations.loadFailed':
     'Не удалось прочитать настройку папки разговоров.',
   'desktopConversations.restarting':
-    'Сохранено. Qwen Code перезапускается с новой папкой.',
+    'Сохранено. 10Router перезапускается с новой папкой.',
   'desktopConversations.changeFailed': 'Не удалось сменить папку',
   'settings.title': 'Настройки',
   'settings.loading': 'Загрузка настроек...',
@@ -1209,7 +1210,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     `Ожидают перезапуска: ${v?.items ?? ''}`,
   'settings.localControl.title': 'Local Control',
   'settings.localControl.description':
-    'Продолжите эту сессию Qwen Code с телефона в той же доверенной сети.',
+    'Продолжите эту сессию 10Router с телефона в той же доверенной сети.',
   'settings.localControl.on': 'Вкл',
   'settings.localControl.off': 'Выкл',
   'settings.localControl.network': 'Локальная сеть',
@@ -1385,20 +1386,20 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'Сколько дней хранить резервные копии сессий для /rewind в ~/.qwen/file-history/ и debug-логи сессий в runtime debug/. Фоновая очистка выполняется не чаще раза в день. 0 — минимальное хранение (около 1 часа); сессии, которых касались за последний час, и текущая активная сессия всё равно защищены.',
   'settings.label.general.gitCoAuthor.commit': 'Атрибуция: commit',
   'settings.description.general.gitCoAuthor.commit':
-    'При создании commit через Qwen Code добавлять трейлер Co-authored-by и пофайловую git note с AI-атрибуцией. Если выключить, пропускаются оба.',
+    'При создании commit через 10Router добавлять трейлер Co-authored-by и пофайловую git note с AI-атрибуцией. Если выключить, пропускаются оба.',
   'settings.label.general.gitCoAuthor.pr': 'Атрибуция: PR',
   'settings.description.general.gitCoAuthor.pr':
-    'При gh pr create добавлять в описание PR строку атрибуции Qwen Code.',
+    'При gh pr create добавлять в описание PR строку атрибуции 10Router.',
   'settings.label.general.language': 'Язык: интерфейс',
   'settings.description.general.language':
     'Язык интерфейса. auto определяет его по системным настройкам; можно положить JS-файлы в ~/.qwen/locales/ и использовать собственный код языка.',
   'settings.label.general.preventSystemSleep':
     'Не давать системе уснуть во время работы',
   'settings.description.general.preventSystemSleep':
-    'Не давать системе уснуть, пока Qwen Code стримит ответ модели или выполняет инструменты. Простой ввода и ожидание подтверждения прав не блокируют сон.',
+    'Не давать системе уснуть, пока 10Router стримит ответ модели или выполняет инструменты. Простой ввода и ожидание подтверждения прав не блокируют сон.',
   'settings.label.review.attribution': 'Атрибуция: review',
   'settings.description.review.attribution':
-    'В публикуемые на GitHub текст review и строковые комментарии добавляется подвал с моделью и версией CLI (например «_— qwen3-coder via Qwen Code /review (v0.21.2)_»). Если выключить, опубликованный review без видимой AI-атрибуции: нет подвала и нет меток «**[Critical]**»/«**[Suggestion]**» в списках. В исходном тексте атрибуция всё равно узнаваема: у каждого комментария невидимая метка серьёзности («<!-- qwen-review critical -->»), у тела review — ledger («<!-- qwen-review-ledger ... -->») — автоматизация, читающая комментарии (GitHub API, связанные workflow), по-прежнему узнаёт продукты /review, а presubmit-дедупликация узнаёт прошлые комментарии аккаунта ревьюера по метке серьёзности (кроме чужих комментариев без атрибуции). Ещё одно следствие: режим qwen-autofix «только Critical» (с 5-го раунда или раньше при бюджете роста diff) не сможет узнать опубликованные находки как Critical и отложить их. Действует только в областях User, System, SystemDefaults; значение Workspace игнорируется, репозиторий не задаёт политику ревьюера.',
+    'В публикуемые на GitHub текст review и строковые комментарии добавляется подвал с моделью и версией CLI (например «_— qwen3-coder via 10Router /review (v0.21.2)_»). Если выключить, опубликованный review без видимой AI-атрибуции: нет подвала и нет меток «**[Critical]**»/«**[Suggestion]**» в списках. В исходном тексте атрибуция всё равно узнаваема: у каждого комментария невидимая метка серьёзности («<!-- qwen-review critical -->»), у тела review — ledger («<!-- qwen-review-ledger ... -->») — автоматизация, читающая комментарии (GitHub API, связанные workflow), по-прежнему узнаёт продукты /review, а presubmit-дедупликация узнаёт прошлые комментарии аккаунта ревьюера по метке серьёзности (кроме чужих комментариев без атрибуции). Ещё одно следствие: режим qwen-autofix «только Critical» (с 5-го раунда или раньше при бюджете роста diff) не сможет узнать опубликованные находки как Critical и отложить их. Действует только в областях User, System, SystemDefaults; значение Workspace игнорируется, репозиторий не задаёт политику ревьюера.',
   'settings.label.review.effort': 'Effort по умолчанию: review',
   'settings.description.review.effort':
     'Сила /review, если не заданы --effort и нет запомненной проектом явной силы. «auto» сохраняет встроенные правила (high для PR, medium для локальных правок). Явно указанная или запомненная сила важнее; действующий --comment всё равно форсирует high, --fix — не ниже medium. Действует только в областях User, System, SystemDefaults; значение Workspace игнорируется, репозиторий не задаёт политику ревьюера.',
@@ -1473,7 +1474,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'Если настройка включена, запросы от человека с ключевыми словами `workflow` или `ultracode` больше не подсказывают модели использовать инструмент Workflow в текущем ходе. При включённой поддержке Workflow это действует в терминале, IDE, веб-интерфейсе и для сообщений SDK, явно помеченных как отправленные человеком. Обычные запросы в неинтерактивном режиме и автоматические сообщения не вызывают эту подсказку.',
   'settings.label.ui.showStatusInTitle': 'Статус в заголовке окна',
   'settings.description.ui.showStatusInTitle':
-    'Показывать имя и статус сессии Qwen Code в заголовке окна терминала.',
+    'Показывать имя и статус сессии 10Router в заголовке окна терминала.',
   'settings.label.ui.showResponseTokensPerSecond':
     'Показывать токены/сек ответа',
   'settings.description.ui.showResponseTokensPerSecond':
@@ -1505,7 +1506,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
   'settings.label.privacy.usageStatisticsEnabled':
     'Включить статистику использования',
   'settings.description.privacy.usageStatisticsEnabled':
-    'Включить сбор статистики использования. Отключение этой настройки также останавливает обновление каталога models.dev.',
+    'Эта сборка не собирает статистику использования; настройка сохранена для совместимости.',
   'settings.label.fastModel': 'Быстрая модель',
   'settings.description.fastModel':
     'Модель для подсказок ввода и спекулятивного исполнения. Оставьте пустым, чтобы использовать основную. Более маленькая/быстрая модель (например qwen3-coder-flash) снижает задержку и стоимость.',
@@ -1851,7 +1852,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     `بانتظار إعادة التشغيل: ${v?.items ?? ''}`,
   'settings.localControl.title': 'التحكم المحلي',
   'settings.localControl.description':
-    'تابع جلسة Qwen Code هذه من هاتف على نفس الشبكة الموثوقة.',
+    'تابع جلسة 10Router هذه من هاتف على نفس الشبكة الموثوقة.',
   'settings.localControl.on': 'مفعّل',
   'settings.localControl.off': 'معطّل',
   'settings.localControl.network': 'الشبكة المحلية',
@@ -1994,7 +1995,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
   'desktopConversations.description':
     'مكان حفظ ملفات عمل المحادثات المستقلة. اختر مجلداً محلياً خارج iCloud لإبقاء هذه الملفات بعيداً عن تخزين iCloud. عند عدم اختيار مجلد، يُطبَّق الافتراضي الخاص بالخادم الخفي.',
   'desktopConversations.warning':
-    'تغيير المجلد يعيد تشغيل Qwen Code. تبقى المحادثات الحالية في المجلد القديم — لا يُنقل أو يُحذف أي شيء — وتستخدم المحادثات الجديدة فقط المجلد الجديد.',
+    'تغيير المجلد يعيد تشغيل 10Router. تبقى المحادثات الحالية في المجلد القديم — لا يُنقل أو يُحذف أي شيء — وتستخدم المحادثات الجديدة فقط المجلد الجديد.',
   'desktopConversations.daemonDefault': 'الافتراضي للخادم الخفي',
   'desktopConversations.default': 'افتراضي',
   'desktopConversations.choose': 'اختيار مجلد…',
@@ -2002,7 +2003,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
   'desktopConversations.loading': 'جارٍ التحميل…',
   'desktopConversations.loadFailed': 'تعذّرت قراءة إعداد مجلد المحادثات.',
   'desktopConversations.restarting':
-    'تم الحفظ. يعاد تشغيل Qwen Code بالمجلد الجديد.',
+    'تم الحفظ. يعاد تشغيل 10Router بالمجلد الجديد.',
   'desktopConversations.changeFailed': 'تعذّر تغيير المجلد',
   'settings.category.Experimental': 'تجريبي',
   'settings.category.Advanced': 'متقدم',
@@ -2021,10 +2022,10 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'عدد أيام الاحتفاظ بنسخ الجلسات الاحتياطية في ~/.qwen/file-history/ للأمر /rewind وسجلات التصحيح في مجلد runtime debug/. يعمل التنظيف في الخلفية مرة واحدة يومياً على الأكثر. القيمة 0 تعني أقل مدة احتفاظ (ساعة واحدة تقريباً)، مع حماية الجلسات النشطة.',
   'settings.label.general.gitCoAuthor.commit': 'الإسناد: الإيداعات',
   'settings.description.general.gitCoAuthor.commit':
-    'إضافة سطر Co-authored-by وملاحظة git لنسبة الذكاء الاصطناعي لكل ملف عند إنشاء إيداعات Git بواسطة Qwen Code.',
+    'إضافة سطر Co-authored-by وملاحظة git لنسبة الذكاء الاصطناعي لكل ملف عند إنشاء إيداعات Git بواسطة 10Router.',
   'settings.label.general.gitCoAuthor.pr': 'الإسناد: طلبات السحب',
   'settings.description.general.gitCoAuthor.pr':
-    'إضافة سطر نسبة Qwen Code إلى وصف طلب السحب عند إنشاء PR عبر gh pr create.',
+    'إضافة سطر نسبة 10Router إلى وصف طلب السحب عند إنشاء PR عبر gh pr create.',
   'settings.label.general.language': 'اللغة: الواجهة',
   'settings.description.general.language':
     'لغة واجهة المستخدم. استخدم "auto" للاكتشاف التلقائي من إعدادات النظام، أو ضع ملفات لغة مخصصة في ~/.qwen/locales/.',
@@ -2036,7 +2037,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     `استخدام "${v?.value ?? ''}"`,
   'settings.label.general.preventSystemSleep': 'منع سكون النظام أثناء التشغيل',
   'settings.description.general.preventSystemSleep':
-    'منع سكون النظام أثناء بث ردود النموذج أو تنفيذ الأدوات في Qwen Code.',
+    'منع سكون النظام أثناء بث ردود النموذج أو تنفيذ الأدوات في 10Router.',
   'settings.label.review.attribution': 'الإسناد: المراجعة',
   'settings.description.review.attribution':
     'تذييل الردود والتعليقات المنشورة على GitHub ببيان النموذج وإصدار CLI عند تشغيل /review. ينطبق في نطاقات User وSystem وSystemDefaults فقط.',
@@ -2101,7 +2102,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'إظهار نافذة الترحيب بالعودة عند الرجوع إلى مشروع له سجل محادثات.',
   'settings.label.ui.enableUserFeedback': 'تفعيل ملاحظات المستخدم',
   'settings.description.ui.enableUserFeedback':
-    'عرض نموذج تقييم اختياري بعد الردود للمساعدة في تحسين Qwen Code.',
+    'عرض نموذج تقييم اختياري بعد الردود للمساعدة في تحسين 10Router.',
   'settings.label.ui.enableFollowupSuggestions': 'تفعيل اقتراحات المتابعة',
   'settings.description.ui.enableFollowupSuggestions':
     followupRecapMessages.ar.enabled,
@@ -2120,7 +2121,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'عند التفعيل، لن يوجّه ذكر كلمة workflow في الموجه هذه الجولة تلقائياً نحو أداة Workflow.',
   'settings.label.ui.showStatusInTitle': 'إظهار الحالة في شريط العنوان',
   'settings.description.ui.showStatusInTitle':
-    'عرض اسم جلسة Qwen Code وحالتها في عنوان نافذة الطرفية.',
+    'عرض اسم جلسة 10Router وحالتها في عنوان نافذة الطرفية.',
   'settings.label.ui.showResponseTokensPerSecond':
     'إظهار الرموز/ثانية في الاستجابة',
   'settings.label.ui.accessibility.enableLoadingPhrases':
@@ -2144,7 +2145,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'تثبيت شريط مدمج لحمل الخادم والذاكرة والقرص أعلى الشريط الجانبي حتى في الحالة السليمة.',
   'settings.label.privacy.usageStatisticsEnabled': 'تفعيل إحصائيات الاستخدام',
   'settings.description.privacy.usageStatisticsEnabled':
-    'السماح بجمع إحصائيات الاستخدام.',
+    'لا يجمع هذا الإصدار إحصائيات الاستخدام؛ يُحتفظ بهذا الإعداد للتوافق فقط.',
   'settings.label.fastModel': 'النموذج السريع',
   'settings.description.fastModel':
     'نموذج لتوليد الاقتراحات والتنفيذ التخميني. اتركه فارغاً لاستخدام النموذج الرئيسي.',

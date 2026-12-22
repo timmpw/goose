@@ -2272,7 +2272,7 @@ describe('LlmChat', async () => {
       await sendDrain('test message', 'prompt-id-sleep-inhibitor');
       expect(mockAcquireSleepInhibitor).toHaveBeenCalledWith(
         mockConfig,
-        'Qwen Code is streaming a model response',
+        '10Router is streaming a model response',
       );
       expect(mockSleepInhibitorRelease).toHaveBeenCalledTimes(1);
     });

@@ -96,7 +96,7 @@ export const useProjectHooksApproval = (
         dismissedHashRef.current = hashProjectHooks(pending.approval);
         addNoticeRef.current?.({
           type: MessageType.INFO,
-          text: 'Project hooks in .qwen/settings.json were not loaded. Restart Qwen Code to decide in the approval dialog; /hooks shows them as not approved.',
+          text: 'Project hooks in .qwen/settings.json were not loaded. Restart 10Router to decide in the approval dialog; /hooks shows them as not approved.',
         });
         return;
       }

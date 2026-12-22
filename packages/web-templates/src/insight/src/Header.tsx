@@ -15,7 +15,7 @@ export function Header({
   return (
     <header className="mb-8 space-y-3 text-center">
       <h1 className="text-3xl font-semibold text-slate-900 md:text-4xl">
-        Qwen Code Insights
+        10Router Insights
       </h1>
       <p className="text-sm text-slate-600">
         {totalMessages

@@ -351,7 +351,7 @@ await esbuild.build({
 });
 
 // Opt-in peer subpath (`@qwen-code/sdk/peer`): the cross-session protocol for
-// a program that is not a Qwen Code session. Node-only, so it never joins a
+// a program that is not a 10Router session. Node-only, so it never joins a
 // browser bundle, and it must stay free of every runtime dependency.
 for (const [format, outfile] of [
   ['esm', join(rootDir, 'dist', 'peer', 'index.js')],

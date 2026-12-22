@@ -19,7 +19,7 @@ const EN_MESSAGES: Record<string, Message> = {
   'chat.searchConversationHint': 'Enter a keyword to find earlier content.',
   'chat.searchingConversation': 'Searching conversation history…',
   'chat.searchLoadedOnly':
-    'Only loaded messages are available. Update Qwen Code to search all history.',
+    'Only loaded messages are available. Update 10Router to search all history.',
   'chat.searchResultPosition': (vars) =>
     `${vars?.['current']} / ${vars?.['total']} results`,
   'chat.searchNoResults': 'No matching messages.',
@@ -46,7 +46,7 @@ const messages: Record<WebShellLanguage, Record<string, Message>> = {
     'chat.searchConversationHint': '輸入關鍵詞，查詢之前的內容。',
     'chat.searchingConversation': '正在搜尋會話歷史…',
     'chat.searchLoadedOnly':
-      '僅可搜尋已載入訊息，更新 Qwen Code 後可搜尋完整歷史。',
+      '僅可搜尋已載入訊息，更新 10Router 後可搜尋完整歷史。',
     'chat.searchResultPosition': (vars) =>
       `${vars?.['current']} / ${vars?.['total']} 條結果`,
     'chat.searchNoResults': '沒有匹配的訊息。',
@@ -68,7 +68,7 @@ const messages: Record<WebShellLanguage, Record<string, Message>> = {
     'chat.searchConversationHint': '输入关键词，查找之前的内容。',
     'chat.searchingConversation': '正在搜索会话历史…',
     'chat.searchLoadedOnly':
-      '仅可搜索已加载消息，更新 Qwen Code 后可搜索完整历史。',
+      '仅可搜索已加载消息，更新 10Router 后可搜索完整历史。',
     'chat.searchResultPosition': (vars) =>
       `${vars?.['current']} / ${vars?.['total']} 条结果`,
     'chat.searchNoResults': '没有匹配的消息。',
@@ -92,7 +92,7 @@ const messages: Record<WebShellLanguage, Record<string, Message>> = {
       'Введите ключевое слово, чтобы найти более раннее содержимое.',
     'chat.searchingConversation': 'Поиск по истории разговора…',
     'chat.searchLoadedOnly':
-      'Доступны только загруженные сообщения. Обновите Qwen Code, чтобы искать по всей истории.',
+      'Доступны только загруженные сообщения. Обновите 10Router, чтобы искать по всей истории.',
     'chat.searchResultPosition': (vars) =>
       `${vars?.['current']} / ${vars?.['total']} результатов`,
     'chat.searchNoResults': 'Нет подходящих сообщений.',
@@ -117,7 +117,7 @@ const messages: Record<WebShellLanguage, Record<string, Message>> = {
     'chat.searchConversationHint': 'أدخل كلمة مفتاحية للعثور على محتوى سابق.',
     'chat.searchingConversation': 'جارٍ البحث في سجل المحادثة…',
     'chat.searchLoadedOnly':
-      'الرسائل المحمّلة فقط متاحة للبحث. حدّث Qwen Code للبحث في السجل الكامل.',
+      'الرسائل المحمّلة فقط متاحة للبحث. حدّث 10Router للبحث في السجل الكامل.',
     'chat.searchResultPosition': (vars) =>
       `${vars?.['current']} / ${vars?.['total']} نتائج`,
     'chat.searchNoResults': 'لا توجد رسائل مطابقة.',

@@ -41,10 +41,10 @@ dependencies = []
 test = ["pytest"]
 
 [project.urls]
-Homepage = "https://github.com/QwenLM/qwen-code/tree/main/packages/cua-driver"
-Documentation = "https://github.com/QwenLM/qwen-code/tree/main/packages/cua-driver"
-Repository = "https://github.com/QwenLM/qwen-code"
-Issues = "https://github.com/QwenLM/qwen-code/issues"
+Homepage = "https://github.com/timmpw/goose/tree/10router-qwen/packages/cua-driver"
+Documentation = "https://github.com/timmpw/goose/tree/10router-qwen/packages/cua-driver"
+Repository = "https://github.com/timmpw/goose"
+Issues = "https://github.com/timmpw/goose/issues"
 
 [project.scripts]
 qwen-cua-driver = "cua_driver.__main__:main"

@@ -357,11 +357,11 @@ it.each([
     'was written by a newer version',
     Object.assign(
       new Error(
-        'connections.json was written by a newer version of Qwen Code (schema 2); not replacing it.',
+        'connections.json was written by a newer version of 10Router (schema 2); not replacing it.',
       ),
       { code: 'ENEWERSCHEMA' },
     ),
-    'Could not forget the saved connection, so nothing was stopped: connections.json was written by a newer version of Qwen Code (schema 2); not replacing it. This version does not reconnect from that file, so the connection ends when this daemon stops.',
+    'Could not forget the saved connection, so nothing was stopped: connections.json was written by a newer version of 10Router (schema 2); not replacing it. This version does not reconnect from that file, so the connection ends when this daemon stops.',
   ],
 ] as const)(
   'says what helps when the saved connections %s',
@@ -556,7 +556,7 @@ it('says why, and stops nothing, when a newer version wrote the saved connection
   removeConnection.mockRejectedValue(
     Object.assign(
       new Error(
-        'connections.json was written by a newer version of Qwen Code (schema 2); not replacing it.',
+        'connections.json was written by a newer version of 10Router (schema 2); not replacing it.',
       ),
       { code: 'ENEWERSCHEMA' },
     ),
@@ -567,7 +567,7 @@ it('says why, and stops nothing, when a newer version wrote the saved connection
   expect(response.status).toBe(400);
   expect(response.body).toEqual({
     error:
-      'Could not forget the saved connection, so nothing was stopped: connections.json was written by a newer version of Qwen Code (schema 2); not replacing it. This version does not reconnect from that file, so the connection ends when this daemon stops.',
+      'Could not forget the saved connection, so nothing was stopped: connections.json was written by a newer version of 10Router (schema 2); not replacing it. This version does not reconnect from that file, so the connection ends when this daemon stops.',
   });
   expect(stopConnection).not.toHaveBeenCalled();
   expect(findConnectionChecked).not.toHaveBeenCalled();

@@ -69,7 +69,7 @@ export const TOP_LEVEL_COMMANDS = [
   ['auth', 'Configure authentication (removed)'],
   ['board <command>', 'Share work with other agents through a board'],
   ['channel <command>', 'Manage messaging channels (Telegram, Discord, etc.)'],
-  ['extensions <command>', 'Manage Qwen Code extensions.'],
+  ['extensions <command>', 'Manage 10Router extensions.'],
   ['hooks <command>', 'List, diagnose, disable, enable and remove hooks.'],
   ['mcp', 'Manage MCP servers'],
   ['memory', 'Preview and import external memories'],
@@ -83,10 +83,10 @@ export const TOP_LEVEL_COMMANDS = [
   ],
   [
     'serve',
-    'Run Qwen Code as a local HTTP daemon (Stage 1 experimental: --http-bridge)',
+    'Run 10Router as a local HTTP daemon (Stage 1 experimental: --http-bridge)',
   ],
   ['daemon <command>', 'Inspect and control local qwen serve daemons'],
-  ['sessions <command>', 'Manage Qwen Code sessions'],
+  ['sessions <command>', 'Manage 10Router sessions'],
 ] as const;
 
 export const MCP_COMMANDS = [
@@ -887,7 +887,7 @@ export async function runCliEntryPoint(
   ) {
     writeStderrLine(
       `Warning: Node.js ${process.versions.node} can cause high temporary memory usage during shell safety checks. ` +
-        'Upgrade to Node.js 26.12.1. Qwen Code will continue normally.',
+        'Upgrade to Node.js 26.12.1. 10Router will continue normally.',
     );
   }
 

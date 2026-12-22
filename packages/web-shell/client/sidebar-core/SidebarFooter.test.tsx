@@ -58,7 +58,7 @@ describe('SidebarFooter', () => {
     const footer = host!.querySelector('[data-web-shell-sidebar-footer]')!;
     const version = footer.querySelector(`.${styles.version}`)!;
     expect(version.textContent).toBe('v1.2.3');
-    expect(version.getAttribute('title')).toBe('Qwen Code v1.2.3');
+    expect(version.getAttribute('title')).toBe('10Router v1.2.3');
   });
 
   it('hides the version while collapsed in the plain layout but not in rail', () => {

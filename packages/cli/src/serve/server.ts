@@ -646,7 +646,7 @@ export interface ServeAppDeps extends ServeHealthMonitorDeps {
   rejectedTracker?: RejectedOriginTracker;
   persistAllowedOrigins?: (origins: readonly string[]) => Promise<void>;
   /**
-   * Qwen Code version advertised to web/SDK clients. Production passes the
+   * 10Router version advertised to web/SDK clients. Production passes the
    * resolved CLI package version; tests/direct embeds may omit it.
    */
   qwenCodeVersion?: string;

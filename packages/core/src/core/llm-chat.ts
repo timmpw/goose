@@ -4589,7 +4589,7 @@ export class LlmChat {
       let pendingTransportPrefix: Part[] = [];
       const sleepInhibitorHandle = acquireSleepInhibitor(
         self.config,
-        'Qwen Code is streaming a model response',
+        '10Router is streaming a model response',
       );
       try {
         if (stalledError && !answerOnly) throw stalledError;

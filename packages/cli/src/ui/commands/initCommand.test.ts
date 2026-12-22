@@ -115,7 +115,7 @@ describe('initCommand', () => {
       expect.objectContaining({
         type: 'submit_prompt',
         content: expect.stringContaining(
-          'You are Qwen Code, an interactive CLI agent',
+          'You are 10Router, an interactive CLI agent',
         ),
       }),
     );
@@ -161,7 +161,7 @@ describe('initCommand', () => {
       expect.objectContaining({
         type: 'submit_prompt',
         content: expect.stringContaining(
-          'You are Qwen Code, an interactive CLI agent',
+          'You are 10Router, an interactive CLI agent',
         ),
       }),
     );

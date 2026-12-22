@@ -178,7 +178,7 @@ describe('qwen sessions ps', () => {
     listLiveSessions.mockResolvedValue([]);
     await run({ json: false });
     expect(stdout).toEqual([
-      'No Qwen Code sessions are registered or managed right now.',
+      'No 10Router sessions are registered or managed right now.',
     ]);
   });
 

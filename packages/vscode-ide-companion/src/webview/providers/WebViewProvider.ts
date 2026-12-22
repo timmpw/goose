@@ -736,7 +736,7 @@ export class WebViewProvider {
           ).trim();
           const panelRef = this.panelManager.getPanel();
           if (panelRef) {
-            panelRef.title = title ? truncatePanelTitle(title) : 'Qwen Code';
+            panelRef.title = title ? truncatePanelTitle(title) : '10Router';
           }
           return;
         }
@@ -1696,7 +1696,7 @@ export class WebViewProvider {
       if (!workspaceCwd) {
         await webview.postMessage({
           type: 'webShellBootstrapError',
-          data: { message: 'Open a folder to use Qwen Code.' },
+          data: { message: 'Open a folder to use 10Router.' },
         });
         return true;
       }
@@ -1862,12 +1862,12 @@ export class WebViewProvider {
         this.daemonListenerHandles.push(
           this.daemonProcess.addExitListener(() =>
             postDaemonFailure(
-              'Qwen Code stopped unexpectedly. Reload the panel to restart it.',
+              '10Router stopped unexpectedly. Reload the panel to restart it.',
             ),
           ),
           this.daemonProcess.addSupersededListener(() =>
             postDaemonFailure(
-              'Qwen Code restarted against a different folder. Reload the panel to reconnect.',
+              '10Router restarted against a different folder. Reload the panel to reconnect.',
             ),
           ),
         );
@@ -2060,11 +2060,11 @@ export class WebViewProvider {
 
   /**
    * Show a VS Code notification with sound and a "Show" button that focuses
-   * the Qwen Code panel (or sidebar view) when clicked.
+   * the 10Router panel (or sidebar view) when clicked.
    */
   private notifyUser(message: string): void {
     void vscode.window
-      .showInformationMessage(`Qwen Code: ${message}`, 'Show')
+      .showInformationMessage(`10Router: ${message}`, 'Show')
       .then((action) => {
         if (action === 'Show') {
           const panel = this.panelManager.getPanel();
@@ -2080,7 +2080,7 @@ export class WebViewProvider {
   }
 
   /**
-   * Whether the user can currently see the Qwen Code panel.
+   * Whether the user can currently see the 10Router panel.
    * Only true when VS Code is the foreground app AND the panel tab is visible.
    * If either condition is false the user needs a notification.
    */
@@ -2268,7 +2268,7 @@ export class WebViewProvider {
     // Ensure restored tab starts from default label and icon
     this.dotState = null;
     try {
-      panel.title = 'Qwen Code';
+      panel.title = '10Router';
       panel.iconPath = vscode.Uri.joinPath(
         this.extensionUri,
         'assets',
@@ -2298,7 +2298,7 @@ export class WebViewProvider {
           ).trim();
           const panelRef = this.panelManager.getPanel();
           if (panelRef) {
-            panelRef.title = title ? truncatePanelTitle(title) : 'Qwen Code';
+            panelRef.title = title ? truncatePanelTitle(title) : '10Router';
           }
           return;
         }

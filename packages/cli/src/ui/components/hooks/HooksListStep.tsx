@@ -65,7 +65,7 @@ export function HooksListStep({
       <Box marginBottom={1} flexDirection="column">
         <Text color={theme.text.secondary}>
           {t(
-            'To add or modify hooks, edit settings.json directly or ask Qwen Code.',
+            'To add or modify hooks, edit settings.json directly or ask 10Router.',
           )}
         </Text>
         {hooksReloadable && (

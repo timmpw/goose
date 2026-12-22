@@ -817,7 +817,7 @@ describe('ModRuntime with the real QuickJS worker', () => {
       expect(await go(runtime)).toEqual([
         [rows[1]],
         { deny: 'No row gone to read on from.' },
-        { deny: 'Qwen Code reads no conversation of agent agent-1.' },
+        { deny: '10Router reads no conversation of agent agent-1.' },
         expect.stringContaining('as: "api" is not supported'),
         expect.stringContaining('Mod session.messages takes'),
         expect.stringContaining('Mod session.messages takes'),

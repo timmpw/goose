@@ -172,8 +172,8 @@ describe('oscITerm2Notify', () => {
   it('formats notification with title and message', () => {
     process.env['TERM_PROGRAM'] = 'iTerm.app';
     delete process.env['TERM'];
-    const result = oscITerm2Notify('Qwen Code', 'Hello');
-    expect(result).toContain('Qwen Code:\nHello');
+    const result = oscITerm2Notify('10Router', 'Hello');
+    expect(result).toContain('10Router:\nHello');
   });
 
   it('formats notification without title', () => {

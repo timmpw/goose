@@ -131,7 +131,7 @@ export const LIVE_MESSAGES_EN: Record<string, LiveMessage> = {
   'settings.liveSetup.install.error': 'Setup needs attention',
   'settings.liveSetup.confirmTitle': 'Enable experimental Qwen Live?',
   'settings.liveSetup.confirmDescription':
-    'Qwen Code will download, verify, install, and open the signed Qwen Live Host app. macOS will then ask you to grant Microphone, Accessibility, and Screen Recording access.',
+    '10Router will download, verify, install, and open the signed Qwen Live Host app. macOS will then ask you to grant Microphone, Accessibility, and Screen Recording access.',
   'settings.liveSetup.conflict':
     'Settings changed elsewhere while you were editing. Your draft has not been saved. Load the latest settings and review your changes before saving.',
   'settings.liveSetup.reloadSettings': 'Discard draft and load latest settings',
@@ -279,7 +279,7 @@ export const LIVE_MESSAGES_ZH: Record<string, LiveMessage> = {
   'settings.liveSetup.install.error': '安装需要处理',
   'settings.liveSetup.confirmTitle': '启用实验性 Qwen Live？',
   'settings.liveSetup.confirmDescription':
-    'Qwen Code 将自动下载、校验、安装并打开已签名的 Qwen Live Host。之后 macOS 会要求授予麦克风、辅助功能和屏幕录制权限。',
+    '10Router 将自动下载、校验、安装并打开已签名的 Qwen Live Host。之后 macOS 会要求授予麦克风、辅助功能和屏幕录制权限。',
   'settings.liveSetup.conflict':
     '编辑期间设置已在其他地方发生变化，当前草稿尚未保存。请加载最新设置，重新核对修改后再保存。',
   'settings.liveSetup.reloadSettings': '放弃草稿并加载最新设置',
@@ -439,7 +439,7 @@ export const LIVE_MESSAGES_RU: Record<string, LiveMessage> = {
   'settings.liveSetup.install.error': 'Установка требует внимания',
   'settings.liveSetup.confirmTitle': 'Включить экспериментальный Qwen Live?',
   'settings.liveSetup.confirmDescription':
-    'Qwen Code скачает, проверит, установит и откроет подписанное приложение Qwen Live Host. Затем macOS попросит доступ к микрофону, универсальному доступу и записи экрана.',
+    '10Router скачает, проверит, установит и откроет подписанное приложение Qwen Live Host. Затем macOS попросит доступ к микрофону, универсальному доступу и записи экрана.',
   'settings.liveSetup.conflict':
     'Настройки изменились в другом месте, пока вы редактировали. Черновик не сохранён. Загрузите последние настройки и проверьте изменения перед сохранением.',
   'settings.liveSetup.reloadSettings':
@@ -597,7 +597,7 @@ export const LIVE_MESSAGES_AR: Record<string, LiveMessage> = {
   'settings.liveSetup.install.error': 'الإعداد يتطلب انتباهاً',
   'settings.liveSetup.confirmTitle': 'تفعيل Qwen Live التجريبي؟',
   'settings.liveSetup.confirmDescription':
-    'سيقوم Qwen Code بتنزيل تطبيق Qwen Live Host الموقّع والتحقق منه وتثبيته وفتحه. سيطلب منك macOS بعد ذلك منح أذونات الميكروفون وإمكانية الوصول وتسجيل الشاشة.',
+    'سيقوم 10Router بتنزيل تطبيق Qwen Live Host الموقّع والتحقق منه وتثبيته وفتحه. سيطلب منك macOS بعد ذلك منح أذونات الميكروفون وإمكانية الوصول وتسجيل الشاشة.',
   'settings.liveSetup.conflict':
     'تغيّرت الإعدادات من مكان آخر أثناء تعديلك. لم تُحفظ مسودتك. حمّل أحدث الإعدادات وراجع تغييراتك قبل الحفظ.',
   'settings.liveSetup.reloadSettings': 'تجاهل المسودة وتحميل أحدث الإعدادات',

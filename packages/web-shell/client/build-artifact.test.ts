@@ -1148,10 +1148,7 @@ describe('build artifact — transcript entry (#11031)', () => {
       expect(transcript).toContain(value as string);
     }
     expect(Object.keys(AR_INTERACTIVE_MESSAGES).length).toBeGreaterThan(500);
-    for (const key of [
-      'subscription.entryDescription',
-      'goals.subtitle',
-    ] as const) {
+    for (const key of ['goals.subtitle'] as const) {
       const value = AR_INTERACTIVE_MESSAGES[key];
       expect(typeof value).toBe('string');
       expect(transcript).not.toContain(value as string);

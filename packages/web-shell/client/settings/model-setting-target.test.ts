@@ -525,7 +525,7 @@ describe('model-setting-target compactionModel helpers', () => {
         {
           id: 'qwen-coder(qwen-oauth)',
           baseModelId: 'qwen-coder',
-          label: 'Qwen Coder',
+          label: '10Routerr',
           authType: 'qwen-oauth',
           baseUrl: 'https://oauth.hidden.example/v1',
         },
@@ -545,7 +545,7 @@ describe('model-setting-target compactionModel helpers', () => {
       },
       {
         baseId: 'qwen-coder',
-        label: 'Qwen Coder',
+        label: '10Routerr',
         providerHint: 'qwen-oauth',
       },
       {

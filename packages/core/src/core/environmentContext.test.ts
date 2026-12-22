@@ -237,7 +237,7 @@ describe('date announcements', () => {
       [
         'a legacy prelude without the reminder wrapper',
         user(
-          "This is the Qwen Code. We are setting up the context for our chat.\nToday's date is Friday, June 5, 2026.\nMy operating system is: linux",
+          "This is the 10Router. We are setting up the context for our chat.\nToday's date is Friday, June 5, 2026.\nMy operating system is: linux",
         ),
       ],
     ])('reads no date from %s', (_title, entry) => {
@@ -472,7 +472,7 @@ describe('getEnvironmentContext', () => {
 
     // The trailing newline is part of the contract: without it the version
     // runs into the next line instead of standing on its own.
-    expect(parts[0].text).toContain('Qwen Code version: 9.9.9\n');
+    expect(parts[0].text).toContain('10Router version: 9.9.9\n');
   });
 
   it('places the version between the date and the operating system', async () => {
@@ -481,7 +481,7 @@ describe('getEnvironmentContext', () => {
     const parts = await getEnvironmentContext(mockConfig as Config);
     const text = parts[0].text ?? '';
     const date = text.indexOf("Today's date is");
-    const version = text.indexOf('Qwen Code version:');
+    const version = text.indexOf('10Router version:');
     const os = text.indexOf('My operating system is:');
 
     expect(date).toBeGreaterThanOrEqual(0);
@@ -494,7 +494,7 @@ describe('getEnvironmentContext', () => {
 
     const parts = await getEnvironmentContext(mockConfig as Config);
 
-    expect(parts[0].text).not.toContain('Qwen Code version:');
+    expect(parts[0].text).not.toContain('10Router version:');
     expect(parts[0].text).not.toContain('undefined');
   });
 
@@ -505,7 +505,7 @@ describe('getEnvironmentContext', () => {
 
     const parts = await getEnvironmentContext(mockConfig as Config);
 
-    expect(parts[0].text).not.toContain('Qwen Code version:');
+    expect(parts[0].text).not.toContain('10Router version:');
     expect(parts[0].text).not.toContain('unknown');
   });
 
@@ -518,7 +518,7 @@ describe('getEnvironmentContext', () => {
     expectContains(parts[0].text, "Today's date is", 'Use workspace tools');
     // The build running the session is local even when commands run remotely,
     // so it survives the gating that drops the OS and shell lines.
-    expect(parts[0].text).toContain('Qwen Code version: 9.9.9');
+    expect(parts[0].text).toContain('10Router version: 9.9.9');
     expect(parts[0].text).not.toContain('My operating system is:');
     // The command runs in the remote environment, not under the local shell.
     expect(parts[0].text).not.toContain('Shell commands run under:');

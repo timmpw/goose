@@ -68,7 +68,7 @@ export const A2A_CONTENT_TYPE = 'application/a2a+json';
  * gets correct Task and Message semantics, it just cannot see the extras.
  */
 export const QWEN_A2A_EXTENSION_URI =
-  'https://qwenlm.github.io/qwen-code/a2a/workspace-agents/v1';
+  'https://10r.sokolov.io/schemas/a2a/workspace-agents/v1';
 
 /**
  * A2A task states, spelled as the SDK's `TaskState` enum spells them.

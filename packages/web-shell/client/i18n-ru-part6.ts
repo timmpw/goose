@@ -388,7 +388,7 @@ export const RU_PART6: Record<
   'splitView.pickerNoMatches': 'Подходящих сессий нет',
   'channels.title': 'Каналы',
   'channels.description':
-    'Подключите Qwen Code к местам, где уже работает ваша команда.',
+    'Подключите 10Router к местам, где уже работает ваша команда.',
   'channels.summary': (v) =>
     `${v?.workspace ?? ''} · настроено ${v?.count ?? 0}`,
   'channels.workspace.current': 'Текущая рабочая область',
@@ -428,15 +428,15 @@ export const RU_PART6: Record<
     'Подключён, но часть возможностей недоступна.',
   'channels.statusDescription.error':
     'Нужно внимание, прежде чем можно будет подключиться.',
-  'channels.startsWithServe': 'Подключать при запуске Qwen Code',
+  'channels.startsWithServe': 'Подключать при запуске 10Router',
   'channels.startsWithServe.description':
-    'Автоматически выводить этот канал в онлайн после запуска Qwen Code.',
+    'Автоматически выводить этот канал в онлайн после запуска 10Router.',
   'channels.unsupported.title': 'Управление каналами не поддерживается',
   'channels.unsupported.description':
-    'Обновите Qwen Code до версии, которая поддерживает управление каналами.',
+    'Обновите 10Router до версии, которая поддерживает управление каналами.',
   'channels.readOnly.title': 'Управление каналами только для чтения',
   'channels.readOnly.description':
-    'Перезапустите Qwen Code с bearer-токеном, чтобы управлять каналами.',
+    'Перезапустите 10Router с bearer-токеном, чтобы управлять каналами.',
   'channels.loadError.title': 'Не удалось загрузить каналы',
   'channels.empty.title': 'Поддерживаемые каналы не настроены',
   'channels.empty.description':
@@ -524,7 +524,7 @@ export const RU_PART6: Record<
   'channels.editor.field.genericWebhook.networkDescription':
     'Сетевой доступ к этой конечной точке.',
   'channels.editor.field.genericWebhook.allowPrivateNetwork.description':
-    'Разрешить обращения к локальным и частным адресам, в том числе по HTTP. localhost — хост или контейнер, где работает демон Qwen Code. Для публичных адресов по-прежнему требуется HTTPS.',
+    'Разрешить обращения к локальным и частным адресам, в том числе по HTTP. localhost — хост или контейнер, где работает демон 10Router. Для публичных адресов по-прежнему требуется HTTPS.',
   'channels.editor.field.github.token': 'Персональный токен доступа',
   'channels.editor.field.github.token.description':
     'Необязательный классический PAT с областью «notifications». Переопределяет локальную аутентификацию gh',

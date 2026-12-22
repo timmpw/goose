@@ -520,7 +520,7 @@ async function bounded(
   }
 }
 
-// Accepted from a hook and dropped: `by` is the engine's own, and Qwen Code
+// Accepted from a hook and dropped: `by` is the engine's own, and 10Router
 // names the plugin on each note itself; a Mod command's text is display-only
 // here already.
 function withoutDroppedFields(event: ModEvent, value: unknown): unknown {
@@ -538,7 +538,7 @@ function withoutDroppedFields(event: ModEvent, value: unknown): unknown {
 
 // The engine names the plugin behind an ask it made or reworded; an answer
 // passed up as heard keeps the owner it had, and a hook cannot write one.
-// `setting` names a host option's own check, which Qwen Code does not report,
+// `setting` names a host option's own check, which 10Router does not report,
 // so a hook's is dropped too.
 async function ownCheck(
   value: ModToolCheckResult,
@@ -948,12 +948,12 @@ async function hostCall(
         if (method === 'session.messages') {
           if (e['as'] !== undefined)
             throw new Error(
-              'Mod session.messages: Qwen Code answers rows only; as: "api" is not supported.',
+              'Mod session.messages: 10Router answers rows only; as: "api" is not supported.',
             );
           if (e['agentId'] !== undefined)
             return {
               value: {
-                deny: `Qwen Code reads no conversation of agent ${String(e['agentId'])}.`,
+                deny: `10Router reads no conversation of agent ${String(e['agentId'])}.`,
               },
             };
           return {

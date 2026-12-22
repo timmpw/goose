@@ -35,7 +35,7 @@ import { projectJsonStringToByteBudget } from '../utils/json-string-byte-project
 /** Claude Code's default reply cap for `$.model.complete`. */
 export const MOD_MODEL_DEFAULT_MAX_TOKENS = 1024;
 
-// Claude Code's model aliases, read as Qwen Code's selectors: the small model
+// Claude Code's model aliases, read as 10Router's selectors: the small model
 // is the fast model, the others the session's own.
 const ALIASES = new Map([
   ['haiku', 'fast'],

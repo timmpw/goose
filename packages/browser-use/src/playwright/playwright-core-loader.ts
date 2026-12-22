@@ -20,7 +20,7 @@ function incompleteRuntime(detail: string): BrowserRuntimeError {
   return new BrowserRuntimeError(
     'OPERATION_FAILED',
     `The Browser Use runtime in ${runtimeDir} is incomplete: ${detail}. ` +
-      'Reinstall Qwen Code instead of installing packages into the workspace.',
+      'Reinstall 10Router instead of installing packages into the workspace.',
     { runtimeDir },
   );
 }

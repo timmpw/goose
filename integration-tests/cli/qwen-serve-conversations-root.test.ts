@@ -100,7 +100,7 @@ async function fixture(baseUrl = 'http://127.0.0.1:9/v1') {
     runtime,
     workspace,
     selected,
-    defaultRoot: path.join(home, 'Documents', 'Qwen Code', 'Conversations'),
+    defaultRoot: path.join(home, 'Documents', '10Router', 'Conversations'),
     env,
     start,
     command,

@@ -12,27 +12,10 @@ const en = getTranslator('en');
 const ar = getTranslator('ar');
 
 describe('getLocalCommands', () => {
-  it('adds subscription account commands only when available', () => {
-    expect(
-      getLocalCommands(en).some((command) => command.name === 'upgrade'),
-    ).toBe(false);
-    expect(
-      getLocalCommands(zh, { subscriptionAvailable: true }),
-    ).toContainEqual({
-      name: 'upgrade',
-      description: '打开 Qwen 订阅套餐页面',
-      source: 'builtin-command',
-    });
-    expect(
-      getLocalCommands(en).some((command) => command.name === 'logout'),
-    ).toBe(false);
-    expect(
-      getLocalCommands(zh, { subscriptionAvailable: true }),
-    ).toContainEqual({
-      name: 'logout',
-      description: '断开此设备与你的 Qwen 账号的连接',
-      source: 'builtin-command',
-    });
+  it('does not offer subscription account commands', () => {
+    const names = getLocalCommands(en).map((command) => command.name);
+    expect(names).not.toContain('upgrade');
+    expect(names).not.toContain('logout');
   });
   it('translates fallback command descriptions to the active language', () => {
     const byName = new Map(getLocalCommands(zh).map((c) => [c.name, c]));
@@ -88,19 +71,10 @@ describe('localizeBuiltinDescriptions (commands)', () => {
     );
   });
 
-  it('localizes local commands and upgrade/logout descriptions in Arabic', () => {
-    const byName = new Map(
-      getLocalCommands(ar, { subscriptionAvailable: true }).map((c) => [
-        c.name,
-        c,
-      ]),
-    );
+  it('localizes local command descriptions in Arabic', () => {
+    const byName = new Map(getLocalCommands(ar).map((c) => [c.name, c]));
     expect(byName.get('status')?.description).toBe('عرض معلومات الإصدار');
     expect(byName.get('help')?.description).toBe('عرض المساعدة والأوامر');
-    expect(byName.get('upgrade')?.description).toBe('افتح باقات اشتراك Qwen');
-    expect(byName.get('logout')?.description).toBe(
-      'افصل هذا الجهاز عن حساب Qwen الخاص بك',
-    );
   });
 
   it('leaves a custom command that shadows a built-in name untouched', () => {

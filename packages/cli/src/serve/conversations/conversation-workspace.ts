@@ -122,7 +122,7 @@ function liveIdentityError(
 }
 
 export function getConversationRootPath(homeDir: string = homedir()): string {
-  return resolve(homeDir, 'Documents', 'Qwen Code', 'Conversations');
+  return resolve(homeDir, 'Documents', '10Router', 'Conversations');
 }
 
 export async function revalidateConversationRoot(

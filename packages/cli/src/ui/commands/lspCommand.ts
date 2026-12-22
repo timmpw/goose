@@ -58,7 +58,7 @@ export const lspCommand: SlashCommand = {
         context,
         'info',
         t(
-          'LSP is not enabled. Turn on the `tools.lspEnabled` setting (user or system scope) or start Qwen Code with `--experimental-lsp`; `QWEN_CODE_ENABLE_LSP=1` also enables it.',
+          'LSP is not enabled. Turn on the `tools.lspEnabled` setting (user or system scope) or start 10Router with `--experimental-lsp`; `QWEN_CODE_ENABLE_LSP=1` also enables it.',
         ),
       );
     }

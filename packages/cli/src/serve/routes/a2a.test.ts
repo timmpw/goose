@@ -149,7 +149,7 @@ describe('A2A transport', () => {
 
     const card = await request(app).get('/.well-known/agent-card.json');
     expect(card.body).toMatchObject({
-      name: 'Qwen Code workspace agents',
+      name: '10Router workspace agents',
       supportedInterfaces: [
         expect.objectContaining({
           protocolBinding: 'JSONRPC',

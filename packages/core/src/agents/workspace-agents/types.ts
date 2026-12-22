@@ -48,7 +48,7 @@ export interface AgentHost {
   /**
    * Programs the Host offers. A protocol-v2 Host reports program ids
    * (`qwen` / `claude` / `codex`); records written by a v1 Host hold display
-   * labels (`Qwen Code ACP`). Readers go through {@link hostOffersProgram},
+   * labels (`10Router ACP`). Readers go through {@link hostOffersProgram},
    * which accepts both.
    */
   providers: string[];
@@ -112,7 +112,7 @@ export type AgentProgram = 'qwen' | 'codex' | 'claude';
  * the host, the daemon's validation and pickup all read.
  */
 export const AGENT_PROGRAM_LABELS: Readonly<Record<AgentProgram, string>> = {
-  qwen: 'Qwen Code ACP',
+  qwen: '10Router ACP',
   codex: 'Codex CLI',
   claude: 'Claude Code ACP',
 };

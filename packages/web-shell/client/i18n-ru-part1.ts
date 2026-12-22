@@ -28,76 +28,8 @@ export const RU_PART1: Record<
   '1 hour': '1 час',
   '{{count}} hours': (v) =>
     `${v?.['count'] ?? ''} ${ruPlural(v?.['count'], 'час', 'часа', 'часов')}`,
-  'subscription.entryTitle': 'Аккаунт Qwen с подпиской',
-  'subscription.entryDescription':
-    'Откройте Qwen Code + Agent с планом Plus/Pro на chat.qwen.ai',
-  'subscription.new': 'Новое',
-  'subscription.openPlansDescription':
-    'Открывает страницу тарифов Qwen Code в браузере',
-  'subscription.switchProviderDescription':
-    'Выбрать другого поставщика моделей',
-  'subscription.upgradeDescription': 'Открыть тарифы подписки Qwen',
-  'subscription.commandUnavailable':
-    'Войдите в Qwen и выберите модель подписки Qwen, чтобы использовать эту команду.',
-  'subscription.upgradeFailed':
-    'Не удалось открыть тарифы подписки Qwen. Повторите попытку.',
-  'subscription.signOutDescription':
-    'Отключить это устройство от аккаунта Qwen',
-  'subscription.title': 'Подписка Qwen',
-  'subscription.waiting':
-    'Открываем chat.qwen.ai в браузере… Войдите там, чтобы подключить Qwen Code.',
-  'subscription.browserFallback': 'Если браузер не открылся, перейдите:',
-  'subscription.pending': 'Ожидание входа…',
-  'subscription.checking': 'Проверяем подписку…',
-  'subscription.waitingForPurchase': 'Ожидаем активации подписки…',
-  'subscription.included': 'Qwen Code входит в Qwen Plus и Pro',
-  'subscription.openAuthorization': 'Открыть страницу авторизации',
-  'subscription.openPlans': 'Тарифы',
-  'subscription.checkAgain': 'Повторить подключение',
-  'subscription.switchProvider': 'Сменить поставщика',
-  'subscription.useAnotherAccount': 'Другой аккаунт',
-  'subscription.successTitle': 'Вход выполнен',
-  'subscription.successDescription': 'Теперь можно использовать Qwen Code.',
-  'subscription.accountLabel': 'Аккаунт',
-  'subscription.planLabel': 'План',
-  'subscription.modelLabel': 'Модель',
-  'subscription.startUsing': 'Начать',
-  'subscription.signOut': 'Выйти',
-  'subscription.signedOut':
-    'Вы вышли из Qwen. Выполните /auth, чтобы войти снова.',
-  'subscription.signedOutLocally':
-    'Вы вышли локально, но удалённую сессию отозвать не удалось.',
-  'subscription.signOutFailed': 'Не удалось выйти из Qwen. Повторите попытку.',
-  'subscription.logoutNotRequired':
-    'Для этого подключения /logout не нужен. Чтобы сменить поставщика моделей, используйте /auth.',
-  'subscription.unavailable': 'Подписка Qwen недоступна в этой сборке.',
-  'subscription.cancel': 'Отмена',
-  'subscription.connecting': 'Загрузка моделей у поставщика…',
-  'subscription.refreshFailed':
-    'Не удалось обновить сессию Qwen. Повторите попытку.',
-  'subscription.credentialsFailed':
-    'Не удалось прочитать или сохранить учётные данные Qwen. Проверьте права на файлы и свободное место на диске.',
-  'subscription.rateLimited':
-    'Слишком много запросов. Повторите попытку позже.',
-  'subscription.networkFailed':
-    'Сетевой запрос не выполнен или истекло время ожидания.',
-  'subscription.modelsUnavailable':
-    'Не удалось загрузить модели. В аккаунте вы по-прежнему вошли. Повторите попытку.',
-  'subscription.connected': (v) =>
-    `✓ Вход выполнен · ${v?.email ?? ''}  \n✓ Текущий план: Qwen ${v?.plan ?? ''}. Qwen Code готов.${v?.model ? `  \nМодель: ${v.model}. Выполните /upgrade, чтобы повысить план, /usage — чтобы посмотреть использование, или /model — чтобы сменить модель.` : ''}${v?.url ? `  \nЕсли браузер не открылся, перейдите:  \n${v.url}` : ''}  \nЧастые команды: /usage   /upgrade   /model   /status   /logout`,
-  'subscription.signedIn': (v) => `Вход выполнен · ${v?.email ?? ''}`,
-  'subscription.modelSummary': (v) =>
-    `Модель: ${v?.model ?? ''}. Выполните /upgrade, чтобы повысить план, /usage — чтобы посмотреть использование, или /model — чтобы сменить модель.`,
-  'subscription.commonCommands':
-    'Частые команды: /usage   /upgrade   /model   /status   /logout',
   'subscription.loginRequired':
     'Учётные данные больше недействительны. Выполните /auth, чтобы войти снова.',
-  'subscription.signedInWithPlan': (v) =>
-    `Вы вошли как ${v?.email ?? ''} (Qwen ${v?.plan ?? ''})`,
-  'subscription.ready': (v) =>
-    `Текущий план: Qwen ${v?.plan ?? ''}. Qwen Code готов.`,
-  'subscription.purchase-required': (v) =>
-    `Вы вошли с аккаунтом ${v?.plan ?? ''}, в который не входит Qwen Code. Выберите Plus или Pro в браузере; после оформления подписки Qwen Code продолжится автоматически.`,
   'remoteAccess.title': 'Разрешить удалённые подключения',
   'remoteAccess.description':
     'Откройте доступ к этому серверу без перезапуска. Локальные сессии и задачи продолжат работу.',
@@ -853,9 +785,9 @@ export const RU_PART1: Record<
   'agent.create.location': 'Выберите расположение',
   'agent.create.method': 'Выберите способ генерации',
   'agent.create.method.manual': 'Создать вручную',
-  'agent.create.method.qwen': 'Сгенерировать с Qwen Code',
+  'agent.create.method.qwen': 'Сгенерировать с 10Router',
   'agent.create.method.qwen.recommended':
-    'Сгенерировать с Qwen Code (рекомендуется)',
+    'Сгенерировать с 10Router (рекомендуется)',
   'agent.create.method.qwen.desc': 'LLM генерирует описание и системный промпт',
   'agent.create.name': 'Имя',
   'agent.create.namePlaceholder': 'my-agent',

@@ -381,7 +381,7 @@ describe('COMMENT-only HTTP 422 anchor recovery and carried-ID accounting', () =
                   'Fix constraint: keep `MAX_ROWS = 50` at `dropdown.tsx:12`.',
                   'Fix witness: remove the guard and `dropdown` reds.',
                   '',
-                  '_— qwen3.7-max via Qwen Code /review_',
+                  '_— qwen3.7-max via 10Router /review_',
                 ].join('\n'),
               },
             ],

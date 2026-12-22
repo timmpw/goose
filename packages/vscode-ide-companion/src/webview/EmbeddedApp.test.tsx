@@ -274,7 +274,7 @@ describe('EmbeddedApp host wiring', () => {
           data: {
             type: 'authSuccess',
             data: {
-              message: 'Qwen Code is ready. Model: qwen3.8-max.',
+              message: '10Router is ready. Model: qwen3.8-max.',
             },
           },
         }),
@@ -282,7 +282,7 @@ describe('EmbeddedApp host wiring', () => {
     });
 
     expect(document.body.textContent).toContain(
-      'Qwen Code is ready. Model: qwen3.8-max.',
+      '10Router is ready. Model: qwen3.8-max.',
     );
     expect(refreshModels).toHaveBeenCalledOnce();
   });

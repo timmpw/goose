@@ -95,7 +95,7 @@ import {
 const debugLogger = createDebugLogger('OPENAI_PIPELINE');
 
 /**
- * Attributes Qwen Code attaches to the LLM span for OpenRouter's routing
+ * Attributes 10Router attaches to the LLM span for OpenRouter's routing
  * decision. The gateway rotates backends per request, so which backend served
  * one is what explains a speed/cost/quality difference; OpenRouter reports it
  * as `X-Generation-Id` on every response and as a top-level `provider` on

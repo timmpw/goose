@@ -718,7 +718,7 @@ export class BackgroundFix {
     // The arguments last, on a line of their own: the instructions are the
     // user's, as the scheduled task's prompt carries them.
     return (
-      `Written by Qwen Code, not by the agent: this agent was the background ` +
+      `Written by 10Router, not by the agent: this agent was the background ` +
       `fix of /autofix-pr for ${this.repo}#${this.pr}. Go on with its round ` +
       `now: invoke the autofix-pr skill with these arguments:\n${args}`
     );

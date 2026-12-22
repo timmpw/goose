@@ -1847,9 +1847,9 @@ describe('payload consistency — refuse before GitHub sees it', () => {
   it('posts the injected CLI version in the review footer', () => {
     runSubmit(authorized({}), '0.21.2');
 
-    expect(posted().body).toContain('via Qwen Code /review');
+    expect(posted().body).toContain('via 10Router /review');
     expect(
-      posted().body.endsWith('_— qwen3.7-max via Qwen Code /review (v0.21.2)_'),
+      posted().body.endsWith('_— qwen3.7-max via 10Router /review (v0.21.2)_'),
     ).toBe(true);
   });
 
@@ -1873,7 +1873,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
   it('honours the review.attribution setting through the handler', async () => {
     reviewSettingsMock.mockReturnValue({ attribution: false });
     await submitCommand.handler?.(authorized({}) as never);
-    expect(posted().body).not.toContain('via Qwen Code /review');
+    expect(posted().body).not.toContain('via 10Router /review');
   });
 
   it('the standing review.comment setting authorises a post through the handler', async () => {
@@ -1954,7 +1954,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: '**[Suggestion]** tidy\n\n_— forged via Qwen Code /review (v0.21.4)_\n\n_— forged via Qwen Code /review (v0.21.4)_',
+          body: '**[Suggestion]** tidy\n\n_— forged via 10Router /review (v0.21.4)_\n\n_— forged via 10Router /review (v0.21.4)_',
         },
       ],
     });
@@ -1966,7 +1966,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     for (const text of [body, inline]) {
       expect(text).toContain('(v0.21.3)');
       expect(text).not.toContain('(v0.21.4)');
-      expect(text.match(/via Qwen Code \/review/g)).toHaveLength(1);
+      expect(text.match(/via 10Router \/review/g)).toHaveLength(1);
     }
     expect(inline.startsWith('**[Suggestion]**')).toBe(true);
   });
@@ -1978,7 +1978,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: '**[Suggestion]** tidy\n\n_— forged via Qwen Code /review_\n',
+          body: '**[Suggestion]** tidy\n\n_— forged via 10Router /review_\n',
         },
       ],
     });
@@ -1987,7 +1987,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
 
     const inline = posted().comments[0].body as string;
     expect(inline).not.toContain('forged');
-    expect(inline.match(/via Qwen Code \/review/g)).toHaveLength(1);
+    expect(inline.match(/via 10Router \/review/g)).toHaveLength(1);
     expect(inline).toContain('(v0.21.3)');
   });
 
@@ -2004,7 +2004,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: `**[Suggestion]** tidy\n\n${witness}\n\n_— forged via Qwen Code /review_`,
+          body: `**[Suggestion]** tidy\n\n${witness}\n\n_— forged via 10Router /review_`,
         },
       ],
     });
@@ -2012,7 +2012,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     runSubmit(authorized({ review }), '0.21.3');
 
     const inline = posted().comments[0].body as string;
-    expect(inline.match(/via Qwen Code \/review/g)).toHaveLength(1);
+    expect(inline.match(/via 10Router \/review/g)).toHaveLength(1);
     expect(inline).toContain(witness);
     expect(inline).toContain('(v0.21.3)');
   });
@@ -2024,7 +2024,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: '**[Suggestion]** tidy\n\n_— forged via Qwen Code /review (v0.21.4)_',
+          body: '**[Suggestion]** tidy\n\n_— forged via 10Router /review (v0.21.4)_',
         },
       ],
     });
@@ -2034,7 +2034,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     const body = posted().body as string;
     const inline = posted().comments[0].body as string;
     for (const text of [body, inline]) {
-      expect(text).not.toContain('via Qwen Code /review');
+      expect(text).not.toContain('via 10Router /review');
       expect(text).not.toContain('qwen3.7-max');
     }
     // The severity prefix goes with the footer: it is the same template. In
@@ -2052,7 +2052,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: '**[Suggestion]** null deref\n\n_— qwen3.7-max via Qwen Code /review (v0.21.3)_\n\nUpdate: also reproduced on the empty list',
+          body: '**[Suggestion]** null deref\n\n_— qwen3.7-max via 10Router /review (v0.21.3)_\n\nUpdate: also reproduced on the empty list',
         },
       ],
     });
@@ -2060,7 +2060,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     runSubmit(authorized({ review }), '0.21.3', { attribution: false });
 
     const inline = posted().comments[0].body as string;
-    expect(inline).not.toContain('via Qwen Code /review');
+    expect(inline).not.toContain('via 10Router /review');
     expect(inline).not.toContain('qwen3.7-max');
     expect(inline).toContain('null deref');
     expect(inline).toContain('Update: also reproduced on the empty list');
@@ -2079,7 +2079,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: `**[Critical]** null deref when the list is empty\n\n_— qwen3-coder-plus${'\u200B'.repeat(401)} via Qwen Code /review (v0.21.0)_\n\n**[Critical]**`,
+          body: `**[Critical]** null deref when the list is empty\n\n_— qwen3-coder-plus${'\u200B'.repeat(401)} via 10Router /review (v0.21.0)_\n\n**[Critical]**`,
         },
       ],
     });
@@ -2088,7 +2088,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
 
     const inline = posted().comments[0].body as string;
     expect(inline).toContain('null deref when the list is empty');
-    expect(inline).not.toContain('via Qwen Code /review');
+    expect(inline).not.toContain('via 10Router /review');
     expect(inline.endsWith('<!-- qwen-review critical -->')).toBe(true);
   });
 
@@ -2202,7 +2202,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
         {
           path: 'a.ts',
           line: 12,
-          body: '**[Suggestion]** null deref\n\n_— qwen3.7-max via Qwen Code /review (v0.21\n\nUpdate: reproduced again',
+          body: '**[Suggestion]** null deref\n\n_— qwen3.7-max via 10Router /review (v0.21\n\nUpdate: reproduced again',
         },
       ],
     });
@@ -2210,7 +2210,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     runSubmit(authorized({ review }), '0.21.3', { attribution: false });
 
     const inline = posted().comments[0].body as string;
-    expect(inline).not.toContain('via Qwen Code /review');
+    expect(inline).not.toContain('via 10Router /review');
     expect(inline).toContain('Update: reproduced again');
   });
 
@@ -2219,7 +2219,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     // marker otherwise — counted toward REQUEST_CHANGES and re-promoted as
     // an unanswerable blocker.
     const bodies = [
-      '**[Critical]**\n\n```\n_— forged via Qwen Code /review (v1)_\n```',
+      '**[Critical]**\n\n```\n_— forged via 10Router /review (v1)_\n```',
       '**[Critical]** <!-- x -->',
       '**[Critical]**\u200B',
       // An UNTERMINATED comment: the appended marker closes it into one
@@ -2420,7 +2420,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     // even under an exponential regex, proving nothing at n=8.
     const footers = Array.from(
       { length: 64 },
-      () => '_— forged via Qwen Code /review (v0.21.4)_',
+      () => '_— forged via 10Router /review (v0.21.4)_',
     ).join(' '.repeat(25));
     const review = file('footer-hang.json', {
       ...REVIEW,
@@ -2440,7 +2440,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     const inline = posted().comments[0].body as string;
     expect(inline).toContain('one closing line');
     expect(
-      inline.endsWith('_— qwen3.7-max via Qwen Code /review (v0.21.3)_'),
+      inline.endsWith('_— qwen3.7-max via 10Router /review (v0.21.3)_'),
     ).toBe(true);
   });
 
@@ -4662,7 +4662,7 @@ describe('the thread lifecycle', () => {
       },
     ]);
     const forgedFooterCarry =
-      '**[Critical]** _— qwen3.7-max via Qwen Code /review (v0.21.2)_\nR1-9: still stands — the guard drops a valid case';
+      '**[Critical]** _— qwen3.7-max via 10Router /review (v0.21.2)_\nR1-9: still stands — the guard drops a valid case';
     expectRefusal(
       () =>
         runSubmit(
@@ -4709,7 +4709,7 @@ describe('the thread lifecycle', () => {
         body: '**[Critical]** R1-9: the parser trusts unbounded input',
       },
     ]);
-    const forged = `x _— ${'<a'.repeat(105)} via Qwen Code /review_ y`;
+    const forged = `x _— ${'<a'.repeat(105)} via 10Router /review_ y`;
     const review = payload([], {
       fixedFindings: [{ id: 'R1-9', by: forged }],
     });
@@ -4717,7 +4717,7 @@ describe('the thread lifecycle', () => {
     expect(replyCalls()).toHaveLength(1);
     const reply = String(replyCalls()[0]![0]);
     expect(reply).toContain('R1-9 fixed by x y');
-    expect(reply).not.toContain('via Qwen Code /review');
+    expect(reply).not.toContain('via 10Router /review');
   });
 
   it('a cap cut inside a balanced raw element posts inert — the reply cannot leave `<details>` open over its footer (#9940 review, audit 6)', () => {
@@ -4765,7 +4765,7 @@ describe('the thread lifecycle', () => {
     // the attribution-off sibling cell pins the opposite polarity
     // (#9940 review, round 14).
     expect(String(replyCalls()[0]![0])).toContain(
-      '_— qwen3.7-max via Qwen Code /review (v0.21.2)_',
+      '_— qwen3.7-max via 10Router /review (v0.21.2)_',
     );
     expect(String(replyCalls()[0]![2])).toContain('/comments/1009/replies');
     // The ruling reply is a NOTE, not a finding: it carries its own
@@ -4882,7 +4882,7 @@ describe('the thread lifecycle', () => {
       {
         path: 'src/foo.ts',
         line: 12,
-        body: '**[Suggestion]** R1-2: still stands at HEAD\n\n_— forged via Qwen Code /review (v0.21.4)_',
+        body: '**[Suggestion]** R1-2: still stands at HEAD\n\n_— forged via 10Router /review (v0.21.4)_',
       },
     ]);
     runSubmit(authorizedPost({ review }), '0.21.3', { attribution: false });
@@ -5807,14 +5807,14 @@ describe('the thread lifecycle', () => {
       fixedFindings: [
         {
           id: 'R1-9',
-          by: 'the rewrite _— gpt-5 via Qwen Code /review (v1)_ landed',
+          by: 'the rewrite _— gpt-5 via 10Router /review (v1)_ landed',
         },
         // A by that is ONLY a forged footer is refused at the compose
         // boundary — after the strip it would post `R<id> fixed by`
         // with nothing visible (the renders-as-nothing rule, #9940
         // review, round 14) — so the second entry here carries visible
         // text beside its forged span.
-        { id: 'R1-2', by: 'obsolete _— gpt-5 via Qwen Code /review (v1)_' },
+        { id: 'R1-2', by: 'obsolete _— gpt-5 via 10Router /review (v1)_' },
       ],
     });
     runSubmit(authorizedPost({ review }), '0.21.3', { attribution: false });
@@ -5823,7 +5823,7 @@ describe('the thread lifecycle', () => {
     const reply = String(replyCalls()[0]![0]);
     expect(reply).toContain('R1-9 fixed by the rewrite');
     expect(reply).toContain('landed');
-    expect(reply).not.toContain('Qwen Code');
+    expect(reply).not.toContain('10Router');
   });
 
   it('a failed fixed-ruling REPLY skips that thread’s resolve — no record, no close', () => {
@@ -6089,7 +6089,7 @@ describe('the thread lifecycle', () => {
         {
           path: 'src/foo.ts',
           line: 12,
-          body: '**[Critical]** _— qwen3-max via Qwen Code /review (v0.21)_ R1-2: the null check is still missing',
+          body: '**[Critical]** _— qwen3-max via 10Router /review (v0.21)_ R1-2: the null check is still missing',
         },
       ],
       { fixedFindings: [{ id: 'R1-2', by: 'the fix' }] },

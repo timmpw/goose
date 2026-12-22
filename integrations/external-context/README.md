@@ -2,7 +2,7 @@
 
 For normal Mem0 use, configure `memory.mem0` in the main CLI's user settings instead. This private direct integration is the advanced, separately managed profile; it is not required for the bundled path and does not require a separate npm package release.
 
-This private Qwen Code integration connects one interactive CLI process to one
+This private 10Router integration connects one interactive CLI process to one
 administrator-bound external context corpus without changing Qwen Core. It has
 three managed deployment variants:
 
@@ -105,7 +105,7 @@ confirmation; use the governed profile when that is required.
    `timeoutMs` defaults to 5000 and may be between 1 and 30000 milliseconds.
 3. Have the managed launcher set `QWEN_EXTERNAL_CONTEXT_CONFIG` to the absolute
    configuration path.
-4. From the Qwen Code checkout, install dependencies and build this workspace:
+4. From the 10Router checkout, install dependencies and build this workspace:
 
    ```bash
    npm install

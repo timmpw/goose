@@ -504,7 +504,7 @@ export function formatDaemonDiagnosticsSummary({
   const fresherReport = pickFresherReport(report, fullReport, summaryErrored);
   const fresherDaemon = fresherReport.daemon;
   const lines: string[] = [
-    'Qwen Code Daemon Diagnostics',
+    '10Router Daemon Diagnostics',
     `Generated at: ${report.generatedAt}`,
   ];
 

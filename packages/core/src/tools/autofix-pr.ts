@@ -536,7 +536,7 @@ export function resolveAutofixPrLaunch(
     return { executable: interpreter(), args: [script] };
   }
   throw new Error(
-    'cannot find the Qwen Code CLI to run: QWEN_CODE_CLI is not usable and this process was not started from a script',
+    'cannot find the 10Router CLI to run: QWEN_CODE_CLI is not usable and this process was not started from a script',
   );
 }
 

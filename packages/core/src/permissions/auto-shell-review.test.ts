@@ -33,7 +33,7 @@ function review(
   });
 }
 
-describe('evaluateShellAutoReview — Qwen Code Next risk_blacklist_v1 parity', () => {
+describe('evaluateShellAutoReview — 10Router Next risk_blacklist_v1 parity', () => {
   it.each([
     'rm file',
     'rmdir folder',

@@ -1,6 +1,6 @@
 # Qwen CUA Driver
 
-Qwen Code's vendored distribution of the cross-platform Cua Driver runtime.
+10Router's vendored distribution of the cross-platform Cua Driver runtime.
 It provides native desktop and browser automation over MCP, a one-shot CLI,
 and in-process Python and TypeScript SDKs.
 
@@ -19,14 +19,14 @@ macOS and Linux:
 
 ```bash
 CUA_DRIVER_RS_VERSION=0.27.0 \
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/install.sh)"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/install.sh)"
 ```
 
 Windows PowerShell:
 
 ```powershell
 $env:CUA_DRIVER_RS_VERSION = "0.27.0"
-irm https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/install.ps1 | iex
 ```
 
 The default executable is `~/.local/bin/qwen-cua-driver` on macOS/Linux and
@@ -73,12 +73,12 @@ Choose an interface for your agent:
 | Direct native MCP tools                                      | Install this driver, then follow the client instructions below.                                                                                                                |
 | Persistent JavaScript with preloaded `cua` (Node REPL + SDK) | Follow the [Node REPL README](../node-repl/README.md#usage). It installs the matching SDK dependencies automatically and does not require this standalone driver installation. |
 
-Both interfaces work with Qwen Code, Claude Code, and Codex over stdio MCP.
-Claude Code and Codex can use them independently of Qwen Code. The version
-`0.27.0` here belongs to the CUA components; it does not require a Qwen Code
+Both interfaces work with 10Router, Claude Code, and Codex over stdio MCP.
+Claude Code and Codex can use them independently of 10Router. The version
+`0.27.0` here belongs to the CUA components; it does not require a 10Router
 CLI or Web Shell release with that version.
 
-### Qwen Code
+### 10Router
 
 On macOS/Linux, register the installed executable at user scope:
 
@@ -129,7 +129,7 @@ for your chosen client:
 ```powershell
 $driver = Join-Path $env:LOCALAPPDATA "Programs\Qwen\qwen-cua-driver\bin\qwen-cua-driver.exe"
 
-# Qwen Code
+# 10Router
 qwen mcp add --scope user cua-driver $driver mcp
 
 # Claude Code

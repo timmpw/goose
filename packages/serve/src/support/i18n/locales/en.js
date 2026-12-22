@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// English translations for Qwen Code CLI
+// English translations for 10Router CLI
 // The key serves as both the translation key and the default English text
 
 export default {
@@ -90,8 +90,8 @@ export default {
 
   'User level': 'User level',
   'Project level': 'Project level',
-  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.':
-    'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.',
+  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.':
+    'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.',
   'Clipboard image paste is unavailable: no supported clipboard tool was reached. On Linux, install `wl-clipboard` (Wayland) or `xclip` (X11), or set DISPLAY/WAYLAND_DISPLAY if running headless.':
     'Clipboard image paste is unavailable: no supported clipboard tool was reached. On Linux, install `wl-clipboard` (Wayland) or `xclip` (X11), or set DISPLAY/WAYLAND_DISPLAY if running headless.',
 
@@ -410,7 +410,7 @@ export default {
   'For a full list of shortcuts, see {{docPath}}':
     'For a full list of shortcuts, see {{docPath}}',
   'docs/keyboard-shortcuts.md': 'docs/keyboard-shortcuts.md',
-  'for help on Qwen Code': 'for help on Qwen Code',
+  'for help on 10Router': 'for help on 10Router',
   'show version info': 'show version info',
   'show paths for current session files and logs':
     'show paths for current session files and logs',
@@ -420,7 +420,7 @@ export default {
   // ============================================================================
   // System Information Fields
   // ============================================================================
-  'Qwen Code': 'Qwen Code',
+  '10Router': '10Router',
   Runtime: 'Runtime',
   OS: 'OS',
   Auth: 'Auth',
@@ -438,8 +438,8 @@ export default {
   // ============================================================================
   'Analyzes the project and creates a tailored QWEN.md file.':
     'Analyzes the project and creates a tailored QWEN.md file.',
-  'List available Qwen Code tools. Usage: /tools [desc]':
-    'List available Qwen Code tools. Usage: /tools [desc]',
+  'List available 10Router tools. Usage: /tools [desc]':
+    'List available 10Router tools. Usage: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
     'Open the skills panel (browse, search, toggle, pick).',
   'Move this session to a new working directory':
@@ -478,7 +478,7 @@ export default {
   '↑/↓ navigate · backspace edits search':
     '↑/↓ navigate · backspace edits search',
   Bundled: 'Bundled',
-  'Available Qwen Code CLI tools:': 'Available Qwen Code CLI tools:',
+  'Available 10Router CLI tools:': 'Available 10Router CLI tools:',
   'No tools available': 'No tools available',
   'View or change the approval mode for tool usage':
     'View or change the approval mode for tool usage',
@@ -560,8 +560,8 @@ export default {
     'Compresses the context by replacing it with a summary.',
   'Fast context compression without AI. Strips old tool outputs and thinking parts.':
     'Fast context compression without AI. Strips old tool outputs and thinking parts.',
-  'open full Qwen Code documentation in your browser':
-    'open full Qwen Code documentation in your browser',
+  'open full 10Router documentation in your browser':
+    'open full 10Router documentation in your browser',
   'Configuration not available.': 'Configuration not available.',
   'Connect an LLM provider': 'Connect an LLM provider',
   'Copy to clipboard: reply, code (by lang), LaTeX, or Mermaid. N = Nth-latest message, index = block number':
@@ -712,8 +712,8 @@ export default {
   'Step {{n}}: Choose Location': 'Step {{n}}: Choose Location',
   'Step {{n}}: Choose Generation Method':
     'Step {{n}}: Choose Generation Method',
-  'Generate with Qwen Code (Recommended)':
-    'Generate with Qwen Code (Recommended)',
+  'Generate with 10Router (Recommended)':
+    'Generate with 10Router (Recommended)',
   'Manual Creation': 'Manual Creation',
   'Describe what this subagent should do and when it should be used. (Be comprehensive for best results)':
     'Describe what this subagent should do and when it should be used. (Be comprehensive for best results)',
@@ -838,10 +838,10 @@ export default {
   // ============================================================================
   // Commands - General (continued)
   // ============================================================================
-  'View and edit Qwen Code settings': 'View and edit Qwen Code settings',
+  'View and edit 10Router settings': 'View and edit 10Router settings',
   Settings: 'Settings',
-  'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.':
-    'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.',
+  'To see changes, 10Router must be restarted. Press r to exit and apply changes now.':
+    'To see changes, 10Router must be restarted. Press r to exit and apply changes now.',
   // ============================================================================
   // Settings Labels
   // ============================================================================
@@ -1045,8 +1045,8 @@ export default {
     'These workflow scripts changed since the installed version: {{names}}.',
   'Installation cancelled for "{{name}}".':
     'Installation cancelled for "{{name}}".',
-  'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
-    'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.',
+  'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.':
+    'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.',
   'Extension "{{name}}" installed successfully and enabled.':
     'Extension "{{name}}" installed successfully and enabled.',
   Description: 'Description',
@@ -1182,8 +1182,8 @@ export default {
     'install required IDE companion for {{ideName}}',
   'enable IDE integration': 'enable IDE integration',
   'disable IDE integration': 'disable IDE integration',
-  'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.':
-    'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.',
+  'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.':
+    'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.',
   'Set up GitHub Actions': 'Set up GitHub Actions',
   'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)':
     'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)',
@@ -1217,7 +1217,7 @@ export default {
   // ============================================================================
   // Commands - Hooks
   // ============================================================================
-  'Manage Qwen Code hooks': 'Manage Qwen Code hooks',
+  'Manage 10Router hooks': 'Manage 10Router hooks',
   'List all configured hooks': 'List all configured hooks',
   'No hooks were loaded.': 'No hooks were loaded.',
   'skipped (invalid args)': 'skipped (invalid args)',
@@ -1283,8 +1283,8 @@ export default {
   'StatusLine will not be displayed': 'StatusLine will not be displayed',
   'Tool operations will proceed without hook validation':
     'Tool operations will proceed without hook validation',
-  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.':
-    'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.',
+  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.':
+    'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.',
   // Hooks - Source
   Project: 'Project',
   User: 'User',
@@ -1305,8 +1305,8 @@ export default {
   'When a slash command expands into a prompt':
     'When a slash command expands into a prompt',
   'When a new session is started': 'When a new session is started',
-  'Right before Qwen Code concludes its response':
-    'Right before Qwen Code concludes its response',
+  'Right before 10Router concludes its response':
+    'Right before 10Router concludes its response',
   'When a subagent (Agent tool call) is started':
     'When a subagent (Agent tool call) is started',
   'Right before a subagent concludes its response':
@@ -1784,8 +1784,8 @@ export default {
     'Microphone access is denied. Enable it for your terminal in System Settings → Privacy & Security → Microphone, then restart voice dictation.',
   'Voice dictation is not supported on {{platform}}.':
     'Voice dictation is not supported on {{platform}}.',
-  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run Qwen Code on a host with a microphone.':
-    'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run Qwen Code on a host with a microphone.',
+  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run 10Router on a host with a microphone.':
+    'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run 10Router on a host with a microphone.',
   'Voice dictation needs microphone access. macOS will ask the first time you record — approve it, then start again. Your first recording may be empty while the dialog is open.':
     'Voice dictation needs microphone access. macOS will ask the first time you record — approve it, then start again. Your first recording may be empty while the dialog is open.',
   'Voice: recording': 'Voice: recording',
@@ -1923,32 +1923,17 @@ export default {
   'Terms of Services and Privacy Notice':
     'Terms of Services and Privacy Notice',
   'Qwen OAuth': 'Qwen OAuth',
-  'Discontinued — switch to Coding Plan or API Key':
-    'Discontinued — switch to Coding Plan or API Key',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.':
-    'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.',
   'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.':
     'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.',
   '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n':
     '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n',
-  'Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models':
-    'Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models',
-  'For teams \u00B7 Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models':
-    'For teams \u00B7 Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models',
   'For individual developers \u00B7 Pay per model call \u00B7 5-hour/weekly quotas':
     'For individual developers \u00B7 Pay per model call \u00B7 5-hour/weekly quotas',
   Subscribe: 'Subscribe',
   'Select Subscription Plan': 'Select Subscription Plan',
-  'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
-  'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'For individuals \u00B7 Pay-as-you-go tokens \u00B7 Dedicated Token Plan endpoint':
-    'For individuals \u00B7 Pay-as-you-go tokens \u00B7 Dedicated Token Plan endpoint',
   'For teams/companies \u00B7 Credits deducted by token usage \u00B7 Dedicated API key and base URL':
     'For teams/companies \u00B7 Credits deducted by token usage \u00B7 Dedicated API key and base URL',
-  'Token Plan documentation': 'Token Plan documentation',
   'Bring your own API key': 'Bring your own API key',
-  'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)':
-    'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)',
   'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.':
     'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.',
   'Qwen Subscription': 'Qwen Subscription',
@@ -1960,8 +1945,8 @@ export default {
     'Authentication timed out. Please try again or select a different authentication method.',
   'Signed in as {{email}}': 'Signed in as {{email}}',
   'Signed in successfully · {{email}}': 'Signed in successfully · {{email}}',
-  'Current plan: Qwen {{plan}}. Qwen Code is ready.':
-    'Current plan: Qwen {{plan}}. Qwen Code is ready.',
+  'Current plan: Qwen {{plan}}. 10Router is ready.':
+    'Current plan: Qwen {{plan}}. 10Router is ready.',
   'Model: {{model}}. Run /upgrade to upgrade your plan, /usage to view usage, /model to switch models, or /effort to change reasoning effort.':
     'Model: {{model}}. Run /upgrade to upgrade your plan, /usage to view usage, /model to switch models, or /effort to change reasoning effort.',
   'Common commands: /usage   /upgrade   /model   /effort   /status   /logout':
@@ -1971,10 +1956,10 @@ export default {
   'Qwen {{plan}} is active · usage is included with your plan':
     'Qwen {{plan}} is active · usage is included with your plan',
   'Model: {{model}}': 'Model: {{model}}',
-  'Qwen Code is included with Qwen Plus and Pro':
-    'Qwen Code is included with Qwen Plus and Pro',
-  "You're signed in with a {{plan}} account, which doesn't include Qwen Code. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
-    "You're signed in with a {{plan}} account, which doesn't include Qwen Code. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.",
+  '10Router is included with Qwen Plus and Pro':
+    '10Router is included with Qwen Plus and Pro',
+  "You're signed in with a {{plan}} account, which doesn't include 10Router. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
+    "You're signed in with a {{plan}} account, which doesn't include 10Router. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.",
   'Waiting for your subscription to become active…':
     'Waiting for your subscription to become active…',
   'Your Qwen session has expired. Run /auth to sign in again.':
@@ -1984,25 +1969,21 @@ export default {
   'Checking your subscription…': 'Checking your subscription…',
   'Retry Connection': 'Retry Connection',
   'View Plans': 'View Plans',
-  'Opens the Qwen Code plans page in your browser':
-    'Opens the Qwen Code plans page in your browser',
+  'Opens the 10Router plans page in your browser':
+    'Opens the 10Router plans page in your browser',
   'Switch Provider': 'Switch Provider',
   'Use another account': 'Use another account',
   'Choose another model provider': 'Choose another model provider',
   'Sign out': 'Sign out',
   'Enter to select, ↑↓ to navigate · Esc to close':
     'Enter to select, ↑↓ to navigate · Esc to close',
-  'Qwen OAuth Authentication': 'Qwen OAuth Authentication',
   'Please visit this URL to authorize:': 'Please visit this URL to authorize:',
   'Waiting for authorization': 'Waiting for authorization',
   'Time remaining:': 'Time remaining:',
-  'Qwen OAuth Authentication Timeout': 'Qwen OAuth Authentication Timeout',
   'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.':
     'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.',
   'Press any key to return to authentication type selection.':
     'Press any key to return to authentication type selection.',
-  'Waiting for Qwen OAuth authentication...':
-    'Waiting for Qwen OAuth authentication...',
   'Missing API key for OpenAI-compatible auth. Set settings.security.auth.apiKey, or set the {{envKeyHint}} environment variable.':
     'Missing API key for OpenAI-compatible auth. Set settings.security.auth.apiKey, or set the {{envKeyHint}} environment variable.',
   '{{envKeyHint}} environment variable not found. Please set it in your .env file or environment variables.':
@@ -2077,12 +2058,12 @@ export default {
   Ask: 'Ask',
   Deny: 'Deny',
   Workspace: 'Workspace',
-  "Qwen Code won't ask before using allowed tools.":
-    "Qwen Code won't ask before using allowed tools.",
-  'Qwen Code will ask before using these tools.':
-    'Qwen Code will ask before using these tools.',
-  'Qwen Code is not allowed to use denied tools.':
-    'Qwen Code is not allowed to use denied tools.',
+  "10Router won't ask before using allowed tools.":
+    "10Router won't ask before using allowed tools.",
+  '10Router will ask before using these tools.':
+    '10Router will ask before using these tools.',
+  '10Router is not allowed to use denied tools.':
+    '10Router is not allowed to use denied tools.',
   'Manage trusted directories for this workspace.':
     'Manage trusted directories for this workspace.',
   'Any use of the {{tool}} tool': 'Any use of the {{tool}} tool',
@@ -2116,10 +2097,10 @@ export default {
   // Workspace directory management
   'Add directory…': 'Add directory…',
   'Add directory to workspace': 'Add directory to workspace',
-  'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.':
-    'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.',
-  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.':
-    'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.',
+  '10Router can read files in the workspace, and make edits when auto-accept edits is on.':
+    '10Router can read files in the workspace, and make edits when auto-accept edits is on.',
+  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.':
+    '10Router will be able to read files in this directory and make edits when auto-accept edits is on.',
   'Enter the path to the directory:': 'Enter the path to the directory:',
   'Enter directory path…': 'Enter directory path…',
   'Tab to complete · Enter to add · Esc to cancel':
@@ -2212,8 +2193,8 @@ export default {
     'Use /bug to submit issues to the maintainers when something goes off.',
   'Switch auth type quickly with /auth.':
     'Switch auth type quickly with /auth.',
-  'You can run any shell commands from Qwen Code using ! (e.g. !ls).':
-    'You can run any shell commands from Qwen Code using ! (e.g. !ls).',
+  'You can run any shell commands from 10Router using ! (e.g. !ls).':
+    'You can run any shell commands from 10Router using ! (e.g. !ls).',
   'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.':
     'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.',
   'You can resume a previous conversation by running qwen --continue or qwen --resume.':
@@ -2224,8 +2205,8 @@ export default {
     'You can switch permission mode quickly with Tab or /approval-mode.',
   'Try /insight to generate personalized insights from your chat history.':
     'Try /insight to generate personalized insights from your chat history.',
-  'Add a QWEN.md file to give Qwen Code persistent project context.':
-    'Add a QWEN.md file to give Qwen Code persistent project context.',
+  'Add a QWEN.md file to give 10Router persistent project context.':
+    'Add a QWEN.md file to give 10Router persistent project context.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     'Use /btw to ask a quick side question without disrupting the conversation.',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -2427,26 +2408,8 @@ export default {
   // Coding Plan Authentication
   // ============================================================================
   'API key cannot be empty.': 'API key cannot be empty.',
-  'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.':
-    'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.',
-  'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.':
-    'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.',
-  'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.':
-    'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.',
-  'You can get your Coding Plan API key here':
-    'You can get your Coding Plan API key here',
-  'You can get your Token Plan API key here':
-    'You can get your Token Plan API key here',
   'API key is stored in settings.env. You can migrate it to a .env file for better security.':
     'API key is stored in settings.env. You can migrate it to a .env file for better security.',
-  'New model configurations are available for Alibaba Cloud Coding Plan. Update now?':
-    'New model configurations are available for Alibaba Cloud Coding Plan. Update now?',
-  'Coding Plan configuration updated successfully. New models are now available.':
-    'Coding Plan configuration updated successfully. New models are now available.',
-  'Coding Plan API key not found. Please re-authenticate with Coding Plan.':
-    'Coding Plan API key not found. Please re-authenticate with Coding Plan.',
-  'Failed to update Coding Plan configuration: {{message}}':
-    'Failed to update Coding Plan configuration: {{message}}',
 
   // ============================================================================
   // Custom API Key Configuration
@@ -2460,8 +2423,6 @@ export default {
   // Auth Dialog - View Titles and Labels
   // ============================================================================
   'Coding Plan': 'Coding Plan',
-  QwenCloud: 'QwenCloud',
-  'QwenCloud · Access Method': 'QwenCloud · Access Method',
   'Official recommended setup: Token Plan or Standard API Key':
     'Official recommended setup: Token Plan or Standard API Key',
   'Pay-as-you-go · Connect with an existing platform API key':
@@ -2469,14 +2430,10 @@ export default {
   'Subscription with a monthly Credit quota · Dedicated endpoint (Personal and Team editions)':
     'Subscription with a monthly Credit quota · Dedicated endpoint (Personal and Team editions)',
   'China — 千问AI平台': 'China — 千问AI平台',
-  'International — QwenCloud': 'International — QwenCloud',
   Platform: 'Platform',
   Custom: 'Custom',
-  'Select Region for Coding Plan': 'Select Region for Coding Plan',
   'Choose based on where your account is registered':
     'Choose based on where your account is registered',
-  'Enter Coding Plan API Key': 'Enter Coding Plan API Key',
-  'Enter Token Plan API Key': 'Enter Token Plan API Key',
 
   // ============================================================================
   // Coding Plan International Updates
@@ -2529,8 +2486,6 @@ export default {
     '{{region}} configuration updated successfully.',
   'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.':
     'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.',
-  'Tip: Use /model to switch between available Coding Plan models.':
-    'Tip: Use /model to switch between available Coding Plan models.',
   'Type something...': 'Type something...',
   Submit: 'Submit',
   'Submit answers': 'Submit answers',
@@ -2549,29 +2504,10 @@ export default {
     '↑/↓: Navigate | Space: Toggle | Enter: Confirm | Esc: Cancel',
   '↑/↓: Navigate | Enter: Select | Esc: Cancel':
     '↑/↓: Navigate | Enter: Select | Esc: Cancel',
-  'Authenticate using Qwen OAuth': 'Authenticate using Qwen OAuth',
-  'Authenticate using Alibaba Cloud Coding Plan':
-    'Authenticate using Alibaba Cloud Coding Plan',
-  'Region for Coding Plan (china/global)':
-    'Region for Coding Plan (china/global)',
-  'API key for Coding Plan': 'API key for Coding Plan',
   'Show current authentication status': 'Show current authentication status',
   'Authentication completed successfully.':
     'Authentication completed successfully.',
-  'Starting Qwen OAuth authentication...':
-    'Starting Qwen OAuth authentication...',
-  'Successfully authenticated with Qwen OAuth.':
-    'Successfully authenticated with Qwen OAuth.',
-  'Failed to authenticate with Qwen OAuth: {{error}}':
-    'Failed to authenticate with Qwen OAuth: {{error}}',
-  'Processing Alibaba Cloud Coding Plan authentication...':
-    'Processing Alibaba Cloud Coding Plan authentication...',
-  'Successfully authenticated with Alibaba Cloud Coding Plan.':
-    'Successfully authenticated with Alibaba Cloud Coding Plan.',
-  'Failed to authenticate with Coding Plan: {{error}}':
-    'Failed to authenticate with Coding Plan: {{error}}',
   '中国 (China)': '中国 (China)',
-  '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   'Get or set any setting by dot-path key':
     'Get or set any setting by dot-path key',
   'Invalid boolean value: "{{value}}". Use "true" or "false".':
@@ -2603,35 +2539,23 @@ export default {
     'Setting tools.approvalMode to "yolo" is blocked via /config for security reasons. Edit settings.json directly if you understand the risks.',
   '(empty)': '(empty)',
   Global: 'Global',
-  'Select region for Coding Plan:': 'Select region for Coding Plan:',
-  'Enter your Coding Plan API key: ': 'Enter your Coding Plan API key: ',
   'Select authentication method:': 'Select authentication method:',
   '\n=== Authentication Status ===\n': '\n=== Authentication Status ===\n',
   '⚠  No authentication method configured.\n':
     '⚠  No authentication method configured.\n',
   'Run one of the following commands to get started:\n':
     'Run one of the following commands to get started:\n',
-  '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)':
-    '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)',
   'Or simply run:': 'Or simply run:',
   '  qwen auth                - Interactive authentication setup\n':
     '  qwen auth                - Interactive authentication setup\n',
-  '✓ Authentication Method: Qwen OAuth': '✓ Authentication Method: Qwen OAuth',
   '  Type: Free tier (discontinued 2026-04-15)':
     '  Type: Free tier (discontinued 2026-04-15)',
   '  Limit: No longer available': '  Limit: No longer available',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.':
-    'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.',
-  '✓ Authentication Method: Alibaba Cloud Coding Plan':
-    '✓ Authentication Method: Alibaba Cloud Coding Plan',
   '中国 (China) - 阿里云百炼': '中国 (China) - 阿里云百炼',
-  'Global - Alibaba Cloud': 'Global - Alibaba Cloud',
   '  Region: {{region}}': '  Region: {{region}}',
   '  Current Model: {{model}}': '  Current Model: {{model}}',
   '  Config Version: {{version}}': '  Config Version: {{version}}',
   '  Status: API key configured\n': '  Status: API key configured\n',
-  '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)':
-    '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)',
   '  Issue: API key not found in environment or settings\n':
     '  Issue: API key not found in environment or settings\n',
   '  Run `qwen auth coding-plan` to re-configure.\n':
@@ -2662,7 +2586,7 @@ export default {
     'Already in plan mode. Use "/plan exit" to exit plan mode.',
   'Not in plan mode. Use "/plan" to enter plan mode first.':
     'Not in plan mode. Use "/plan" to enter plan mode first.',
-  "Set up Qwen Code's status line UI": "Set up Qwen Code's status line UI",
+  "Set up 10Router's status line UI": "Set up 10Router's status line UI",
 
   // === Core: added from PR #3328 ===
   'Open the memory manager.': 'Open the memory manager.',
@@ -2846,14 +2770,13 @@ export default {
   // Update command
   'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.':
     'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.',
-  'Check for Qwen Code updates and install if available':
-    'Check for Qwen Code updates and install if available',
-  'Qwen Code update available! {{current}} → {{latest}}':
-    'Qwen Code update available! {{current}} → {{latest}}',
-  'A new version of Qwen Code is available! {{current}} → {{latest}}':
-    'A new version of Qwen Code is available! {{current}} → {{latest}}',
-  'Qwen Code {{version}} is up to date!':
-    'Qwen Code {{version}} is up to date!',
+  'Check for 10Router updates and install if available':
+    'Check for 10Router updates and install if available',
+  '10Router update available! {{current}} → {{latest}}':
+    '10Router update available! {{current}} → {{latest}}',
+  'A new version of 10Router is available! {{current}} → {{latest}}':
+    'A new version of 10Router is available! {{current}} → {{latest}}',
+  '10Router {{version}} is up to date!': '10Router {{version}} is up to date!',
   'Failed to check for updates ({{reason}}). Please check your network or registry configuration.':
     'Failed to check for updates ({{reason}}). Please check your network or registry configuration.',
   'Update check skipped ({{reason}}) — run /update to retry.':
@@ -2866,14 +2789,14 @@ export default {
     'Unable to check for updates: {{reason}}',
   'Update successful! The new version will be used on your next run.':
     'Update successful! The new version will be used on your next run.',
-  'An update is already in progress. Restart Qwen Code when it finishes.':
-    'An update is already in progress. Restart Qwen Code when it finishes.',
+  'An update is already in progress. Restart 10Router when it finishes.':
+    'An update is already in progress. Restart 10Router when it finishes.',
   'Update downloaded. It will be applied after you exit this session.':
     'Update downloaded. It will be applied after you exit this session.',
   'Update failed: {{error}}': 'Update failed: {{error}}',
   'Downloading update...': 'Downloading update...',
-  'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.':
-    'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.',
+  'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.':
+    'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.',
   'Automatic update failed. Please try updating manually.':
     'Automatic update failed. Please try updating manually.',
   'Automatic update failed: {{error}}. Re-run the installer to update manually.':
@@ -2898,12 +2821,12 @@ export default {
   'Run the following to update:': 'Run the following to update:',
   'Unable to auto-update this standalone installation. Please reinstall from:':
     'Unable to auto-update this standalone installation. Please reinstall from:',
-  'Manual update required. Please reinstall Qwen Code.':
-    'Manual update required. Please reinstall Qwen Code.',
-  'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.':
-    'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.',
-  'Update Qwen Code on the host, then restart the sandbox.':
-    'Update Qwen Code on the host, then restart the sandbox.',
+  'Manual update required. Please reinstall 10Router.':
+    'Manual update required. Please reinstall 10Router.',
+  'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.':
+    'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.',
+  'Update 10Router on the host, then restart the sandbox.':
+    'Update 10Router on the host, then restart the sandbox.',
   'The update will be installed after you exit this session.':
     'The update will be installed after you exit this session.',
   'Run /update to install the update on the host.':
@@ -3019,8 +2942,8 @@ export default {
   'Auto-skill curator changes are only available in trusted workspaces. Trust this folder via `/trust` and try again.':
     'Auto-skill curator changes are only available in trusted workspaces. Trust this folder via `/trust` and try again.',
   'Kept model as {{model}}': 'Kept model as {{model}}',
-  'Review messages held from other Qwen Code sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
-    'Review messages held from other Qwen Code sessions (accept | deny), and manage trusted controllers (controllers | revoke)',
+  'Review messages held from other 10Router sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
+    'Review messages held from other 10Router sessions (accept | deny), and manage trusted controllers (controllers | revoke)',
   'Create a git commit with an AI-drafted message':
     'Create a git commit with an AI-drafted message',
   'Could not request an authorization link. Please try signing in again.':
@@ -3053,8 +2976,6 @@ export default {
   'Sign out of your Qwen account': 'Sign out of your Qwen account',
   'This connection does not require /logout. Use /auth to switch model providers.':
     'This connection does not require /logout. Use /auth to switch model providers.',
-  'This command is only available with Qwen Subscription login. Use /auth to sign in to Qwen Subscription.':
-    'This command is only available with Qwen Subscription login. Use /auth to sign in to Qwen Subscription.',
   'Wait for the current response to finish before signing out.':
     'Wait for the current response to finish before signing out.',
   'You are signed out, but the saved authentication selection could not be cleared.':
@@ -3180,8 +3101,8 @@ export default {
     'Press Space or d to toggle this hook.',
   'Space or d to toggle · Esc to go back':
     'Space or d to toggle · Esc to go back',
-  'To add or modify hooks, edit settings.json directly or ask Qwen Code.':
-    'To add or modify hooks, edit settings.json directly or ask Qwen Code.',
+  'To add or modify hooks, edit settings.json directly or ask 10Router.':
+    'To add or modify hooks, edit settings.json directly or ask 10Router.',
   'Memories are advisory context, not enforced rules. Use /permissions for rules that must be enforced.':
     'Memories are advisory context, not enforced rules. Use /permissions for rules that must be enforced.',
   'advisory context only; use /permissions for enforced rules':

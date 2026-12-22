@@ -92,7 +92,6 @@ const extraWorkspaceActions = {
   workspaceGit: vi.fn().mockResolvedValue({ available: false }),
   loadSkillsStatus: vi.fn().mockResolvedValue({ skills: [], sources: [] }),
   loadProviders: vi.fn().mockResolvedValue({ current: null }),
-  getSubscriptionConfig: vi.fn().mockResolvedValue({ enabled: false }),
   loadPreflight: vi.fn().mockResolvedValue(null),
   loadEnv: vi.fn().mockResolvedValue(null),
   loadMcpStatus: vi.fn().mockResolvedValue({ servers: [] }),

@@ -140,9 +140,9 @@ export class NativeHostNewerError extends Error {
     super(
       'The installed Browser Use Native Host speaks protocol ' +
         installedProtocolVersion +
-        ', newer than this Qwen Code (protocol ' +
+        ', newer than this 10Router (protocol ' +
         CHROME_BRIDGE_PROTOCOL_VERSION +
-        '). Update Qwen Code; the installed Host was left unchanged.',
+        '). Update 10Router; the installed Host was left unchanged.',
     );
     this.name = 'NativeHostNewerError';
   }

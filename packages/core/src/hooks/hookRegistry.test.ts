@@ -535,7 +535,7 @@ describe('HookRegistry', () => {
         ]);
         expect(registry.getAllHooks()).toHaveLength(2);
         expect(warnings()).toEqual([
-          'Hook #1 in entry #1 for PreToolUse from user config sets "once", which Qwen Code does not support yet; ignored.',
+          'Hook #1 in entry #1 for PreToolUse from user config sets "once", which 10Router does not support yet; ignored.',
         ]);
       });
 

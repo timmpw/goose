@@ -521,7 +521,7 @@ describe('SettingsDialog', () => {
 
       expect(saveModifiedSettings).not.toHaveBeenCalled();
       expect(lastFrame()).not.toContain(
-        'To see changes, Qwen Code must be restarted',
+        'To see changes, 10Router must be restarted',
       );
       unmount();
     });
@@ -1081,7 +1081,7 @@ describe('SettingsDialog', () => {
 
       // Should not show restart prompt initially
       expect(lastFrame()).not.toContain(
-        'To see changes, Qwen Code must be restarted',
+        'To see changes, 10Router must be restarted',
       );
 
       unmount();
@@ -1609,7 +1609,7 @@ describe('SettingsDialog', () => {
               SettingScope.User,
             );
             expect(lastFrame()).toContain(
-              'To see changes, Qwen Code must be restarted',
+              'To see changes, 10Router must be restarted',
             );
           });
           expect(onRestartRequest).not.toHaveBeenCalled();

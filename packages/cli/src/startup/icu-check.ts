@@ -29,7 +29,7 @@ const PROBE_SOURCE =
   '[...new Intl.Segmenter("en", { granularity: "grapheme" }).segment("q")];';
 
 const ICU_ERROR_MESSAGE = [
-  'Qwen Code cannot start the interactive UI: this Node.js runtime is missing',
+  '10Router cannot start the interactive UI: this Node.js runtime is missing',
   'full ICU data, and segmenting text with Intl.Segmenter crashes the process.',
   'Install the full ICU package for your Node distribution',
   '(e.g. `sudo dnf install nodejs-full-i18n` on RHEL) or use a Node build',
@@ -123,7 +123,7 @@ export function assertFullIcuAvailable(probe: Probe = defaultProbe): void {
     (result.error || result.signal || result.status !== 0)
   ) {
     writeStderrLine(
-      'Qwen Code cannot start the interactive UI: the standalone Intl.Segmenter probe failed. Try the Node.js CLI with full ICU support.',
+      '10Router cannot start the interactive UI: the standalone Intl.Segmenter probe failed. Try the Node.js CLI with full ICU support.',
     );
     process.exit(1);
   }
@@ -131,7 +131,7 @@ export function assertFullIcuAvailable(probe: Probe = defaultProbe): void {
     // A child that never started is not a verdict on this host's ICU data:
     // warn and continue rather than refuse a healthy host.
     writeStderrLine(
-      'Qwen Code could not probe the Node.js ICU runtime (the probe process ' +
+      '10Router could not probe the Node.js ICU runtime (the probe process ' +
         'failed to start); continuing without the check.',
     );
     return;

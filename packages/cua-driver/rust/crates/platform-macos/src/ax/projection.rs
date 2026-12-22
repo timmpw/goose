@@ -727,16 +727,16 @@ mod tests {
 
     #[test]
     fn linked_label_keeps_action_target_and_does_not_repeat_plain_value() {
-        let mut link = node("AXLink", "Qwen", 1, Some(17));
-        link.url = Some("https://qwen.ai/".into());
-        link.value_state = Some("Qwen".into());
+        let mut link = node("AXLink", "Example", 1, Some(17));
+        link.url = Some("https://example.com/".into());
+        link.value_state = Some("Example".into());
         link.actions = vec!["AXPress".into()];
         let projected = project_app_nodes(vec![node("AXWindow", "Browser", 0, None), link]);
         assert_eq!(projected[1].element_index, Some(17));
         let text = format_app_body(&projected[1]);
         assert_eq!(
             text,
-            "Link \"[Qwen](<https://qwen.ai/>)\" content_format=markdown"
+            "Link \"[Example](<https://example.com/>)\" content_format=markdown"
         );
     }
 

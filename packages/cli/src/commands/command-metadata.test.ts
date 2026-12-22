@@ -43,7 +43,7 @@ const expected = [
   {
     key: 'extensions',
     command: 'extensions <command>',
-    describe: 'Manage Qwen Code extensions.',
+    describe: 'Manage 10Router extensions.',
     aliases: [],
   },
   {
@@ -74,7 +74,7 @@ const expected = [
     key: 'serve',
     command: 'serve',
     describe:
-      'Run Qwen Code as a local HTTP daemon (Stage 1 experimental: --http-bridge)',
+      'Run 10Router as a local HTTP daemon (Stage 1 experimental: --http-bridge)',
     aliases: [],
   },
   {
@@ -92,7 +92,7 @@ const expected = [
   {
     key: 'sessions',
     command: 'sessions',
-    describe: 'Manage Qwen Code sessions',
+    describe: 'Manage 10Router sessions',
     aliases: [],
   },
   {

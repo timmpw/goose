@@ -88,7 +88,7 @@ test('shows Qwen models after authentication in an existing conversation @smoke'
     })
     .click();
   await expect(
-    page.getByText('Current plan: Qwen Pro. Qwen Code is ready.', {
+    page.getByText('Current plan: Qwen Pro. 10Router is ready.', {
       exact: false,
     }),
   ).toBeVisible();

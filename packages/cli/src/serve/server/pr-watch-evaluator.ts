@@ -160,7 +160,7 @@ function uniqBounded(values: readonly string[], cap: number): string[] {
   return out;
 }
 
-// Qwen Code contract: concurrency-group cancellations (`cancelled`) are never
+// 10Router contract: concurrency-group cancellations (`cancelled`) are never
 // CI failures; only `failure` counts as failed.
 function isFailedCheck(check: PrWatchCheckEntry): boolean {
   return check.placeholder !== true && check.status === 'failure';

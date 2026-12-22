@@ -8,7 +8,7 @@
   "icon": "assets/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/QwenLM/qwen-code.git",
+    "url": "https://github.com/timmpw/goose.git",
     "directory": "packages/vscode-ide-companion"
   },
   "engines": {
@@ -47,7 +47,7 @@
       "activitybar": [
         {
           "id": "qwen-code-sidebar",
-          "title": "Qwen Code",
+          "title": "10Router",
           "icon": "assets/sidebar-icon.svg"
         }
       ]
@@ -57,7 +57,7 @@
         {
           "type": "webview",
           "id": "qwen-code.chatView.sidebar",
-          "name": "Qwen Code",
+          "name": "10Router",
           "icon": "assets/sidebar-icon.svg"
         }
       ]
@@ -181,13 +181,13 @@
       ]
     },
     "configuration": {
-      "title": "Qwen Code",
+      "title": "10Router",
       "properties": {
         "qwen-code.apiKey": {
           "order": 1,
           "type": "string",
           "default": "",
-          "markdownDescription": "Clearing this value signs the extension out and removes persisted API keys. Configure providers through **Qwen Code: Auth**."
+          "markdownDescription": "Clearing this value signs the extension out and removes persisted API keys. Configure providers through **10Router: Auth**."
         },
         "qwen-code.dotIndicator": {
           "order": 3,
@@ -199,7 +199,7 @@
           "order": 4,
           "type": "boolean",
           "default": true,
-          "description": "Show notifications with sound when a task completes (at least 20 seconds) or needs your attention, while you are not actively viewing the Qwen Code panel."
+          "description": "Show notifications with sound when a task completes (at least 20 seconds) or needs your attention, while you are not actively viewing the 10Router panel."
         }
       }
     },

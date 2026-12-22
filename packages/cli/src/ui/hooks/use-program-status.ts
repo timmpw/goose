@@ -212,7 +212,7 @@ export function useTurnOutcome(
 
 /**
  * Report interactive status to the terminal with OSC 7501 so tabs and
- * agent inboxes can show whether Qwen Code is working, waiting on the user,
+ * agent inboxes can show whether 10Router is working, waiting on the user,
  * or finished. Writes only to a TTY and only when the record changes.
  */
 export function useProgramStatus(

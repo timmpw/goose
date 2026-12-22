@@ -94,7 +94,7 @@ function parseConnections(raw: string): AgentHostConnectionRecord[] {
   if (typeof version === 'number' && version > 1) {
     throw Object.assign(
       new Error(
-        `${agentHostConnectionsPath()} was written by a newer version of Qwen Code (schema ${version}); not replacing it.`,
+        `${agentHostConnectionsPath()} was written by a newer version of 10Router (schema ${version}); not replacing it.`,
       ),
       { code: 'ENEWERSCHEMA' },
     );
@@ -149,7 +149,7 @@ export async function readAgentHostConnections(): Promise<
     } else if (!reportedNewer.has(filePath)) {
       reportedNewer.add(filePath);
       writeStderrLine(
-        `qwen serve: not reconnecting from ${filePath}, which a newer version of Qwen Code wrote.`,
+        `qwen serve: not reconnecting from ${filePath}, which a newer version of 10Router wrote.`,
       );
     }
     return [];

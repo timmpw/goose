@@ -56,8 +56,8 @@
 # --keep-tcc to preserve grants across uninstall/reinstall.
 #
 # Usage:
-#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.sh)"
-#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.sh)" -- --purge
+#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.sh)"
+#   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.sh)" -- --purge
 #
 # Env overrides (mirror install side):
 #   CUA_DRIVER_HOME       Rust package home to remove (default ~/.cua-driver)
@@ -603,7 +603,7 @@ if [[ "$USE_RUST_BACKEND" == "1" ]]; then
 Telemetry identity and preference were preserved for a future reinstall.
 To delete them too, re-run with --purge:
 
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.sh)" -- --purge
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.sh)" -- --purge
 TELEMETRYUNMSG
         fi
         if [[ "$RESET_TCC" != "1" ]]; then
@@ -628,7 +628,7 @@ FINALUNMSG
 Telemetry identity and preference were preserved for a future reinstall.
 To delete them too, re-run with --purge:
 
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/QwenLM/qwen-code/main/packages/cua-driver/scripts/uninstall.sh)" -- --purge
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/timmpw/goose/10router-qwen/packages/cua-driver/scripts/uninstall.sh)" -- --purge
 TELEMETRYUNMSG
         fi
     fi

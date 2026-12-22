@@ -245,7 +245,7 @@ describe('daemon-status-export', () => {
       ],
     });
 
-    expect(text).toContain('Qwen Code Daemon Diagnostics');
+    expect(text).toContain('10Router Daemon Diagnostics');
     expect(text).toContain('Generated at: 2026-12-10T10:00:00.000Z');
     expect(text).toContain('Full report at: 2026-12-10T09:59:50.000Z');
     expect(text).toContain('Status: error (summary=warning, full=error)');

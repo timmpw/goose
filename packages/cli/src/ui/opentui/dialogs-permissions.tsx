@@ -122,17 +122,17 @@ export function getPermissionsTabs(): PermissionsTabDef[] {
     {
       id: 'allow',
       label: t('Allow'),
-      description: t("Qwen Code won't ask before using allowed tools."),
+      description: t("10Router won't ask before using allowed tools."),
     },
     {
       id: 'ask',
       label: t('Ask'),
-      description: t('Qwen Code will ask before using these tools.'),
+      description: t('10Router will ask before using these tools.'),
     },
     {
       id: 'deny',
       label: t('Deny'),
-      description: t('Qwen Code is not allowed to use denied tools.'),
+      description: t('10Router is not allowed to use denied tools.'),
     },
     {
       id: 'workspace',
@@ -380,7 +380,7 @@ export function OpenTuiPermissionsDialog(props: OpenTuiPermissionsDialogProps) {
   // uncharged paints over a row the window thinks it owns.
   const regionHeight = clampDialogHeight(props.availableTerminalHeight);
   const workspaceDescription = t(
-    'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.',
+    '10Router can read files in the workspace, and make edits when auto-accept edits is on.',
   );
   const ruleDescriptionRows = wrappedRows(activeTab.description, areaWidth);
   const workspaceDescriptionRows = wrappedRows(workspaceDescription, areaWidth);
@@ -392,7 +392,7 @@ export function OpenTuiPermissionsDialog(props: OpenTuiPermissionsDialogProps) {
           wrappedRows(t('Add directory to workspace'), areaWidth) +
           wrappedRows(
             t(
-              'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.',
+              '10Router will be able to read files in this directory and make edits when auto-accept edits is on.',
             ),
             areaWidth,
           ) +
@@ -428,7 +428,7 @@ export function OpenTuiPermissionsDialog(props: OpenTuiPermissionsDialogProps) {
               wrappedRows(t('Add directory to workspace'), areaWidth) -
               wrappedRows(
                 t(
-                  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.',
+                  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.',
                 ),
                 areaWidth,
               ) -
@@ -795,7 +795,7 @@ export function OpenTuiPermissionsDialog(props: OpenTuiPermissionsDialogProps) {
         <box height={1} />
         <text fg={C.dim}>
           {t(
-            'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.',
+            '10Router will be able to read files in this directory and make edits when auto-accept edits is on.',
           )}
         </text>
         <box height={1} />

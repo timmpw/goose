@@ -48,7 +48,7 @@ export interface DaemonGitWorktree extends DaemonGitWorktreeArtifacts {
    * sibling workspaces sharing this Git repository. Absent on older daemons.
    */
   sessionSummary?: DaemonGitWorktreeSessionSummary;
-  /** Present for worktrees Qwen Code created under `.qwen/worktrees/`. */
+  /** Present for worktrees 10Router created under `.qwen/worktrees/`. */
   slug?: string;
 }
 

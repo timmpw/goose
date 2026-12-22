@@ -974,7 +974,7 @@ describe('runCliEntry', () => {
     // points users at the positional prompt form, so it has to be listed.
     expect(helpText).toContain('\nPositionals:');
     expect(helpText).toContain('qwen [query..]');
-    expect(helpText).toContain('Launch Qwen Code CLI');
+    expect(helpText).toContain('Launch 10Router CLI');
     expect(helpText).toContain('[default]');
     expect(helpText).toContain('Positional prompt.');
     expect(helpText).toContain('hooks <command>');
@@ -982,7 +982,7 @@ describe('runCliEntry', () => {
       'List, diagnose, disable, enable and remove hooks.',
     );
     expect(helpText).toContain('Manage MCP servers');
-    expect(helpText).toContain('Run Qwen Code as a local HTTP daemon');
+    expect(helpText).toContain('Run 10Router as a local HTTP daemon');
     expect(helpText).toContain('--model');
     expect(helpText).toContain('-p, --prompt');
     expect(helpText).toContain('--safe-mode');

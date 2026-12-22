@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/web-manifest-combined.json",
-  "name": "Qwen Code",
-  "short_name": "Qwen Code",
-  "description": "Qwen Code — AI coding assistant web shell",
+  "name": "10Router",
+  "short_name": "10Router",
+  "description": "10Router — AI coding assistant web shell",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

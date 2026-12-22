@@ -1992,7 +1992,7 @@ describe('OpenTuiSettingsDialog region budget', () => {
     press('return');
 
     expect(
-      screen.getByText(/To see changes, Qwen Code must be restarted/),
+      screen.getByText(/To see changes, 10Router must be restarted/),
     ).not.toBeNull();
     expect(screen.getByText(items[0]!.label)).not.toBeNull();
     expect(screen.getByText(items[1]!.label)).not.toBeNull();
@@ -2027,7 +2027,7 @@ describe('OpenTuiSettingsDialog region budget', () => {
     press('return');
 
     expect(
-      screen.getByText(/To see changes, Qwen Code must be restarted/),
+      screen.getByText(/To see changes, 10Router must be restarted/),
     ).not.toBeNull();
     // The prompt paints the rows it wraps into, so the window is one row:
     // the toggled row the highlight sits on.
@@ -2120,7 +2120,7 @@ describe('OpenTuiSettingsDialog region budget', () => {
       'code_mode',
     );
     expect(
-      screen.getByText(/To see changes, Qwen Code must be restarted/),
+      screen.getByText(/To see changes, 10Router must be restarted/),
     ).not.toBeNull();
 
     press('r');
@@ -2230,7 +2230,7 @@ describe('OpenTuiSettingsDialog region budget', () => {
     );
     // The restart prompt takes the last list row — the window is now zero.
     expect(
-      screen.getByText(/To see changes, Qwen Code must be restarted/),
+      screen.getByText(/To see changes, 10Router must be restarted/),
     ).not.toBeNull();
 
     // Not press(): its synthesized sequence for 'space' is '', which cannot

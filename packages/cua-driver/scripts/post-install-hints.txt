@@ -40,7 +40,7 @@ Next steps:
      • Codex (OpenAI):
          codex mcp add cua-driver -- {{BINARY}} mcp
 
-     • Qwen Code:
+     • 10Router:
          qwen mcp add cua-driver {{BINARY}} mcp
 
      • Factory Droid:
@@ -100,4 +100,4 @@ Next steps:
          {{BINARY}} serve --permission-mode unrestricted \
            --dangerously-bypass-approvals
 
-Docs: https://github.com/QwenLM/qwen-code/tree/main/packages/cua-driver/rust
+Docs: https://github.com/timmpw/goose/tree/10router-qwen/packages/cua-driver/rust

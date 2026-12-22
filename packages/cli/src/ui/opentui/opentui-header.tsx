@@ -194,7 +194,7 @@ function buildBanner(config: Config, settings: LoadedSettings, width: number) {
     >
       <box flexDirection="row">
         <text fg={C.accent} attributes={1}>
-          {custom.title ?? '>_ Qwen Code'}
+          {custom.title ?? '>_ 10Router'}
         </text>
         <text fg={C.dim}>{` (${versionLabel})`}</text>
       </box>

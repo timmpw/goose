@@ -24,8 +24,8 @@ describe('committed PWA assets', () => {
     };
 
     expect(manifest).toMatchObject({
-      name: 'Qwen Code',
-      short_name: 'Qwen Code',
+      name: '10Router',
+      short_name: '10Router',
       start_url: '/',
       scope: '/',
       display: 'standalone',

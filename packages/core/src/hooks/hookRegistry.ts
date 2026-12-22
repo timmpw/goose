@@ -726,7 +726,7 @@ export class HookRegistry {
       .map(([field]) => `"${field}"`);
     if (ignored.length > 0) {
       this.warn(
-        `${where} sets ${ignored.join(', ')}, which Qwen Code does not support yet; ignored.`,
+        `${where} sets ${ignored.join(', ')}, which 10Router does not support yet; ignored.`,
       );
     }
 

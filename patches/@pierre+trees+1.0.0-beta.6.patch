@@ -6,14 +6,14 @@ diff --git a/node_modules/@pierre/trees/NOTICE.md b/node_modules/@pierre/trees/N
  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  ```
 +
-+Qwen Code modifications to @pierre/trees 1.0.0-beta.6: adds formatItemName for display-only labels and formatter-aware search; original path identity is preserved.
++10Router modifications to @pierre/trees 1.0.0-beta.6: adds formatItemName for display-only labels and formatter-aware search; original path identity is preserved.
 +
 +Modified files: dist/model/publicTypes.d.ts, dist/model/internalTypes.d.ts, dist/model/FileTreeController.js, dist/render/FileTree.js, dist/render/FileTreeView.js, dist/render/FileTreeView.d.ts.
 diff --git a/node_modules/@pierre/trees/dist/model/publicTypes.d.ts b/node_modules/@pierre/trees/dist/model/publicTypes.d.ts
 --- a/node_modules/@pierre/trees/dist/model/publicTypes.d.ts
 +++ b/node_modules/@pierre/trees/dist/model/publicTypes.d.ts
 @@ -1,3 +1,4 @@
-+/*! Modified by Qwen Code: display-only formatItemName and search; see package NOTICE. */
++/*! Modified by 10Router: display-only formatItemName and search; see package NOTICE. */
  import { FileTreeIcons, RemappedIcon } from "../iconConfig.js";
  import { ContextMenuAnchorRect, GitStatusEntry } from "../publicTypes.js";
  import { FileTreeDensity } from "./density.js";
@@ -29,7 +29,7 @@ diff --git a/node_modules/@pierre/trees/dist/model/internalTypes.d.ts b/node_mod
 --- a/node_modules/@pierre/trees/dist/model/internalTypes.d.ts
 +++ b/node_modules/@pierre/trees/dist/model/internalTypes.d.ts
 @@ -1,3 +1,4 @@
-+/*! Modified by Qwen Code: display-only formatItemName and search; see package NOTICE. */
++/*! Modified by 10Router: display-only formatItemName and search; see package NOTICE. */
  import { FileTreeIcons } from "../iconConfig.js";
  import { GitStatus } from "../publicTypes.js";
  import { FileTreeCompositionOptions, FileTreePublicId, FileTreeRenderOptions, FileTreeRowDecorationRenderer, FileTreeScrollOffset, FileTreeSearchBlurBehavior, FileTreeVisibleRow } from "./publicTypes.js";
@@ -45,7 +45,7 @@ diff --git a/node_modules/@pierre/trees/dist/model/FileTreeController.js b/node_
 --- a/node_modules/@pierre/trees/dist/model/FileTreeController.js
 +++ b/node_modules/@pierre/trees/dist/model/FileTreeController.js
 @@ -1,3 +1,4 @@
-+/*! Modified by Qwen Code: display-only formatItemName and search; see package NOTICE. */
++/*! Modified by 10Router: display-only formatItemName and search; see package NOTICE. */
  import { PathStore } from "../path-store/src/store.js";
  import "../path-store/src/index.js";
  import { renameFileTreePaths } from "../utils/renameFileTreePaths.js";
@@ -119,7 +119,7 @@ diff --git a/node_modules/@pierre/trees/dist/render/FileTree.js b/node_modules/@
 --- a/node_modules/@pierre/trees/dist/render/FileTree.js
 +++ b/node_modules/@pierre/trees/dist/render/FileTree.js
 @@ -1,3 +1,4 @@
-+/*! Modified by Qwen Code: display-only formatItemName and search; see package NOTICE. */
++/*! Modified by 10Router: display-only formatItemName and search; see package NOTICE. */
  import { getBuiltInSpriteSheet, isColoredBuiltInIconSet } from "../builtInIcons.js";
  import { FILE_TREE_STYLE_ATTRIBUTE, FILE_TREE_UNSAFE_CSS_ATTRIBUTE, HEADER_SLOT_NAME } from "../constants.js";
  import { normalizeFileTreeIcons } from "../iconConfig.js";
@@ -191,7 +191,7 @@ diff --git a/node_modules/@pierre/trees/dist/render/FileTreeView.js b/node_modul
 --- a/node_modules/@pierre/trees/dist/render/FileTreeView.js
 +++ b/node_modules/@pierre/trees/dist/render/FileTreeView.js
 @@ -1,3 +1,4 @@
-+/*! Modified by Qwen Code: display-only formatItemName and search; see package NOTICE. */
++/*! Modified by 10Router: display-only formatItemName and search; see package NOTICE. */
  import { CONTEXT_MENU_SLOT_NAME, CONTEXT_MENU_TRIGGER_TYPE, HEADER_SLOT_NAME } from "../constants.js";
  import { createFileTreeIconResolver } from "./iconResolver.js";
  import { FILE_TREE_DEFAULT_ITEM_HEIGHT } from "../model/virtualization.js";
@@ -228,7 +228,7 @@ diff --git a/node_modules/@pierre/trees/dist/render/FileTreeView.d.ts b/node_mod
 --- a/node_modules/@pierre/trees/dist/render/FileTreeView.d.ts
 +++ b/node_modules/@pierre/trees/dist/render/FileTreeView.d.ts
 @@ -1,3 +1,4 @@
-+/*! Modified by Qwen Code: display-only formatItemName and search; see package NOTICE. */
++/*! Modified by 10Router: display-only formatItemName and search; see package NOTICE. */
  import { FileTreeViewProps } from "../model/internalTypes.js";
  import { JSX } from "preact";
  

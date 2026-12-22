@@ -6,7 +6,7 @@ Node.js kernel in a dedicated child process; top-level bindings, closures, and
 module state persist across calls within a session.
 
 This package is **fully independent of `@qwen-code/qwen-code-core`** — any MCP
-client (Qwen Code via `mcpServers`, Claude, Codex, etc.) can run it.
+client (10Router via `mcpServers`, Claude, Codex, etc.) can run it.
 
 ## Tools
 
@@ -72,12 +72,12 @@ checksum. Allow npm installation scripts and network access to npm and GitHub
 Releases. No separate SDK install, manual SDK import, skill installation,
 or standalone `qwen-cua-driver` CLI installation is needed.
 
-Claude Code and Codex do not require Qwen Code to use this server. These
-component versions do not require a Qwen Code CLI or Web Shell release with
+Claude Code and Codex do not require 10Router to use this server. These
+component versions do not require a 10Router CLI or Web Shell release with
 the same version. For direct native MCP tools instead of JavaScript, see the
 [CUA Driver README](../cua-driver/README.md#agent-integration).
 
-### Qwen Code
+### 10Router
 
 On macOS/Linux:
 
@@ -142,7 +142,7 @@ In PowerShell, use `cmd.exe` to launch npm's `npx` command. Run the command for
 your chosen client:
 
 ```powershell
-# Qwen Code
+# 10Router
 qwen mcp add --scope user node-repl cmd.exe /d /c npx -y @qwen-code/node-repl-mcp@0.27.0
 
 # Claude Code
@@ -188,7 +188,7 @@ These SDK grants follow the host's OS responsibility chain; the standalone
 `QwenCuaDriver.app` grant does not replace them. On Linux, pass the desktop
 environment as described below. Browser automation uses Chrome 125 or later on
 macOS/Linux and requires the
-Qwen Code browser extension (`packages/chrome-extension`) installed in the Chrome profile you want to control.
+10Router browser extension (`packages/chrome-extension`) installed in the Chrome profile you want to control.
 
 ### Local development and environment
 
@@ -245,7 +245,7 @@ have happened when an error is thrown; use those diagnostics before retrying.
 
 ## Desktop relay
 
-`node-repl-mcp desktop-relay` lends this server to a Qwen Code session running
+`node-repl-mcp desktop-relay` lends this server to a 10Router session running
 somewhere else, typically a headless dev box, so the Computer Use runtime can
 drive the desktop you are sitting at. On macOS:
 
@@ -299,7 +299,7 @@ npm run smoke:lifecycle # proves the kernel child is reaped on stdin EOF / signa
 
 ## Provenance
 
-Ported from the Qwen Code PR #9499 Node REPL core (kernel, module loader, cell
+Ported from the 10Router PR #9499 Node REPL core (kernel, module loader, cell
 transform, protocol, security policy, kernel manager). The qwen-coupled result
 converter was replaced by `output-adapter.ts`, which emits MCP content blocks.
 The empty-in-production trusted-package / sha256-pinning layer was removed

@@ -257,7 +257,7 @@ describe('public PWA HTTP routes', () => {
     await mkdir(path.join(directory, 'assets'));
     await writeFile(
       path.join(directory, 'manifest.webmanifest'),
-      '{"name":"Qwen Code"}',
+      '{"name":"10Router"}',
     );
     await writeFile(
       path.join(directory, 'sw.js'),
@@ -365,7 +365,7 @@ describe('public PWA HTTP routes', () => {
       expect(response.headers['content-type']).toContain(
         'application/manifest+json',
       );
-      expect(JSON.parse(response.text)).toEqual({ name: 'Qwen Code' });
+      expect(JSON.parse(response.text)).toEqual({ name: '10Router' });
       expect(response.headers['cache-control']).toBe('no-cache');
       expect(response.headers['x-content-type-options']).toBe('nosniff');
       await request(app).head(url).expect(200);
@@ -541,7 +541,7 @@ describe('precompressed static asset negotiation', () => {
     `.shell { color: var(--foreground); padding: 12px; }\n`.repeat(60);
   const swText = `self.addEventListener("fetch", () => { /* ${'cache '.repeat(250)} */ });\n`;
   const manifestText = JSON.stringify({
-    name: 'Qwen Code',
+    name: '10Router',
     description: 'offline-capable '.repeat(120),
   });
   const htmlText = `<!doctype html><html><head><title>Shell</title></head><body>${'<p>content</p>'.repeat(120)}</body></html>`;

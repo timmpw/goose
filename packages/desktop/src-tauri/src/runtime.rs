@@ -720,7 +720,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn runtime_layout_strips_windows_verbatim_prefix() {
-        let root = PathBuf::from(r"\\?\C:\Users\user\AppData\Local\Qwen Code Desktop")
+        let root = PathBuf::from(r"\\?\C:\Users\user\AppData\Local\10Router Desktop")
             .join("runtime")
             .join("qwen-code");
         let (node, entry) = layout_from_root(root);

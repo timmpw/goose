@@ -27,7 +27,7 @@ const debugLogger = createDebugLogger('PROMPT_HOOK_RUNNER');
 /**
  * System prompt for LLM hook evaluation
  */
-const LLM_HOOK_SYSTEM_PROMPT = `You are evaluating a hook in Qwen Code.
+const LLM_HOOK_SYSTEM_PROMPT = `You are evaluating a hook in 10Router.
 Your task is to analyze the provided context and make a decision.
 
 You MUST respond with valid JSON in one of these formats:

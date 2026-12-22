@@ -242,7 +242,7 @@ describe('transcriptRows', () => {
             rawCommand: '/docs',
             ...(sentToModel && { sentToModel }),
             outputHistoryItems: [
-              { type: 'assistant', text: 'Qwen Code documentation' },
+              { type: 'assistant', text: '10Router documentation' },
             ],
           },
         },

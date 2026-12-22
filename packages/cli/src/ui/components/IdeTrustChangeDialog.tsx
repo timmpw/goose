@@ -43,8 +43,7 @@ export const IdeTrustChangeDialog = ({ reason }: IdeTrustChangeDialogProps) => {
   return (
     <Box borderStyle="round" borderColor={theme.status.warning} paddingX={1}>
       <Text color={theme.status.warning}>
-        {message} Press &apos;r&apos; to restart Qwen Code and apply the
-        changes.
+        {message} Press &apos;r&apos; to restart 10Router and apply the changes.
       </Text>
     </Box>
   );

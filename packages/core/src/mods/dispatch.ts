@@ -798,7 +798,7 @@ const TURN_TOKENS = [
   'cache_creation_input_tokens',
 ] as const;
 
-// Cache writes by lifetime, which Anthropic's API reports and Qwen Code does
+// Cache writes by lifetime, which Anthropic's API reports and 10Router does
 // not, may still ride on a hook's answer.
 const TURN_CACHE_WRITES = [
   'ephemeral_5m_input_tokens',

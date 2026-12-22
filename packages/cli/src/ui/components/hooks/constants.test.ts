@@ -364,7 +364,7 @@ describe('hooks constants', () => {
 
       expect(info.event).toBe(HookEventName.Stop);
       expect(info.shortDescription).toBe(
-        'Right before Qwen Code concludes its response',
+        'Right before 10Router concludes its response',
       );
       expect(info.description).toBe('');
       expect(info.exitCodes).toHaveLength(3);

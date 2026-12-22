@@ -187,7 +187,7 @@ describe('a Mod reading the session in headless runs', () => {
     expect(read.after).toEqual([read.last[1]]);
     expect(read.gone).toEqual({ deny: 'No row no-such-row to read on from.' });
     expect(read.agent).toEqual({
-      deny: 'Qwen Code reads no conversation of agent agent-1.',
+      deny: '10Router reads no conversation of agent agent-1.',
     });
     expect(read.identity).toEqual({ kind: 'api-key', isVerified: false });
   });

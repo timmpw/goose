@@ -22,72 +22,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'runningCommands.history.first': 'الانتقال إلى أول أمر فشل',
   'runningCommands.history.poll': (v) =>
     `مرات الانتظار: ${v?.waits} · عمليات الفحص: ${v?.checks}`,
-  'subscription.entryTitle': 'حساب Qwen مع اشتراك',
-  'subscription.entryDescription':
-    'افتح Qwen Code + Agent مع باقة Plus/Pro عبر chat.qwen.ai',
-  'subscription.new': 'جديد',
-  'subscription.openPlansDescription': 'يفتح صفحة باقات Qwen Code في متصفحك',
-  'subscription.switchProviderDescription': 'اختر مزود نماذج آخر',
-  'subscription.upgradeDescription': 'افتح باقات اشتراك Qwen',
-  'subscription.commandUnavailable':
-    'سجّل الدخول إلى Qwen واختر نموذج اشتراك Qwen لاستخدام هذا الأمر.',
-  'subscription.upgradeFailed':
-    'تعذر فتح باقات اشتراك Qwen. يُرجى المحاولة مرة أخرى.',
-  'subscription.signOutDescription': 'افصل هذا الجهاز عن حساب Qwen الخاص بك',
-  'subscription.title': 'اشتراك Qwen',
-  'subscription.waiting':
-    'جارٍ فتح chat.qwen.ai في متصفحك… سجّل الدخول هناك لربط Qwen Code.',
-  'subscription.browserFallback': 'إذا لم يفتح المتصفح، تفضل بزيارة:',
-  'subscription.pending': 'في انتظار تسجيل الدخول…',
-  'subscription.checking': 'جارٍ التحقق من اشتراكك…',
-  'subscription.waitingForPurchase': 'في انتظار تفعيل اشتراكك…',
-  'subscription.included': 'Qwen Code مضمّن مع Qwen Plus وPro',
-  'subscription.openAuthorization': 'فتح صفحة التفويض',
-  'subscription.openPlans': 'عرض الباقات',
-  'subscription.checkAgain': 'إعادة محاولة الاتصال',
-  'subscription.switchProvider': 'تبديل المزود',
-  'subscription.useAnotherAccount': 'استخدام حساب آخر',
-  'subscription.successTitle': 'تم تسجيل الدخول بنجاح',
-  'subscription.successDescription': 'يمكنك الآن استخدام Qwen Code.',
-  'subscription.accountLabel': 'الحساب',
-  'subscription.planLabel': 'الباقة',
-  'subscription.modelLabel': 'النموذج',
-  'subscription.startUsing': 'ابدأ الاستخدام',
-  'subscription.signOut': 'تسجيل الخروج',
-  'subscription.signedOut':
-    'تم تسجيل الخروج من Qwen. استخدم /auth لتسجيل الدخول مرة أخرى.',
-  'subscription.signedOutLocally':
-    'تم تسجيل خروجك محليًا، ولكن تعذر إبطال الجلسة البعيدة.',
-  'subscription.signOutFailed':
-    'تعذر تسجيل الخروج من Qwen. يُرجى المحاولة مرة أخرى.',
-  'subscription.logoutNotRequired':
-    'هذا الاتصال لا يتطلب /logout. استخدم /auth لتبديل مزودي النماذج.',
-  'subscription.unavailable': 'اشتراك Qwen غير متوفر في هذا الإصدار.',
-  'subscription.cancel': 'إلغاء',
-  'subscription.connecting': 'جارٍ تحميل النماذج من المزود…',
-  'subscription.refreshFailed':
-    'تعذر تحديث جلسة Qwen الخاصة بك. يُرجى المحاولة مرة أخرى.',
-  'subscription.credentialsFailed':
-    'تعذر قراءة بيانات اعتماد Qwen أو حفظها. تحقق من أذونات الملفات المحلية ومساحة القرص.',
-  'subscription.rateLimited':
-    'طلبات كثيرة جدًا. يُرجى المحاولة مرة أخرى لاحقًا.',
-  'subscription.networkFailed': 'فشل طلب الشبكة أو انتهت مهلتُه.',
-  'subscription.modelsUnavailable':
-    'تعذر تحميل النماذج. ما زال حسابك مسجل الدخول. يُرجى المحاولة مرة أخرى.',
-  'subscription.connected': (v) =>
-    `✓ تم تسجيل الدخول بنجاح · ${v?.['email'] ?? ''}  \n✓ الباقة الحالية: Qwen ${v?.['plan'] ?? ''}. Qwen Code جاهز.${v?.['model'] ? `  \nالنموذج: ${v['model']}. شغّل /upgrade لترقية باقتك، أو /usage لعرض الاستخدام، أو /model لتبديل النماذج.` : ''}${v?.['url'] ? `  \nإذا لم يفتح المتصفح، تفضل بزيارة:  \n${v['url']}` : ''}  \nالأوامر الشائعة: /usage   /upgrade   /model   /status   /logout`,
-  'subscription.signedIn': (v) =>
-    `تم تسجيل الدخول بنجاح · ${v?.['email'] ?? ''}`,
-  'subscription.modelSummary': (v) =>
-    `النموذج: ${v?.['model'] ?? ''}. شغّل /upgrade لترقية باقتك، أو /usage لعرض الاستخدام، أو /model لتبديل النماذج.`,
-  'subscription.commonCommands':
-    'الأوامر الشائعة: /usage   /upgrade   /model   /status   /logout',
-  'subscription.signedInWithPlan': (v) =>
-    `تم تسجيل الدخول باسم ${v?.['email'] ?? ''} (Qwen ${v?.['plan'] ?? ''})`,
-  'subscription.ready': (v) =>
-    `الباقة الحالية: Qwen ${v?.['plan'] ?? ''}. Qwen Code جاهز.`,
-  'subscription.purchase-required': (v) =>
-    `أنت مسجل الدخول بحساب ${v?.['plan'] ?? ''}، وهو لا يتضمن Qwen Code. اختر Plus أو Pro في متصفحك؛ وسيستمر Qwen Code تلقائيًا بعد الاشتراك.`,
   'remoteAccess.title': 'السماح بالاتصالات البعيدة',
   'remoteAccess.description':
     'فعّل الوصول إلى هذا الخادم دون إعادة تشغيله. تستمر الجلسات والمهام المحلية في العمل.',
@@ -822,8 +756,8 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'agent.create.location': 'اختر الموقع',
   'agent.create.method': 'اختر طريقة التوليد',
   'agent.create.method.manual': 'إنشاء يدوي',
-  'agent.create.method.qwen': 'توليد باستخدام Qwen Code',
-  'agent.create.method.qwen.recommended': 'توليد باستخدام Qwen Code (موصى به)',
+  'agent.create.method.qwen': 'توليد باستخدام 10Router',
+  'agent.create.method.qwen.recommended': 'توليد باستخدام 10Router (موصى به)',
   'agent.create.method.qwen.desc': 'يولّد النموذج اللغوي الوصف وموجه النظام',
   'agent.create.name': 'الاسم',
   'agent.create.namePlaceholder': 'my-agent',
@@ -1011,9 +945,6 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'common.auto': 'تلقائي',
   'common.runtime': 'بيئة التشغيل',
   'common.failedToLoad': 'فشل التحميل',
-  'auth.notSet': '(غير معيّن)',
-  'auth.apiKeyPlaceholder': 'sk-...',
-  'auth.modelsPlaceholder': 'model-id-1, model-id-2',
   'model.usingModel': (v) =>
     `جارٍ استخدام نموذج${v?.['isRuntime'] ? ' بيئة التشغيل' : ''}: ${v?.['modelId'] ?? ''}`,
   'resume.failedToLoad': 'فشل تحميل الجلسات',
@@ -1758,7 +1689,7 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'workflowRuns.emptySaved':
     'لا توجد تدفقات عمل قابلة لإعادة الاستخدام محفوظة بعد.',
   'workflowRuns.emptySavedHint':
-    'اختر جديد لإنشاء واحد باستخدام Qwen Code، أو احفظ تشغيلًا مكتملًا من الطرفية، أو أضف ملف .js ضمن .qwen/workflows.',
+    'اختر جديد لإنشاء واحد باستخدام 10Router، أو احفظ تشغيلًا مكتملًا من الطرفية، أو أضف ملف .js ضمن .qwen/workflows.',
   'workflowRuns.project': 'المشروع',
   'workflowRuns.user': 'المستخدم',
   'workflowRuns.projectDescription': 'متاح في هذا المشروع',
@@ -2992,7 +2923,7 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'help.footer':
     'Tab/Shift+Tab لتبديل التبويبات · ↑/↓ أو PgUp/PgDn للتمرير · Esc للإغلاق',
   'help.intro':
-    'يفهم Qwen Code قاعدة شيفرتك، ويُجري التعديلات بإذنك، وينفّذ الأوامر مباشرة من طرفيتك.',
+    'يفهم 10Router قاعدة شيفرتك، ويُجري التعديلات بإذنك، وينفّذ الأوامر مباشرة من طرفيتك.',
   'help.section.shortcuts': 'الاختصارات',
   'help.search': 'البحث في الأوامر',
   'help.shortcut.addContext': 'إضافة ملفات أو مجلدات كسياق',
@@ -3132,14 +3063,14 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'local.log': 'عرض سجل الإيداعات لمساحة العمل',
   'local.prs': 'عرض طلبات سحب GitHub المفتوحة لمساحة العمل',
   'local.directory': 'إدارة أدلة مساحة العمل',
-  'local.docs': 'فتح وثائق Qwen Code الكاملة',
+  'local.docs': 'فتح وثائق 10Router الكاملة',
   'local.doctor': 'تشغيل تشخيصات التثبيت والبيئة',
   'local.dream': 'توحيد ملفات موضوعات الذاكرة التلقائية المُدارة',
   'local.effort': 'تعيين جهد الاستدلال للنماذج القادرة',
   'local.export': 'تصدير سجل الجلسة الحالية إلى ملف',
   'local.forget': 'إزالة المدخلات المطابقة من الذاكرة التلقائية المُدارة',
   'local.pr': 'ربط طلب سحب GitHub بهذه الجلسة',
-  'local.hooks': 'إدارة خطافات Qwen Code',
+  'local.hooks': 'إدارة خطافات 10Router',
   'local.importConfig': 'استيراد خوادم MCP من إعدادات Claude',
   'local.init': 'تحليل المشروع وإنشاء ملف QWEN.md',
   'local.insight': 'توليد رؤى برمجية من سجل الدردشة',
@@ -3152,14 +3083,14 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
     'مراقبة طلب سحب وإصلاح CI وملاحظات المراجعة والتعارضات الخاصة به',
   'skilldesc.batch': 'تشغيل عمليات دفعية عبر العديد من الملفات بالتوازي',
   'skilldesc.dataviz': 'إرشادات تصميم للرسوم البيانية وتصورات البيانات',
-  'skilldesc.extensionCreator': 'إنشاء امتدادات Qwen Code واختبارها وتخصيصها',
+  'skilldesc.extensionCreator': 'إنشاء امتدادات 10Router واختبارها وتخصيصها',
   'skilldesc.goalDraft': 'تحويل نية غير محددة إلى هدف /goal قابل للتحقق',
   'skilldesc.loop': 'تشغيل موجه وفق جدول أو استيقاظ ذاتي الوتيرة',
-  'skilldesc.qcHelper': 'الإجابة عن أسئلة حول استخدام Qwen Code',
+  'skilldesc.qcHelper': 'الإجابة عن أسئلة حول استخدام 10Router',
   'skilldesc.review':
     'مراجعة الشيفرة المعدّلة بحثًا عن الأخطاء والأمان والجودة',
   'skilldesc.simplify': 'تنظيف التغييرات الأخيرة لإعادة الاستخدام والبساطة',
-  'skilldesc.stuck': 'تشخيص جلسات Qwen Code المتجمدة أو البطيئة',
+  'skilldesc.stuck': 'تشخيص جلسات 10Router المتجمدة أو البطيئة',
   'skilldesc.agentReproduceAlign':
     'مواءمة ميزة منقولة من Codex/Claude Code مع الأصل',
   'skilldesc.agentReproduceFeature':
@@ -3173,81 +3104,28 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'skilldesc.docsAuditAndRefresh': 'تدقيق docs/ وتحديثها مقابل قاعدة الشيفرة',
   'skilldesc.docsUpdateFromDiff': 'تحديث الوثائق الرسمية من فرق Git المحلي',
   'skilldesc.e2eTesting':
-    'تشغيل اختبارات شاملة (E2E) لواجهة سطر أوامر Qwen Code',
+    'تشغيل اختبارات شاملة (E2E) لواجهة سطر أوامر 10Router',
   'skilldesc.featDev': 'سير عمل متكامل لميزة غير بسيطة',
   'skilldesc.memoryLeakDebug': 'تشخيص تسربات ذاكرة CLI عبر لقطات الكومة',
   'skilldesc.preparePr': 'إعداد عنوان ونص طلب سحب GitHub من الفرع',
-  'skilldesc.qwenCodeClaw': 'استخدام Qwen Code كوكيل لفهم الشيفرة',
+  'skilldesc.qwenCodeClaw': 'استخدام 10Router كوكيل لفهم الشيفرة',
   'skilldesc.structuredDebugging': 'منهجية قائمة على الفرضيات للأخطاء الصعبة',
   'skilldesc.terminalCapture': 'أتمتة اختبار لقطات واجهة الطرفية',
   'skilldesc.tmuxRealUserTesting':
     'اختبار المستخدم الحقيقي عبر tmux مع حفظ السجلات',
-  'skilldesc.triage': 'فرز ومراجعة مشكلات وطلبات سحب Qwen Code',
+  'skilldesc.triage': 'فرز ومراجعة مشكلات وطلبات سحب 10Router',
   'local.approvalMode': 'تغيير وضع الموافقة',
   'local.auth': 'ربط مزود نماذج لغوية (LLM)',
-  'auth.title': 'ربط مزود',
+  'auth.title': 'الاتصال بـ 10Router',
   'auth.connectModel': 'ربط نموذج',
   'auth.required': 'اربط نموذجًا قبل إرسال الرسالة.',
-  'auth.saved': 'تم حفظ إعدادات النموذج.',
-  'auth.step.group': 'النوع',
-  'auth.step.authorization': 'التفويض',
-  'auth.step.provider': 'المزود',
-  'auth.step.protocol': 'البروتوكول',
-  'auth.step.api': 'API',
-  'auth.step.baseUrl': 'الرابط الأساسي',
-  'auth.step.apiKey': 'مفتاح API',
-  'auth.step.models': 'معرّفات النماذج',
-  'auth.step.advanced': 'إعدادات متقدمة',
-  'auth.format': 'تنسيق واجهة API',
-  'auth.optionalAdvanced': 'إعدادات متقدمة (اختيارية)',
-  'auth.reviewConfig': 'مراجعة الإعدادات',
-  'auth.protocol.openai': 'متوافق مع OpenAI',
-  'auth.protocol.openaiDesc': 'تنسيق OpenAI API القياسي (الأكثر شيوعًا)',
-  'auth.protocol.anthropic': 'متوافق مع Anthropic',
-  'auth.protocol.anthropicDesc': 'تنسيق Anthropic Messages API',
-  'auth.protocol.gemini': 'متوافق مع Gemini',
-  'auth.protocol.geminiDesc': 'تنسيق Google Gemini API',
-  'auth.api.chatCompletions': 'Chat Completions',
-  'auth.api.responses': 'Responses',
-  'auth.apiKeyRequired': 'لا يمكن أن يكون مفتاح API فارغًا.',
-  'auth.baseUrlInvalid':
-    'أدخل رابط HTTP أو HTTPS صالحًا بدون اسم مستخدم أو كلمة مرور.',
-  'auth.baseUrlPrompt': 'أدخل نقطة نهاية API لهذا البروتوكول.',
-  'auth.baseUrlRequired': 'لا يمكن أن يكون الرابط الأساسي فارغًا.',
-  'auth.documentation': 'الوثائق',
-  'auth.modelsRequired': 'لا يمكن أن تكون معرّفات النماذج فارغة.',
-  'auth.review': 'مراجعة',
-  'auth.reviewText': 'راجع إعدادات الاتصال والنموذج قبل الحفظ.',
-  'auth.save': 'حفظ',
-  'auth.saving': 'جارٍ الحفظ...',
-  'auth.termsTitle': 'شروط الخدمة وإشعار الخصوصية',
-  'auth.continue': 'متابعة',
-  'auth.modelsPrompt': (v) =>
-    `أدخل معرّفات النماذج مفصولة بفواصل. أمثلة: ${v?.['modelIds'] ?? ''}`,
-  'auth.advanced.prompt': 'اختياري: هيّئ إعدادات التوليد المتقدمة.',
-  'auth.advanced.thinking': 'تفعيل التفكير',
-  'auth.advanced.thinkingDesc':
-    'تفعيل الاستدلال الموسّع. اتركه متوقفًا لاستخدام افتراضي النموذج.',
-  'auth.advanced.modality': 'تفعيل الوسائط',
-  'auth.advanced.modalityDesc':
-    'يفعّل قدرات الإدخال متعدد الوسائط (صور، فيديو، إلخ).',
   'auth.advanced.modalityImage': 'صور',
   'auth.advanced.modalityVideo': 'فيديو',
   'auth.advanced.modalityAudio': 'صوت',
   'auth.advanced.modalityPdf': 'PDF',
   'auth.advanced.contextWindow': 'نافذة السياق',
-  'auth.advanced.contextDesc':
-    'سعة نافذة السياق بالرموز. اتركه فارغًا لاستنتاج الحد من معرّف النموذج.',
-  'auth.advanced.contextPlaceholder': 'نافذة السياق (اختياري)',
-  'auth.advanced.maxTokens': 'الحد الأقصى لرموز الإخراج',
-  'auth.advanced.maxTokensDesc':
-    'الحد الأقصى للرموز في كل رد. اتركه فارغًا لاستنتاج الحد من معرّف النموذج.',
   'auth.advanced.tokenLimitInvalid': (v) =>
     `يجب أن يكون ${v?.['field'] ?? 'حد الرموز'} عددًا صحيحًا بين 1 و10,000,000.`,
-  'auth.advanced.modalitiesRequired':
-    'حدد نوع إدخال واحدًا على الأقل أو أوقف تفعيل الوسائط.',
-  'auth.advanced.defaults': 'استخدام افتراضيات النموذج',
-  'auth.apiKeySet': 'مُعيّن (مخفي)',
   'local.btw':
     'اطرح سؤالًا جانبيًا سريعًا دون التأثير على المحادثة الرئيسية. الاستخدام: /btw <your question>',
   'btw.empty': 'يُرجى كتابة سؤال. الاستخدام: /btw <your question>',
@@ -3804,17 +3682,9 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'reasoning.updateFailed': 'فشل تحديث خيارات الاستدلال',
   'model.setFast': 'تعيين النموذج السريع',
   'model.setVoice': 'تعيين نموذج الصوت',
-  'auth.purpose.label': 'غرض النموذج',
   'auth.purpose.chat': 'المحادثة',
-  'auth.purpose.chatHint':
-    'استخدم هذا المزود للمحادثة. يُحتفظ بالنموذج الحالي عندما يكون مضمّنًا في التكوين.',
   'auth.purpose.image': 'توليد الصور',
   'auth.purpose.voice': 'نسخ الصوت',
-  'auth.purpose.realtime': 'الصوت المباشر',
-  'auth.purpose.imageHint':
-    'استخدم نقطة نهاية توليد صور HTTPS متوافقة مع DashScope أو MiniMax دون استعلام أو جزء مجزأ. إضافة هذا النموذج تحفظ نموذج المحادثة الحالي.',
-  'auth.purpose.voiceHint':
-    'استخدم OpenAI Chat Completions مع qwen3-asr-flash أو qwen3-asr-flash-realtime. إضافة هذا النموذج تحفظ نموذج المحادثة الحالي.',
   'model.setAdvisor': 'تعيين نموذج المستشار',
   'model.setImage': 'تعيين نموذج الصور',
   'model.useMain': 'استخدام النموذج الرئيسي',
@@ -4520,8 +4390,7 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'splitView.pickerSearchLabel': 'تصفية الجلسات للإضافة',
   'splitView.pickerNoMatches': 'لا توجد جلسات مطابقة',
   'channels.title': 'القنوات',
-  'channels.description':
-    'اربط Qwen Code بالأماكن التي يعمل فيها فريقك بالفعل.',
+  'channels.description': 'اربط 10Router بالأماكن التي يعمل فيها فريقك بالفعل.',
   'channels.summary': (v) =>
     `${v?.['workspace'] ?? ''} · ${v?.['count'] ?? 0} مهيّأة`,
   'channels.workspace.current': 'مساحة العمل الحالية',
@@ -4564,15 +4433,15 @@ export const AR_INTERACTIVE_MESSAGES: Record<string, ArMessageValue> = {
   'channels.statusDescription.connected': 'متصلة وجاهزة لاستقبال الرسائل.',
   'channels.statusDescription.partial': 'متصلة، ولكن بعض القدرات غير متاحة.',
   'channels.statusDescription.error': 'تحتاج إلى معالجة قبل أن تتصل.',
-  'channels.startsWithServe': 'الاتصال عند بدء تشغيل Qwen Code',
+  'channels.startsWithServe': 'الاتصال عند بدء تشغيل 10Router',
   'channels.startsWithServe.description':
-    'تشغيل هذه القناة تلقائيًا بعد بدء تشغيل Qwen Code.',
+    'تشغيل هذه القناة تلقائيًا بعد بدء تشغيل 10Router.',
   'channels.unsupported.title': 'إدارة القنوات غير مدعومة',
   'channels.unsupported.description':
-    'حدّث Qwen Code إلى إصدار يدعم إدارة القنوات.',
+    'حدّث 10Router إلى إصدار يدعم إدارة القنوات.',
   'channels.readOnly.title': 'إدارة القنوات للقراءة فقط',
   'channels.readOnly.description':
-    'أعد تشغيل Qwen Code مع رمز bearer للتحكم في القنوات.',
+    'أعد تشغيل 10Router مع رمز bearer للتحكم في القنوات.',
   'channels.loadError.title': 'تعذر تحميل القنوات',
   'channels.empty.title': 'لا توجد قنوات مدعومة مهيّأة',
   'channels.empty.description':

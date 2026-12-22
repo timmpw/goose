@@ -105,7 +105,7 @@ function writeJson(name: string, value: unknown): string {
 
 function ledgerReviewBody(round: number, withFooter = true): string {
   const footer = withFooter
-    ? '\n\n_— deepseek-v4.1-flash via Qwen Code /review (v0.30.0)_'
+    ? '\n\n_— deepseek-v4.1-flash via 10Router /review (v0.30.0)_'
     : '';
   return `Blocking finding(s) follow.${footer}\n\n<!-- qwen-review-ledger {"v":1,"round":${round},"findings":[]} -->`;
 }

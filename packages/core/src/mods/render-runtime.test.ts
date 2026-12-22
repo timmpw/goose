@@ -172,7 +172,7 @@ describe('ui.render through the real QuickJS worker', () => {
       tree: {
         type: 'Text',
         children: [
-          'caught: returned the wrong shape (a tree AbovePrompt refuses: Button is not drawn by Qwen Code yet)',
+          'caught: returned the wrong shape (a tree AbovePrompt refuses: Button is not drawn by 10Router yet)',
         ],
       },
       notes: [],

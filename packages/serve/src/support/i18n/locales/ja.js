@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Japanese translations for Qwen Code CLI
+// Japanese translations for 10Router CLI
 
 export default {
   user: 'ユーザー',
@@ -109,7 +109,7 @@ export default {
   'For a full list of shortcuts, see {{docPath}}':
     'ショートカットの完全なリストは {{docPath}} を参照',
   'docs/keyboard-shortcuts.md': 'docs/keyboard-shortcuts.md',
-  'for help on Qwen Code': 'Qwen Code のヘルプ',
+  'for help on 10Router': '10Router のヘルプ',
   'show version info': 'バージョン情報を表示',
   'submit a bug report': 'バグレポートを送信',
   Model: 'モデル',
@@ -125,8 +125,8 @@ export default {
   // ============================================================================
   'Analyzes the project and creates a tailored QWEN.md file.':
     'プロジェクトを分析し、カスタマイズされた QWEN.md ファイルを作成',
-  'List available Qwen Code tools. Usage: /tools [desc]':
-    '利用可能な Qwen Code ツールを一覧表示。使い方: /tools [desc]',
+  'List available 10Router tools. Usage: /tools [desc]':
+    '利用可能な 10Router ツールを一覧表示。使い方: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
     'スキルパネルを開く（一覧・検索・有効化/無効化・選択）。',
   'Manage Skills': 'スキルを管理',
@@ -159,7 +159,7 @@ export default {
     '  {{name}} {{description}}  [ロック中：{{scope}}]',
   '↑/↓ navigate · backspace edits search': '↑/↓ 移動 · Backspace 検索編集',
   Bundled: '組み込み',
-  'Available Qwen Code CLI tools:': '利用可能な Qwen Code CLI ツール:',
+  'Available 10Router CLI tools:': '利用可能な 10Router CLI ツール:',
   'No tools available': '利用可能なツールはありません',
   'View or change the approval mode for tool usage':
     'ツール使用の承認モードを表示または変更',
@@ -233,8 +233,8 @@ export default {
     '会話履歴をクリアしてコンテキストを解放',
   'Compresses the context by replacing it with a summary.':
     'コンテキストを要約に置き換えて圧縮',
-  'open full Qwen Code documentation in your browser':
-    'ブラウザで Qwen Code のドキュメントを開く',
+  'open full 10Router documentation in your browser':
+    'ブラウザで 10Router のドキュメントを開く',
   'Configuration not available.': '設定が利用できません',
   'Connect an LLM provider': 'LLM プロバイダーに接続',
   'Copy the last AI response to clipboard (/copy N for Nth-latest)':
@@ -340,7 +340,7 @@ export default {
   'Warnings:': '警告:',
   'Step {{n}}: Choose Location': 'ステップ {{n}}: 場所を選択',
   'Step {{n}}: Choose Generation Method': 'ステップ {{n}}: 作成方法を選択',
-  'Generate with Qwen Code (Recommended)': 'Qwen Code で生成(推奨)',
+  'Generate with 10Router (Recommended)': '10Router で生成(推奨)',
   'Manual Creation': '手動作成',
   'Generating subagent configuration...': 'サブエージェント設定を生成中...',
   'Failed to generate subagent: {{error}}':
@@ -404,9 +404,9 @@ export default {
   'e.g., Reviews code for best practices and potential bugs.':
     '例: ベストプラクティスと潜在的なバグについてコードをレビューします。',
   // Commands - General (continued)
-  'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.':
-    '変更を確認するには Qwen Code を再起動する必要があります。 r を押して終了し、変更を適用してください',
-  'View and edit Qwen Code settings': 'Qwen Code の設定を表示・編集',
+  'To see changes, 10Router must be restarted. Press r to exit and apply changes now.':
+    '変更を確認するには 10Router を再起動する必要があります。 r を押して終了し、変更を適用してください',
+  'View and edit 10Router settings': '10Router の設定を表示・編集',
   Settings: '設定',
   'Vim Mode': 'Vim モード',
   'Output Format': '出力形式',
@@ -506,16 +506,16 @@ export default {
   'set external editor preference': '外部エディタの設定',
   'Manage extensions': '拡張機能を管理',
   'Manage installed extensions': 'インストール済みの拡張機能を管理する',
-  'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
-    '{{originSource}} から拡張機能をインストールしています。一部の機能は Qwen Code で完全に動作しない可能性があります。',
+  'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.':
+    '{{originSource}} から拡張機能をインストールしています。一部の機能は 10Router で完全に動作しない可能性があります。',
   'manage IDE integration': 'IDE連携を管理',
   'check status of IDE integration': 'IDE連携の状態を確認',
   'install required IDE companion for {{ideName}}':
     '{{ideName}} 用の必要なIDEコンパニオンをインストール',
   'enable IDE integration': 'IDE連携を有効化',
   'disable IDE integration': 'IDE連携を無効化',
-  'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.':
-    '現在の環境ではIDE連携はサポートされていません。この機能を使用するには、VS Code または VS Code 派生エディタで Qwen Code を実行してください',
+  'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.':
+    '現在の環境ではIDE連携はサポートされていません。この機能を使用するには、VS Code または VS Code 派生エディタで 10Router を実行してください',
   'Set up GitHub Actions': 'GitHub Actions を設定',
   'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)':
     '複数行入力用のターミナルキーバインドを設定(VS Code、Cursor、Windsurf、Trae)',
@@ -549,7 +549,7 @@ export default {
   // ============================================================================
   // Commands - Hooks
   // ============================================================================
-  'Manage Qwen Code hooks': 'Qwen Code のフックを管理する',
+  'Manage 10Router hooks': '10Router のフックを管理する',
   'List all configured hooks': '設定済みのフックをすべて表示する',
   // Hooks - Dialog
   Hooks: 'フック',
@@ -600,8 +600,8 @@ export default {
   'StatusLine will not be displayed': 'StatusLine は表示されません',
   'Tool operations will proceed without hook validation':
     'ツール操作はフック検証なしで続行されます',
-  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.':
-    'フックを再有効化するには、settings.json から "disableAllHooks" を削除するか、Qwen Code に尋ねてください。',
+  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.':
+    'フックを再有効化するには、settings.json から "disableAllHooks" を削除するか、10Router に尋ねてください。',
   // Hooks - Source
   Project: 'プロジェクト',
   User: 'ユーザー',
@@ -622,8 +622,8 @@ export default {
   'When a slash command expands into a prompt':
     'スラッシュコマンドがプロンプトに展開された時',
   'When a new session is started': '新しいセッションが開始された時',
-  'Right before Qwen Code concludes its response':
-    'Qwen Code が応答を終了する直前',
+  'Right before 10Router concludes its response':
+    '10Router が応答を終了する直前',
   'When a subagent (Agent tool call) is started':
     'サブエージェント（Agent ツール呼び出し）が開始された時',
   'Right before a subagent concludes its response':
@@ -1123,33 +1123,21 @@ export default {
     '続行するにはプロバイダーに接続してください。Ctrl+C をもう一度押すと終了します',
   'Terms of Services and Privacy Notice': '利用規約とプライバシー通知',
   'Qwen OAuth': 'Qwen OAuth',
-  'Discontinued — switch to Coding Plan or API Key':
-    '終了 — Coding Plan または API Key に切り替えてください',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.':
-    'Qwen OAuth 無料枠は 2026-04-15 に終了しました。Coding Plan または API Key を選択してください。',
   'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.':
     'Qwen OAuth無料プランは2026-04-15に終了しました。他のプロバイダーのモデルを選択するか、/authを実行して切り替えてください。',
   '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n':
     '\n⚠ Qwen OAuth 無料枠は 2026-04-15 に終了しました。他のオプションを選択してください。\n',
-  'Paid \u00B7 Up to 6,000 requests/5 hrs \u00B7 All Alibaba Cloud Coding Plan Models':
-    '有料 \u00B7 5時間最大6,000リクエスト \u00B7 すべての Alibaba Cloud Coding Plan モデル',
-  'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
   'Bring your own API key': '自分の API Key を使用',
-  'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)':
-    'サードパーティプロバイダーによるブラウザベースの認証（例：OpenRouter、ModelScope）',
   'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.':
     '認証は {{enforcedType}} に強制されていますが、現在 {{currentType}} を使用しています',
-  'Qwen OAuth Authentication': 'Qwen OAuth認証',
   'Please visit this URL to authorize:':
     '認証するには以下のURLにアクセスしてください:',
   'Waiting for authorization': '認証を待っています',
   'Time remaining:': '残り時間:',
-  'Qwen OAuth Authentication Timeout': 'Qwen OAuth認証タイムアウト',
   'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.':
     'OAuthトークンが期限切れです({{seconds}}秒以上)。認証方法を再度選択してください',
   'Press any key to return to authentication type selection.':
     '認証タイプ選択に戻るには任意のキーを押してください',
-  'Waiting for Qwen OAuth authentication...': 'Qwen OAuth認証を待っています...',
   'Failed to authenticate. Message: {{message}}':
     '認証に失敗しました。メッセージ: {{message}}',
   'Authenticated successfully with {{authType}} credentials.':
@@ -1176,12 +1164,12 @@ export default {
   Ask: '確認',
   Deny: '拒否',
   Workspace: 'ワークスペース',
-  "Qwen Code won't ask before using allowed tools.":
-    'Qwen Code は許可されたツールを使用する前に確認しません。',
-  'Qwen Code will ask before using these tools.':
-    'Qwen Code はこれらのツールを使用する前に確認します。',
-  'Qwen Code is not allowed to use denied tools.':
-    'Qwen Code は拒否されたツールを使用できません。',
+  "10Router won't ask before using allowed tools.":
+    '10Router は許可されたツールを使用する前に確認しません。',
+  '10Router will ask before using these tools.':
+    '10Router はこれらのツールを使用する前に確認します。',
+  '10Router is not allowed to use denied tools.':
+    '10Router は拒否されたツールを使用できません。',
   'Manage trusted directories for this workspace.':
     'このワークスペースの信頼済みディレクトリを管理します。',
   'Any use of the {{tool}} tool': '{{tool}} ツールのすべての使用',
@@ -1215,10 +1203,10 @@ export default {
   // Workspace directory management
   'Add directory…': 'ディレクトリを追加…',
   'Add directory to workspace': 'ワークスペースにディレクトリを追加',
-  'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.':
-    'Qwen Code はワークスペース内のファイルを読み取り、自動編集承認が有効な場合は編集を行えます。',
-  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.':
-    'Qwen Code はこのディレクトリ内のファイルを読み取り、自動編集承認が有効な場合は編集を行えます。',
+  '10Router can read files in the workspace, and make edits when auto-accept edits is on.':
+    '10Router はワークスペース内のファイルを読み取り、自動編集承認が有効な場合は編集を行えます。',
+  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.':
+    '10Router はこのディレクトリ内のファイルを読み取り、自動編集承認が有効な場合は編集を行えます。',
   'Enter the path to the directory:': 'ディレクトリのパスを入力してください:',
   'Enter directory path…': 'ディレクトリパスを入力…',
   'Tab to complete · Enter to add · Esc to cancel':
@@ -1291,8 +1279,8 @@ export default {
     '問題が発生したら /bug でメンテナーに報告できます。',
   'Switch auth type quickly with /auth.':
     '/auth で認証タイプをすばやく切り替えられます。',
-  'You can run any shell commands from Qwen Code using ! (e.g. !ls).':
-    'Qwen Code から ! を使って任意のシェルコマンドを実行できます（例: !ls）。',
+  'You can run any shell commands from 10Router using ! (e.g. !ls).':
+    '10Router から ! を使って任意のシェルコマンドを実行できます（例: !ls）。',
   'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.':
     '/ を入力してコマンドポップアップを開きます。Tab でスラッシュコマンドと保存済みプロンプトを補完できます。',
   'You can resume a previous conversation by running qwen --continue or qwen --resume.':
@@ -1303,8 +1291,8 @@ export default {
     'Tab または /approval-mode で権限モードをすばやく切り替えられます。',
   'Try /insight to generate personalized insights from your chat history.':
     '/insight でチャット履歴からパーソナライズされたインサイトを生成できます。',
-  'Add a QWEN.md file to give Qwen Code persistent project context.':
-    'QWEN.md ファイルを追加すると、Qwen Code に永続的なプロジェクトコンテキストを与えられます。',
+  'Add a QWEN.md file to give 10Router persistent project context.':
+    'QWEN.md ファイルを追加すると、10Router に永続的なプロジェクトコンテキストを与えられます。',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     '会話を中断せずに /btw でちょっとした横道の質問ができます。',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -1404,20 +1392,14 @@ export default {
   // Coding Plan Authentication
   // ============================================================================
   'API key cannot be empty.': 'API Key は空にできません。',
-  'You can get your Coding Plan API key here':
-    'Coding Plan API Key はこちらで取得できます',
-  'Failed to update Coding Plan configuration: {{message}}':
-    'Coding Plan の設定更新に失敗しました: {{message}}',
 
   // ============================================================================
   // Auth Dialog - View Titles and Labels
   // ============================================================================
   'Coding Plan': 'Coding Plan',
   Custom: 'カスタム',
-  'Select Region for Coding Plan': 'Coding Planのリージョンを選択',
   'Choose based on where your account is registered':
     'アカウントの登録先に応じて選択してください',
-  'Enter Coding Plan API Key': 'Coding Plan API Key を入力',
 
   // ============================================================================
   // Coding Plan International Updates
@@ -1466,8 +1448,6 @@ export default {
     '{{region}} の設定が正常に更新されました。',
   'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.':
     '{{region}} での認証に成功しました。API Key とモデル設定が settings.json に保存されました。',
-  'Tip: Use /model to switch between available Coding Plan models.':
-    'ヒント: /model で利用可能な Coding Plan モデルを切り替えられます。',
   'Type something...': '何か入力...',
   Submit: '送信',
   'Submit answers': '回答を送信',
@@ -1486,56 +1466,25 @@ export default {
     '↑/↓: ナビゲート | Space: 切替 | Enter: 確定 | Esc: キャンセル',
   '↑/↓: Navigate | Enter: Select | Esc: Cancel':
     '↑/↓: ナビゲート | Enter: 選択 | Esc: キャンセル',
-  'Authenticate using Qwen OAuth': 'Qwen OAuth で認証する',
-  'Authenticate using Alibaba Cloud Coding Plan':
-    'Alibaba Cloud Coding Plan で認証する',
-  'Region for Coding Plan (china/global)':
-    'Coding Plan のリージョン (china/global)',
-  'API key for Coding Plan': 'Coding Plan の API Key',
   'Show current authentication status': '現在の認証ステータスを表示',
   'Authentication completed successfully.': '認証が正常に完了しました。',
-  'Starting Qwen OAuth authentication...': 'Qwen OAuth 認証を開始しています...',
-  'Successfully authenticated with Qwen OAuth.':
-    'Qwen OAuth での認証に成功しました。',
-  'Failed to authenticate with Qwen OAuth: {{error}}':
-    'Qwen OAuth での認証に失敗しました: {{error}}',
-  'Processing Alibaba Cloud Coding Plan authentication...':
-    'Alibaba Cloud Coding Plan 認証を処理しています...',
-  'Successfully authenticated with Alibaba Cloud Coding Plan.':
-    'Alibaba Cloud Coding Plan での認証に成功しました。',
-  'Failed to authenticate with Coding Plan: {{error}}':
-    'Coding Plan での認証に失敗しました: {{error}}',
-  '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'グローバル',
-  'Select region for Coding Plan:': 'Coding Plan のリージョンを選択:',
-  'Enter your Coding Plan API key: ':
-    'Coding Plan の API Key を入力してください: ',
   'Select authentication method:': '認証方法を選択:',
   '\n=== Authentication Status ===\n': '\n=== 認証ステータス ===\n',
   '⚠  No authentication method configured.\n':
     '⚠  認証方法が設定されていません。\n',
   'Run one of the following commands to get started:\n':
     '以下のコマンドのいずれかを実行して開始してください:\n',
-  '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)':
-    '  qwen auth qwen-oauth     - Qwen OAuth で認証（終了）',
   'Or simply run:': 'または以下を実行:',
   '  qwen auth                - Interactive authentication setup\n':
     '  qwen auth                - インタラクティブ認証セットアップ\n',
-  '✓ Authentication Method: Qwen OAuth': '✓ 認証方法: Qwen OAuth',
   '  Type: Free tier (discontinued 2026-04-15)':
     '  タイプ: 無料枠（2026-04-15 終了）',
   '  Limit: No longer available': '  制限: 利用不可',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.':
-    'Qwen OAuth 無料枠は 2026-04-15 に終了しました。/auth を実行して Coding Plan、OpenRouter、Fireworks AI、または他のプロバイダーに切り替えてください。',
-  '✓ Authentication Method: Alibaba Cloud Coding Plan':
-    '✓ 認証方法: Alibaba Cloud Coding Plan',
-  'Global - Alibaba Cloud': 'グローバル - Alibaba Cloud',
   '  Region: {{region}}': '  リージョン: {{region}}',
   '  Current Model: {{model}}': '  現在のモデル: {{model}}',
   '  Config Version: {{version}}': '  設定バージョン: {{version}}',
   '  Status: API key configured\n': '  ステータス: API Key 設定済み\n',
-  '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)':
-    '⚠  認証方法: Alibaba Cloud Coding Plan（不完全）',
   '  Issue: API key not found in environment or settings\n':
     '  問題: 環境変数または設定に API Key が見つかりません\n',
   '  Run `qwen auth coding-plan` to re-configure.\n':
@@ -1562,7 +1511,7 @@ export default {
     'すでにプランモードです。"/plan exit" でプランモードを終了します。',
   'Not in plan mode. Use "/plan" to enter plan mode first.':
     'プランモードではありません。"/plan" で先にプランモードに入ってください。',
-  "Set up Qwen Code's status line UI": 'Qwen Code のステータスライン UI を設定',
+  "Set up 10Router's status line UI": '10Router のステータスライン UI を設定',
 
   // === Core: added from PR #3328 ===
   'Open the memory manager.': 'メモリマネージャーを開く。',
@@ -1738,7 +1687,7 @@ export default {
 
   // === Missing key backfill ===
   Status: 'ステータス',
-  'Qwen Code': 'Qwen Code',
+  '10Router': '10Router',
   Runtime: 'ランタイム',
   OS: 'OS',
   Auth: '認証',
@@ -1973,12 +1922,6 @@ export default {
   'Press Ctrl+Y to retry': 'Ctrl+Y で再試行',
   'No failed request to retry.': '再試行できる失敗したリクエストはありません。',
   'to retry last request': '最後のリクエストを再試行',
-  'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.':
-    '無効な API Key です。Coding Plan の API Key は "sk-sp-" で始まります。確認してください。',
-  'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.':
-    '無効な API Key です。従量課金キーは "sk-" または "sk-ws-" で始まります。Token Plan キー（"sk-sp-"）は Token Plan エントリを使用してください。',
-  'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.':
-    '無効な API Key です。Token Plan API Key は "sk-sp-" で始まります。Token Plan コンソールから生成するか、Standard API Key エントリで従量課金キーを使用してください。',
   'Lock release warning': 'ロック解除の警告',
   'Metadata write warning': 'メタデータ書き込みの警告',
   "Subsequent dreams may be skipped as locked until the next session's staleness sweep cleans the file.":
@@ -2049,13 +1992,13 @@ export default {
   // Update command
   'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.':
     '指定バージョンへの更新にはスタンドアロン版が必要です。現在のインストール方法でバージョン {{version}} を手動インストールしてください。',
-  'Check for Qwen Code updates and install if available':
-    'Qwen Codeのアップデートを確認し、利用可能な場合はインストールします',
-  'Qwen Code update available! {{current}} → {{latest}}':
-    'Qwen Code のアップデートがあります！{{current}} → {{latest}}',
-  'A new version of Qwen Code is available! {{current}} → {{latest}}':
-    'Qwen Code の新しいバージョンがあります！{{current}} → {{latest}}',
-  'Qwen Code {{version}} is up to date!': 'Qwen Code {{version}} は最新です！',
+  'Check for 10Router updates and install if available':
+    '10Routerのアップデートを確認し、利用可能な場合はインストールします',
+  '10Router update available! {{current}} → {{latest}}':
+    '10Router のアップデートがあります！{{current}} → {{latest}}',
+  'A new version of 10Router is available! {{current}} → {{latest}}':
+    '10Router の新しいバージョンがあります！{{current}} → {{latest}}',
+  '10Router {{version}} is up to date!': '10Router {{version}} は最新です！',
   'Failed to check for updates ({{reason}}). Please check your network or registry configuration.':
     'アップデートの確認に失敗しました（{{reason}}）。ネットワークまたはレジストリ設定を確認してください。',
   'Update check skipped ({{reason}}) — run /update to retry.':
@@ -2068,14 +2011,14 @@ export default {
     'アップデートを確認できません: {{reason}}',
   'Update successful! The new version will be used on your next run.':
     'アップデート成功！新バージョンは次回起動時に使用されます。',
-  'An update is already in progress. Restart Qwen Code when it finishes.':
-    '更新が進行中です。完了後に Qwen Code を再起動してください。',
+  'An update is already in progress. Restart 10Router when it finishes.':
+    '更新が進行中です。完了後に 10Router を再起動してください。',
   'Update downloaded. It will be applied after you exit this session.':
     'アップデートをダウンロードしました。現在のセッション終了後に適用されます。',
   'Update failed: {{error}}': 'アップデート失敗：{{error}}',
   'Downloading update...': 'アップデートをダウンロードしています...',
-  'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.':
-    'アップデートに成功しました！新しいバージョンを使用するには Qwen Code を再起動してください。再起動前にモデルプロバイダーを切り替えると正しく動作しない場合があります。',
+  'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.':
+    'アップデートに成功しました！新しいバージョンを使用するには 10Router を再起動してください。再起動前にモデルプロバイダーを切り替えると正しく動作しない場合があります。',
   'Automatic update failed. Please try updating manually.':
     '自動アップデートに失敗しました。手動で更新してください。',
   'Automatic update failed: {{error}}. Re-run the installer to update manually.':
@@ -2102,12 +2045,12 @@ export default {
     '以下のコマンドを実行してアップデートしてください：',
   'Unable to auto-update this standalone installation. Please reinstall from:':
     'このスタンドアロンインストールを自動更新できません。以下から再インストールしてください：',
-  'Manual update required. Please reinstall Qwen Code.':
-    '手動更新が必要です。Qwen Codeを再インストールしてください。',
-  'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.':
-    'このセッションではカスタムサンドボックスイメージ {{image}} を使用しています。イメージを更新して Qwen Code を再起動してください。',
-  'Update Qwen Code on the host, then restart the sandbox.':
-    'ホスト上の Qwen Code を更新してから、サンドボックスを再起動してください。',
+  'Manual update required. Please reinstall 10Router.':
+    '手動更新が必要です。10Routerを再インストールしてください。',
+  'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.':
+    'このセッションではカスタムサンドボックスイメージ {{image}} を使用しています。イメージを更新して 10Router を再起動してください。',
+  'Update 10Router on the host, then restart the sandbox.':
+    'ホスト上の 10Router を更新してから、サンドボックスを再起動してください。',
   'The update will be installed after you exit this session.':
     'このセッションを終了すると、更新が自動的にインストールされます。',
   'Run /update to install the update on the host.':
@@ -2319,6 +2262,6 @@ export default {
     'Space または d を押してこのフックを切り替えます。',
   'Space or d to toggle · Esc to go back':
     'Space または d で切り替え · Esc で戻る',
-  'To add or modify hooks, edit settings.json directly or ask Qwen Code.':
-    'フックを追加または変更するには、settings.json を直接編集するか、Qwen Code に尋ねてください。',
+  'To add or modify hooks, edit settings.json directly or ask 10Router.':
+    'フックを追加または変更するには、settings.json を直接編集するか、10Router に尋ねてください。',
 };

@@ -1,0 +1,10 @@
+# <path regex> :: <line regex> # reason
+# Kubernetes CSI driver name in the (opt-in, self-hosted) managed runtime contract; not a network endpoint.
+^packages/cli/src/serve/managed-csi-envelope\.ts$ :: diskplugin\.csi\.alibabacloud\.com # CSI driver id literal
+^packages/cli/src/serve/contracts/managed-csi[-a-z0-9]*\.(?:fixtures|schema)\.json$ :: diskplugin\.csi\.alibabacloud\.com # CSI driver id in contract fixtures
+# Error-envelope field name some gateways use; parsed, never requested.
+^packages/core/src/(?:core/openaiResponsesContentGenerator/responses-reasoning-rejection|utils/responses-http-error)\.ts$ :: routify_response # response field name
+# Bundle-size guard that asserts google-auth-library stays OUT of the serve fast path.
+^scripts/check-serve-fast-path-bundle\.js$ :: google-auth-library # negative check
+# Upstream attribution required by the fork's documentation.
+^(?:README|CONTRIBUTING)\.md$ :: \[qwen-code\]\(https://github\.com/QwenLM/qwen-code\) # attribution link

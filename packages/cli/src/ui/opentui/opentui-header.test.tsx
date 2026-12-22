@@ -112,7 +112,7 @@ describe('OpenTuiBanner', () => {
       <OpenTuiBanner config={fakeConfig()} settings={fakeSettings()} />,
     );
     const text = container.textContent ?? '';
-    expect(text).toContain('>_ Qwen Code');
+    expect(text).toContain('>_ 10Router');
     expect(text).toContain('qwen3-coder-plus');
     expect(text).toContain('qwen-code');
   });

@@ -78,7 +78,7 @@ class DesktopProjectTool extends BaseDeclarativeTool<
     super(
       CREATE_PROJECT_TOOL_NAME,
       'Create project',
-      'Add a local project to the Qwen Code Desktop sidebar when the user asks. Use kind "empty" to create an empty folder (absolute path, or a name relative to the user’s home) or kind "existing" to register an existing folder at a known absolute local path; ask for the path if unknown. Optionally pass name for the sidebar display name. Requires one-time confirmation and does not switch or trust the project.',
+      'Add a local project to the 10Router Desktop sidebar when the user asks. Use kind "empty" to create an empty folder (absolute path, or a name relative to the user’s home) or kind "existing" to register an existing folder at a known absolute local path; ask for the path if unknown. Optionally pass name for the sidebar display name. Requires one-time confirmation and does not switch or trust the project.',
       Kind.Edit,
       {
         type: 'object',

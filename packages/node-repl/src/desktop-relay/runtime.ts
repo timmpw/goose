@@ -246,7 +246,7 @@ async function runRelay(
       update(phase);
       if (phase === 'connected') {
         void notify(
-          `A Qwen Code session on ${host} is now using this computer. Disconnect it from the Web Shell to stop.`,
+          `A 10Router session on ${host} is now using this computer. Disconnect it from the Web Shell to stop.`,
         );
       }
     },
@@ -268,7 +268,7 @@ async function runRelay(
   mcp.close();
   const { phase, message } = endMessage(end, childExit);
   update(phase, message);
-  await notify(`The Qwen Code session on ${host} stopped using this computer.`);
+  await notify(`The 10Router session on ${host} stopped using this computer.`);
 }
 
 /** Serves the connection launchd accepted and handed over as stdin/stdout. */

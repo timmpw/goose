@@ -86,7 +86,7 @@ export interface WebShellBrowserNotificationsOptions {
   defaultEnabled?: boolean;
   /** Application name prefixed to notification titles. Defaults to QwenCode. */
   appName?: string;
-  /** Image URL, including HTTPS CDN URLs. Defaults to the bundled Qwen Code icon. */
+  /** Image URL, including HTTPS CDN URLs. Defaults to the bundled 10Router icon. */
   iconUrl?: string;
   /** Keep the handler stable to receive late browser events. A show event cannot confirm OS display. */
   onDiagnostic?: (event: WebShellBrowserNotificationDiagnostic) => void;

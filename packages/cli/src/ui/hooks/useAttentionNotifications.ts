@@ -22,7 +22,7 @@ import { sendNotification } from '../../services/notificationService.js';
 
 export const LONG_TASK_NOTIFICATION_THRESHOLD_SECONDS = 20;
 
-const NOTIFICATION_TITLE = 'Qwen Code';
+const NOTIFICATION_TITLE = '10Router';
 
 // The two accepted values for `general.notificationMode`:
 //   - 'all' (default, historical behavior) — fire on every WaitingForConfirmation
@@ -152,8 +152,8 @@ export const useAttentionNotifications = ({
       sendNotification(
         {
           message: toolName
-            ? `Qwen Code needs your permission to use ${toolName}`
-            : 'Qwen Code is waiting for your input',
+            ? `10Router needs your permission to use ${toolName}`
+            : '10Router is waiting for your input',
           title: NOTIFICATION_TITLE,
         },
         terminal,
@@ -179,8 +179,8 @@ export const useAttentionNotifications = ({
       approvalNotificationsEnabled
     ) {
       const message = awaitingToolName
-        ? `Qwen Code needs your permission to use ${awaitingToolName}`
-        : 'Qwen Code is waiting for your input';
+        ? `10Router needs your permission to use ${awaitingToolName}`
+        : '10Router is waiting for your input';
 
       sendNotification(
         { message, title: NOTIFICATION_TITLE },
@@ -216,7 +216,7 @@ export const useAttentionNotifications = ({
       if (wasLongTask && !isFocused && terminalBellEnabled) {
         sendNotification(
           {
-            message: 'Qwen Code is waiting for your input',
+            message: '10Router is waiting for your input',
             title: NOTIFICATION_TITLE,
           },
           terminal,
@@ -232,7 +232,7 @@ export const useAttentionNotifications = ({
         if (hooksEnabled && messageBus) {
           fireNotificationHook(
             messageBus,
-            'Qwen Code is waiting for your input',
+            '10Router is waiting for your input',
             NotificationType.IdlePrompt,
             'Waiting for input',
             undefined,

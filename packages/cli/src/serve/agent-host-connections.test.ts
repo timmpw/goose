@@ -143,7 +143,7 @@ it('tells an absent record apart from an unreadable file', async () => {
   expect(await findAgentHostConnectionChecked(record)).toEqual({
     kind: 'unreadable',
     error: expect.objectContaining({
-      message: expect.stringMatching(/newer version of Qwen Code \(schema 2\)/),
+      message: expect.stringMatching(/newer version of 10Router \(schema 2\)/),
     }),
   });
   // Nor is a read failure: a path that is a directory reads as EISDIR, a
@@ -592,7 +592,7 @@ it('does not replace a file that a newer version wrote', async () => {
   await fs.writeFile(agentHostConnectionsPath(), newer);
   await expect(saveAgentHostConnection(record)).rejects.toMatchObject({
     code: 'ENEWERSCHEMA',
-    message: expect.stringMatching(/newer version of Qwen Code \(schema 2\)/),
+    message: expect.stringMatching(/newer version of 10Router \(schema 2\)/),
   });
   expect(await fs.readFile(agentHostConnectionsPath(), 'utf8')).toBe(newer);
 });
@@ -609,7 +609,7 @@ it('reads a newer version’s file as none, saying so once rather than calling i
   expect(await readAgentHostConnections()).toEqual([]);
   expect(vi.mocked(writeStderrLine).mock.calls).toEqual([
     [
-      `qwen serve: not reconnecting from ${agentHostConnectionsPath()}, which a newer version of Qwen Code wrote.`,
+      `qwen serve: not reconnecting from ${agentHostConnectionsPath()}, which a newer version of 10Router wrote.`,
     ],
   ]);
   vi.mocked(writeStderrLine).mockClear();

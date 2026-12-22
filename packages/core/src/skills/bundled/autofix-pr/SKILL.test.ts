@@ -519,7 +519,7 @@ describe('bundled autofix-pr skill', () => {
     );
   });
 
-  it('runs a fix in the background only as step 5 says, and goes on from the follow-up Qwen Code writes', () => {
+  it('runs a fix in the background only as step 5 says, and goes on from the follow-up 10Router writes', () => {
     const { body } = loadSkill();
     const step5 = /\n5\. \*\*Fix\*\*([\s\S]*?)\n6\. /.exec(body)?.[1] ?? '';
     for (const condition of [

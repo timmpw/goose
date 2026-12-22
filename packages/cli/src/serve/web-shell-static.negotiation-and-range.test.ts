@@ -70,7 +70,7 @@ describe('web-shell-static RFC 9110 negotiation, bare /assets redirect, and Rang
   let managedApp: express.Express;
 
   const htmlText = `<!doctype html><html><head><title>Shell</title></head><body>${'<p>payload</p>'.repeat(120)}</body></html>`;
-  const manifestText = JSON.stringify({ name: 'Qwen Code', short_name: 'QC' });
+  const manifestText = JSON.stringify({ name: '10Router', short_name: 'QC' });
 
   beforeEach(async () => {
     directory = await mkdtemp(path.join(tmpdir(), 'qwen-static-rfc-'));

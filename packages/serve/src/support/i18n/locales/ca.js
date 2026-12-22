@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Traduccions en català per al CLI de Qwen Code per Jordi Mas i Hernàndez <jmas@softcatala.org>
+// Traduccions en català per al CLI de 10Router per Jordi Mas i Hernàndez <jmas@softcatala.org>
 
 export default {
   user: 'usuari',
@@ -135,7 +135,7 @@ export default {
   'For a full list of shortcuts, see {{docPath}}':
     'Per a una llista completa de dreceres, vegeu {{docPath}}',
   'docs/keyboard-shortcuts.md': 'docs/keyboard-shortcuts.md',
-  'for help on Qwen Code': 'per a ajuda sobre Qwen Code',
+  'for help on 10Router': 'per a ajuda sobre 10Router',
   'show version info': 'mostra la informació de la versió',
   'submit a bug report': "envia un informe d'error",
   Status: 'Estat',
@@ -143,7 +143,7 @@ export default {
   // ============================================================================
   // Informació del sistema
   // ============================================================================
-  'Qwen Code': 'Qwen Code',
+  '10Router': '10Router',
   Runtime: "Entorn d'execució",
   OS: 'SO',
   Auth: 'Autenticació',
@@ -161,8 +161,8 @@ export default {
   // ============================================================================
   'Analyzes the project and creates a tailored QWEN.md file.':
     'Analitza el projecte i crea un fitxer QWEN.md personalitzat.',
-  'List available Qwen Code tools. Usage: /tools [desc]':
-    'Llista les eines disponibles de Qwen Code. Ús: /tools [desc]',
+  'List available 10Router tools. Usage: /tools [desc]':
+    'Llista les eines disponibles de 10Router. Ús: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
     "Obre el panell d'habilitats (explorar, cercar, activar, triar).",
   'Manage Skills': 'Gestiona les habilitats',
@@ -198,7 +198,7 @@ export default {
   '↑/↓ navigate · backspace edits search':
     '↑/↓ navega · Retrocés edita la cerca',
   Bundled: 'Integrada',
-  'Available Qwen Code CLI tools:': 'Eines del CLI de Qwen Code disponibles:',
+  'Available 10Router CLI tools:': 'Eines del CLI de 10Router disponibles:',
   'No tools available': 'No hi ha eines disponibles',
   'View or change the approval mode for tool usage':
     "Mostra o canvia el mode d'aprovació per a l'ús d'eines",
@@ -280,8 +280,8 @@ export default {
     "Esborra l'historial de la conversa i allibera context",
   'Compresses the context by replacing it with a summary.':
     'Comprimeix el context substituint-lo per un resum.',
-  'open full Qwen Code documentation in your browser':
-    'obre la documentació completa de Qwen Code al navegador',
+  'open full 10Router documentation in your browser':
+    'obre la documentació completa de 10Router al navegador',
   'Configuration not available.': 'Configuració no disponible.',
   'Connect an LLM provider': "Connecta un proveïdor d'LLM",
   // ============================================================================
@@ -399,7 +399,7 @@ export default {
   'Step {{n}}: Choose Location': 'Pas {{n}}: Triar ubicació',
   'Step {{n}}: Choose Generation Method':
     'Pas {{n}}: Triar mètode de generació',
-  'Generate with Qwen Code (Recommended)': 'Generar amb Qwen Code (Recomanat)',
+  'Generate with 10Router (Recommended)': 'Generar amb 10Router (Recomanat)',
   'Manual Creation': 'Creació manual',
   'Describe what this subagent should do and when it should be used. (Be comprehensive for best results)':
     "Descriviu què ha de fer aquest subagent i quan s'ha d'usar. (Sigueu exhaustiu per obtenir els millors resultats)",
@@ -517,11 +517,11 @@ export default {
   // ============================================================================
   // Ordres - General (continuació)
   // ============================================================================
-  'View and edit Qwen Code settings':
-    'Veure i editar la configuració de Qwen Code',
+  'View and edit 10Router settings':
+    'Veure i editar la configuració de 10Router',
   Settings: 'Configuració',
-  'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.':
-    'Per veure els canvis, cal reiniciar Qwen Code. Premeu r per sortir i aplicar els canvis ara.',
+  'To see changes, 10Router must be restarted. Press r to exit and apply changes now.':
+    'Per veure els canvis, cal reiniciar 10Router. Premeu r per sortir i aplicar els canvis ara.',
   // ============================================================================
   // Etiquetes de configuració
   // ============================================================================
@@ -691,8 +691,8 @@ export default {
     'Aquests scripts de flux de treball han canviat des de la versió instal·lada: {{names}}.',
   'Installation cancelled for "{{name}}".':
     'Instal·lació cancel·lada per a "{{name}}".',
-  'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
-    'Esteu instal·lant una extensió des de {{originSource}}. Algunes funcions poden no funcionar perfectament amb Qwen Code.',
+  'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.':
+    'Esteu instal·lant una extensió des de {{originSource}}. Algunes funcions poden no funcionar perfectament amb 10Router.',
   'Extension "{{name}}" installed successfully and enabled.':
     'L\'extensió "{{name}}" s\'ha instal·lat i activat correctament.',
   'Acknowledge the security risks of installing an extension and skip the confirmation prompt.':
@@ -823,8 +823,8 @@ export default {
     "instal·la el complement d'IDE necessari per a {{ideName}}",
   'enable IDE integration': "activa la integració de l'IDE",
   'disable IDE integration': "desactiva la integració de l'IDE",
-  'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.':
-    "La integració de l'IDE no és compatible en el vostre entorn actual. Per usar aquesta funció, executeu Qwen Code en un dels IDEs compatibles: VS Code o bifurcacions de VS Code.",
+  'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.':
+    "La integració de l'IDE no és compatible en el vostre entorn actual. Per usar aquesta funció, executeu 10Router en un dels IDEs compatibles: VS Code o bifurcacions de VS Code.",
   'Set up GitHub Actions': 'Configura GitHub Actions',
   'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)':
     'Configura les dreceres del terminal per a entrada multilínia (VS Code, Cursor, Windsurf, Trae)',
@@ -859,7 +859,7 @@ export default {
   // ============================================================================
   // Ordres - Hooks
   // ============================================================================
-  'Manage Qwen Code hooks': 'Gestiona els hooks de Qwen Code',
+  'Manage 10Router hooks': 'Gestiona els hooks de 10Router',
   'List all configured hooks': 'Llista tots els hooks configurats',
   Hooks: 'Hooks',
   'A hook stopped the turn: {{reason}}':
@@ -907,8 +907,8 @@ export default {
   'StatusLine will not be displayed': "La barra d'estat no es mostrarà",
   'Tool operations will proceed without hook validation':
     "Les operacions d'eines continuaran sense validació de hook",
-  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.':
-    'Per tornar a activar els hooks, elimineu "disableAllHooks" de settings.json o demaneu-ho a Qwen Code.',
+  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.':
+    'Per tornar a activar els hooks, elimineu "disableAllHooks" de settings.json o demaneu-ho a 10Router.',
   Project: 'Projecte',
   User: 'Usuari',
   Skill: 'Habilitat',
@@ -927,8 +927,8 @@ export default {
   'When a slash command expands into a prompt':
     "Quan una ordre de barra s'expandeix en un missatge",
   'When a new session is started': "Quan s'inicia una nova sessió",
-  'Right before Qwen Code concludes its response':
-    'Immediatament abans que Qwen Code conclou la seva resposta',
+  'Right before 10Router concludes its response':
+    'Immediatament abans que 10Router conclou la seva resposta',
   'When a subagent (Agent tool call) is started':
     "Quan s'inicia un subagent (crida a l'eina Agent)",
   'Right before a subagent concludes its response':
@@ -1400,32 +1400,20 @@ export default {
   'Terms of Services and Privacy Notice':
     'Termes de servei i avís de privacitat',
   'Qwen OAuth': 'Qwen OAuth',
-  'Discontinued — switch to Coding Plan or API Key':
-    'Descontinuat — canvieu a Coding Plan o API Key',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.':
-    'El nivell gratuït de Qwen OAuth es va descontinuar el 15-04-2026. Seleccioneu Coding Plan o API Key en el seu lloc.',
   'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.':
     "El nivell gratuït de Qwen OAuth es va descontinuar el 15-04-2026. Seleccioneu un model d'un altre proveïdor o executeu /auth per canviar.",
   '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n':
     '\n⚠ El nivell gratuït de Qwen OAuth es va descontinuar el 15-04-2026. Seleccioneu una altra opció.\n',
-  'Paid · Up to 6,000 requests/5 hrs · All Alibaba Cloud Coding Plan Models':
-    "De pagament · Fins a 6.000 sol·licituds/5 h · Tots els models de Coding Plan d'Alibaba Cloud",
-  'Alibaba Cloud Coding Plan': "Coding Plan d'Alibaba Cloud",
   'Bring your own API key': 'Porteu la vostra pròpia API Key',
   'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.':
     "L'autenticació ha de ser {{enforcedType}}, però actualment esteu usant {{currentType}}.",
-  'Qwen OAuth Authentication': 'Autenticació Qwen OAuth',
   'Please visit this URL to authorize:': 'Visiteu aquesta URL per autoritzar:',
   'Waiting for authorization': "Esperant l'autorització",
   'Time remaining:': 'Temps restant:',
-  'Qwen OAuth Authentication Timeout':
-    "Temps d'espera de l'autenticació Qwen OAuth esgotat",
   'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.':
     "El token OAuth ha expirat (més de {{seconds}} segons). Seleccioneu el mètode d'autenticació de nou.",
   'Press any key to return to authentication type selection.':
     "Premeu qualsevol tecla per tornar a la selecció del tipus d'autenticació.",
-  'Waiting for Qwen OAuth authentication...':
-    "Esperant l'autenticació Qwen OAuth...",
   'Missing API key for OpenAI-compatible auth. Set settings.security.auth.apiKey, or set the {{envKeyHint}} environment variable.':
     "Manca l'API Key per a l'autenticació compatible amb OpenAI. Establiu settings.security.auth.apiKey o la variable d'entorn {{envKeyHint}}.",
   '{{envKeyHint}} environment variable not found. Please set it in your .env file or environment variables.':
@@ -1474,12 +1462,12 @@ export default {
   Ask: 'Pregunta',
   Deny: 'Denega',
   Workspace: 'Espai de treball',
-  "Qwen Code won't ask before using allowed tools.":
-    "Qwen Code no preguntarà abans d'usar les eines permeses.",
-  'Qwen Code will ask before using these tools.':
-    "Qwen Code preguntarà abans d'usar aquestes eines.",
-  'Qwen Code is not allowed to use denied tools.':
-    'Qwen Code no té permís per usar les eines denegades.',
+  "10Router won't ask before using allowed tools.":
+    "10Router no preguntarà abans d'usar les eines permeses.",
+  '10Router will ask before using these tools.':
+    "10Router preguntarà abans d'usar aquestes eines.",
+  '10Router is not allowed to use denied tools.':
+    '10Router no té permís per usar les eines denegades.',
   'Manage trusted directories for this workspace.':
     "Gestiona els directoris de confiança d'aquest espai de treball.",
   'Any use of the {{tool}} tool': "Qualsevol ús de l'eina {{tool}}",
@@ -1513,10 +1501,10 @@ export default {
   'Search…': 'Cerca…',
   'Add directory…': 'Afegeix un directori…',
   'Add directory to workspace': "Afegeix el directori a l'espai de treball",
-  'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.':
-    "Qwen Code pot llegir fitxers a l'espai de treball i fer canvis quan l'acceptació automàtica de canvis està activada.",
-  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.':
-    "Qwen Code podrà llegir fitxers en aquest directori i fer canvis quan l'acceptació automàtica de canvis està activada.",
+  '10Router can read files in the workspace, and make edits when auto-accept edits is on.':
+    "10Router pot llegir fitxers a l'espai de treball i fer canvis quan l'acceptació automàtica de canvis està activada.",
+  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.':
+    "10Router podrà llegir fitxers en aquest directori i fer canvis quan l'acceptació automàtica de canvis està activada.",
   'Enter the path to the directory:': 'Introduïu el camí del directori:',
   'Enter directory path…': 'Introduïu el camí del directori…',
   'Tab to complete · Enter to add · Esc to cancel':
@@ -1605,8 +1593,8 @@ export default {
     'Useu /bug per enviar incidències als mantenidors quan alguna cosa vagi malament.',
   'Switch auth type quickly with /auth.':
     "Canvieu ràpidament el tipus d'autenticació amb /auth.",
-  'You can run any shell commands from Qwen Code using ! (e.g. !ls).':
-    'Podeu executar qualsevol ordre shell des de Qwen Code usant ! (p. ex. !ls).',
+  'You can run any shell commands from 10Router using ! (e.g. !ls).':
+    'Podeu executar qualsevol ordre shell des de 10Router usant ! (p. ex. !ls).',
   'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.':
     "Escriviu / per obrir el menú emergent d'ordres; Tab completa automàticament les ordres de barra i els missatges desats.",
   'You can resume a previous conversation by running qwen --continue or qwen --resume.':
@@ -1617,8 +1605,8 @@ export default {
     'Podeu canviar ràpidament el mode de permisos amb Tab o /approval-mode.',
   'Try /insight to generate personalized insights from your chat history.':
     'Proveu /insight per generar idees personalitzades a partir del vostre historial de xat.',
-  'Add a QWEN.md file to give Qwen Code persistent project context.':
-    'Afegiu un fitxer QWEN.md per donar a Qwen Code un context persistent del projecte.',
+  'Add a QWEN.md file to give 10Router persistent project context.':
+    'Afegiu un fitxer QWEN.md per donar a 10Router un context persistent del projecte.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     'Useu /btw per fer una pregunta ràpida sense interrompre la conversa.',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -1817,16 +1805,6 @@ export default {
   // Autenticació de Coding Plan
   // ============================================================================
   'API key cannot be empty.': 'La API Key no pot estar buida.',
-  'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.':
-    'API Key no vàlida. Les API Keys de Coding Plan comencen per "sk-sp-". Comproveu-la.',
-  'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.':
-    'API Key no vàlida. Les claus pay-as-you-go comencen per "sk-" o "sk-ws-". Les claus Token Plan ("sk-sp-") necessiten l\'entrada Token Plan.',
-  'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.':
-    'API Key no vàlida. Les Token Plan API Keys comencen per "sk-sp-". Genereu-ne una des de la consola Token Plan o useu l\'entrada Standard API Key per a una clau pay-as-you-go.',
-  'You can get your Coding Plan API key here':
-    'Podeu obtenir la vostra API Key de Coding Plan aquí',
-  'Failed to update Coding Plan configuration: {{message}}':
-    'Error en actualitzar la configuració de Coding Plan: {{message}}',
 
   // ============================================================================
   // Configuració de API Key personalitzada
@@ -1841,10 +1819,8 @@ export default {
   // ============================================================================
   'Coding Plan': 'Coding Plan',
   Custom: 'Personalitzat',
-  'Select Region for Coding Plan': 'Seleccioneu la regió per a Coding Plan',
   'Choose based on where your account is registered':
     "Trieu en funció d'on teniu registrat el compte",
-  'Enter Coding Plan API Key': 'Introduïu la API Key de Coding Plan',
 
   // ============================================================================
   // Actualitzacions internacionals de Coding Plan
@@ -1896,8 +1872,6 @@ export default {
     "La configuració de {{region}} s'ha actualitzat correctament.",
   'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.':
     "S'ha autenticat correctament amb {{region}}. La API Key i les configuracions del model s'han desat a settings.json.",
-  'Tip: Use /model to switch between available Coding Plan models.':
-    'Consell: Useu /model per canviar entre els models de Coding Plan disponibles.',
   'Type something...': 'Escriviu alguna cosa...',
   Submit: 'Envia',
   'Submit answers': 'Envia les respostes',
@@ -1917,58 +1891,26 @@ export default {
     '↑/↓: Navegar | Space: Alternar | Return: Confirmar | Esc: Cancel·lar',
   '↑/↓: Navigate | Enter: Select | Esc: Cancel':
     '↑/↓: Navegar | Return: Seleccionar | Esc: Cancel·lar',
-  'Authenticate using Qwen OAuth': "Autentica't amb Qwen OAuth",
-  'Authenticate using Alibaba Cloud Coding Plan':
-    "Autentica't amb el Coding Plan d'Alibaba Cloud",
-  'Region for Coding Plan (china/global)':
-    'Regió per a Coding Plan (china/global)',
-  'API key for Coding Plan': 'API Key per a Coding Plan',
   'Show current authentication status': "Mostra l'estat d'autenticació actual",
   'Authentication completed successfully.':
     "L'autenticació s'ha completat correctament.",
-  'Starting Qwen OAuth authentication...':
-    "S'està iniciant l'autenticació de Qwen OAuth...",
-  'Successfully authenticated with Qwen OAuth.':
-    "S'ha autenticat correctament amb Qwen OAuth.",
-  'Failed to authenticate with Qwen OAuth: {{error}}':
-    'Error en autenticar-se amb Qwen OAuth: {{error}}',
-  'Processing Alibaba Cloud Coding Plan authentication...':
-    "Processant l'autenticació de Coding Plan d'Alibaba Cloud...",
-  'Successfully authenticated with Alibaba Cloud Coding Plan.':
-    "S'ha autenticat correctament amb el Coding Plan d'Alibaba Cloud.",
-  'Failed to authenticate with Coding Plan: {{error}}':
-    'Error en autenticar-se amb el Coding Plan: {{error}}',
-  '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   Global: 'Global',
-  'Select region for Coding Plan:': 'Seleccioneu la regió per a Coding Plan:',
-  'Enter your Coding Plan API key: ':
-    'Introduïu la vostra API Key de Coding Plan: ',
   'Select authentication method:': "Seleccioneu el mètode d'autenticació:",
   '\n=== Authentication Status ===\n': "\n=== Estat d'autenticació ===\n",
   '⚠  No authentication method configured.\n':
     "⚠  Cap mètode d'autenticació configurat.\n",
   'Run one of the following commands to get started:\n':
     'Executeu una de les ordres següents per començar:\n',
-  '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)':
-    '  qwen auth qwen-oauth     - Autenticar-se amb Qwen OAuth (descontinuat)',
   'Or simply run:': 'O simplement executeu:',
   '  qwen auth                - Interactive authentication setup\n':
     "  qwen auth                - Configuració interactiva de l'autenticació\n",
-  '✓ Authentication Method: Qwen OAuth': "✓ Mètode d'autenticació: Qwen OAuth",
   '  Type: Free tier (discontinued 2026-04-15)':
     '  Tipus: Nivell gratuït (descontinuat el 15-04-2026)',
   '  Limit: No longer available': '  Límit: Ja no disponible',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.':
-    'El nivell gratuït de Qwen OAuth es va descontinuar el 15-04-2026. Executeu /auth per canviar a Coding Plan, OpenRouter, Fireworks AI o un altre proveïdor.',
-  '✓ Authentication Method: Alibaba Cloud Coding Plan':
-    "✓ Mètode d'autenticació: Coding Plan d'Alibaba Cloud",
-  'Global - Alibaba Cloud': 'Global - Alibaba Cloud',
   '  Region: {{region}}': '  Regió: {{region}}',
   '  Current Model: {{model}}': '  Model actual: {{model}}',
   '  Config Version: {{version}}': '  Versió de configuració: {{version}}',
   '  Status: API key configured\n': '  Estat: API Key configurada\n',
-  '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)':
-    "⚠  Mètode d'autenticació: Coding Plan d'Alibaba Cloud (Incomplet)",
   '  Issue: API key not found in environment or settings\n':
     "  Problema: API Key no trobada a l'entorn o la configuració\n",
   '  Run `qwen auth coding-plan` to re-configure.\n':
@@ -1994,8 +1936,8 @@ export default {
     'Ja esteu en mode de planificació. Useu "/plan exit" per sortir del mode de planificació.',
   'Not in plan mode. Use "/plan" to enter plan mode first.':
     'No esteu en mode de planificació. Useu "/plan" per entrar al mode de planificació primer.',
-  "Set up Qwen Code's status line UI":
-    "Configura la interfície de la barra d'estat de Qwen Code",
+  "Set up 10Router's status line UI":
+    "Configura la interfície de la barra d'estat de 10Router",
 
   // === Core: added from PR #3328 ===
   'Open the memory manager.': 'Obre el gestor de memòria.',
@@ -2018,8 +1960,6 @@ export default {
     "Una altra operació està en curs, espereu que es completi abans d'executar /advisor",
   'No response received.': "No s'ha rebut cap resposta.",
   'No model configured.': 'No hi ha cap model configurat.',
-  'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)':
-    'Autenticació basada en navegador amb proveïdors de tercers (p. ex. OpenRouter, ModelScope)',
   'Manage Arena sessions': "Gestiona les sessions de l'Arena",
   'Start an Arena session with multiple models competing on the same task':
     "Inicia una sessió de l'Arena amb múltiples models competint en la mateixa tasca",
@@ -2142,14 +2082,14 @@ export default {
   // Update command
   'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.':
     'Les actualitzacions a una versió concreta requereixen una instal·lació independent. Instal·leu manualment la versió {{version}} amb el vostre mètode d’instal·lació.',
-  'Check for Qwen Code updates and install if available':
-    'Comprova les actualitzacions de Qwen Code i instal·la si estan disponibles',
-  'Qwen Code update available! {{current}} → {{latest}}':
-    'Actualització de Qwen Code disponible! {{current}} → {{latest}}',
-  'A new version of Qwen Code is available! {{current}} → {{latest}}':
-    'Hi ha una versió nova de Qwen Code disponible! {{current}} → {{latest}}',
-  'Qwen Code {{version}} is up to date!':
-    'Qwen Code {{version}} està actualitzat!',
+  'Check for 10Router updates and install if available':
+    'Comprova les actualitzacions de 10Router i instal·la si estan disponibles',
+  '10Router update available! {{current}} → {{latest}}':
+    'Actualització de 10Router disponible! {{current}} → {{latest}}',
+  'A new version of 10Router is available! {{current}} → {{latest}}':
+    'Hi ha una versió nova de 10Router disponible! {{current}} → {{latest}}',
+  '10Router {{version}} is up to date!':
+    '10Router {{version}} està actualitzat!',
   'Failed to check for updates ({{reason}}). Please check your network or registry configuration.':
     "No s'han pogut comprovar les actualitzacions ({{reason}}). Comproveu la xarxa o la configuració del registre.",
   'Update check skipped ({{reason}}) — run /update to retry.':
@@ -2162,14 +2102,14 @@ export default {
     'No es poden comprovar les actualitzacions: {{reason}}',
   'Update successful! The new version will be used on your next run.':
     "Actualització correcta! La nova versió s'utilitzarà en la propera execució.",
-  'An update is already in progress. Restart Qwen Code when it finishes.':
-    'Ja hi ha una actualització en curs. Reinicieu Qwen Code quan acabi.',
+  'An update is already in progress. Restart 10Router when it finishes.':
+    'Ja hi ha una actualització en curs. Reinicieu 10Router quan acabi.',
   'Update downloaded. It will be applied after you exit this session.':
     "Actualització descarregada. S'aplicarà després de sortir d'aquesta sessió.",
   'Update failed: {{error}}': 'Actualització fallida: {{error}}',
   'Downloading update...': "S'està baixant l'actualització...",
-  'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.':
-    'Actualització correcta! Reinicieu Qwen Code per utilitzar la nova versió. Canviar de proveïdor de models abans de reiniciar pot no funcionar correctament.',
+  'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.':
+    'Actualització correcta! Reinicieu 10Router per utilitzar la nova versió. Canviar de proveïdor de models abans de reiniciar pot no funcionar correctament.',
   'Automatic update failed. Please try updating manually.':
     "L'actualització automàtica ha fallat. Proveu d'actualitzar manualment.",
   'Automatic update failed: {{error}}. Re-run the installer to update manually.':
@@ -2195,12 +2135,12 @@ export default {
   'Run the following to update:': 'Executeu el següent per actualitzar:',
   'Unable to auto-update this standalone installation. Please reinstall from:':
     'No es pot actualitzar automàticament aquesta instal·lació autònoma. Reinstal·leu des de:',
-  'Manual update required. Please reinstall Qwen Code.':
-    'Actualització manual requerida. Reinstal·leu Qwen Code.',
-  'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.':
-    'Aquesta sessió utilitza la imatge de sandbox personalitzada {{image}}. Actualitzeu la imatge i reinicieu Qwen Code.',
-  'Update Qwen Code on the host, then restart the sandbox.':
-    "Actualitzeu Qwen Code a l'amfitrió i reinicieu l'entorn aïllat.",
+  'Manual update required. Please reinstall 10Router.':
+    'Actualització manual requerida. Reinstal·leu 10Router.',
+  'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.':
+    'Aquesta sessió utilitza la imatge de sandbox personalitzada {{image}}. Actualitzeu la imatge i reinicieu 10Router.',
+  'Update 10Router on the host, then restart the sandbox.':
+    "Actualitzeu 10Router a l'amfitrió i reinicieu l'entorn aïllat.",
   'The update will be installed after you exit this session.':
     "L'actualització s'instal·larà després de sortir d'aquesta sessió.",
   'Run /update to install the update on the host.':
@@ -2259,8 +2199,8 @@ export default {
     'No es poden marcar com a preferits els MCP servers proporcionats per una extensió.',
   'User level': "Nivell d'usuari",
   'Project level': 'Nivell de projecte',
-  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.':
-    "L'enganxament d'imatges del porta-retalls no està disponible perquè no s'ha pogut carregar el mòdul natiu del porta-retalls. Reinstal·leu Qwen Code o useu el mètode d'instal·lació per npm.",
+  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.':
+    "L'enganxament d'imatges del porta-retalls no està disponible perquè no s'ha pogut carregar el mòdul natiu del porta-retalls. Reinstal·leu 10Router o useu el mètode d'instal·lació per npm.",
   ' · {{marketplace}} (Tab to clear)': ' · {{marketplace}} (Tab per netejar)',
   '"{{name}}" {{state}}.': '«{{name}}» {{state}}.',
   '(Tab / ←→ to switch)': '(Tab / ←→ per canviar)',
@@ -2622,8 +2562,8 @@ export default {
     "L'accés al micròfon està denegat. Activeu-lo per al vostre terminal a Configuració del sistema → Privadesa i seguretat → Micròfon, després reinicieu el dictat de veu.",
   'Voice dictation is not supported on {{platform}}.':
     'El dictat de veu no està suportat a {{platform}}.',
-  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run Qwen Code on a host with a microphone.':
-    'El dictat de veu necessita accés al micròfon, que no està disponible en aquesta sessió WSL. Useu WSLg/PulseAudio o executeu Qwen Code en un amfitrió amb micròfon.',
+  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run 10Router on a host with a microphone.':
+    'El dictat de veu necessita accés al micròfon, que no està disponible en aquesta sessió WSL. Useu WSLg/PulseAudio o executeu 10Router en un amfitrió amb micròfon.',
   'Voice dictation needs microphone access. macOS will ask the first time you record — approve it, then start again. Your first recording may be empty while the dialog is open.':
     'El dictat de veu necessita accés al micròfon. macOS ho preguntarà la primera vegada que enregistreu — aproveu-ho i, després, torneu a començar. El primer enregistrament pot estar buit mentre el diàleg estigui obert.',
   'Voice: recording': 'Veu: enregistrant',
@@ -2636,18 +2576,12 @@ export default {
   // ============================================================================
   // Plans i subscripcions
   // ============================================================================
-  'For teams · Paid · Up to 6,000 requests/5 hrs · All Alibaba Cloud Coding Plan Models':
-    "Per a equips · De pagament · Fins a 6.000 sol·licituds/5 h · Tots els models del Coding Plan d'Alibaba Cloud",
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     'Per a desenvolupadors individuals · Pagament per crida al model · Quotes de 5 h/setmanals',
   Subscribe: 'Subscriure',
   'Select Subscription Plan': 'Seleccionar el pla de subscripció',
-  'Alibaba Cloud Token Plan': "Token Plan d'Alibaba Cloud",
-  'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
-    'Per a particulars · Tokens de pagament per ús · Endpoint dedicat de Token Plan',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':
     "Per a equips/empreses · Crèdits descomptats per l'ús de tokens · Clau API i URL base dedicades",
-  'Token Plan documentation': 'Documentació del Token Plan',
   ' (this project)': ' (aquest projecte)',
   ' (global)': ' (global)',
   'Current voice model: {{voiceModel}}\nUse "/model --voice <model-id>" to set voice model.':
@@ -2691,17 +2625,8 @@ export default {
   // ============================================================================
   // Token Plan / Coding Plan
   // ============================================================================
-  'You can get your Token Plan API key here':
-    'Podeu obtenir la vostra clau API del Token Plan aquí',
   'API key is stored in settings.env. You can migrate it to a .env file for better security.':
     'La clau API es desa a settings.env. Podeu migrar-la a un fitxer .env per a més seguretat.',
-  'New model configurations are available for Alibaba Cloud Coding Plan. Update now?':
-    "Hi ha configuracions de model noves disponibles per al Coding Plan d'Alibaba Cloud. Voleu actualitzar ara?",
-  'Coding Plan configuration updated successfully. New models are now available.':
-    "La configuració del Coding Plan s'ha actualitzat correctament. Ja hi ha models nous disponibles.",
-  'Coding Plan API key not found. Please re-authenticate with Coding Plan.':
-    "No s'ha trobat la clau API del Coding Plan. Torneu-vos a autenticar amb el Coding Plan.",
-  'Enter Token Plan API Key': 'Introduïu la clau API del Token Plan',
 
   // ============================================================================
   // /config — obtenció/definició de paràmetres
@@ -2974,6 +2899,6 @@ export default {
     'Premeu Espai o d per commutar aquest hook.',
   'Space or d to toggle · Esc to go back':
     'Espai o d per commutar · Esc per tornar',
-  'To add or modify hooks, edit settings.json directly or ask Qwen Code.':
-    'Per afegir o modificar hooks, editeu settings.json directament o demaneu-ho a Qwen Code.',
+  'To add or modify hooks, edit settings.json directly or ask 10Router.':
+    'Per afegir o modificar hooks, editeu settings.json directament o demaneu-ho a 10Router.',
 };

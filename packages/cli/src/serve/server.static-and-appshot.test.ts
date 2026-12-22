@@ -26,7 +26,7 @@ describe('createServeApp', () => {
   describe('Web Shell static serving', () => {
     let webShellDir: string;
     const INDEX_HTML =
-      '<!doctype html><html><head><title>Qwen Code Web terminal</title>' +
+      '<!doctype html><html><head><title>10Router Web terminal</title>' +
       '<script type="module" src="/assets/app.js"></script></head>' +
       '<body><div id="root"></div></body></html>';
     const host = `127.0.0.1:${baseOpts.port}`;
@@ -848,7 +848,7 @@ describe('createServeApp', () => {
     let previousSystemSettingsPath: string | undefined;
     let previousSystemDefaultsPath: string | undefined;
     const BRAND_INDEX_HTML =
-      '<!doctype html><html><head><title>Qwen Code Web terminal</title>' +
+      '<!doctype html><html><head><title>10Router Web terminal</title>' +
       '</head><body><div id="root"></div></body></html>';
 
     beforeEach(async () => {

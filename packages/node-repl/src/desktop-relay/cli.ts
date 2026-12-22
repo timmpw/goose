@@ -30,7 +30,7 @@ import {
 
 const USAGE = `Usage: node-repl-mcp desktop-relay <command>
 
-Lets a remote Qwen Code session use this computer through node_repl.
+Lets a remote 10Router session use this computer through node_repl.
 
 Commands:
   install [--home <dir>] [--package <spec>] [--cua-sdk-version <version>]

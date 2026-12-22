@@ -450,7 +450,7 @@ describe('BundledSkillLoader', () => {
 
   it('should resolve {{model}} template variable in skill body', async () => {
     const skill = makeSkill({
-      body: 'Review by {{model}} via Qwen Code',
+      body: 'Review by {{model}} via 10Router',
     });
     mockSkillManager.listSkills.mockResolvedValue([skill]);
     (mockConfig.getModel as ReturnType<typeof vi.fn>).mockReturnValue(
@@ -469,7 +469,7 @@ describe('BundledSkillLoader', () => {
       content: [
         {
           text: makeSkillPrompt(
-            'YOUR_MODEL_ID="qwen3-coder"\n\nReview by qwen3-coder via Qwen Code',
+            'YOUR_MODEL_ID="qwen3-coder"\n\nReview by qwen3-coder via 10Router',
           ),
         },
       ],
@@ -478,7 +478,7 @@ describe('BundledSkillLoader', () => {
 
   it('should resolve the CLI version template variable in skill body', async () => {
     const skill = makeSkill({
-      body: 'via Qwen Code /review (v{{cliVersion}})',
+      body: 'via 10Router /review (v{{cliVersion}})',
     });
     mockSkillManager.listSkills.mockResolvedValue([skill]);
 
@@ -491,7 +491,7 @@ describe('BundledSkillLoader', () => {
 
     expect(result).toEqual({
       type: 'submit_prompt',
-      content: [{ text: makeSkillPrompt('via Qwen Code /review (v0.21.2)') }],
+      content: [{ text: makeSkillPrompt('via 10Router /review (v0.21.2)') }],
     });
   });
 

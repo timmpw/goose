@@ -285,7 +285,7 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
         type: 'string',
         requiresArg: true,
         description:
-          'Absolute working-directory root shared by standalone and Live Conversations. Overrides QWEN_CONVERSATIONS_DIR; defaults to ~/Documents/Qwen Code/Conversations.',
+          'Absolute working-directory root shared by standalone and Live Conversations. Overrides QWEN_CONVERSATIONS_DIR; defaults to ~/Documents/10Router/Conversations.',
       })
       .option('memory-project-scope', {
         type: 'string',
@@ -407,7 +407,7 @@ export const serveCommand: CommandModule<unknown, ServeArgs> = {
       .option('join', {
         type: 'string',
         description:
-          'Join another Qwen Code as a runtime, with the one-line link it shows under Agent → Runtime → Add runtime.',
+          'Join another 10Router as a runtime, with the one-line link it shows under Agent → Runtime → Add runtime.',
       })
       .option('agent-host-server', {
         type: 'string',

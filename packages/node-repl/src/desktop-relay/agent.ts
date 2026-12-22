@@ -183,7 +183,7 @@ export function consentMessage(
 ): string {
   const daemon = new URL(request.daemonUrl);
   const lines = [
-    `${origin} asks to let a Qwen Code session on ${daemon.host} use this computer.`,
+    `${origin} asks to let a 10Router session on ${daemon.host} use this computer.`,
     '',
     'If you allow it, that session can run code on this computer with your permissions and see and control its screen, until you disconnect it or the session ends.',
   ];

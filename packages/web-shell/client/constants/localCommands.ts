@@ -13,7 +13,6 @@ export function getLocalCommands(
   t: Translate,
   options: {
     sideTaskAvailable?: boolean;
-    subscriptionAvailable?: boolean;
     /** The daemon accepts `/send` (`session_sub_session_send`). */
     sendAvailable?: boolean;
     sendDaemonAvailable?: boolean;
@@ -54,15 +53,6 @@ export function getLocalCommands(
     { name: 'delete', description: t('local.delete') },
     { name: 'release', description: t('local.release') },
     { name: 'auth', description: t('local.auth') },
-    ...(options.subscriptionAvailable
-      ? [
-          { name: 'logout', description: t('subscription.signOutDescription') },
-          {
-            name: 'upgrade',
-            description: t('subscription.upgradeDescription'),
-          },
-        ]
-      : []),
     {
       name: 'approval-mode',
       description: t('local.approvalMode'),
@@ -202,7 +192,7 @@ const BUILTIN_COMMAND_ARGUMENT_HINT_KEYS: Record<string, string> = {
 };
 
 /**
- * Skills whose author-written descriptions ship in English — the Qwen Code
+ * Skills whose author-written descriptions ship in English — the 10Router
  * bundled skills plus this repo's `.qwen/skills` project skills. We re-localize
  * their menu descriptions by name so a zh-CN slash menu isn't a mix of languages.
  * The caller checks the command's Skill category first, including workspace
@@ -211,7 +201,7 @@ const BUILTIN_COMMAND_ARGUMENT_HINT_KEYS: Record<string, string> = {
  * keep their authored description.
  */
 const SKILL_DESCRIPTION_KEYS: Record<string, string> = {
-  // Bundled with Qwen Code (packages/core/src/skills/bundled).
+  // Bundled with 10Router (packages/core/src/skills/bundled).
   'autofix-pr': 'skilldesc.autofixPr',
   batch: 'skilldesc.batch',
   dataviz: 'skilldesc.dataviz',

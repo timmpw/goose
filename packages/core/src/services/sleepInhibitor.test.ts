@@ -112,7 +112,7 @@ describe('SleepInhibitor', () => {
       [
         '--no-ask-password',
         '--what=sleep',
-        '--who=Qwen Code',
+        '--who=10Router',
         '--why=working',
         '--mode=block',
         'sleep',

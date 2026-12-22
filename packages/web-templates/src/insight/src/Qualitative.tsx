@@ -193,7 +193,7 @@ export function InteractionStyle({
         id="section-usage"
         className="text-xl font-semibold text-slate-900 mt-8 mb-4"
       >
-        How You Use Qwen Code
+        How You Use 10Router
       </h2>
       <div className="narrative">
         <p>
@@ -570,7 +570,7 @@ function QwenMdAdditionsSection({
     <div className="qwen-md-section">
       <h3>Suggested QWEN.md Additions</h3>
       <p className="text-xs text-slate-500 mb-3">
-        Just copy this into Qwen Code to add it to your QWEN.md.
+        Just copy this into 10Router to add it to your QWEN.md.
       </p>
 
       <div className="qwen-md-actions" style={{ marginBottom: '12px' }}>
@@ -631,7 +631,7 @@ export function Improvements({
             id="section-features"
             className="text-xl font-semibold text-slate-900 mt-8 mb-4"
           >
-            Existing Qwen Code Features to Try
+            Existing 10Router Features to Try
           </h2>
 
           {/* QWEN.md Additions */}
@@ -643,7 +643,7 @@ export function Improvements({
             )}
 
           <p className="text-xs text-slate-500 mb-3">
-            Just copy this into Qwen Code and it&apos;ll set it up for you.
+            Just copy this into 10Router and it&apos;ll set it up for you.
           </p>
 
           {/* Features to Try */}
@@ -681,10 +681,10 @@ export function Improvements({
             id="section-patterns"
             className="text-xl font-semibold text-slate-900 mt-8 mb-4"
           >
-            New Ways to Use Qwen Code
+            New Ways to Use 10Router
           </h2>
           <p className="text-xs text-slate-500 mb-3">
-            Just copy this into Qwen Code and it&apos;ll walk you through it.
+            Just copy this into 10Router and it&apos;ll walk you through it.
           </p>
 
           <div className="patterns-section">
@@ -699,7 +699,7 @@ export function Improvements({
                     <MarkdownText>{pat.detail}</MarkdownText>
                   </div>
                   <div className="copyable-prompt-section">
-                    <div className="prompt-label">Paste into Qwen Code:</div>
+                    <div className="prompt-label">Paste into 10Router:</div>
                     <div className="copyable-prompt-row">
                       <code className="copyable-prompt">
                         {pat.copyable_prompt}
@@ -751,7 +751,7 @@ export function FutureOpportunities({
                 <MarkdownText>{opp.how_to_try}</MarkdownText>
               </div>
               <div className="pattern-prompt">
-                <div className="prompt-label">Paste into Qwen Code:</div>
+                <div className="prompt-label">Paste into 10Router:</div>
                 <div
                   style={{
                     display: 'flex',

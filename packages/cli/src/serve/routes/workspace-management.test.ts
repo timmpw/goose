@@ -119,12 +119,12 @@ describe('owned workspace runtime publication', () => {
 
   it('does not let the Live root contain an existing workspace', async () => {
     const registry = createMockRegistry([
-      makeRuntime('/Users/test/Documents/Qwen Code/Conversations/project', {
+      makeRuntime('/Users/test/Documents/10Router/Conversations/project', {
         primary: true,
       }),
     ]);
     const runtime = makeRuntime(
-      '/Users/test/Documents/Qwen Code/Conversations',
+      '/Users/test/Documents/10Router/Conversations',
       {
         provenance: 'live-conversation',
         removable: false,
@@ -1105,7 +1105,7 @@ describe('POST /workspaces', () => {
 
   it('does not expose the hidden Live runtime to workspace nesting checks', async () => {
     const parent = await mkdtemp(join(REAL_DIR, 'qws-live-parent-'));
-    const liveRoot = join(parent, 'Documents', 'Qwen Code', 'Conversations');
+    const liveRoot = join(parent, 'Documents', '10Router', 'Conversations');
     try {
       const { app } = createApp({
         workspaceRegistry: createMockRegistry([
@@ -1127,7 +1127,7 @@ describe('POST /workspaces', () => {
 
   it('still blocks a user workspace inside the hidden Live runtime', async () => {
     const parent = await mkdtemp(join(REAL_DIR, 'qws-live-parent-'));
-    const liveRoot = join(parent, 'Documents', 'Qwen Code', 'Conversations');
+    const liveRoot = join(parent, 'Documents', '10Router', 'Conversations');
     const child = join(liveRoot, 'conversation');
     try {
       await mkdir(child, { recursive: true });
@@ -1599,7 +1599,7 @@ describe('POST /workspaces', () => {
 
   it('promotes a workspace that contains the hidden Live runtime', async () => {
     const parent = await mkdtemp(join(REAL_DIR, 'qws-live-parent-'));
-    const liveRoot = join(parent, 'Documents', 'Qwen Code', 'Conversations');
+    const liveRoot = join(parent, 'Documents', '10Router', 'Conversations');
     const add = vi.fn().mockResolvedValue(true);
     try {
       const { app } = createApp({
@@ -3947,7 +3947,7 @@ describe('git clone target reservations', () => {
 
   it('rejects a clone target that contains a reserved root', async () => {
     const root = await mkdtemp(join(REAL_DIR, 'qwen-clone-reserved-parent-'));
-    const target = join(root, 'Qwen Code');
+    const target = join(root, '10Router');
     const conversations = join(target, 'Conversations');
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
     try {
@@ -3978,7 +3978,7 @@ describe('git clone target reservations', () => {
     const linkedDocuments = join(root, 'Documents');
     await mkdir(realDocuments);
     await symlink(realDocuments, linkedDocuments);
-    const target = join(linkedDocuments, 'Qwen Code');
+    const target = join(linkedDocuments, '10Router');
     const conversations = join(target, 'Conversations');
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
     try {
@@ -3996,9 +3996,7 @@ describe('git clone target reservations', () => {
       });
       expect(res.status).toBe(409);
       expect(res.body.code).toBe('target_reserved');
-      await expect(
-        stat(join(realDocuments, 'Qwen Code')),
-      ).rejects.toBeDefined();
+      await expect(stat(join(realDocuments, '10Router'))).rejects.toBeDefined();
     } finally {
       await cloner.sealAndWait().catch(() => undefined);
       await rm(root, { recursive: true, force: true });
@@ -4010,7 +4008,7 @@ describe('git clone target reservations', () => {
     const documents = join(root, 'Documents');
     await mkdir(documents);
     const target = join(documents, 'qwen code');
-    const conversations = join(documents, 'Qwen Code', 'Conversations');
+    const conversations = join(documents, '10Router', 'Conversations');
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
     try {
       const { app } = createApp({
@@ -4039,7 +4037,7 @@ describe('git clone target reservations', () => {
     const target = join(root, 'missing-documents');
     const documents = join(root, 'Documents');
     await symlink(target, documents);
-    const conversations = join(documents, 'Qwen Code', 'Conversations');
+    const conversations = join(documents, '10Router', 'Conversations');
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
     try {
       const { app } = createApp({
@@ -4075,7 +4073,7 @@ describe('git clone target reservations', () => {
     const conversations = join(
       logicalHome,
       'Documents',
-      'Qwen Code',
+      '10Router',
       'Conversations',
     );
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
@@ -4103,7 +4101,7 @@ describe('git clone target reservations', () => {
 
   it('keeps the Live runtime outside an active clone target', async () => {
     const root = await mkdtemp(join(REAL_DIR, 'qwen-live-clone-'));
-    const target = join(root, 'Qwen Code');
+    const target = join(root, '10Router');
     const conversations = join(target, 'Conversations');
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
     const registry = createMockRegistry([

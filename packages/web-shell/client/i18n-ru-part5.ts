@@ -233,17 +233,9 @@ export const RU_PART5: Record<
   'reasoning.updateFailed': 'Не удалось обновить параметры размышления',
   'model.setFast': 'Задать быструю модель',
   'model.setVoice': 'Задать голосовую модель',
-  'auth.purpose.label': 'Назначение модели',
   'auth.purpose.chat': 'Диалог',
-  'auth.purpose.chatHint':
-    'Использовать этого провайдера для диалога. Текущая модель сохраняется, если она есть в конфигурации.',
   'auth.purpose.image': 'Генерация изображений',
   'auth.purpose.voice': 'Голосовая транскрипция',
-  'auth.purpose.realtime': 'Живой голос',
-  'auth.purpose.imageHint':
-    'Используйте HTTPS-эндпоинт генерации изображений, совместимый с DashScope или MiniMax, без query и fragment. Добавление этой модели сохраняет модель диалога.',
-  'auth.purpose.voiceHint':
-    'Используйте OpenAI Chat Completions с qwen3-asr-flash или qwen3-asr-flash-realtime. Добавление этой модели сохраняет модель диалога.',
   'model.setAdvisor': 'Задать модель-советника',
   'model.setImage': 'Задать модель изображений',
   'model.useMain': 'Использовать основную модель',

@@ -658,14 +658,14 @@ export class EmailChannel extends ChannelBase {
     try {
       await this.smtp.sendMail({
         from: {
-          name: `Qwen Code Agent (${this.identity.displayName})`,
+          name: `10Router Agent (${this.identity.displayName})`,
           address: this.settings.address,
         },
         to: recipient,
         envelope: { from: this.settings.address, to: [recipient] },
         subject: route
           ? `Re: ${route.subject.replace(/^Re:\s*/i, '')}`
-          : 'Qwen Code Agent update',
+          : '10Router Agent update',
         text,
         messageId,
         ...(route

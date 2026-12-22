@@ -207,7 +207,7 @@ export const RU_PART4: Record<
   'help.footer':
     'Tab/Shift+Tab — переключение вкладок · ↑/↓ или PgUp/PgDn — прокрутка · Esc — закрыть',
   'help.intro':
-    'Qwen Code понимает ваш код, вносит правки с вашего разрешения и выполняет команды прямо из терминала.',
+    '10Router понимает ваш код, вносит правки с вашего разрешения и выполняет команды прямо из терминала.',
   'help.section.shortcuts': 'Сочетания клавиш',
   'help.search': 'Поиск команд',
   'help.shortcut.addContext': 'Добавить файлы или папки в контекст',
@@ -491,14 +491,14 @@ export const RU_PART4: Record<
   'local.prs':
     'Показать открытые запросы на слияние GitHub для рабочей области',
   'local.directory': 'Управлять каталогами рабочей области',
-  'local.docs': 'Открыть полную документацию Qwen Code',
+  'local.docs': 'Открыть полную документацию 10Router',
   'local.doctor': 'Запустить диагностику установки и окружения',
   'local.dream': 'Объединить файлы тем управляемой автопамяти',
   'local.effort': 'Задать интенсивность рассуждения для подходящих моделей',
   'local.export': 'Экспортировать историю текущей сессии в файл',
   'local.forget': 'Удалить совпадающие записи из управляемой автопамяти',
   'local.pr': 'Привязать запрос на слияние GitHub к этой сессии',
-  'local.hooks': 'Управлять хуками Qwen Code',
+  'local.hooks': 'Управлять хуками 10Router',
   'local.importConfig': 'Импортировать MCP-серверы из конфигураций Claude',
   'local.init': 'Проанализировать проект и создать файл QWEN.md',
   'local.insight': 'Сформировать выводы по программированию из истории чата',
@@ -513,17 +513,17 @@ export const RU_PART4: Record<
   'skilldesc.dataviz':
     'Рекомендации по оформлению графиков и визуализаций данных',
   'skilldesc.extensionCreator':
-    'Создавать, тестировать и настраивать расширения Qwen Code',
+    'Создавать, тестировать и настраивать расширения 10Router',
   'skilldesc.goalDraft':
     'Превратить размытое намерение в проверяемую цель /goal',
   'skilldesc.loop':
     'Запускать запрос по расписанию или по собственным пробуждениям',
-  'skilldesc.qcHelper': 'Отвечать на вопросы об использовании Qwen Code',
+  'skilldesc.qcHelper': 'Отвечать на вопросы об использовании 10Router',
   'skilldesc.review':
     'Проверять изменённый код на ошибки, безопасность и качество',
   'skilldesc.simplify':
     'Упрощать недавние изменения для повторного использования',
-  'skilldesc.stuck': 'Диагностировать зависшие или медленные сессии Qwen Code',
+  'skilldesc.stuck': 'Диагностировать зависшие или медленные сессии 10Router',
   'skilldesc.agentReproduceAlign':
     'Согласовать портированную функцию Codex/Claude Code с оригиналом',
   'skilldesc.agentReproduceFeature':
@@ -540,86 +540,44 @@ export const RU_PART4: Record<
     'Проверять и обновлять docs/ по кодовой базе',
   'skilldesc.docsUpdateFromDiff':
     'Обновлять официальную документацию по локальному git diff',
-  'skilldesc.e2eTesting': 'Запускать сквозные тесты CLI Qwen Code',
+  'skilldesc.e2eTesting': 'Запускать сквозные тесты CLI 10Router',
   'skilldesc.featDev': 'Сквозной воркфлоу для нетривиальной функции',
   'skilldesc.memoryLeakDebug':
     'Диагностировать утечки памяти CLI по снимкам кучи',
   'skilldesc.preparePr': 'Подготовить заголовок и текст GitHub PR по ветке',
-  'skilldesc.qwenCodeClaw': 'Использовать Qwen Code как агента понимания кода',
+  'skilldesc.qwenCodeClaw': 'Использовать 10Router как агента понимания кода',
   'skilldesc.structuredDebugging': 'Методика гипотез для сложных ошибок',
   'skilldesc.terminalCapture':
     'Автоматизировать тестирование UI терминала по скриншотам',
   'skilldesc.tmuxRealUserTesting':
     'Тестирование реальным пользователем в tmux с сохранением логов',
-  'skilldesc.triage': 'Разбирать и ревьюить issue и PR Qwen Code',
+  'skilldesc.triage': 'Разбирать и ревьюить issue и PR 10Router',
   'local.approvalMode': 'Изменить режим подтверждения',
   'local.auth': 'Подключить поставщика LLM',
-  'auth.title': 'Подключить поставщика',
+  'auth.title': 'Подключение к 10Router',
+  'auth.tenrouter.apiKey': 'API-ключ',
+  'auth.tenrouter.description':
+    'Введите API-ключ 10Router. Перед сохранением он проверяется на 10r.sokolov.io.',
+  'auth.tenrouter.submit': 'Подключить',
+  'auth.tenrouter.checking': 'Проверка ключа…',
+  'auth.tenrouter.saved': 'Подключение к 10Router выполнено.',
+  'auth.tenrouter.error.format':
+    'API-ключ 10Router начинается с «10r_», за которым следуют не менее 16 букв, цифр, «-» или «_».',
+  'auth.tenrouter.error.invalid':
+    '10Router отклонил этот API-ключ. Проверьте ключ и попробуйте снова.',
+  'auth.tenrouter.error.network':
+    'Не удаётся связаться с 10Router. Проверьте подключение к сети и попробуйте снова.',
+  'auth.tenrouter.error.server':
+    '10Router сейчас не может проверить ключ. Попробуйте позже.',
   'auth.connectModel': 'Подключить модель',
   'auth.required': 'Подключите модель перед отправкой сообщения.',
-  'auth.saved': 'Настройки модели сохранены.',
-  'auth.step.group': 'Тип',
-  'auth.step.authorization': 'Авторизация',
-  'auth.step.provider': 'Поставщик',
-  'auth.step.protocol': 'Протокол',
-  'auth.step.api': 'API',
-  'auth.step.baseUrl': 'Base URL',
-  'auth.step.apiKey': 'API Key',
-  'auth.step.models': 'ID моделей',
-  'auth.step.advanced': 'Расширенные настройки',
-  'auth.format': 'Формат API',
-  'auth.optionalAdvanced': 'Расширенные настройки (необязательно)',
-  'auth.reviewConfig': 'Проверить настройки',
-  'auth.protocol.openai': 'Совместимый с OpenAI',
-  'auth.protocol.openaiDesc':
-    'Стандартный формат OpenAI API (самый распространённый)',
-  'auth.protocol.anthropic': 'Совместимый с Anthropic',
-  'auth.protocol.anthropicDesc': 'Формат Anthropic Messages API',
-  'auth.protocol.gemini': 'Совместимый с Gemini',
-  'auth.protocol.geminiDesc': 'Формат Google Gemini API',
-  'auth.api.chatCompletions': 'Chat Completions',
-  'auth.api.responses': 'Responses',
-  'auth.apiKeyRequired': 'API key не может быть пустым.',
-  'auth.baseUrlInvalid':
-    'Введите корректный URL HTTP или HTTPS без имени пользователя и пароля.',
-  'auth.baseUrlPrompt': 'Введите API endpoint для этого протокола.',
-  'auth.baseUrlRequired': 'Base URL не может быть пустым.',
-  'auth.documentation': 'Документация',
-  'auth.modelsRequired': 'ID моделей не могут быть пустыми.',
-  'auth.review': 'Проверка',
-  'auth.reviewText':
-    'Проверьте параметры подключения и модели перед сохранением.',
-  'auth.save': 'Сохранить',
-  'auth.saving': 'Сохранение...',
-  'auth.termsTitle': 'Условия использования и уведомление о конфиденциальности',
-  'auth.continue': 'Продолжить',
-  'auth.modelsPrompt': (v) =>
-    `Введите ID моделей через запятую. Примеры: ${v?.modelIds ?? ''}`,
-  'auth.advanced.prompt':
-    'Необязательно: настройте расширенные параметры генерации.',
-  'auth.advanced.thinking': 'Включить thinking',
-  'auth.advanced.thinkingDesc':
-    'Включить расширенное рассуждение. Оставьте выключенным, чтобы использовать значение модели по умолчанию.',
-  'auth.advanced.modality': 'Включить модальность',
-  'auth.advanced.modalityDesc':
-    'Включает мультимодальный ввод (изображение, видео и т. д.).',
   'auth.advanced.modalityImage': 'Изображение',
   'auth.advanced.modalityVideo': 'Видео',
   'auth.advanced.modalityAudio': 'Аудио',
   'auth.advanced.modalityPdf': 'PDF',
   'auth.advanced.contextWindow': 'Окно контекста',
-  'auth.advanced.contextDesc':
-    'Ёмкость окна контекста в токенах. Оставьте пустым, чтобы вывести лимит из ID модели.',
-  'auth.advanced.contextPlaceholder': 'Окно контекста (необязательно)',
-  'auth.advanced.maxTokens': 'Максимум токенов вывода',
-  'auth.advanced.maxTokensDesc':
-    'Максимум токенов на ответ. Оставьте пустым, чтобы вывести лимит из ID модели.',
   'auth.advanced.tokenLimitInvalid': (v) =>
     `${v?.field ?? 'Лимит токенов'} должен быть целым числом от 1 до 10,000,000.`,
-  'auth.advanced.modalitiesRequired':
-    'Выберите хотя бы один тип ввода или отключите модальность.',
-  'auth.advanced.defaults': 'Использовать значения модели по умолчанию',
-  'auth.apiKeySet': 'Задан (скрыт)',
   'local.btw':
     'Задать быстрый побочный вопрос, не затрагивая основной диалог. Использование: /btw <your question>',
   'btw.empty': 'Укажите вопрос. Использование: /btw <your question>',

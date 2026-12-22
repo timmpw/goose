@@ -533,7 +533,7 @@ export function OpenTuiHooksDialog({
   // The events step's read-only note wraps (95 columns at full width), so it
   // is charged by the row, like the notice and the banner.
   const eventsNoteRows = wrappedRows(
-    t('To add or modify hooks, edit settings.json directly or ask Qwen Code.'),
+    t('To add or modify hooks, edit settings.json directly or ask 10Router.'),
     contentWidth,
   );
   // Every chrome text run is measured at the content width instead of
@@ -725,7 +725,7 @@ export function OpenTuiHooksDialog({
       {!bodyLayout.compact ? (
         <text fg={C.dim}>
           {t(
-            'To add or modify hooks, edit settings.json directly or ask Qwen Code.',
+            'To add or modify hooks, edit settings.json directly or ask 10Router.',
           )}
         </text>
       ) : null}

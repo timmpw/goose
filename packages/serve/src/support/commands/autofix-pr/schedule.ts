@@ -75,7 +75,7 @@ export function scheduledTask(
   if (!SESSION_ID_RE.test(state.sessionId)) {
     throw new Error(
       state.sessionId === ''
-        ? `PR #${state.prNumber} was prepared outside a Qwen Code session; a watch needs one (use --once or --audit).`
+        ? `PR #${state.prNumber} was prepared outside a 10Router session; a watch needs one (use --once or --audit).`
         : `the session id ${JSON.stringify(state.sessionId)} cannot be named in a command as it is.`,
     );
   }

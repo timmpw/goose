@@ -665,7 +665,7 @@ describe('ModelDialog vision highlight', () => {
           },
           {
             id: 'coder(qwen-oauth)',
-            label: 'Qwen Coder',
+            label: '10Routerr',
             authType: 'qwen-oauth',
             baseUrl: 'https://oauth.hidden.example/v1',
             modalities: { image: false },

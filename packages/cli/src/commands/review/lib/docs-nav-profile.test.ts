@@ -44,22 +44,22 @@ describe('static documentation navigation profile', () => {
 
   it('accepts the quoted keys and separators from #11426', () => {
     const base = `export default {
-  'Contribute to Qwen Code': {
-    title: 'Contribute to Qwen Code',
+  'Contribute to 10Router': {
+    title: 'Contribute to 10Router',
     type: 'separator',
   },
   architecture: 'Architecture',
   roadmap: 'Roadmap',
   contributing: 'Contributing Guide',
-  'Qwen Code SDK': {
+  '10Router SDK': {
     title: 'Agent SDK',
     type: 'separator',
   },
   'sdk-typescript': 'TypeScript SDK',
   'sdk-python': 'Python SDK (alpha)',
   'sdk-java': 'Java SDK (alpha)',
-  'Dive Into Qwen Code': {
-    title: 'Dive Into Qwen Code',
+  'Dive Into 10Router': {
+    title: 'Dive Into 10Router',
     type: 'separator',
   },
 

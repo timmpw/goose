@@ -23,7 +23,7 @@ export function programLabel(program: string | undefined): string {
     ? 'Codex'
     : program === 'claude'
       ? 'Claude Code'
-      : 'Qwen Code';
+      : '10Router';
 }
 
 /** Narrows a server-sent program id; anything unknown is dropped. */

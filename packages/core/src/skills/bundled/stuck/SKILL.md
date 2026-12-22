@@ -1,19 +1,19 @@
 ---
 name: stuck
-description: Diagnose stuck, frozen or slow local Qwen Code sessions by process or PID.
+description: Diagnose stuck, frozen or slow local 10Router sessions by process or PID.
 argument-hint: '[PID or symptom]'
 allowedTools:
   - run_shell_command
   - read_file
 ---
 
-# /stuck — diagnose frozen/slow Qwen Code sessions
+# /stuck — diagnose frozen/slow 10Router sessions
 
-The user thinks another Qwen Code session on this machine is frozen, stuck, or very slow. Investigate and present a diagnostic report.
+The user thinks another 10Router session on this machine is frozen, stuck, or very slow. Investigate and present a diagnostic report.
 
 ## What to look for
 
-Scan for other Qwen Code processes (excluding the current one — exclude the PID you see running this prompt). Since Qwen Code is a Node.js CLI (`#!/usr/bin/env node`), the process name (`comm` column) is always `node` (or `bun` if run with Bun). Identify Qwen Code sessions by looking at the `command` column for a script path inside a directory whose name starts with `qwen-code` (matches `qwen-code/`, `qwen-code-dev/`, worktree clones, etc.) — anchored to the start of the path or after `/` so unrelated names like `analyze-qwen-code/` don't false-match — or a bin invocation ending in `/qwen` (the global symlink). Avoid loose `qwen-code` substring matching: it false-positives on plugin brokers that merely pass a qwen-code path as `--cwd`.
+Scan for other 10Router processes (excluding the current one — exclude the PID you see running this prompt). Since 10Router is a Node.js CLI (`#!/usr/bin/env node`), the process name (`comm` column) is always `node` (or `bun` if run with Bun). Identify 10Router sessions by looking at the `command` column for a script path inside a directory whose name starts with `qwen-code` (matches `qwen-code/`, `qwen-code-dev/`, worktree clones, etc.) — anchored to the start of the path or after `/` so unrelated names like `analyze-qwen-code/` don't false-match — or a bin invocation ending in `/qwen` (the global symlink). Avoid loose `qwen-code` substring matching: it false-positives on plugin brokers that merely pass a qwen-code path as `--cwd`.
 
 Signs of a stuck session:
 
@@ -44,11 +44,11 @@ RUNTIME_DIR="${RUNTIME_DIR:-${QWEN_HOME:-$HOME/.qwen}}"
 
 (If `jq` isn't installed, the settings layer is silently skipped — the env-var / default fallback covers the common case.)
 
-**Fast path for targeted diagnosis** — if a digit-only PID argument was given, skip step 1 enumeration. Validate that the PID is a live current-user Qwen Code process before dumping any details:
+**Fast path for targeted diagnosis** — if a digit-only PID argument was given, skip step 1 enumeration. Validate that the PID is a live current-user 10Router process before dumping any details:
 
 ```
 kill -0 <pid> 2>/dev/null || { echo "PID <pid> is dead, or owned by another user"; exit 0; }
-ps -p <pid> -o command= -ww 2>/dev/null | grep -qE '((^|/)qwen-code[^ /]*/[^ ]*\.(js|ts|mjs|cjs)( |$)|/qwen( |$))' || { echo "PID <pid> is yours but is not a Qwen Code process — refusing to dump details"; exit 0; }
+ps -p <pid> -o command= -ww 2>/dev/null | grep -qE '((^|/)qwen-code[^ /]*/[^ ]*\.(js|ts|mjs|cjs)( |$)|/qwen( |$))' || { echo "PID <pid> is yours but is not a 10Router process — refusing to dump details"; exit 0; }
 ```
 
 If either guard prints, stop the diagnostic and surface the message verbatim. Otherwise, gather stats and the sidecar mapping, then jump to step 3:
@@ -66,7 +66,7 @@ Otherwise (no arg, or symptom-only arg), run the general path below:
 
 1. **Enumerate live sessions via the runtime sidecar** (preferred, reliable):
 
-   Qwen Code writes a `runtime.json` sidecar for each interactive session at `"$RUNTIME_DIR"/projects/<sanitized-cwd>/chats/<sessionId>.runtime.json`. Each file contains `{schema_version, pid, proc_start, session_id, work_dir, hostname, started_at, qwen_version}` — the authoritative source of `(pid, session_id, work_dir)` mappings. On Linux, `proc_start` is `<boot_id>:<starttime ticks>`, the exact token `readProcStartToken` in `packages/core/src/utils/process-liveness.ts` writes (that module owns the format); it distinguishes the recorded process from an unrelated process that later reused its PID, and older sidecars omit it.
+   10Router writes a `runtime.json` sidecar for each interactive session at `"$RUNTIME_DIR"/projects/<sanitized-cwd>/chats/<sessionId>.runtime.json`. Each file contains `{schema_version, pid, proc_start, session_id, work_dir, hostname, started_at, qwen_version}` — the authoritative source of `(pid, session_id, work_dir)` mappings. On Linux, `proc_start` is `<boot_id>:<starttime ticks>`, the exact token `readProcStartToken` in `packages/core/src/utils/process-liveness.ts` writes (that module owns the format); it distinguishes the recorded process from an unrelated process that later reused its PID, and older sidecars omit it.
 
    Filter to live `(pid, sidecar-path)` pairs in one shot. Use Node (guaranteed available — qwen-code requires it) instead of `jq` (often missing on default macOS / minimal Linux) so this path doesn't silently degrade:
 
@@ -76,11 +76,11 @@ Otherwise (no arg, or symptom-only arg), run the general path below:
 
    A line ending in `zombie` is a pair whose recorded PID now answers `Z`: a zombie still passes `kill(pid, 0)` but has already exited (`isPidAlive` excludes it for the same reason). Report that session as already exited — the line names its pid and sidecar path, so use the basename (stripped of `.runtime.json`) for the step-3 log read — and do not re-list it as live. A pair dropped without a line is one whose PID was recycled (the recorded `proc_start` no longer matches the live process), which cannot be attributed to a session.
 
-   PID reuse is rare but possible — when you cross-reference with `ps` in step 2, skip pairs whose live PID's command line no longer looks like a Qwen Code process.
+   PID reuse is rare but possible — when you cross-reference with `ps` in step 2, skip pairs whose live PID's command line no longer looks like a 10Router process.
 
    **If the command emits nothing** (no sidecars, or no live PIDs), fall through to step 2 — `ps` is the working fallback.
 
-2. **List Qwen Code processes via `ps`** (macOS/Linux) — used to enrich each live session with CPU/RSS/state/uptime, and to catch sessions that may have started before the sidecar feature existed:
+2. **List 10Router processes via `ps`** (macOS/Linux) — used to enrich each live session with CPU/RSS/state/uptime, and to catch sessions that may have started before the sidecar feature existed:
 
    ```
    ps -xo pid=,pcpu=,rss=,etime=,state=,comm=,command= -u "$(id -u)" -ww | grep -E '((^|/)qwen-code[^ /]*/[^ ]*\.(js|ts|mjs|cjs)( |$)|/qwen( |$))' | grep -v grep

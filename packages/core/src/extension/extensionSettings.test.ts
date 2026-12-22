@@ -103,7 +103,7 @@ describe('extensionSettings', () => {
   });
 
   const ID = '12345';
-  const USER_SERVICE = 'Qwen Code Extensions test-ext 12345';
+  const USER_SERVICE = '10Router Extensions test-ext 12345';
   const userKeychain = () => new KeychainTokenStorage(USER_SERVICE);
   const workspaceKeychain = () =>
     new KeychainTokenStorage(`${USER_SERVICE} ${tempWorkspaceDir}`);

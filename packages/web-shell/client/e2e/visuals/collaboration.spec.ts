@@ -142,7 +142,7 @@ for (const theme of THEMES) {
   });
 }
 
-/** Runtimes: this computer plus two joined Qwen Code machines. */
+/** Runtimes: this computer plus two joined 10Router machines. */
 async function setupRuntimes(page: Page, baseURL: string): Promise<void> {
   const scenario = createWebShellDaemonScenario({
     capabilities: { features: ['session_events', 'agent_collaboration_v1'] },
@@ -152,7 +152,7 @@ async function setupRuntimes(page: Page, baseURL: string): Promise<void> {
     id: 'local',
     kind: 'local',
     label: 'This computer',
-    provider: 'Qwen Code ACP',
+    provider: '10Router ACP',
     status: 'online',
     workspaceCwd: scenario.workspaceCwd,
   };
@@ -160,7 +160,7 @@ async function setupRuntimes(page: Page, baseURL: string): Promise<void> {
     id: 'host_build',
     kind: 'external',
     label: 'build-box',
-    provider: 'Qwen Code ACP, Claude Code ACP',
+    provider: '10Router ACP, Claude Code ACP',
     programs: ['qwen', 'claude'],
     status: 'online',
     workspaceCwd: '/srv/checkout/qwen-code',
@@ -173,7 +173,7 @@ async function setupRuntimes(page: Page, baseURL: string): Promise<void> {
     id: 'host_mac',
     kind: 'external',
     label: 'mac-mini',
-    provider: 'Qwen Code ACP',
+    provider: '10Router ACP',
     programs: ['qwen'],
     status: 'offline',
     workspaceCwd: '/Users/dev/qwen-code',
@@ -259,7 +259,7 @@ for (const theme of THEMES) {
     await page.getByRole('radio', { name: 'Runtimes', exact: true }).click();
     await expect(page.getByText('mac-mini', { exact: true })).toBeVisible();
     // Each runtime lists the programs it reported.
-    await expect(page.getByText('Qwen Code, Claude Code')).toBeVisible();
+    await expect(page.getByText('10Router, Claude Code')).toBeVisible();
     await clearFocus(page);
     await captureScreenshot(page, `collab-runtimes-${theme}`);
 
@@ -309,7 +309,7 @@ for (const theme of THEMES) {
       .first()
       .click();
     await page.getByRole('button', { name: 'New agent', exact: true }).click();
-    // A runtime offers the programs it reported: here Qwen Code and Claude
+    // A runtime offers the programs it reported: here 10Router and Claude
     // Code, not Codex.
     await page
       .locator('label', { hasText: '/srv/checkout/qwen-code' })

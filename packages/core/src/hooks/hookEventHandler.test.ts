@@ -1795,12 +1795,12 @@ describe('HookEventHandler', () => {
     it('should include all parameters in the hook input', () =>
       expectInput(
         fire(
-          'Qwen Code needs your permission to use Bash',
+          '10Router needs your permission to use Bash',
           NotificationType.PermissionPrompt,
           'Permission needed',
         ),
         {
-          message: 'Qwen Code needs your permission to use Bash',
+          message: '10Router needs your permission to use Bash',
           notification_type: 'permission_prompt',
           title: 'Permission needed',
         },
@@ -1809,7 +1809,7 @@ describe('HookEventHandler', () => {
     itPassesContext(
       'should pass notification_type as context for matcher filtering',
       fire(
-        'Qwen Code is waiting for your input',
+        '10Router is waiting for your input',
         NotificationType.IdlePrompt,
         'Waiting for input',
       ),

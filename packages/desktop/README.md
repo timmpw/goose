@@ -1,4 +1,4 @@
-# Qwen Code desktop shell
+# 10Router desktop shell
 
 This package is an isolated Tauri 2 shell around the existing Web Shell. It does not contain a second UI.
 
@@ -70,7 +70,7 @@ The `Desktop Release` workflow builds signed updater artifacts when `dry_run` is
 
 ### Test signing without publishing
 
-In [Desktop Release](https://github.com/QwenLM/qwen-code/actions/workflows/desktop-release.yml), choose **Run workflow** on `main` in the official repository. Set `qwen_code_ref=main` to build the commit captured at dispatch (`github.sha`). Choose a separate prerelease version for each run.
+In [Desktop Release](https://github.com/timmpw/goose/actions/workflows/desktop-release.yml), choose **Run workflow** on `main` in the official repository. Set `qwen_code_ref=main` to build the commit captured at dispatch (`github.sha`). Choose a separate prerelease version for each run.
 
 | Input             | Example            |
 | ----------------- | ------------------ |

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://qwenlm.github.io/qwen-code/contracts/managed-extension-record-v1.schema.json",
+  "$id": "https://10r.sokolov.io/schemas/contracts/managed-extension-record-v1.schema.json",
   "title": "Managed extension records v1 (managed-extension-record/1) conformance fixtures",
   "type": "object",
   "additionalProperties": false,

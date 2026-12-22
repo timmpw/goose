@@ -172,7 +172,7 @@ describe('autofix_pr on-demand tool activation', () => {
       '/autofix-pr 123',
       'Run /autofix-pr tick o/r#7 --task abc123',
       'Run /autofix-pr after-fix o/r#7 --task abc123 --attempt a1',
-      'Written by Qwen Code: background fix of /autofix-pr for o/r#7.',
+      'Written by 10Router: background fix of /autofix-pr for o/r#7.',
       'Please execute `/autofix-pr status` now.',
     ])('detects /autofix-pr trigger in prompt: %s', (prompt) => {
       expect(shouldAutoEnableAutofixPrTool(prompt)).toBe(true);

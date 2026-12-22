@@ -329,7 +329,7 @@ describe('native Advisor tool', () => {
     const evidence = JSON.parse(evidenceText!) as JsonObject;
     expect(advisorText).toContain('independent senior advisor');
     expect(JSON.stringify(evidence['executorSystemInstruction'])).toContain(
-      'You are Qwen Code',
+      'You are 10Router',
     );
     expect(JSON.stringify(evidence['executorToolDeclarations'])).toContain(
       'read_file',

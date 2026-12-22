@@ -206,9 +206,9 @@ const getKeychainStorageName = (
   options?: ExtensionSettingsPathOptions,
 ): string => {
   if (scope === ExtensionSettingScope.USER && options?.userSettingsDir) {
-    return `Qwen Code Extensions ${options.userSettingsKey ?? extensionName} user ${path.resolve(options.userSettingsDir)}`;
+    return `10Router Extensions ${options.userSettingsKey ?? extensionName} user ${path.resolve(options.userSettingsDir)}`;
   }
-  const base = `Qwen Code Extensions ${extensionName} ${extensionId}`;
+  const base = `10Router Extensions ${extensionName} ${extensionId}`;
   if (scope === ExtensionSettingScope.WORKSPACE) {
     if (options?.workspaceEnvFilePath) {
       // ponytail: one Keychain service per version slot keyed by <wsHash>:<envVar>
@@ -728,7 +728,7 @@ export async function clearWorkspaceExtensionSettings(
         ExtensionSettingScope.WORKSPACE,
         options,
       )
-    : `Qwen Code Extensions ${extensionName} ${extensionId} workspace`;
+    : `10Router Extensions ${extensionName} ${extensionId} workspace`;
   const keychain = new HybridTokenStorage(serviceName);
   await clearKeychainSettings(keychain, versionedWorkspaceKeyPrefix(options));
 }

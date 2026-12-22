@@ -1,10 +1,10 @@
 {
   "name": "@qwen-code/audio-capture",
   "version": "0.31.0",
-  "description": "Native microphone capture backend for Qwen Code voice input",
+  "description": "Native microphone capture backend for 10Router voice input",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/QwenLM/qwen-code.git",
+    "url": "git+https://github.com/timmpw/goose.git",
     "directory": "packages/audio-capture"
   },
   "type": "module",

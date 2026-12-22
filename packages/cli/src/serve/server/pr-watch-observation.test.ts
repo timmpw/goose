@@ -2594,7 +2594,7 @@ describe('runPrWatchObservationTick', () => {
       makePayload([
         {
           __typename: 'CheckRun',
-          workflowName: 'Qwen Code CI',
+          workflowName: '10Router CI',
           name: 'Linux unit tests (shard 1/2)',
           status: 'COMPLETED',
           conclusion: 'FAILURE',
@@ -2627,7 +2627,7 @@ describe('runPrWatchObservationTick', () => {
       makePayload([
         {
           __typename: 'CheckRun',
-          workflowName: 'Qwen Code CI',
+          workflowName: '10Router CI',
           name: 'Linux unit tests (shard 1/2)',
           status: 'COMPLETED',
           conclusion: 'FAILURE',
@@ -2637,7 +2637,7 @@ describe('runPrWatchObservationTick', () => {
         },
         {
           __typename: 'CheckRun',
-          workflowName: 'Qwen Code CI',
+          workflowName: '10Router CI',
           name: 'Linux unit tests (shard 1/2)',
           status: 'IN_PROGRESS',
           conclusion: '',
@@ -2670,7 +2670,7 @@ describe('runPrWatchObservationTick', () => {
       makePayload([
         {
           __typename: 'CheckRun',
-          workflowName: 'Qwen Code CI',
+          workflowName: '10Router CI',
           name: 'Linux unit tests (shard 1/2)',
           status: 'COMPLETED',
           conclusion: 'FAILURE',
@@ -2680,7 +2680,7 @@ describe('runPrWatchObservationTick', () => {
         },
         {
           __typename: 'CheckRun',
-          workflowName: 'Qwen Code CI',
+          workflowName: '10Router CI',
           name: 'Linux unit tests (shard 1/2)',
           status: 'COMPLETED',
           conclusion: 'SUCCESS',
@@ -2737,7 +2737,7 @@ describe('runPrWatchObservationTick', () => {
     const s1 = await readDisk();
     expect(s1.checks).toBe('failing');
     expect(s1.failingChecks).toEqual([
-      'Qwen Code CI / Linux unit tests (shard 1/2)',
+      '10Router CI / Linux unit tests (shard 1/2)',
     ]);
 
     await observeWorkspacePrBindings([binding(42)], {

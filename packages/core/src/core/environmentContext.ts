@@ -288,7 +288,7 @@ export async function getEnvironmentContext(
   const cliVersion = config.getCliVersion?.();
   const version =
     cliVersion && cliVersion !== 'unknown'
-      ? `Qwen Code version: ${cliVersion}\n`
+      ? `10Router version: ${cliVersion}\n`
       : '';
   const directoryContext = await getDirectoryContextString(config);
 

@@ -3593,7 +3593,7 @@ describe('App session callbacks', () => {
         },
         {
           id: 'live',
-          cwd: '/Users/test/Documents/Qwen Code/Conversations',
+          cwd: '/Users/test/Documents/10Router/Conversations',
           displayName: 'Conversations',
           primary: false,
           trusted: true,

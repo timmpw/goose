@@ -233,7 +233,7 @@ describe('WaitingMinigame', () => {
     expect(position()).toBe('1:1');
   });
 
-  it('flies the Qwen Code blocks into the Tetris start cluster', () => {
+  it('flies the 10Router blocks into the Tetris start cluster', () => {
     const { container } = render();
     clickQwenStart(container);
     const intro = container.querySelector('[data-intro="true"]');
@@ -255,7 +255,7 @@ describe('WaitingMinigame', () => {
     expect(container.textContent).toContain('Best 0');
   });
 
-  it('keeps the Qwen Code blocks still before a Snake game', () => {
+  it('keeps the 10Router blocks still before a Snake game', () => {
     vi.mocked(Math.random).mockReturnValue(0.9);
     const { container } = render();
     clickQwenStart(container);

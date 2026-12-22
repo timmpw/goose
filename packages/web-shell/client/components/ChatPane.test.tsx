@@ -187,10 +187,8 @@ const workspaceByCwd = vi.fn(() => ({
   refreshSessionPr: paneRefreshSessionPr,
 }));
 const paneWorkspaceClient = { workspaceByCwd, sessionStatus: vi.fn() };
-const subscriptionActions = {
-  getSubscriptionConfig: vi.fn().mockResolvedValue({ enabled: false }),
+const workspaceActions = {
   loadProviders: vi.fn().mockResolvedValue({ current: null }),
-  signOutSubscription: vi.fn().mockResolvedValue(undefined),
 };
 const ownerGuard = {
   capture: () => {
@@ -233,7 +231,7 @@ vi.mock('@qwen-code/web-shell/daemon-react-sdk', () => ({
   }),
   usePromptStatus: () => 'idle',
   useOptionalWorkspace: () => undefined,
-  useWorkspaceActions: () => subscriptionActions,
+  useWorkspaceActions: () => workspaceActions,
   useWorkspace: () => ({
     baseUrl: 'https://pane.example/daemon/proxy',
     capabilities: connectionState.capabilities,
@@ -638,14 +636,8 @@ let container: HTMLDivElement | null = null;
 const EMPTY_CUSTOMIZATION: WebShellCustomization = {};
 
 beforeEach(() => {
-  subscriptionActions.getSubscriptionConfig.mockReset();
-  subscriptionActions.getSubscriptionConfig.mockResolvedValue({
-    enabled: false,
-  });
-  subscriptionActions.loadProviders.mockReset();
-  subscriptionActions.loadProviders.mockResolvedValue({ current: null });
-  subscriptionActions.signOutSubscription.mockReset();
-  subscriptionActions.signOutSubscription.mockResolvedValue(undefined);
+  workspaceActions.loadProviders.mockReset();
+  workspaceActions.loadProviders.mockResolvedValue({ current: null });
   paneSettings.mockReset();
   paneSettings.mockResolvedValue({ v: 1, settings: [] });
   paneResolvePr.mockReset();
@@ -791,61 +783,6 @@ function rerender(
     ),
   );
 }
-
-describe('pane subscription logout', () => {
-  it('handles logout in the pane workspace without sending an ACP prompt', async () => {
-    daemonActions.getContext.mockResolvedValue({
-      state: { _meta: { authType: 'qwen-subscription' } },
-    });
-    subscriptionActions.getSubscriptionConfig.mockResolvedValue({
-      enabled: true,
-      signedIn: true,
-    });
-    subscriptionActions.loadProviders.mockResolvedValue({
-      current: { authType: 'qwen-subscription' },
-    });
-    render({ workspaceCwd: '/secondary' });
-    await act(async () => {
-      latestOnSubmit!('/logout');
-    });
-    expect(daemonActions.getContext).toHaveBeenCalled();
-    expect(subscriptionActions.signOutSubscription).toHaveBeenCalledOnce();
-    expect(sendPrompt).not.toHaveBeenCalled();
-    expect(enqueuePrompt).not.toHaveBeenCalled();
-    expect(daemonActions.refreshModels).toHaveBeenCalledWith(undefined, {
-      reloadProviders: false,
-    });
-    expect(transcriptDispatch).not.toHaveBeenCalledWith([
-      expect.objectContaining({ type: 'status' }),
-    ]);
-  });
-
-  it('keeps a busy pane from signing out or queuing logout', async () => {
-    streamingStateValue = 'responding';
-    render();
-    await act(async () => {
-      expect(latestOnSubmit!('/logout')).toBe(false);
-    });
-    expect(subscriptionActions.signOutSubscription).not.toHaveBeenCalled();
-    expect(sendPrompt).not.toHaveBeenCalled();
-    expect(enqueuePrompt).not.toHaveBeenCalled();
-  });
-
-  it('does not treat a plan prompt as an account command', async () => {
-    subscriptionActions.getSubscriptionConfig.mockResolvedValue({
-      enabled: true,
-    });
-    subscriptionActions.loadProviders.mockResolvedValue({
-      current: { authType: 'qwen-subscription' },
-    });
-    render();
-    await act(async () => {
-      latestOnSubmit!('/plan /logout');
-    });
-    expect(subscriptionActions.signOutSubscription).not.toHaveBeenCalled();
-    expect(sendPrompt).toHaveBeenCalled();
-  });
-});
 
 function testid(id: string): HTMLElement | null {
   return container!.querySelector(`[data-testid="${id}"]`);

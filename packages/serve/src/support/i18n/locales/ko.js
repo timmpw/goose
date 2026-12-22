@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Korean translations for Qwen Code CLI
+// Korean translations for 10Router CLI
 
 export default {
   user: '사용자',
@@ -87,8 +87,8 @@ export default {
     '확장에서 제공하는 MCP 서버는 즐겨찾기에 추가할 수 없습니다.',
   'User level': '사용자 수준',
   'Project level': '프로젝트 수준',
-  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.':
-    '네이티브 클립보드 모듈을 불러오지 못해 클립보드 이미지 붙여넣기를 사용할 수 없습니다. Qwen Code를 다시 설치하거나 npm 설치 방법을 사용하세요.',
+  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.':
+    '네이티브 클립보드 모듈을 불러오지 못해 클립보드 이미지 붙여넣기를 사용할 수 없습니다. 10Router를 다시 설치하거나 npm 설치 방법을 사용하세요.',
   'Clipboard image paste is unavailable: no supported clipboard tool was reached. On Linux, install `wl-clipboard` (Wayland) or `xclip` (X11), or set DISPLAY/WAYLAND_DISPLAY if running headless.':
     '클립보드 이미지 붙여넣기를 사용할 수 없습니다. 지원되는 클립보드 도구에 연결하지 못했습니다. Linux에서는 `wl-clipboard`(Wayland) 또는 `xclip`(X11)을 설치하거나, 헤드리스로 실행 중이면 DISPLAY/WAYLAND_DISPLAY를 설정하세요.',
   ' · {{marketplace}} (Tab to clear)': ' · {{marketplace}} (Tab으로 지우기)',
@@ -390,13 +390,13 @@ export default {
   'For a full list of shortcuts, see {{docPath}}':
     '전체 단축키 목록은 {{docPath}}를 참조하세요',
   'docs/keyboard-shortcuts.md': 'docs/keyboard-shortcuts.md',
-  'for help on Qwen Code': 'Qwen Code 도움말',
+  'for help on 10Router': '10Router 도움말',
   'show version info': '버전 정보 표시',
   'show paths for current session files and logs':
     '현재 세션 파일 및 로그 경로 표시',
   'submit a bug report': '버그 신고 제출',
   Status: '상태',
-  'Qwen Code': 'Qwen Code',
+  '10Router': '10Router',
   Runtime: '런타임',
   OS: 'OS',
   Auth: '인증',
@@ -410,8 +410,8 @@ export default {
   'IDE Client': 'IDE 클라이언트',
   'Analyzes the project and creates a tailored QWEN.md file.':
     '프로젝트를 분석하고 맞춤 QWEN.md 파일을 만듭니다.',
-  'List available Qwen Code tools. Usage: /tools [desc]':
-    '사용 가능한 Qwen Code 도구를 나열합니다. 사용법: /tools [desc]',
+  'List available 10Router tools. Usage: /tools [desc]':
+    '사용 가능한 10Router 도구를 나열합니다. 사용법: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
     '스킬 패널을 엽니다(탐색, 검색, 전환, 선택).',
   'Move this session to a new working directory':
@@ -448,7 +448,7 @@ export default {
     '  {{name}} {{description}}  [잠김: {{scope}}]',
   '↑/↓ navigate · backspace edits search': '↑/↓ 이동 · backspace로 검색 수정',
   Bundled: '기본 제공',
-  'Available Qwen Code CLI tools:': '사용 가능한 Qwen Code CLI 도구:',
+  'Available 10Router CLI tools:': '사용 가능한 10Router CLI 도구:',
   'No tools available': '사용 가능한 도구 없음',
   'View or change the approval mode for tool usage':
     '도구 사용 승인 모드 보기 또는 변경',
@@ -527,8 +527,8 @@ export default {
     '컨텍스트를 요약으로 바꿔 압축합니다.',
   'Fast context compression without AI. Strips old tool outputs and thinking parts.':
     'AI 없이 빠르게 컨텍스트를 압축합니다. 오래된 도구 출력과 thinking 부분을 제거합니다.',
-  'open full Qwen Code documentation in your browser':
-    '브라우저에서 전체 Qwen Code 문서 열기',
+  'open full 10Router documentation in your browser':
+    '브라우저에서 전체 10Router 문서 열기',
   'Configuration not available.': '설정을 사용할 수 없습니다.',
   'Connect an LLM provider': 'LLM 제공자 연결',
   'Copy to clipboard: reply, code (by lang), LaTeX, or Mermaid. N = Nth-latest message, index = block number':
@@ -666,7 +666,7 @@ export default {
     '시스템 프롬프트가 {{length}}자를 초과합니다',
   'Step {{n}}: Choose Location': '{{n}}단계: 위치 선택',
   'Step {{n}}: Choose Generation Method': '{{n}}단계: 생성 방법 선택',
-  'Generate with Qwen Code (Recommended)': 'Qwen Code로 생성(권장)',
+  'Generate with 10Router (Recommended)': '10Router로 생성(권장)',
   'Manual Creation': '수동 생성',
   'Describe what this subagent should do and when it should be used. (Be comprehensive for best results)':
     '이 서브에이전트가 무엇을 하고 언제 사용되어야 하는지 설명하세요. (자세히 적을수록 결과가 좋습니다)',
@@ -778,10 +778,10 @@ export default {
   'checking...': '확인 중...',
   'not updatable': '업데이트 불가',
   error: '오류',
-  'View and edit Qwen Code settings': 'Qwen Code 설정 보기 및 편집',
+  'View and edit 10Router settings': '10Router 설정 보기 및 편집',
   Settings: '설정',
-  'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.':
-    '변경 사항을 보려면 Qwen Code를 다시 시작해야 합니다. r을 눌러 종료하고 지금 변경 사항을 적용하세요.',
+  'To see changes, 10Router must be restarted. Press r to exit and apply changes now.':
+    '변경 사항을 보려면 10Router를 다시 시작해야 합니다. r을 눌러 종료하고 지금 변경 사항을 적용하세요.',
   'Tool Mode': '도구 모드',
   'Call tools directly, run each exec in a fresh JavaScript sandbox, or keep JavaScript bindings across exec calls in the main session. Safe and bare modes use direct tools.':
     '도구를 직접 호출하거나, 각 exec를 새 JavaScript 샌드박스에서 실행하거나, 메인 세션의 exec 호출 간에 JavaScript 바인딩을 유지합니다. 안전 모드와 베어 모드는 직접 도구를 사용합니다.',
@@ -974,8 +974,8 @@ export default {
   'These workflow scripts changed since the installed version: {{names}}.':
     '설치된 버전 이후 다음 워크플로 스크립트가 변경되었습니다: {{names}}.',
   'Installation cancelled for "{{name}}".': '"{{name}}" 설치를 취소했습니다.',
-  'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
-    '{{originSource}}에서 확장 기능을 설치합니다. 일부 기능은 Qwen Code에서 완전히 동작하지 않을 수 있습니다.',
+  'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.':
+    '{{originSource}}에서 확장 기능을 설치합니다. 일부 기능은 10Router에서 완전히 동작하지 않을 수 있습니다.',
   'Extension "{{name}}" installed successfully and enabled.':
     '확장 기능 "{{name}}"을(를) 설치하고 활성화했습니다.',
   Description: '설명',
@@ -1104,8 +1104,8 @@ export default {
     '{{ideName}}에 필요한 IDE 컴패니언 설치',
   'enable IDE integration': 'IDE 연동 활성화',
   'disable IDE integration': 'IDE 연동 비활성화',
-  'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.':
-    '현재 환경에서는 IDE 연동을 지원하지 않습니다. 이 기능을 사용하려면 지원되는 IDE인 VS Code 또는 VS Code 포크에서 Qwen Code를 실행하세요.',
+  'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.':
+    '현재 환경에서는 IDE 연동을 지원하지 않습니다. 이 기능을 사용하려면 지원되는 IDE인 VS Code 또는 VS Code 포크에서 10Router를 실행하세요.',
   'Set up GitHub Actions': 'GitHub Actions 설정',
   'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)':
     '여러 줄 입력용 터미널 키 바인딩 구성(VS Code, Cursor, Windsurf, Trae)',
@@ -1136,7 +1136,7 @@ export default {
     '{{terminalName}}을(를) 구성하지 못했습니다.',
   'Your terminal is already configured for an optimal experience with multiline input (Shift+Enter and Ctrl+Enter).':
     '터미널이 여러 줄 입력(Shift+Enter 및 Ctrl+Enter)에 최적화되어 이미 구성되어 있습니다.',
-  'Manage Qwen Code hooks': 'Qwen Code 훅 관리',
+  'Manage 10Router hooks': '10Router 훅 관리',
   'List all configured hooks': '구성된 모든 훅 나열',
   'No hooks were loaded.': '로드된 훅이 없습니다.',
   'skipped (invalid args)': '건너뜀(잘못된 인수)',
@@ -1198,8 +1198,8 @@ export default {
   'StatusLine will not be displayed': 'StatusLine이 표시되지 않습니다',
   'Tool operations will proceed without hook validation':
     '도구 작업이 훅 검증 없이 진행됩니다',
-  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.':
-    '훅을 다시 활성화하려면 settings.json에서 "disableAllHooks"를 제거하거나 Qwen Code에 요청하세요.',
+  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.':
+    '훅을 다시 활성화하려면 settings.json에서 "disableAllHooks"를 제거하거나 10Router에 요청하세요.',
   Project: '프로젝트',
   User: '사용자',
   Skill: '스킬',
@@ -1218,8 +1218,8 @@ export default {
   'When a slash command expands into a prompt':
     '슬래시 명령이 프롬프트로 확장될 때',
   'When a new session is started': '새 세션이 시작될 때',
-  'Right before Qwen Code concludes its response':
-    'Qwen Code가 응답을 마치기 직전',
+  'Right before 10Router concludes its response':
+    '10Router가 응답을 마치기 직전',
   'When a subagent (Agent tool call) is started':
     '서브에이전트(Agent 도구 호출)가 시작될 때',
   'Right before a subagent concludes its response':
@@ -1645,8 +1645,8 @@ export default {
     '마이크 접근이 거부되었습니다. 시스템 설정 → 개인정보 보호 및 보안 → 마이크에서 터미널에 허용한 다음 음성 받아쓰기를 다시 시작하세요.',
   'Voice dictation is not supported on {{platform}}.':
     '{{platform}}에서는 음성 받아쓰기를 지원하지 않습니다.',
-  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run Qwen Code on a host with a microphone.':
-    '음성 받아쓰기에는 마이크 접근이 필요하지만 이 WSL 세션에서는 사용할 수 없습니다. WSLg/PulseAudio를 사용하거나 마이크가 있는 호스트에서 Qwen Code를 실행하세요.',
+  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run 10Router on a host with a microphone.':
+    '음성 받아쓰기에는 마이크 접근이 필요하지만 이 WSL 세션에서는 사용할 수 없습니다. WSLg/PulseAudio를 사용하거나 마이크가 있는 호스트에서 10Router를 실행하세요.',
   'Voice dictation needs microphone access. macOS will ask the first time you record — approve it, then start again. Your first recording may be empty while the dialog is open.':
     '음성 받아쓰기에는 마이크 접근이 필요합니다. 처음 녹음할 때 macOS가 권한을 요청합니다. 허용한 다음 다시 시작하세요. 대화 상자가 열려 있는 동안 첫 녹음은 비어 있을 수 있습니다.',
   'Voice: recording': '음성: 녹음 중',
@@ -1755,32 +1755,17 @@ export default {
     '계속하려면 프로바이더를 연결해야 합니다. 종료하려면 Ctrl+C를 다시 누르세요.',
   'Terms of Services and Privacy Notice': '서비스 약관 및 개인정보 보호 고지',
   'Qwen OAuth': 'Qwen OAuth',
-  'Discontinued — switch to Coding Plan or API Key':
-    '지원 종료 — Coding Plan 또는 API Key로 전환하세요',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.':
-    'Qwen OAuth 무료 등급은 2026-04-15에 종료되었습니다. 대신 Coding Plan 또는 API Key를 선택하세요.',
   'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.':
     'Qwen OAuth 무료 등급은 2026-04-15에 종료되었습니다. 다른 프로바이더의 모델을 선택하거나 /auth를 실행하여 전환하세요.',
   '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n':
     '\n⚠ Qwen OAuth 무료 등급은 2026-04-15에 종료되었습니다. 다른 옵션을 선택하세요.\n',
-  'Paid · Up to 6,000 requests/5 hrs · All Alibaba Cloud Coding Plan Models':
-    '유료 · 5시간당 최대 6,000회 요청 · 모든 Alibaba Cloud Coding Plan 모델',
-  'For teams · Paid · Up to 6,000 requests/5 hrs · All Alibaba Cloud Coding Plan Models':
-    '팀용 · 유료 · 5시간당 최대 6,000회 요청 · 모든 Alibaba Cloud Coding Plan 모델',
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     '개인 개발자용 · 모델 호출당 과금 · 5시간/주간 할당량',
   Subscribe: '구독',
   'Select Subscription Plan': '구독 요금제 선택',
-  'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
-  'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
-    '개인용 · 종량제 토큰 · 전용 Token Plan 엔드포인트',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':
     '팀/회사용 · 토큰 사용량에 따라 크레딧 차감 · 전용 API 키 및 base URL',
-  'Token Plan documentation': 'Token Plan 문서',
   'Bring your own API key': '자체 API 키 사용',
-  'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)':
-    '타사 프로바이더를 사용한 브라우저 기반 인증(예: OpenRouter, ModelScope)',
   'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.':
     '인증이 {{enforcedType}}(으)로 강제되어 있지만 현재 {{currentType}}을(를) 사용 중입니다.',
   'Qwen Subscription': 'Qwen Subscription',
@@ -1793,8 +1778,8 @@ export default {
     '인증 시간이 초과되었습니다. 다시 시도하거나 다른 인증 방법을 선택하세요.',
   'Signed in as {{email}}': '{{email}}(으)로 로그인됨',
   'Signed in successfully · {{email}}': '로그인 성공 · {{email}}',
-  'Current plan: Qwen {{plan}}. Qwen Code is ready.':
-    '현재 요금제: Qwen {{plan}}. Qwen Code를 사용할 수 있습니다.',
+  'Current plan: Qwen {{plan}}. 10Router is ready.':
+    '현재 요금제: Qwen {{plan}}. 10Router를 사용할 수 있습니다.',
   'Model: {{model}}. Run /upgrade to upgrade your plan, /usage to view usage, /model to switch models, or /effort to change reasoning effort.':
     '모델: {{model}}. 요금제를 업그레이드하려면 /upgrade, 사용량을 보려면 /usage, 모델을 전환하려면 /model, 추론 강도를 변경하려면 /effort를 실행하세요.',
   'Common commands: /usage   /upgrade   /model   /effort   /status   /logout':
@@ -1804,10 +1789,10 @@ export default {
   'Qwen {{plan}} is active · usage is included with your plan':
     'Qwen {{plan}} 활성 · 사용량이 요금제에 포함됩니다',
   'Model: {{model}}': '모델: {{model}}',
-  'Qwen Code is included with Qwen Plus and Pro':
-    'Qwen Code는 Qwen Plus 및 Pro에 포함됩니다',
-  "You're signed in with a {{plan}} account, which doesn't include Qwen Code. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
-    '{{plan}} 계정으로 로그인되어 있으며, 이 계정에는 Qwen Code가 포함되지 않습니다. 브라우저에서 Plus 또는 Pro를 선택하세요. 구독하면 이 터미널이 자동으로 계속됩니다.',
+  '10Router is included with Qwen Plus and Pro':
+    '10Router는 Qwen Plus 및 Pro에 포함됩니다',
+  "You're signed in with a {{plan}} account, which doesn't include 10Router. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
+    '{{plan}} 계정으로 로그인되어 있으며, 이 계정에는 10Router가 포함되지 않습니다. 브라우저에서 Plus 또는 Pro를 선택하세요. 구독하면 이 터미널이 자동으로 계속됩니다.',
   'Waiting for your subscription to become active…':
     '구독이 활성화되기를 기다리는 중…',
   'Your Qwen session has expired. Run /auth to sign in again.':
@@ -1817,24 +1802,21 @@ export default {
   'Checking your subscription…': '구독 확인 중…',
   'Retry Connection': '연결 다시 시도',
   'View Plans': '요금제 보기',
-  'Opens the Qwen Code plans page in your browser':
-    '브라우저에서 Qwen Code 요금제 페이지를 엽니다',
+  'Opens the 10Router plans page in your browser':
+    '브라우저에서 10Router 요금제 페이지를 엽니다',
   'Switch Provider': '프로바이더 전환',
   'Use another account': '다른 계정 사용',
   'Choose another model provider': '다른 모델 프로바이더 선택',
   'Sign out': '로그아웃',
   'Enter to select, ↑↓ to navigate · Esc to close':
     'Enter로 선택, ↑↓로 이동 · Esc로 닫기',
-  'Qwen OAuth Authentication': 'Qwen OAuth 인증',
   'Please visit this URL to authorize:': '승인하려면 이 URL을 방문하세요:',
   'Waiting for authorization': '승인 대기 중',
   'Time remaining:': '남은 시간:',
-  'Qwen OAuth Authentication Timeout': 'Qwen OAuth 인증 시간 초과',
   'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.':
     'OAuth 토큰이 만료되었습니다({{seconds}}초 초과). 인증 방법을 다시 선택하세요.',
   'Press any key to return to authentication type selection.':
     '인증 유형 선택으로 돌아가려면 아무 키나 누르세요.',
-  'Waiting for Qwen OAuth authentication...': 'Qwen OAuth 인증 대기 중...',
   'Missing API key for OpenAI-compatible auth. Set settings.security.auth.apiKey, or set the {{envKeyHint}} environment variable.':
     'OpenAI 호환 인증용 API 키가 없습니다. settings.security.auth.apiKey를 설정하거나 {{envKeyHint}} 환경 변수를 설정하세요.',
   '{{envKeyHint}} environment variable not found. Please set it in your .env file or environment variables.':
@@ -1903,12 +1885,12 @@ export default {
   Ask: '확인',
   Deny: '거부',
   Workspace: '워크스페이스',
-  "Qwen Code won't ask before using allowed tools.":
-    'Qwen Code는 허용된 도구를 사용하기 전에 확인하지 않습니다.',
-  'Qwen Code will ask before using these tools.':
-    'Qwen Code는 이 도구들을 사용하기 전에 확인합니다.',
-  'Qwen Code is not allowed to use denied tools.':
-    'Qwen Code는 거부된 도구를 사용할 수 없습니다.',
+  "10Router won't ask before using allowed tools.":
+    '10Router는 허용된 도구를 사용하기 전에 확인하지 않습니다.',
+  '10Router will ask before using these tools.':
+    '10Router는 이 도구들을 사용하기 전에 확인합니다.',
+  '10Router is not allowed to use denied tools.':
+    '10Router는 거부된 도구를 사용할 수 없습니다.',
   'Manage trusted directories for this workspace.':
     '이 워크스페이스의 신뢰할 수 있는 디렉터리를 관리합니다.',
   'Any use of the {{tool}} tool': '{{tool}} 도구의 모든 사용',
@@ -1941,10 +1923,10 @@ export default {
   'Search…': '검색…',
   'Add directory…': '디렉터리 추가…',
   'Add directory to workspace': '워크스페이스에 디렉터리 추가',
-  'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.':
-    'Qwen Code는 워크스페이스의 파일을 읽을 수 있으며, 편집 자동 수락이 켜져 있으면 편집할 수 있습니다.',
-  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.':
-    'Qwen Code는 이 디렉터리의 파일을 읽을 수 있으며, 편집 자동 수락이 켜져 있으면 편집할 수 있습니다.',
+  '10Router can read files in the workspace, and make edits when auto-accept edits is on.':
+    '10Router는 워크스페이스의 파일을 읽을 수 있으며, 편집 자동 수락이 켜져 있으면 편집할 수 있습니다.',
+  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.':
+    '10Router는 이 디렉터리의 파일을 읽을 수 있으며, 편집 자동 수락이 켜져 있으면 편집할 수 있습니다.',
   'Enter the path to the directory:': '디렉터리 경로를 입력하세요:',
   'Enter directory path…': '디렉터리 경로 입력…',
   'Tab to complete · Enter to add · Esc to cancel':
@@ -2025,8 +2007,8 @@ export default {
     '문제가 생기면 /bug로 메인테이너에게 이슈를 제출하세요.',
   'Switch auth type quickly with /auth.':
     '/auth로 인증 유형을 빠르게 전환할 수 있습니다.',
-  'You can run any shell commands from Qwen Code using ! (e.g. !ls).':
-    'Qwen Code에서 !를 사용해 모든 셸 명령을 실행할 수 있습니다(예: !ls).',
+  'You can run any shell commands from 10Router using ! (e.g. !ls).':
+    '10Router에서 !를 사용해 모든 셸 명령을 실행할 수 있습니다(예: !ls).',
   'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.':
     '/를 입력하면 명령 팝업이 열립니다. Tab으로 슬래시 명령과 저장된 프롬프트를 자동 완성할 수 있습니다.',
   'You can resume a previous conversation by running qwen --continue or qwen --resume.':
@@ -2037,8 +2019,8 @@ export default {
     'Tab 또는 /approval-mode로 권한 모드를 빠르게 전환할 수 있습니다.',
   'Try /insight to generate personalized insights from your chat history.':
     '/insight로 채팅 기록에서 맞춤 인사이트를 생성해 보세요.',
-  'Add a QWEN.md file to give Qwen Code persistent project context.':
-    'QWEN.md 파일을 추가하면 Qwen Code에 지속적인 프로젝트 컨텍스트를 제공할 수 있습니다.',
+  'Add a QWEN.md file to give 10Router persistent project context.':
+    'QWEN.md 파일을 추가하면 10Router에 지속적인 프로젝트 컨텍스트를 제공할 수 있습니다.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     '대화를 방해하지 않고 /btw로 짧은 부가 질문을 할 수 있습니다.',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -2212,33 +2194,13 @@ export default {
   'to retry last request': '마지막 요청 재시도',
   'to queue for the next turn': '다음 턴 대기열에 추가',
   'API key cannot be empty.': 'API 키는 비워 둘 수 없습니다.',
-  'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.':
-    '잘못된 API 키입니다. Coding Plan API 키는 "sk-sp-"로 시작합니다. 확인해 주세요.',
-  'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.':
-    '잘못된 API 키입니다. 종량제 키는 "sk-" 또는 "sk-ws-"로 시작합니다. Token Plan 키("sk-sp-")는 Token Plan 항목을 사용하세요.',
-  'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.':
-    '잘못된 API 키입니다. Token Plan API 키는 "sk-sp-"로 시작합니다. Token Plan 콘솔에서 생성하거나, 종량제 키는 Standard API Key 항목을 사용하세요.',
-  'You can get your Coding Plan API key here':
-    'Coding Plan API 키는 여기에서 받을 수 있습니다',
-  'You can get your Token Plan API key here':
-    'Token Plan API 키는 여기에서 받을 수 있습니다',
   'API key is stored in settings.env. You can migrate it to a .env file for better security.':
     'API 키가 settings.env에 저장되어 있습니다. 보안을 위해 .env 파일로 옮길 수 있습니다.',
-  'New model configurations are available for Alibaba Cloud Coding Plan. Update now?':
-    'Alibaba Cloud Coding Plan에 새 모델 구성이 있습니다. 지금 업데이트할까요?',
-  'Coding Plan configuration updated successfully. New models are now available.':
-    'Coding Plan 구성을 업데이트했습니다. 새 모델을 사용할 수 있습니다.',
-  'Coding Plan API key not found. Please re-authenticate with Coding Plan.':
-    'Coding Plan API 키를 찾을 수 없습니다. Coding Plan으로 다시 인증하세요.',
-  'Failed to update Coding Plan configuration: {{message}}':
-    'Coding Plan 구성 업데이트에 실패했습니다: {{message}}',
   'You can configure your API key and models in settings.json':
     'settings.json에서 API 키와 모델을 구성할 수 있습니다',
   'Refer to the documentation for setup instructions':
     '설정 방법은 문서를 참고하세요',
   'Coding Plan': 'Coding Plan',
-  QwenCloud: 'QwenCloud',
-  'QwenCloud · Access Method': 'QwenCloud · 접속 방식',
   'Official recommended setup: Token Plan or Standard API Key':
     '공식 권장 설정: Token Plan 또는 Standard API Key',
   'Pay-as-you-go · Connect with an existing platform API key':
@@ -2246,14 +2208,10 @@ export default {
   'Subscription with a monthly Credit quota · Dedicated endpoint (Personal and Team editions)':
     '월간 Credit 할당량 구독 · 전용 엔드포인트(개인 및 팀 에디션)',
   'China — 千问AI平台': '중국 — 千问AI平台',
-  'International — QwenCloud': '국제 — QwenCloud',
   Platform: '플랫폼',
   Custom: '사용자 지정',
-  'Select Region for Coding Plan': 'Coding Plan 지역 선택',
   'Choose based on where your account is registered':
     '계정이 등록된 지역에 따라 선택하세요',
-  'Enter Coding Plan API Key': 'Coding Plan API 키 입력',
-  'Enter Token Plan API Key': 'Token Plan API 키 입력',
   'New model configurations are available for {{region}}. Update now?':
     '{{region}}에 새 모델 구성이 있습니다. 지금 업데이트할까요?',
   '{{region}} configuration updated successfully. Model switched to "{{model}}".':
@@ -2298,8 +2256,6 @@ export default {
     '{{region}} 구성을 업데이트했습니다.',
   'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.':
     '{{region}} 인증에 성공했습니다. API 키와 모델 구성이 settings.json에 저장되었습니다.',
-  'Tip: Use /model to switch between available Coding Plan models.':
-    '팁: /model로 사용 가능한 Coding Plan 모델을 전환할 수 있습니다.',
   'Type something...': '내용을 입력하세요...',
   Submit: '제출',
   'Submit answers': '답변 제출',
@@ -2318,26 +2274,9 @@ export default {
     '↑/↓: 이동 | Space: 전환 | Enter: 확인 | Esc: 취소',
   '↑/↓: Navigate | Enter: Select | Esc: Cancel':
     '↑/↓: 이동 | Enter: 선택 | Esc: 취소',
-  'Authenticate using Qwen OAuth': 'Qwen OAuth로 인증',
-  'Authenticate using Alibaba Cloud Coding Plan':
-    'Alibaba Cloud Coding Plan으로 인증',
-  'Region for Coding Plan (china/global)': 'Coding Plan 지역 (china/global)',
-  'API key for Coding Plan': 'Coding Plan API 키',
   'Show current authentication status': '현재 인증 상태 표시',
   'Authentication completed successfully.': '인증이 완료되었습니다.',
-  'Starting Qwen OAuth authentication...': 'Qwen OAuth 인증을 시작하는 중...',
-  'Successfully authenticated with Qwen OAuth.':
-    'Qwen OAuth 인증에 성공했습니다.',
-  'Failed to authenticate with Qwen OAuth: {{error}}':
-    'Qwen OAuth 인증에 실패했습니다: {{error}}',
-  'Processing Alibaba Cloud Coding Plan authentication...':
-    'Alibaba Cloud Coding Plan 인증을 처리하는 중...',
-  'Successfully authenticated with Alibaba Cloud Coding Plan.':
-    'Alibaba Cloud Coding Plan 인증에 성공했습니다.',
-  'Failed to authenticate with Coding Plan: {{error}}':
-    'Coding Plan 인증에 실패했습니다: {{error}}',
   '中国 (China)': '중국 (China)',
-  '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   'Get or set any setting by dot-path key':
     '점 경로 키로 설정을 조회하거나 변경',
   'Invalid boolean value: "{{value}}". Use "true" or "false".':
@@ -2370,35 +2309,23 @@ export default {
     '보안상의 이유로 /config에서 tools.approvalMode를 "yolo"로 설정할 수 없습니다. 위험을 이해했다면 settings.json을 직접 편집하세요.',
   '(empty)': '(비어 있음)',
   Global: '글로벌',
-  'Select region for Coding Plan:': 'Coding Plan 지역 선택:',
-  'Enter your Coding Plan API key: ': 'Coding Plan API 키를 입력하세요: ',
   'Select authentication method:': '인증 방법 선택:',
   '\n=== Authentication Status ===\n': '\n=== 인증 상태 ===\n',
   '⚠  No authentication method configured.\n':
     '⚠  인증 방법이 구성되지 않았습니다.\n',
   'Run one of the following commands to get started:\n':
     '시작하려면 다음 명령 중 하나를 실행하세요:\n',
-  '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)':
-    '  qwen auth qwen-oauth     - Qwen OAuth로 인증(지원 종료)',
   'Or simply run:': '또는 다음을 실행하세요:',
   '  qwen auth                - Interactive authentication setup\n':
     '  qwen auth                - 대화형 인증 설정\n',
-  '✓ Authentication Method: Qwen OAuth': '✓ 인증 방법: Qwen OAuth',
   '  Type: Free tier (discontinued 2026-04-15)':
     '  유형: 무료 티어(2026-04-15 지원 종료)',
   '  Limit: No longer available': '  한도: 더 이상 사용할 수 없음',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.':
-    'Qwen OAuth 무료 티어는 2026-04-15에 종료되었습니다. /auth를 실행해 Coding Plan, OpenRouter, Fireworks AI 또는 다른 제공자로 전환하세요.',
-  '✓ Authentication Method: Alibaba Cloud Coding Plan':
-    '✓ 인증 방법: Alibaba Cloud Coding Plan',
   '中国 (China) - 阿里云百炼': '중국 (China) - 阿里云百炼',
-  'Global - Alibaba Cloud': '글로벌 - Alibaba Cloud',
   '  Region: {{region}}': '  지역: {{region}}',
   '  Current Model: {{model}}': '  현재 모델: {{model}}',
   '  Config Version: {{version}}': '  구성 버전: {{version}}',
   '  Status: API key configured\n': '  상태: API 키 구성됨\n',
-  '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)':
-    '⚠  인증 방법: Alibaba Cloud Coding Plan(미완료)',
   '  Issue: API key not found in environment or settings\n':
     '  문제: 환경 변수 또는 설정에서 API 키를 찾을 수 없습니다\n',
   '  Run `qwen auth coding-plan` to re-configure.\n':
@@ -2429,7 +2356,7 @@ export default {
     '이미 계획 모드입니다. 계획 모드를 종료하려면 "/plan exit"을 사용하세요.',
   'Not in plan mode. Use "/plan" to enter plan mode first.':
     '계획 모드가 아닙니다. 먼저 "/plan"으로 계획 모드에 들어가세요.',
-  "Set up Qwen Code's status line UI": 'Qwen Code 상태 표시줄 UI 설정',
+  "Set up 10Router's status line UI": '10Router 상태 표시줄 UI 설정',
   'Open the memory manager.': '메모리 관리자를 엽니다.',
   'Show current process memory diagnostics': '현재 프로세스 메모리 진단 표시',
   'Record a CPU profile for Chrome DevTools analysis':
@@ -2592,14 +2519,14 @@ export default {
   out: '출력',
   'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.':
     '정확한 버전 업데이트에는 독립 설치가 필요합니다. 현재 설치 방법으로 버전 {{version}}을 수동 설치하세요.',
-  'Check for Qwen Code updates and install if available':
-    'Qwen Code 업데이트를 확인하고 있으면 설치',
-  'Qwen Code update available! {{current}} → {{latest}}':
-    'Qwen Code 업데이트가 있습니다! {{current}} → {{latest}}',
-  'A new version of Qwen Code is available! {{current}} → {{latest}}':
-    'Qwen Code 새 버전이 있습니다! {{current}} → {{latest}}',
-  'Qwen Code {{version}} is up to date!':
-    'Qwen Code {{version}} 버전은 최신입니다!',
+  'Check for 10Router updates and install if available':
+    '10Router 업데이트를 확인하고 있으면 설치',
+  '10Router update available! {{current}} → {{latest}}':
+    '10Router 업데이트가 있습니다! {{current}} → {{latest}}',
+  'A new version of 10Router is available! {{current}} → {{latest}}':
+    '10Router 새 버전이 있습니다! {{current}} → {{latest}}',
+  '10Router {{version}} is up to date!':
+    '10Router {{version}} 버전은 최신입니다!',
   'Failed to check for updates ({{reason}}). Please check your network or registry configuration.':
     '업데이트 확인에 실패했습니다({{reason}}). 네트워크 또는 레지스트리 구성을 확인하세요.',
   'Update check skipped ({{reason}}) — run /update to retry.':
@@ -2612,14 +2539,14 @@ export default {
     '업데이트를 확인할 수 없습니다: {{reason}}',
   'Update successful! The new version will be used on your next run.':
     '업데이트에 성공했습니다! 새 버전은 다음 실행 시 사용됩니다.',
-  'An update is already in progress. Restart Qwen Code when it finishes.':
-    '업데이트가 이미 진행 중입니다. 완료되면 Qwen Code를 다시 시작하세요.',
+  'An update is already in progress. Restart 10Router when it finishes.':
+    '업데이트가 이미 진행 중입니다. 완료되면 10Router를 다시 시작하세요.',
   'Update downloaded. It will be applied after you exit this session.':
     '업데이트를 다운로드했습니다. 이 세션을 종료하면 적용됩니다.',
   'Update failed: {{error}}': '업데이트 실패: {{error}}',
   'Downloading update...': '업데이트 다운로드 중...',
-  'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.':
-    '업데이트에 성공했습니다! 새 버전을 사용하려면 Qwen Code를 다시 시작하세요. 다시 시작하기 전에 모델 제공자를 전환하면 올바르게 동작하지 않을 수 있습니다.',
+  'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.':
+    '업데이트에 성공했습니다! 새 버전을 사용하려면 10Router를 다시 시작하세요. 다시 시작하기 전에 모델 제공자를 전환하면 올바르게 동작하지 않을 수 있습니다.',
   'Automatic update failed. Please try updating manually.':
     '자동 업데이트에 실패했습니다. 수동으로 업데이트해 보세요.',
   'Automatic update failed: {{error}}. Re-run the installer to update manually.':
@@ -2645,12 +2572,12 @@ export default {
   'Run the following to update:': '업데이트하려면 다음을 실행하세요:',
   'Unable to auto-update this standalone installation. Please reinstall from:':
     '이 독립 설치를 자동으로 업데이트할 수 없습니다. 다음에서 다시 설치하세요:',
-  'Manual update required. Please reinstall Qwen Code.':
-    '수동 업데이트가 필요합니다. Qwen Code를 다시 설치하세요.',
-  'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.':
-    '이 세션은 사용자 지정 샌드박스 이미지 {{image}}를 사용합니다. 해당 이미지를 업데이트한 뒤 Qwen Code를 다시 시작하세요.',
-  'Update Qwen Code on the host, then restart the sandbox.':
-    '호스트에서 Qwen Code를 업데이트한 다음 샌드박스를 다시 시작하세요.',
+  'Manual update required. Please reinstall 10Router.':
+    '수동 업데이트가 필요합니다. 10Router를 다시 설치하세요.',
+  'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.':
+    '이 세션은 사용자 지정 샌드박스 이미지 {{image}}를 사용합니다. 해당 이미지를 업데이트한 뒤 10Router를 다시 시작하세요.',
+  'Update 10Router on the host, then restart the sandbox.':
+    '호스트에서 10Router를 업데이트한 다음 샌드박스를 다시 시작하세요.',
   'The update will be installed after you exit this session.':
     '이 세션을 종료하면 업데이트가 설치됩니다.',
   'Run /update to install the update on the host.':
@@ -2759,8 +2686,8 @@ export default {
   'Auto-skill curator changes are only available in trusted workspaces. Trust this folder via `/trust` and try again.':
     '자동 스킬 관리 변경은 신뢰된 워크스페이스에서만 사용할 수 있습니다. `/trust`로 이 폴더를 신뢰한 다음 다시 시도하세요.',
   'Kept model as {{model}}': '모델을 {{model}} 그대로 유지했습니다',
-  'Review messages held from other Qwen Code sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
-    '다른 Qwen Code 세션에서 보류된 메시지를 검토하고(accept | deny), 신뢰된 컨트롤러를 관리합니다(controllers | revoke)',
+  'Review messages held from other 10Router sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
+    '다른 10Router 세션에서 보류된 메시지를 검토하고(accept | deny), 신뢰된 컨트롤러를 관리합니다(controllers | revoke)',
   'Create a git commit with an AI-drafted message':
     'AI가 작성한 메시지로 git 커밋을 만듭니다',
   'Could not request an authorization link. Please try signing in again.':
@@ -2793,8 +2720,6 @@ export default {
   'Sign out of your Qwen account': 'Qwen 계정에서 로그아웃',
   'This connection does not require /logout. Use /auth to switch model providers.':
     '이 연결에는 /logout이 필요하지 않습니다. 모델 제공자를 전환하려면 /auth를 사용하세요.',
-  'This command is only available with Qwen Subscription login. Use /auth to sign in to Qwen Subscription.':
-    '이 명령은 Qwen 구독 로그인에서만 사용할 수 있습니다. Qwen 구독에 로그인하려면 /auth를 사용하세요.',
   'Wait for the current response to finish before signing out.':
     '로그아웃하기 전에 현재 응답이 끝날 때까지 기다리세요.',
   'You are signed out, but the saved authentication selection could not be cleared.':
@@ -2922,8 +2847,8 @@ export default {
     '이 훅을 전환하려면 Space 또는 d를 누르세요.',
   'Space or d to toggle · Esc to go back':
     'Space 또는 d로 전환 · Esc로 돌아가기',
-  'To add or modify hooks, edit settings.json directly or ask Qwen Code.':
-    '훅을 추가하거나 수정하려면 settings.json을 직접 편집하거나 Qwen Code에 요청하세요.',
+  'To add or modify hooks, edit settings.json directly or ask 10Router.':
+    '훅을 추가하거나 수정하려면 settings.json을 직접 편집하거나 10Router에 요청하세요.',
   'Memories are advisory context, not enforced rules. Use /permissions for rules that must be enforced.':
     '메모리는 참고용 맥락이며 강제 규칙이 아닙니다. 반드시 적용해야 하는 규칙에는 /permissions를 사용하세요.',
   'advisory context only; use /permissions for enforced rules':

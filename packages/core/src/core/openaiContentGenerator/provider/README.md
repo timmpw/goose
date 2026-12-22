@@ -1,13 +1,12 @@
 # Provider Structure
 
-This folder contains the different provider implementations for the Qwen Code refactor system.
+This folder contains the different provider implementations for the 10Router refactor system.
 
 ## File Structure
 
 - `constants.ts` - Common constants used across all providers
 - `types.ts` - Type definitions and interfaces for providers
 - `default.ts` - Default provider for standard OpenAI-compatible APIs
-- `dashscope.ts` - DashScope (Qwen) specific provider implementation
 - `index.ts` - Main export file for all providers
 
 ## Provider Types
@@ -15,10 +14,6 @@ This folder contains the different provider implementations for the Qwen Code re
 ### Default Provider
 
 The `DefaultOpenAICompatibleProvider` is the fallback provider for standard OpenAI-compatible APIs. It provides basic functionality without special enhancements and passes through all request parameters. It also merges `customHeaders` from `ContentGeneratorConfig`, which is how providers like OpenRouter and Requesty declare their attribution headers — via `customHeaders` in their preset `ProviderConfig`, no provider class needed.
-
-### DashScope Provider
-
-The `DashScopeOpenAICompatibleProvider` handles DashScope (Qwen) specific features like cache control and metadata.
 
 ## When to create a new provider class
 

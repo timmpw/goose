@@ -66,7 +66,7 @@ export function QwenOnboarding({
       >
         <img
           src={iconUrl}
-          alt="Qwen Code"
+          alt="10Router"
           width={48}
           height={48}
           style={{ objectFit: 'contain' }}

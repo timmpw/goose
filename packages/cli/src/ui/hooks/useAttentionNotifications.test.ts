@@ -162,7 +162,7 @@ describe('useAttentionNotifications', () => {
 
     expect(mockedSendNotification).toHaveBeenCalledTimes(1);
     expect(mockedSendNotification).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Qwen Code' }),
+      expect.objectContaining({ title: '10Router' }),
       mockTerminal,
       true,
     );
@@ -284,7 +284,7 @@ describe('useAttentionNotifications', () => {
     expect(mockedSendNotification).toHaveBeenCalledTimes(1);
     expect(mockedSendNotification).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Qwen Code needs your permission to use Bash',
+        message: '10Router needs your permission to use Bash',
       }),
       mockTerminal,
       true,
@@ -307,7 +307,7 @@ describe('useAttentionNotifications', () => {
 
     expect(mockedSendNotification).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Qwen Code is waiting for your input',
+        message: '10Router is waiting for your input',
       }),
       mockTerminal,
       true,
@@ -339,7 +339,7 @@ describe('useAttentionNotifications', () => {
 
     expect(mockedSendNotification).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'Qwen Code is waiting for your input',
+        message: '10Router is waiting for your input',
       }),
       mockTerminal,
       true,
@@ -413,8 +413,8 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenCalledTimes(1);
       expect(mockedSendNotification).toHaveBeenCalledWith(
         {
-          message: 'Qwen Code is waiting for your input',
-          title: 'Qwen Code',
+          message: '10Router is waiting for your input',
+          title: '10Router',
         },
         mockTerminal,
         true,
@@ -463,17 +463,17 @@ describe('useAttentionNotifications', () => {
     {
       description: 'names the foreground subagent tool waiting for approval',
       awaitingToolsByAgent: [['grep_search']],
-      message: 'Qwen Code needs your permission to use grep_search',
+      message: '10Router needs your permission to use grep_search',
     },
     {
       description: 'uses a generic alert for parallel approvals in one agent',
       awaitingToolsByAgent: [['read_file', 'grep_search']],
-      message: 'Qwen Code is waiting for your input',
+      message: '10Router is waiting for your input',
     },
     {
       description: 'uses a generic alert across foreground agents',
       awaitingToolsByAgent: [['grep_search'], ['edit']],
-      message: 'Qwen Code is waiting for your input',
+      message: '10Router is waiting for your input',
     },
   ])('$description', ({ awaitingToolsByAgent, message }) => {
     const { rerender } = render();
@@ -542,8 +542,8 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenCalledTimes(1);
       expect(mockedSendNotification).toHaveBeenCalledWith(
         {
-          message: 'Qwen Code needs your permission to use grep_search',
-          title: 'Qwen Code',
+          message: '10Router needs your permission to use grep_search',
+          title: '10Router',
         },
         mockTerminal,
         true,
@@ -563,7 +563,7 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenCalledTimes(2);
       expect(mockedSendNotification).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          message: 'Qwen Code needs your permission to use edit',
+          message: '10Router needs your permission to use edit',
         }),
         mockTerminal,
         true,
@@ -583,7 +583,7 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenNthCalledWith(
         1,
         expect.objectContaining({
-          message: 'Qwen Code needs your permission to use grep_search',
+          message: '10Router needs your permission to use grep_search',
         }),
         mockTerminal,
         true,
@@ -591,7 +591,7 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenNthCalledWith(
         2,
         expect.objectContaining({
-          message: 'Qwen Code needs your permission to use edit',
+          message: '10Router needs your permission to use edit',
         }),
         mockTerminal,
         true,
@@ -619,7 +619,7 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenCalledTimes(1);
       expect(mockedSendNotification).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: 'Qwen Code needs your permission to use Bash',
+          message: '10Router needs your permission to use Bash',
         }),
         mockTerminal,
         true,
@@ -629,7 +629,7 @@ describe('useAttentionNotifications', () => {
       expect(mockedSendNotification).toHaveBeenCalledTimes(2);
       expect(mockedSendNotification).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          message: 'Qwen Code needs your permission to use grep_search',
+          message: '10Router needs your permission to use grep_search',
         }),
         mockTerminal,
         true,

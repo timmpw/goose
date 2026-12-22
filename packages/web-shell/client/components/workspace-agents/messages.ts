@@ -80,7 +80,7 @@ export const COLLAB_MESSAGES_EN: Record<string, CollabMessage> = {
   // --- end session agents (chat) ---
   'collab.runtime.addTitle': 'Add a runtime',
   'collab.runtime.addDescription':
-    'Let another computer run Qwen Code agents for this workspace.',
+    'Let another computer run 10Router agents for this workspace.',
   'collab.runtime.replaceTitle': (v) => `Replace ${v?.name}`,
   'collab.runtime.replaceDescription': (v) =>
     `Replace ${v?.name} with a new host using a one-time join command.`,
@@ -100,7 +100,7 @@ export const COLLAB_MESSAGES_EN: Record<string, CollabMessage> = {
   'collab.runtime.generate': 'Create join command',
   'collab.runtime.runThis':
     'On the other computer, run this in the project folder:',
-  'collab.runtime.noQwen': 'Qwen Code not installed there? This works too:',
+  'collab.runtime.noQwen': '10Router not installed there? This works too:',
   'collab.runtime.copy': 'Copy',
   'collab.runtime.copied': 'Copied',
   'collab.runtime.expires': (v) =>
@@ -118,7 +118,7 @@ export const COLLAB_MESSAGES_EN: Record<string, CollabMessage> = {
   'collab.runtime.offers': (v) => `Offers ${v?.programs}`,
   'collab.runtime.done': 'Done',
   'collab.runtime.createAgentOn': (v) => `Create an agent on ${v?.name}`,
-  'collab.runtime.remoteUrl': 'Its Qwen Code address',
+  'collab.runtime.remoteUrl': 'Its 10Router address',
   'collab.runtime.remoteToken': 'Its access token',
   'collab.runtime.remoteCwd': 'Project folder on that computer',
   'collab.runtime.program': 'Program',
@@ -195,7 +195,7 @@ export const COLLAB_MESSAGES_EN: Record<string, CollabMessage> = {
   'collab.agent.empty':
     'No agents yet. Create one, then @ it in any conversation.',
   'collab.runtime.localNote':
-    'This computer. Its agents run in this workspace with Qwen Code.',
+    'This computer. Its agents run in this workspace with 10Router.',
   'collab.runtime.remoteNote':
     'Another computer that joined this workspace. Agents assigned to it run there.',
   'collab.runtime.programs': 'Programs',
@@ -251,7 +251,7 @@ export const COLLAB_MESSAGES_EN: Record<string, CollabMessage> = {
   // --- runtime join (agents page) ---
   'collab.runtime.methodJoin': 'Join a coordinator',
   'collab.runtime.joinDescription':
-    'Make this computer a runtime of another Qwen Code: paste the join link and token shown there under Runtimes › Add runtime.',
+    'Make this computer a runtime of another 10Router: paste the join link and token shown there under Runtimes › Add runtime.',
   'collab.runtime.joinLink': 'Join link',
   'collab.runtime.joinToken': 'Join token',
   'collab.runtime.joinBadLink':
@@ -332,7 +332,7 @@ export const COLLAB_MESSAGES_ZH: Record<string, CollabMessage> = {
   // --- end session agents (chat) ---
   'collab.runtime.addTitle': '添加 Runtime',
   'collab.runtime.addDescription':
-    '让另一台电脑为这个工作区运行 Qwen Code Agent。',
+    '让另一台电脑为这个工作区运行 10Router Agent。',
   'collab.runtime.replaceTitle': (v) => `替换 ${v?.name}`,
   'collab.runtime.replaceDescription': (v) =>
     `使用一次性加入命令，用新主机替换 ${v?.name}。`,
@@ -350,7 +350,7 @@ export const COLLAB_MESSAGES_ZH: Record<string, CollabMessage> = {
     'localhost 只在这台电脑上有效。请换成它的局域网地址（例如 http://192.168.1.8:4170），另一台电脑才能连上。',
   'collab.runtime.generate': '生成加入命令',
   'collab.runtime.runThis': '在那台电脑的项目目录里运行：',
-  'collab.runtime.noQwen': '那台电脑没装 Qwen Code？用这条也行：',
+  'collab.runtime.noQwen': '那台电脑没装 10Router？用这条也行：',
   'collab.runtime.copy': '复制',
   'collab.runtime.copied': '已复制',
   'collab.runtime.expires': (v) =>
@@ -367,7 +367,7 @@ export const COLLAB_MESSAGES_ZH: Record<string, CollabMessage> = {
   'collab.runtime.offers': (v) => `提供 ${v?.programs}`,
   'collab.runtime.done': '完成',
   'collab.runtime.createAgentOn': (v) => `在 ${v?.name} 上新建 Agent`,
-  'collab.runtime.remoteUrl': '它的 Qwen Code 地址',
+  'collab.runtime.remoteUrl': '它的 10Router 地址',
   'collab.runtime.remoteToken': '它的访问令牌',
   'collab.runtime.remoteCwd': '那台电脑上的项目目录',
   'collab.runtime.program': '执行程序',
@@ -437,7 +437,7 @@ export const COLLAB_MESSAGES_ZH: Record<string, CollabMessage> = {
   'collab.noWorkspace': '先打开一个工作区，才能和 Agent 协作。',
   'collab.agent.empty': '还没有 Agent。新建一个，然后在任意对话里 @ 它。',
   'collab.runtime.localNote':
-    '这台电脑。它上面的 Agent 用 Qwen Code 在这个工作区里运行。',
+    '这台电脑。它上面的 Agent 用 10Router 在这个工作区里运行。',
   'collab.runtime.remoteNote':
     '加入了这个工作区的另一台电脑。分配给它的 Agent 在那边运行。',
   'collab.runtime.programs': '程序',
@@ -489,7 +489,7 @@ export const COLLAB_MESSAGES_ZH: Record<string, CollabMessage> = {
   // --- runtime join (agents page) ---
   'collab.runtime.methodJoin': '加入协调方',
   'collab.runtime.joinDescription':
-    '让这台电脑成为另一个 Qwen Code 的 Runtime：粘贴对方在「Runtime › 添加 Runtime」里给出的加入链接和令牌。',
+    '让这台电脑成为另一个 10Router 的 Runtime：粘贴对方在「Runtime › 添加 Runtime」里给出的加入链接和令牌。',
   'collab.runtime.joinLink': '加入链接',
   'collab.runtime.joinToken': '加入令牌',
   'collab.runtime.joinBadLink':
@@ -572,7 +572,7 @@ export const COLLAB_MESSAGES_RU: Record<string, CollabMessage> = {
     'Не удалось начать сессию для этого сообщения. Попробуйте снова.',
   'collab.runtime.addTitle': 'Добавить runtime',
   'collab.runtime.addDescription':
-    'Пусть другой компьютер запускает агентов Qwen Code для этой рабочей области.',
+    'Пусть другой компьютер запускает агентов 10Router для этой рабочей области.',
   'collab.runtime.replaceTitle': (v) => `Заменить ${v?.name}`,
   'collab.runtime.replaceDescription': (v) =>
     `Замените ${v?.name} новым хостом с помощью одноразовой команды присоединения.`,
@@ -592,7 +592,7 @@ export const COLLAB_MESSAGES_RU: Record<string, CollabMessage> = {
   'collab.runtime.generate': 'Создать команду присоединения',
   'collab.runtime.runThis':
     'На другом компьютере выполните это в папке проекта:',
-  'collab.runtime.noQwen': 'Qwen Code там не установлен? Подойдёт и это:',
+  'collab.runtime.noQwen': '10Router там не установлен? Подойдёт и это:',
   'collab.runtime.copy': 'Копировать',
   'collab.runtime.copied': 'Скопировано',
   'collab.runtime.expires': (v) =>
@@ -610,7 +610,7 @@ export const COLLAB_MESSAGES_RU: Record<string, CollabMessage> = {
   'collab.runtime.offers': (v) => `Предлагает ${v?.programs}`,
   'collab.runtime.done': 'Готово',
   'collab.runtime.createAgentOn': (v) => `Создать агента на ${v?.name}`,
-  'collab.runtime.remoteUrl': 'Его адрес Qwen Code',
+  'collab.runtime.remoteUrl': 'Его адрес 10Router',
   'collab.runtime.remoteToken': 'Его токен доступа',
   'collab.runtime.remoteCwd': 'Папка проекта на том компьютере',
   'collab.runtime.program': 'Программа',
@@ -688,7 +688,7 @@ export const COLLAB_MESSAGES_RU: Record<string, CollabMessage> = {
   'collab.agent.empty':
     'Агентов пока нет. Создайте одного, затем @ его в любом разговоре.',
   'collab.runtime.localNote':
-    'Этот компьютер. Его агенты работают в этой рабочей области с Qwen Code.',
+    'Этот компьютер. Его агенты работают в этой рабочей области с 10Router.',
   'collab.runtime.remoteNote':
     'Другой компьютер, присоединившийся к этой рабочей области. Назначенные ему агенты работают там.',
   'collab.runtime.programs': 'Программы',
@@ -743,7 +743,7 @@ export const COLLAB_MESSAGES_RU: Record<string, CollabMessage> = {
     `Удалить «${v?.name}»? Агенты, назначенные только ему, перейдут на этот компьютер, а его активные запуски остановятся.`,
   'collab.runtime.methodJoin': 'Присоединиться к координатору',
   'collab.runtime.joinDescription':
-    'Сделайте этот компьютер runtime другого Qwen Code: вставьте ссылку присоединения и токен, показанные там в Runtime › Добавить runtime.',
+    'Сделайте этот компьютер runtime другого 10Router: вставьте ссылку присоединения и токен, показанные там в Runtime › Добавить runtime.',
   'collab.runtime.joinLink': 'Ссылка присоединения',
   'collab.runtime.joinToken': 'Токен присоединения',
   'collab.runtime.joinBadLink':
@@ -822,7 +822,7 @@ export const COLLAB_MESSAGES_AR: Record<string, CollabMessage> = {
   'collab.mention.noSession': 'تعذر بدء جلسة لهذه الرسالة. حاول مرة أخرى.',
   'collab.runtime.addTitle': 'إضافة بيئة تشغيل',
   'collab.runtime.addDescription':
-    'السماح لحاسوب آخر بتشغيل وكلاء Qwen Code لمساحة العمل هذه.',
+    'السماح لحاسوب آخر بتشغيل وكلاء 10Router لمساحة العمل هذه.',
   'collab.runtime.replaceTitle': (v) => `استبدال ${v?.name}`,
   'collab.runtime.replaceDescription': (v) =>
     `استبدال ${v?.name} بمضيف جديد باستخدام أمر انضمام لمرة واحدة.`,
@@ -840,7 +840,7 @@ export const COLLAB_MESSAGES_AR: Record<string, CollabMessage> = {
     'يعمل localhost على هذا الحاسوب فقط. استخدم عنوانه على الشبكة (مثل http://192.168.1.8:4170) ليتمكن الحاسوب الآخر من الوصول إليه.',
   'collab.runtime.generate': 'إنشاء أمر انضمام',
   'collab.runtime.runThis': 'على الحاسوب الآخر، شغّل هذا في مجلد المشروع:',
-  'collab.runtime.noQwen': 'Qwen Code غير مثبّت هناك؟ يعمل هذا أيضاً:',
+  'collab.runtime.noQwen': '10Router غير مثبّت هناك؟ يعمل هذا أيضاً:',
   'collab.runtime.copy': 'نسخ',
   'collab.runtime.copied': 'تم النسخ',
   'collab.runtime.expires': (v) =>
@@ -858,7 +858,7 @@ export const COLLAB_MESSAGES_AR: Record<string, CollabMessage> = {
   'collab.runtime.offers': (v) => `يوفّر ${v?.programs}`,
   'collab.runtime.done': 'تم',
   'collab.runtime.createAgentOn': (v) => `إنشاء وكيل على ${v?.name}`,
-  'collab.runtime.remoteUrl': 'عنوان Qwen Code الخاص به',
+  'collab.runtime.remoteUrl': 'عنوان 10Router الخاص به',
   'collab.runtime.remoteToken': 'رمز الوصول الخاص به',
   'collab.runtime.remoteCwd': 'مجلد المشروع على ذلك الحاسوب',
   'collab.runtime.program': 'البرنامج',
@@ -931,7 +931,7 @@ export const COLLAB_MESSAGES_AR: Record<string, CollabMessage> = {
   'collab.agent.empty':
     'لا يوجد وكلاء بعد. أنشئ واحداً، ثم أشر إليه بـ @ في أي محادثة.',
   'collab.runtime.localNote':
-    'هذا الحاسوب. يعمل وكلاؤه في مساحة العمل هذه باستخدام Qwen Code.',
+    'هذا الحاسوب. يعمل وكلاؤه في مساحة العمل هذه باستخدام 10Router.',
   'collab.runtime.remoteNote':
     'حاسوب آخر انضم إلى مساحة العمل هذه. يعمل الوكلاء المعينون له هناك.',
   'collab.runtime.programs': 'البرامج',
@@ -984,7 +984,7 @@ export const COLLAB_MESSAGES_AR: Record<string, CollabMessage> = {
     `إزالة “${v?.name}”؟ سينتقل الوكلاء المعيّنون له فقط إلى هذا الحاسوب، وستتوقف تشغيلاته النشطة.`,
   'collab.runtime.methodJoin': 'الانضمام إلى منسّق',
   'collab.runtime.joinDescription':
-    'اجعل هذا الحاسوب بيئة تشغيل لـ Qwen Code آخر: الصق رابط الانضمام والرمز المعروضين هناك تحت بيئات التشغيل ‹ إضافة بيئة تشغيل.',
+    'اجعل هذا الحاسوب بيئة تشغيل لـ 10Router آخر: الصق رابط الانضمام والرمز المعروضين هناك تحت بيئات التشغيل ‹ إضافة بيئة تشغيل.',
   'collab.runtime.joinLink': 'رابط الانضمام',
   'collab.runtime.joinToken': 'رمز الانضمام',
   'collab.runtime.joinBadLink':

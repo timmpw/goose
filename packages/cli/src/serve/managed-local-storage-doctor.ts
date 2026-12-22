@@ -1578,7 +1578,7 @@ function buildMySqlRecoverySteps(
   if (kind === 'schema-version-newer') {
     return [
       `Your MySQL database${target} was NOT modified or deleted.`,
-      'This CLI version is older than the MySQL schema. Restart with the newer Qwen Code CLI release that created this schema (downgrades are not supported).',
+      'This CLI version is older than the MySQL schema. Restart with the newer 10Router CLI release that created this schema (downgrades are not supported).',
     ];
   }
   return [
@@ -1632,7 +1632,7 @@ function buildRecoverySteps(
   }
   if (kind === 'schema-version-newer') {
     steps.push(
-      'This CLI version is older than the database schema. Restart with the newer Qwen Code CLI release that created this schema (the existing database is intact), or restore an older compatible backup if you need to stay on this version.',
+      'This CLI version is older than the database schema. Restart with the newer 10Router CLI release that created this schema (the existing database is intact), or restore an older compatible backup if you need to stay on this version.',
     );
     return steps;
   }

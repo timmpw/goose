@@ -16728,7 +16728,7 @@ export class Session implements SessionContext {
                   () =>
                     fireNotificationHook(
                       messageBus,
-                      `Qwen Code needs your permission to use ${toolName}`,
+                      `10Router needs your permission to use ${toolName}`,
                       NotificationType.PermissionPrompt,
                       'Permission needed',
                       undefined,
@@ -17297,7 +17297,7 @@ export class Session implements SessionContext {
           let settledPersistedOutputFiles: string[] | undefined;
           const sleepInhibitorHandle = acquireSleepInhibitor(
             this.config,
-            `Qwen Code is executing tool ${toolName}`,
+            `10Router is executing tool ${toolName}`,
           );
           try {
             try {

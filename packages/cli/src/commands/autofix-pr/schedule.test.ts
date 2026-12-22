@@ -320,7 +320,7 @@ describe('runSchedule', () => {
     }
     write({ sessionId: '' });
     process.env['QWEN_CODE_SESSION_ID'] = '';
-    expect(() => runSchedule({ pr: 7 })).toThrow(/outside a Qwen Code session/);
+    expect(() => runSchedule({ pr: 7 })).toThrow(/outside a 10Router session/);
     expect(state().watch).toBeUndefined();
   });
 

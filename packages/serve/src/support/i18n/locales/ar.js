@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-// Arabic translations for Qwen Code CLI
+// Arabic translations for 10Router CLI
 
 // CLDR Arabic cardinal forms. The quota notice interpolates these after
 // خلال, a genitive slot, so the dual is يومين/ساعتين — the same forms the
@@ -129,8 +129,8 @@ export default {
 
   'User level': 'مستوى المستخدم',
   'Project level': 'مستوى المشروع',
-  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall Qwen Code or use the npm installation method.':
-    'لصق الصور من الحافظة غير متاح لتعذّر تحميل وحدة الحافظة الأصلية. أعد تثبيت Qwen Code أو استخدم طريقة التثبيت عبر npm.',
+  'Clipboard image paste is unavailable because the native clipboard module could not be loaded. Reinstall 10Router or use the npm installation method.':
+    'لصق الصور من الحافظة غير متاح لتعذّر تحميل وحدة الحافظة الأصلية. أعد تثبيت 10Router أو استخدم طريقة التثبيت عبر npm.',
   'Clipboard image paste is unavailable: no supported clipboard tool was reached. On Linux, install `wl-clipboard` (Wayland) or `xclip` (X11), or set DISPLAY/WAYLAND_DISPLAY if running headless.':
     'لصق الصور من الحافظة غير متاح: لم يتم الوصول إلى أي أداة حافظة مدعومة. على Linux، ثبّت `wl-clipboard` (لـ Wayland) أو `xclip` (لـ X11)، أو اضبط DISPLAY/WAYLAND_DISPLAY عند التشغيل دون واجهة رسومية.',
 
@@ -438,7 +438,7 @@ export default {
   'For a full list of shortcuts, see {{docPath}}':
     'للاطلاع على القائمة الكاملة للاختصارات، راجع {{docPath}}',
   'docs/keyboard-shortcuts.md': 'docs/keyboard-shortcuts.md',
-  'for help on Qwen Code': 'للمساعدة حول Qwen Code',
+  'for help on 10Router': 'للمساعدة حول 10Router',
   'show version info': 'عرض معلومات الإصدار',
   'show paths for current session files and logs':
     'عرض مسارات ملفات وسجلات الجلسة الحالية',
@@ -448,7 +448,7 @@ export default {
   // ============================================================================
   // System Information Fields
   // ============================================================================
-  'Qwen Code': 'Qwen Code',
+  '10Router': '10Router',
   Runtime: 'بيئة التشغيل',
   OS: 'نظام التشغيل',
   Auth: 'المصادقة',
@@ -466,8 +466,8 @@ export default {
   // ============================================================================
   'Analyzes the project and creates a tailored QWEN.md file.':
     'يحلل المشروع وينشئ ملف QWEN.md مخصصًا.',
-  'List available Qwen Code tools. Usage: /tools [desc]':
-    'عرض أدوات Qwen Code المتاحة. الاستخدام: /tools [desc]',
+  'List available 10Router tools. Usage: /tools [desc]':
+    'عرض أدوات 10Router المتاحة. الاستخدام: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
     'فتح لوحة المهارات (تصفح، بحث، تبديل، اختيار).',
   'Move this session to a new working directory':
@@ -505,7 +505,7 @@ export default {
   '↑/↓ navigate · backspace edits search':
     '↑/↓ للتنقل · backspace لتعديل البحث',
   Bundled: 'مدمج',
-  'Available Qwen Code CLI tools:': 'أدوات Qwen Code CLI المتاحة:',
+  'Available 10Router CLI tools:': 'أدوات 10Router CLI المتاحة:',
   'No tools available': 'لا توجد أدوات متاحة',
   'View or change the approval mode for tool usage':
     'عرض أو تغيير وضع الموافقة لاستخدام الأدوات',
@@ -584,8 +584,8 @@ export default {
     'ضغط السياق عبر استبداله بملخص.',
   'Fast context compression without AI. Strips old tool outputs and thinking parts.':
     'ضغط سريع للسياق دون ذكاء اصطناعي. يزيل مخرجات الأدوات القديمة وأجزاء التفكير.',
-  'open full Qwen Code documentation in your browser':
-    'فتح وثائق Qwen Code الكاملة في متصفحك',
+  'open full 10Router documentation in your browser':
+    'فتح وثائق 10Router الكاملة في متصفحك',
   'Configuration not available.': 'الإعدادات غير متاحة.',
   'Connect an LLM provider': 'ربط مزوّد نموذج لغوي (LLM)',
   'Copy to clipboard: reply, code (by lang), LaTeX, or Mermaid. N = Nth-latest message, index = block number':
@@ -734,7 +734,7 @@ export default {
     'موجه النظام يتجاوز {{length}} حرفًا',
   'Step {{n}}: Choose Location': 'الخطوة {{n}}: اختر الموقع',
   'Step {{n}}: Choose Generation Method': 'الخطوة {{n}}: اختر طريقة التوليد',
-  'Generate with Qwen Code (Recommended)': 'توليد عبر Qwen Code (موصى به)',
+  'Generate with 10Router (Recommended)': 'توليد عبر 10Router (موصى به)',
   'Manual Creation': 'إنشاء يدوي',
   'Describe what this subagent should do and when it should be used. (Be comprehensive for best results)':
     'صف ما يجب أن يفعله هذا الوكيل الفرعي ومتى يُستخدم. (كن شاملاً للحصول على أفضل النتائج)',
@@ -852,10 +852,10 @@ export default {
   // ============================================================================
   // Commands - General (continued) & Settings Labels
   // ============================================================================
-  'View and edit Qwen Code settings': 'عرض وتعديل إعدادات Qwen Code',
+  'View and edit 10Router settings': 'عرض وتعديل إعدادات 10Router',
   Settings: 'الإعدادات',
-  'To see changes, Qwen Code must be restarted. Press r to exit and apply changes now.':
-    'لرؤية التغييرات، يجب إعادة تشغيل Qwen Code. اضغط r للخروج وتطبيق التغييرات الآن.',
+  'To see changes, 10Router must be restarted. Press r to exit and apply changes now.':
+    'لرؤية التغييرات، يجب إعادة تشغيل 10Router. اضغط r للخروج وتطبيق التغييرات الآن.',
   'Tool Mode': 'وضع استدعاء الأدوات',
   'Call tools directly, run each exec in a fresh JavaScript sandbox, or keep JavaScript bindings across exec calls in the main session. Safe and bare modes use direct tools.':
     'استدعِ الأدوات مباشرة، أو شغّل كل exec في بيئة JavaScript معزولة جديدة، أو احتفظ بمتغيرات JavaScript بين استدعاءات exec في الجلسة الرئيسية. يستخدم الوضع الآمن والوضع المجرّد استدعاء الأدوات المباشر.',
@@ -1045,8 +1045,8 @@ export default {
   'These workflow scripts changed since the installed version: {{names}}.':
     'تغيّرت نصوص مسارات العمل هذه منذ الإصدار المثبّت: {{names}}.',
   'Installation cancelled for "{{name}}".': 'تم إلغاء التثبيت لـ "{{name}}".',
-  'You are installing an extension from {{originSource}}. Some features may not work perfectly with Qwen Code.':
-    'أنت تثبّت إضافة من {{originSource}}. قد لا تعمل بعض الميزات بشكل مثالي مع Qwen Code.',
+  'You are installing an extension from {{originSource}}. Some features may not work perfectly with 10Router.':
+    'أنت تثبّت إضافة من {{originSource}}. قد لا تعمل بعض الميزات بشكل مثالي مع 10Router.',
   'Extension "{{name}}" installed successfully and enabled.':
     'تم تثبيت الإضافة "{{name}}" بنجاح وتفعيلها.',
   Description: 'الوصف',
@@ -1176,8 +1176,8 @@ export default {
     'تثبيت ملحق IDE المطلوب لـ {{ideName}}',
   'enable IDE integration': 'تفعيل تكامل IDE',
   'disable IDE integration': 'تعطيل تكامل IDE',
-  'IDE integration is not supported in your current environment. To use this feature, run Qwen Code in one of these supported IDEs: VS Code or VS Code forks.':
-    'تكامل IDE غير مدعوم في بيئتك الحالية. لاستخدام هذه الميزة، شغّل Qwen Code داخل أحد محررات IDE المدعومة: VS Code أو مشتقات VS Code.',
+  'IDE integration is not supported in your current environment. To use this feature, run 10Router in one of these supported IDEs: VS Code or VS Code forks.':
+    'تكامل IDE غير مدعوم في بيئتك الحالية. لاستخدام هذه الميزة، شغّل 10Router داخل أحد محررات IDE المدعومة: VS Code أو مشتقات VS Code.',
   'Set up GitHub Actions': 'إعداد GitHub Actions',
   'Configure terminal keybindings for multiline input (VS Code, Cursor, Windsurf, Trae)':
     'تهيئة اختصارات الطرفية للإدخال متعدد الأسطر (VS Code, Cursor, Windsurf, Trae)',
@@ -1210,7 +1210,7 @@ export default {
   // ============================================================================
   // Commands - Hooks
   // ============================================================================
-  'Manage Qwen Code hooks': 'إدارة خطافات (hooks) Qwen Code',
+  'Manage 10Router hooks': 'إدارة خطافات (hooks) 10Router',
   'List all configured hooks': 'سرد جميع الخطافات المهيّأة',
   'No hooks were loaded.': 'لم يتم تحميل أي خطافات.',
   'skipped (invalid args)': 'تم التخطي (وسائط غير صالحة)',
@@ -1271,8 +1271,8 @@ export default {
   'StatusLine will not be displayed': 'لن يتم عرض StatusLine',
   'Tool operations will proceed without hook validation':
     'ستستمر عمليات الأدوات دون التحقق عبر الخطافات',
-  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask Qwen Code.':
-    'لإعادة تفعيل الخطافات، أزل "disableAllHooks" من settings.json أو اطلب من Qwen Code.',
+  'To re-enable hooks, remove "disableAllHooks" from settings.json or ask 10Router.':
+    'لإعادة تفعيل الخطافات، أزل "disableAllHooks" من settings.json أو اطلب من 10Router.',
   Project: 'المشروع',
   User: 'المستخدم',
   Skill: 'المهارة',
@@ -1291,8 +1291,8 @@ export default {
   'When a slash command expands into a prompt':
     'عند توسعة أمر مائل (slash) إلى مطالبة',
   'When a new session is started': 'عند بدء جلسة جديدة',
-  'Right before Qwen Code concludes its response':
-    'قبيل إنهاء Qwen Code لاستجابته مباشرة',
+  'Right before 10Router concludes its response':
+    'قبيل إنهاء 10Router لاستجابته مباشرة',
   'When a subagent (Agent tool call) is started':
     'عند بدء وكيل فرعي (استدعاء أداة Agent)',
   'Right before a subagent concludes its response':
@@ -1734,8 +1734,8 @@ export default {
     'تم رفض الوصول إلى الميكروفون. فعّله لطرفيتك في إعدادات النظام ← الخصوصية والأمان ← الميكروفون، ثم أعد تشغيل الإملاء الصوتي.',
   'Voice dictation is not supported on {{platform}}.':
     'الإملاء الصوتي غير مدعوم على {{platform}}.',
-  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run Qwen Code on a host with a microphone.':
-    'يحتاج الإملاء الصوتي إلى الوصول للميكروفون، وهو غير متاح في جلسة WSL هذه. استخدم WSLg/PulseAudio، أو شغّل Qwen Code على مضيف مزوّد بميكروفون.',
+  'Voice dictation needs microphone access, which is unavailable in this WSL session. Use WSLg/PulseAudio, or run 10Router on a host with a microphone.':
+    'يحتاج الإملاء الصوتي إلى الوصول للميكروفون، وهو غير متاح في جلسة WSL هذه. استخدم WSLg/PulseAudio، أو شغّل 10Router على مضيف مزوّد بميكروفون.',
   'Voice dictation needs microphone access. macOS will ask the first time you record — approve it, then start again. Your first recording may be empty while the dialog is open.':
     'يحتاج الإملاء الصوتي إلى الوصول للميكروفون. سيطلب macOS الإذن في أول مرة تسجّل فيها — وافق عليه ثم ابدأ مجددًا. قد يكون تسجيلك الأول فارغًا أثناء فتح نافذة الإذن.',
   'Voice: recording': 'الصوت: جارٍ التسجيل',
@@ -1873,32 +1873,17 @@ export default {
     'يجب عليك ربط مزوّد للمتابعة. اضغط Ctrl+C مرة أخرى للخروج.',
   'Terms of Services and Privacy Notice': 'شروط الخدمة وإشعار الخصوصية',
   'Qwen OAuth': 'Qwen OAuth',
-  'Discontinued — switch to Coding Plan or API Key':
-    'متوقف — بدّل إلى Coding Plan أو مفتاح API',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Please select Coding Plan or API Key instead.':
-    'تم إيقاف الفئة المجانية من Qwen OAuth في 2026-04-15. يرجى اختيار Coding Plan أو مفتاح API بدلاً من ذلك.',
   'Qwen OAuth free tier was discontinued on 2026-04-15. Please select a model from another provider or run /auth to switch.':
     'تم إيقاف الفئة المجانية من Qwen OAuth في 2026-04-15. يرجى اختيار نموذج من مزوّد آخر أو تشغيل ‎/auth للتبديل.',
   '\n⚠ Qwen OAuth free tier was discontinued on 2026-04-15. Please select another option.\n':
     '\n⚠ تم إيقاف الفئة المجانية من Qwen OAuth في 2026-04-15. يرجى اختيار خيار آخر.\n',
-  'Paid · Up to 6,000 requests/5 hrs · All Alibaba Cloud Coding Plan Models':
-    'مدفوع · حتى 6,000 طلب/5 ساعات · جميع نماذج Alibaba Cloud Coding Plan',
-  'For teams · Paid · Up to 6,000 requests/5 hrs · All Alibaba Cloud Coding Plan Models':
-    'للفرق · مدفوع · حتى 6,000 طلب/5 ساعات · جميع نماذج Alibaba Cloud Coding Plan',
   'For individual developers · Pay per model call · 5-hour/weekly quotas':
     'للمطورين الأفراد · الدفع لكل استدعاء نموذج · حصص كل 5 ساعات/أسبوعية',
   Subscribe: 'اشترك',
   'Select Subscription Plan': 'اختر خطة الاشتراك',
-  'Alibaba Cloud Coding Plan': 'Alibaba Cloud Coding Plan',
-  'Alibaba Cloud Token Plan': 'Alibaba Cloud Token Plan',
-  'For individuals · Pay-as-you-go tokens · Dedicated Token Plan endpoint':
-    'للأفراد · رموز بنظام الدفع حسب الاستخدام · نقطة نهاية مخصصة لـ Token Plan',
   'For teams/companies · Credits deducted by token usage · Dedicated API key and base URL':
     'للفرق/الشركات · رصيد يُخصم حسب استهلاك الرموز · مفتاح API وعنوان أساسي مخصصان',
-  'Token Plan documentation': 'توثيق Token Plan',
   'Bring your own API key': 'استخدم مفتاح API الخاص بك',
-  'Browser-based authentication with third-party providers (e.g. OpenRouter, ModelScope)':
-    'مصادقة عبر المتصفح مع مزوّدين خارجيين (مثل OpenRouter و ModelScope)',
   'Authentication is enforced to be {{enforcedType}}, but you are currently using {{currentType}}.':
     'المصادقة مقيّدة لتكون {{enforcedType}}، لكنك تستخدم حالياً {{currentType}}.',
   'Qwen Subscription': 'اشتراك Qwen',
@@ -1910,8 +1895,8 @@ export default {
     'انتهت مهلة المصادقة. يرجى المحاولة مرة أخرى أو اختيار طريقة مصادقة مختلفة.',
   'Signed in as {{email}}': 'تم تسجيل الدخول بصفتك {{email}}',
   'Signed in successfully · {{email}}': 'تم تسجيل الدخول بنجاح · {{email}}',
-  'Current plan: Qwen {{plan}}. Qwen Code is ready.':
-    'الخطة الحالية: Qwen {{plan}}. أصبح Qwen Code جاهزاً.',
+  'Current plan: Qwen {{plan}}. 10Router is ready.':
+    'الخطة الحالية: Qwen {{plan}}. أصبح 10Router جاهزاً.',
   'Model: {{model}}. Run /upgrade to upgrade your plan, /usage to view usage, /model to switch models, or /effort to change reasoning effort.':
     'النموذج: {{model}}. شغّل ‎/upgrade لترقية خطتك، أو ‎/usage لعرض الاستخدام، أو ‎/model لتبديل النماذج، أو ‎/effort لتغيير جهد الاستدلال.',
   'Common commands: /usage   /upgrade   /model   /effort   /status   /logout':
@@ -1921,10 +1906,10 @@ export default {
   'Qwen {{plan}} is active · usage is included with your plan':
     'خطة Qwen {{plan}} نشطة · الاستخدام مشمول ضمن خطتك',
   'Model: {{model}}': 'النموذج: {{model}}',
-  'Qwen Code is included with Qwen Plus and Pro':
-    'يتوفر Qwen Code ضمن خطتي Qwen Plus و Pro',
-  "You're signed in with a {{plan}} account, which doesn't include Qwen Code. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
-    'أنت مسجل الدخول بحساب {{plan}}، وهو لا يشمل Qwen Code. اختر Plus أو Pro في متصفحك؛ وستستمر هذه الطرفية تلقائياً بعد اشتراكك.',
+  '10Router is included with Qwen Plus and Pro':
+    'يتوفر 10Router ضمن خطتي Qwen Plus و Pro',
+  "You're signed in with a {{plan}} account, which doesn't include 10Router. Choose Plus or Pro in your browser; this terminal continues automatically after you subscribe.":
+    'أنت مسجل الدخول بحساب {{plan}}، وهو لا يشمل 10Router. اختر Plus أو Pro في متصفحك؛ وستستمر هذه الطرفية تلقائياً بعد اشتراكك.',
   'Waiting for your subscription to become active…': 'في انتظار تفعيل اشتراكك…',
   'Your Qwen session has expired. Run /auth to sign in again.':
     'انتهت صلاحية جلسة Qwen الخاصة بك. شغّل ‎/auth لتسجيل الدخول مجدداً.',
@@ -1933,24 +1918,21 @@ export default {
   'Checking your subscription…': 'جارٍ التحقق من اشتراكك…',
   'Retry Connection': 'إعادة محاولة الاتصال',
   'View Plans': 'عرض الخطط',
-  'Opens the Qwen Code plans page in your browser':
-    'يفتح صفحة خطط Qwen Code في متصفحك',
+  'Opens the 10Router plans page in your browser':
+    'يفتح صفحة خطط 10Router في متصفحك',
   'Switch Provider': 'تبديل المزوّد',
   'Use another account': 'استخدام حساب آخر',
   'Choose another model provider': 'اختر مزوّد نماذج آخر',
   'Sign out': 'تسجيل الخروج',
   'Enter to select, ↑↓ to navigate · Esc to close':
     'Enter للاختيار، ↑↓ للتنقل · Esc للإغلاق',
-  'Qwen OAuth Authentication': 'مصادقة Qwen OAuth',
   'Please visit this URL to authorize:': 'يرجى زيارة هذا الرابط للتخويل:',
   'Waiting for authorization': 'في انتظار التخويل',
   'Time remaining:': 'الوقت المتبقي:',
-  'Qwen OAuth Authentication Timeout': 'انتهت مهلة مصادقة Qwen OAuth',
   'OAuth token expired (over {{seconds}} seconds). Please select authentication method again.':
     'انتهت صلاحية رمز OAuth (تجاوزت {{seconds}} ثانية). يرجى اختيار طريقة المصادقة مرة أخرى.',
   'Press any key to return to authentication type selection.':
     'اضغط أي مفتاح للعودة إلى اختيار نوع المصادقة.',
-  'Waiting for Qwen OAuth authentication...': 'في انتظار مصادقة Qwen OAuth...',
   'Missing API key for OpenAI-compatible auth. Set settings.security.auth.apiKey, or set the {{envKeyHint}} environment variable.':
     'مفتاح API لمصادقة OpenAI-compatible مفقود. اضبط settings.security.auth.apiKey، أو عيّن متغير البيئة {{envKeyHint}}.',
   '{{envKeyHint}} environment variable not found. Please set it in your .env file or environment variables.':
@@ -2028,12 +2010,12 @@ export default {
   Ask: 'سؤال',
   Deny: 'رفض',
   Workspace: 'مساحة العمل',
-  "Qwen Code won't ask before using allowed tools.":
-    'لن يسأل Qwen Code قبل استخدام الأدوات المسموح بها.',
-  'Qwen Code will ask before using these tools.':
-    'سيسأل Qwen Code قبل استخدام هذه الأدوات.',
-  'Qwen Code is not allowed to use denied tools.':
-    'لا يُسمح لـ Qwen Code باستخدام الأدوات المرفوضة.',
+  "10Router won't ask before using allowed tools.":
+    'لن يسأل 10Router قبل استخدام الأدوات المسموح بها.',
+  '10Router will ask before using these tools.':
+    'سيسأل 10Router قبل استخدام هذه الأدوات.',
+  '10Router is not allowed to use denied tools.':
+    'لا يُسمح لـ 10Router باستخدام الأدوات المرفوضة.',
   'Manage trusted directories for this workspace.':
     'إدارة المجلدات الموثوقة لمساحة العمل هذه.',
   'Any use of the {{tool}} tool': 'أي استخدام لأداة {{tool}}',
@@ -2068,10 +2050,10 @@ export default {
   // Workspace directory management
   'Add directory…': 'إضافة مجلد…',
   'Add directory to workspace': 'إضافة مجلد إلى مساحة العمل',
-  'Qwen Code can read files in the workspace, and make edits when auto-accept edits is on.':
-    'يمكن لـ Qwen Code قراءة الملفات في مساحة العمل، وإجراء تعديلات عند تفعيل القبول التلقائي للتعديلات.',
-  'Qwen Code will be able to read files in this directory and make edits when auto-accept edits is on.':
-    'سيتمكن Qwen Code من قراءة الملفات في هذا المجلد وإجراء تعديلات عند تفعيل القبول التلقائي للتعديلات.',
+  '10Router can read files in the workspace, and make edits when auto-accept edits is on.':
+    'يمكن لـ 10Router قراءة الملفات في مساحة العمل، وإجراء تعديلات عند تفعيل القبول التلقائي للتعديلات.',
+  '10Router will be able to read files in this directory and make edits when auto-accept edits is on.':
+    'سيتمكن 10Router من قراءة الملفات في هذا المجلد وإجراء تعديلات عند تفعيل القبول التلقائي للتعديلات.',
   'Enter the path to the directory:': 'أدخل المسار إلى المجلد:',
   'Enter directory path…': 'أدخل مسار المجلد…',
   'Tab to complete · Enter to add · Esc to cancel':
@@ -2165,8 +2147,8 @@ export default {
     'استخدم ‎/bug لإرسال المشكلات إلى المشرفين عندما يحدث خلل ما.',
   'Switch auth type quickly with /auth.':
     'بدّل نوع المصادقة بسرعة باستخدام ‎/auth.',
-  'You can run any shell commands from Qwen Code using ! (e.g. !ls).':
-    'يمكنك تشغيل أي أوامر صدفة من Qwen Code باستخدام ! (مثل ‎!ls).',
+  'You can run any shell commands from 10Router using ! (e.g. !ls).':
+    'يمكنك تشغيل أي أوامر صدفة من 10Router باستخدام ! (مثل ‎!ls).',
   'Type / to open the command popup; Tab autocompletes slash commands and saved prompts.':
     'اكتب / لفتح نافذة الأوامر؛ ويكمل Tab أوامر الشرطة المائلة والموجهات المحفوظة تلقائياً.',
   'You can resume a previous conversation by running qwen --continue or qwen --resume.':
@@ -2177,8 +2159,8 @@ export default {
     'يمكنك تبديل وضع الأذونات بسرعة باستخدام Tab أو ‎/approval-mode.',
   'Try /insight to generate personalized insights from your chat history.':
     'جرّب ‎/insight لتوليد تحليلات مخصصة من سجل محادثاتك.',
-  'Add a QWEN.md file to give Qwen Code persistent project context.':
-    'أضف ملف QWEN.md لمنح Qwen Code سياقاً دائماً للمشروع.',
+  'Add a QWEN.md file to give 10Router persistent project context.':
+    'أضف ملف QWEN.md لمنح 10Router سياقاً دائماً للمشروع.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     'استخدم ‎/btw لطرح سؤال جانبي سريع دون مقاطعة المحادثة.',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -2376,26 +2358,8 @@ export default {
   // Coding Plan Authentication
   // ============================================================================
   'API key cannot be empty.': 'لا يمكن أن يكون مفتاح API فارغاً.',
-  'Invalid API key. Coding Plan API keys start with "sk-sp-". Please check.':
-    'مفتاح API غير صالح. تبدأ مفاتيح Coding Plan بـ "sk-sp-". يرجى التحقق.',
-  'Invalid API key. Pay-as-you-go keys start with "sk-" or "sk-ws-". Token Plan keys ("sk-sp-") need the Token Plan entry instead.':
-    'مفتاح API غير صالح. تبدأ مفاتيح الدفع حسب الاستخدام بـ "sk-" أو "sk-ws-". مفاتيح Token Plan ("sk-sp-") تتطلب خيار Token Plan بدلاً من ذلك.',
-  'Invalid API key. Token Plan API keys start with "sk-sp-". Generate one from the Token Plan console, or use the Standard API Key entry for a pay-as-you-go key.':
-    'مفتاح API غير صالح. تبدأ مفاتيح Token Plan بـ "sk-sp-". أنشئ مفتاحاً من لوحة تحكم Token Plan، أو استخدم خيار مفتاح API القياسي لمفتاح الدفع حسب الاستخدام.',
-  'You can get your Coding Plan API key here':
-    'يمكنك الحصول على مفتاح API لـ Coding Plan هنا',
-  'You can get your Token Plan API key here':
-    'يمكنك الحصول على مفتاح API لـ Token Plan هنا',
   'API key is stored in settings.env. You can migrate it to a .env file for better security.':
     'تم تخزين مفتاح API في settings.env. يمكنك ترحيله إلى ملف .env لمزيد من الأمان.',
-  'New model configurations are available for Alibaba Cloud Coding Plan. Update now?':
-    'تتوفر تهيئات نماذج جديدة لـ Alibaba Cloud Coding Plan. هل تريد التحديث الآن؟',
-  'Coding Plan configuration updated successfully. New models are now available.':
-    'تم تحديث تهيئة Coding Plan بنجاح. أصبحت النماذج الجديدة متاحة الآن.',
-  'Coding Plan API key not found. Please re-authenticate with Coding Plan.':
-    'لم يتم العثور على مفتاح API لـ Coding Plan. يرجى إعادة المصادقة مع Coding Plan.',
-  'Failed to update Coding Plan configuration: {{message}}':
-    'فشل تحديث تهيئة Coding Plan: {{message}}',
 
   // ============================================================================
   // Custom API Key Configuration
@@ -2409,8 +2373,6 @@ export default {
   // Auth Dialog - View Titles and Labels
   // ============================================================================
   'Coding Plan': 'Coding Plan',
-  QwenCloud: 'QwenCloud',
-  'QwenCloud · Access Method': 'QwenCloud · طريقة الوصول',
   'Official recommended setup: Token Plan or Standard API Key':
     'الإعداد الرسمي الموصى به: Token Plan أو مفتاح API القياسي',
   'Pay-as-you-go · Connect with an existing platform API key':
@@ -2418,14 +2380,10 @@ export default {
   'Subscription with a monthly Credit quota · Dedicated endpoint (Personal and Team editions)':
     'اشتراك بحصة رصيد شهرية · نقطة نهاية مخصصة (إصدارات الأفراد والفرق)',
   'China — 千问AI平台': 'الصين — 千问AI平台',
-  'International — QwenCloud': 'دولي — QwenCloud',
   Platform: 'المنصة',
   Custom: 'مخصص',
-  'Select Region for Coding Plan': 'اختر المنطقة لـ Coding Plan',
   'Choose based on where your account is registered':
     'اختر بناءً على موقع تسجيل حسابك',
-  'Enter Coding Plan API Key': 'أدخل مفتاح API لـ Coding Plan',
-  'Enter Token Plan API Key': 'أدخل مفتاح API لـ Token Plan',
 
   // ============================================================================
   // Coding Plan International Updates
@@ -2479,8 +2437,6 @@ export default {
     'تم تحديث تهيئة {{region}} بنجاح.',
   'Authenticated successfully with {{region}}. API key and model configs saved to settings.json.':
     'تمت المصادقة بنجاح مع {{region}}. تم حفظ مفتاح API وتهيئات النماذج في settings.json.',
-  'Tip: Use /model to switch between available Coding Plan models.':
-    'نصيحة: استخدم ‎/model للتبديل بين نماذج Coding Plan المتاحة.',
   'Type something...': 'اكتب شيئاً...',
   Submit: 'إرسال',
   'Submit answers': 'إرسال الإجابات',
@@ -2499,27 +2455,9 @@ export default {
     '↑/↓: تنقل | Space: تبديل | Enter: تأكيد | Esc: إلغاء',
   '↑/↓: Navigate | Enter: Select | Esc: Cancel':
     '↑/↓: تنقل | Enter: اختيار | Esc: إلغاء',
-  'Authenticate using Qwen OAuth': 'المصادقة باستخدام Qwen OAuth',
-  'Authenticate using Alibaba Cloud Coding Plan':
-    'المصادقة باستخدام Alibaba Cloud Coding Plan',
-  'Region for Coding Plan (china/global)':
-    'المنطقة لـ Coding Plan (china/global)',
-  'API key for Coding Plan': 'مفتاح API لـ Coding Plan',
   'Show current authentication status': 'عرض حالة المصادقة الحالية',
   'Authentication completed successfully.': 'اكتملت المصادقة بنجاح.',
-  'Starting Qwen OAuth authentication...': 'جارٍ بدء مصادقة Qwen OAuth...',
-  'Successfully authenticated with Qwen OAuth.':
-    'تمت المصادقة بنجاح باستخدام Qwen OAuth.',
-  'Failed to authenticate with Qwen OAuth: {{error}}':
-    'فشلت المصادقة باستخدام Qwen OAuth: {{error}}',
-  'Processing Alibaba Cloud Coding Plan authentication...':
-    'جارٍ معالجة مصادقة Alibaba Cloud Coding Plan...',
-  'Successfully authenticated with Alibaba Cloud Coding Plan.':
-    'تمت المصادقة بنجاح باستخدام Alibaba Cloud Coding Plan.',
-  'Failed to authenticate with Coding Plan: {{error}}':
-    'فشلت المصادقة باستخدام Coding Plan: {{error}}',
   '中国 (China)': '中国 (الصين)',
-  '阿里云百炼 (aliyun.com)': '阿里云百炼 (aliyun.com)',
   'Get or set any setting by dot-path key':
     'قراءة أي إعداد أو تعيينه عبر المسار النقطي للمفتاح',
   'Invalid boolean value: "{{value}}". Use "true" or "false".':
@@ -2550,35 +2488,23 @@ export default {
     'تم حظر تعيين tools.approvalMode إلى "yolo" عبر ‎/config لأسباب أمنية. عدّل settings.json مباشرة إذا كنت تدرك المخاطر.',
   '(empty)': '(فارغ)',
   Global: 'عالمي',
-  'Select region for Coding Plan:': 'اختر المنطقة لـ Coding Plan:',
-  'Enter your Coding Plan API key: ': 'أدخل مفتاح API لـ Coding Plan: ',
   'Select authentication method:': 'اختر طريقة المصادقة:',
   '\n=== Authentication Status ===\n': '\n=== حالة المصادقة ===\n',
   '⚠  No authentication method configured.\n':
     '⚠  لم يتم تهيئة أي طريقة مصادقة.\n',
   'Run one of the following commands to get started:\n':
     'شغّل أحد الأوامر التالية للبدء:\n',
-  '  qwen auth qwen-oauth     - Authenticate with Qwen OAuth (discontinued)':
-    '  qwen auth qwen-oauth     - المصادقة باستخدام Qwen OAuth (متوقف)',
   'Or simply run:': 'أو ببساطة شغّل:',
   '  qwen auth                - Interactive authentication setup\n':
     '  qwen auth                - إعداد المصادقة التفاعلي\n',
-  '✓ Authentication Method: Qwen OAuth': '✓ طريقة المصادقة: Qwen OAuth',
   '  Type: Free tier (discontinued 2026-04-15)':
     '  النوع: الفئة المجانية (متوقفة في 2026-04-15)',
   '  Limit: No longer available': '  الحد: لم يعد متاحاً',
-  'Qwen OAuth free tier was discontinued on 2026-04-15. Run /auth to switch to Coding Plan, OpenRouter, Fireworks AI, or another provider.':
-    'تم إيقاف الفئة المجانية من Qwen OAuth في 2026-04-15. شغّل ‎/auth للتبديل إلى Coding Plan أو OpenRouter أو Fireworks AI أو مزوّد آخر.',
-  '✓ Authentication Method: Alibaba Cloud Coding Plan':
-    '✓ طريقة المصادقة: Alibaba Cloud Coding Plan',
   '中国 (China) - 阿里云百炼': '中国 (الصين) - 阿里云百炼',
-  'Global - Alibaba Cloud': 'عالمي - Alibaba Cloud',
   '  Region: {{region}}': '  المنطقة: {{region}}',
   '  Current Model: {{model}}': '  النموذج الحالي: {{model}}',
   '  Config Version: {{version}}': '  إصدار التهيئة: {{version}}',
   '  Status: API key configured\n': '  الحالة: مفتاح API مهيأ\n',
-  '⚠  Authentication Method: Alibaba Cloud Coding Plan (Incomplete)':
-    '⚠  طريقة المصادقة: Alibaba Cloud Coding Plan (غير مكتمل)',
   '  Issue: API key not found in environment or settings\n':
     '  المشكلة: مفتاح API غير موجود في البيئة أو الإعدادات\n',
   '  Run `qwen auth coding-plan` to re-configure.\n':
@@ -2609,7 +2535,7 @@ export default {
     'أنت بالفعل في وضع التخطيط. استخدم "/plan exit" للخروج من وضع التخطيط.',
   'Not in plan mode. Use "/plan" to enter plan mode first.':
     'لست في وضع التخطيط. استخدم "/plan" للدخول إلى وضع التخطيط أولاً.',
-  "Set up Qwen Code's status line UI": 'إعداد واجهة شريط الحالة في Qwen Code',
+  "Set up 10Router's status line UI": 'إعداد واجهة شريط الحالة في 10Router',
 
   // === Core: added from PR #3328 ===
   'Open the memory manager.': 'فتح مدير الذاكرة.',
@@ -2789,13 +2715,13 @@ export default {
   // Update command
   'Exact-version updates require a standalone installation. Install version {{version}} manually using your installation method.':
     'تتطلب التحديثات لإصدار محدد تثبيتاً مستقلاً. ثبّت الإصدار {{version}} يدوياً باستخدام طريقة التثبيت الخاصة بك.',
-  'Check for Qwen Code updates and install if available':
-    'التحقق من تحديثات Qwen Code وتثبيتها إن وُجدت',
-  'Qwen Code update available! {{current}} → {{latest}}':
-    'يتوفر تحديث لـ Qwen Code! {{current}} ← {{latest}}',
-  'A new version of Qwen Code is available! {{current}} → {{latest}}':
-    'يتوفر إصدار جديد من Qwen Code! {{current}} ← {{latest}}',
-  'Qwen Code {{version}} is up to date!': 'Qwen Code {{version}} محدّث!',
+  'Check for 10Router updates and install if available':
+    'التحقق من تحديثات 10Router وتثبيتها إن وُجدت',
+  '10Router update available! {{current}} → {{latest}}':
+    'يتوفر تحديث لـ 10Router! {{current}} ← {{latest}}',
+  'A new version of 10Router is available! {{current}} → {{latest}}':
+    'يتوفر إصدار جديد من 10Router! {{current}} ← {{latest}}',
+  '10Router {{version}} is up to date!': '10Router {{version}} محدّث!',
   'Failed to check for updates ({{reason}}). Please check your network or registry configuration.':
     'فشل التحقق من التحديثات ({{reason}}). يرجى التحقق من الشبكة أو إعدادات السجل.',
   'Update check skipped ({{reason}}) — run /update to retry.':
@@ -2808,14 +2734,14 @@ export default {
     'تعذر التحقق من التحديثات: {{reason}}',
   'Update successful! The new version will be used on your next run.':
     'تم التحديث بنجاح! سيُستخدم الإصدار الجديد في التشغيل التالي.',
-  'An update is already in progress. Restart Qwen Code when it finishes.':
-    'هناك تحديث قيد التنفيذ بالفعل. أعد تشغيل Qwen Code عند اكتماله.',
+  'An update is already in progress. Restart 10Router when it finishes.':
+    'هناك تحديث قيد التنفيذ بالفعل. أعد تشغيل 10Router عند اكتماله.',
   'Update downloaded. It will be applied after you exit this session.':
     'تم تنزيل التحديث. سيتم تطبيقه بعد الخروج من هذه الجلسة.',
   'Update failed: {{error}}': 'فشل التحديث: {{error}}',
   'Downloading update...': 'جارٍ تنزيل التحديث...',
-  'Update successful! Please restart Qwen Code to use the new version. Switching model providers before restarting may not work correctly.':
-    'تم التحديث بنجاح! يرجى إعادة تشغيل Qwen Code لاستخدام الإصدار الجديد. قد لا يعمل تبديل مزوّدي النماذج بشكل صحيح قبل إعادة التشغيل.',
+  'Update successful! Please restart 10Router to use the new version. Switching model providers before restarting may not work correctly.':
+    'تم التحديث بنجاح! يرجى إعادة تشغيل 10Router لاستخدام الإصدار الجديد. قد لا يعمل تبديل مزوّدي النماذج بشكل صحيح قبل إعادة التشغيل.',
   'Automatic update failed. Please try updating manually.':
     'فشل التحديث التلقائي. يرجى محاولة التحديث يدوياً.',
   'Automatic update failed: {{error}}. Re-run the installer to update manually.':
@@ -2841,12 +2767,12 @@ export default {
   'Run the following to update:': 'شغّل ما يلي للتحديث:',
   'Unable to auto-update this standalone installation. Please reinstall from:':
     'تعذر التحديث التلقائي لهذا التثبيت المستقل. يرجى إعادة التثبيت من:',
-  'Manual update required. Please reinstall Qwen Code.':
-    'مطلوب تحديث يدوي. يرجى إعادة تثبيت Qwen Code.',
-  'This session uses the custom sandbox image {{image}}. Update that image and restart Qwen Code.':
-    'تستخدم هذه الجلسة صورة العزل المخصصة {{image}}. حدّث هذه الصورة وأعد تشغيل Qwen Code.',
-  'Update Qwen Code on the host, then restart the sandbox.':
-    'حدّث Qwen Code على المضيف، ثم أعد تشغيل بيئة العزل.',
+  'Manual update required. Please reinstall 10Router.':
+    'مطلوب تحديث يدوي. يرجى إعادة تثبيت 10Router.',
+  'This session uses the custom sandbox image {{image}}. Update that image and restart 10Router.':
+    'تستخدم هذه الجلسة صورة العزل المخصصة {{image}}. حدّث هذه الصورة وأعد تشغيل 10Router.',
+  'Update 10Router on the host, then restart the sandbox.':
+    'حدّث 10Router على المضيف، ثم أعد تشغيل بيئة العزل.',
   'The update will be installed after you exit this session.':
     'سيتم تثبيت التحديث بعد الخروج من هذه الجلسة.',
   'Run /update to install the update on the host.':
@@ -2962,8 +2888,8 @@ export default {
   'Auto-skill curator changes are only available in trusted workspaces. Trust this folder via `/trust` and try again.':
     'تغييرات منسّق المهارات التلقائية متاحة فقط في مساحات العمل الموثوقة. ثق بهذا المجلد عبر ‎`/trust` وحاول مرة أخرى.',
   'Kept model as {{model}}': 'تم الإبقاء على النموذج {{model}}',
-  'Review messages held from other Qwen Code sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
-    'مراجعة الرسائل المحتجزة من جلسات Qwen Code أخرى (accept | deny)، وإدارة وحدات التحكم الموثوقة (controllers | revoke)',
+  'Review messages held from other 10Router sessions (accept | deny), and manage trusted controllers (controllers | revoke)':
+    'مراجعة الرسائل المحتجزة من جلسات 10Router أخرى (accept | deny)، وإدارة وحدات التحكم الموثوقة (controllers | revoke)',
   'Create a git commit with an AI-drafted message':
     'إنشاء إيداع git برسالة مصاغة بالذكاء الاصطناعي',
   'Could not request an authorization link. Please try signing in again.':
@@ -2995,8 +2921,6 @@ export default {
   'Sign out of your Qwen account': 'تسجيل الخروج من حساب Qwen',
   'This connection does not require /logout. Use /auth to switch model providers.':
     'لا يتطلب هذا الاتصال الأمر ‎/logout. استخدم ‎/auth لتبديل مزوّدي النماذج.',
-  'This command is only available with Qwen Subscription login. Use /auth to sign in to Qwen Subscription.':
-    'هذا الأمر متاح فقط عند تسجيل الدخول عبر اشتراك Qwen. استخدم ‎/auth لتسجيل الدخول إلى اشتراك Qwen.',
   'Wait for the current response to finish before signing out.':
     'انتظر انتهاء الاستجابة الحالية قبل تسجيل الخروج.',
   'You are signed out, but the saved authentication selection could not be cleared.':
@@ -3120,8 +3044,8 @@ export default {
     'مسافة أو d للتبديل · Enter للاختيار · Esc للرجوع',
   'Press Space or d to toggle this hook.': 'اضغط مسافة أو d لتبديل هذا الخطاف.',
   'Space or d to toggle · Esc to go back': 'مسافة أو d للتبديل · Esc للرجوع',
-  'To add or modify hooks, edit settings.json directly or ask Qwen Code.':
-    'لإضافة الخطافات أو تعديلها، عدّل settings.json مباشرة أو اطلب من Qwen Code.',
+  'To add or modify hooks, edit settings.json directly or ask 10Router.':
+    'لإضافة الخطافات أو تعديلها، عدّل settings.json مباشرة أو اطلب من 10Router.',
   'Memories are advisory context, not enforced rules. Use /permissions for rules that must be enforced.':
     'الذكريات سياق استشاري فقط وليست قواعد ملزمة. استخدم /permissions للقواعد التي يجب فرضها.',
   'advisory context only; use /permissions for enforced rules':

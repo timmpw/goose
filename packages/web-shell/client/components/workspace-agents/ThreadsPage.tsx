@@ -70,7 +70,7 @@ export interface AgentConfigPatch {
   execution?:
     | {
         mode: 'local';
-        /** Program on this computer; Qwen Code when absent. */
+        /** Program on this computer; 10Router when absent. */
         provider?: AgentProgramView;
       }
     | {
@@ -154,7 +154,7 @@ export interface WorkspaceAgentRuntimeView {
   provider: string;
   /**
    * Program ids (`qwen` | `claude` | `codex`) the runtime reported it can run,
-   * the local daemon included (from its program probe). None means Qwen Code.
+   * the local daemon included (from its program probe). None means 10Router.
    */
   programs?: readonly string[];
   status: 'online' | 'offline';
