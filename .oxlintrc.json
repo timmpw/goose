@@ -25,12 +25,7 @@
     "packages/desktop/runtime/**",
     "packages/core/src/skills/bundled/browser-use/runtime/**",
     "packages/desktop/src-tauri/target/**",
-    "packages/managed-agent-server/**/target/**",
-    "packages/sdk-java/**/target/**",
-    "packages/live-host/**",
-    "packages/cua-driver/**",
-    "packages/mobile-mcp/**",
-    "packages/harness/**"
+    "packages/cua-driver/**"
   ],
   "rules": {
     "constructor-super": "error",
@@ -257,10 +252,6 @@
         "packages/*/scripts/**/*.js",
         "packages/*/scripts/**/*.mjs",
         "packages/*/build.mjs",
-        "packages/managed-agent-server/verification/src/test/resources/**/*.mjs",
-        "packages/sdk-java/managed-kubernetes-archive/verification/src/test/resources/**/*.mjs",
-        "packages/sdk-java/managed-kubernetes-archive/scripts/**/*.js",
-        "packages/sdk-java/managed-kubernetes-archive/scripts/**/*.mjs",
         "packages/*/src/export-html/*.mjs",
         "docs/**/*.mjs",
         "packages/cli/src/serve/cdp-tunnel/acceptance/**/*.mjs",

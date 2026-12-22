@@ -1,0 +1,23 @@
+10Router
+Copyright 2026 10Router
+
+This product is a modified version of Qwen Code
+(https://github.com/QwenLM/qwen-code), Copyright 2025-2026 Qwen Team,
+licensed under the Apache License, Version 2.0.
+
+Qwen Code is itself derived from Gemini CLI
+(https://github.com/google-gemini/gemini-cli), Copyright 2025 Google LLC,
+licensed under the Apache License, Version 2.0.
+
+Original copyright and license headers are retained in the source files.
+
+Modifications made by 10Router (see FORK.md for the upstream base):
+- Removed the Qwen OAuth / Qwen subscription sign-in, the Alibaba Cloud
+  (DashScope, ModelStudio, OSS, ARMS) integrations, Google Gemini / Vertex AI
+  clients, third-party provider presets, usage-statistics upload, npm
+  self-update, the models.dev catalog refresh, and the Qwen Live, mobile,
+  managed-agent-server, harness, Java/Python SDK and several chat-channel
+  packages.
+- Added the 10Router hub as the single model provider with API-key sign-in.
+- Rebranded the CLI, web shell and desktop application.
+- Replaced the release pipeline with 10Router's signed desktop builds.

@@ -408,41 +408,11 @@ function ensureBuiltins(): Promise<void> {
     builtinsPromise = (async () => {
       const labelled = [
         { name: 'telegram', promise: import('@qwen-code/channel-telegram') },
-        { name: 'weixin', promise: import('@qwen-code/channel-weixin') },
-        { name: 'dingtalk', promise: import('@qwen-code/channel-dingtalk') },
-        {
-          name: 'dingtalk-webhook',
-          promise: import('@qwen-code/channel-dingtalk').then(
-            ({ webhookPlugin }) => ({ plugin: webhookPlugin }),
-          ),
-        },
-        { name: 'dws', promise: import('@qwen-code/channel-dws') },
         { name: 'email', promise: import('@qwen-code/channel-email') },
-        { name: 'wecom', promise: import('@qwen-code/channel-wecom') },
-        {
-          name: 'wecom-callback',
-          promise: import('@qwen-code/channel-wecom').then(
-            ({ callbackPlugin }) => ({ plugin: callbackPlugin }),
-          ),
-        },
-        {
-          name: 'wecom-webhook',
-          promise: import('@qwen-code/channel-wecom').then(
-            ({ webhookPlugin }) => ({ plugin: webhookPlugin }),
-          ),
-        },
-        { name: 'feishu', promise: import('@qwen-code/channel-feishu') },
-        {
-          name: 'feishu-webhook',
-          promise: import('@qwen-code/channel-feishu').then(
-            ({ webhookPlugin }) => ({ plugin: webhookPlugin }),
-          ),
-        },
         {
           name: 'generic-webhook',
           promise: import('@qwen-code/channel-generic-webhook'),
         },
-        { name: 'qqbot', promise: import('@qwen-code/channel-qqbot') },
         { name: 'github', promise: import('@qwen-code/channel-github') },
         { name: 'gitlab', promise: import('@qwen-code/channel-gitlab') },
       ];

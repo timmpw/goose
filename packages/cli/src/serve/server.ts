@@ -4152,17 +4152,6 @@ export function createServeApp(
   const stopSubscriptionAuth = subscriptionAuthHandle.stopSync;
   app.locals['stopSubscriptionAuth'] = stopSubscriptionAuth;
 
-  const weixinAuthHandle = mountLazyRoutes(app, {
-    match: (req) => /^\/auth\/weixin(?:\/|$)/i.test(req.path),
-    register: async (r) =>
-      (await import('./routes/weixin-auth.js')).registerWeixinAuthRoutes(
-        r,
-        mutate,
-      ),
-  });
-  const stopWeixinAuth = weixinAuthHandle.stopSync;
-  app.locals['stopWeixinAuth'] = stopWeixinAuth;
-
   registerWorkspaceAuthRoutes(app, {
     mutate,
     deviceFlowRegistry,
@@ -5305,7 +5294,6 @@ export function createServeApp(
       stopAppResource(locals.stopSessionAgentOrchestrators);
       if (!drainHostedHarness) stopAppResource(locals.stopHostedMountHandbacks);
       stopAppResource(stopSubscriptionAuth);
-      stopAppResource(stopWeixinAuth);
       stopAppResource(() => deviceFlowRegistry.dispose());
       stopAppResource(() => rateLimiter?.setDraining(true));
       stopAppResource(() => rateLimiter?.dispose());

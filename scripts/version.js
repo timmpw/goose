@@ -69,7 +69,6 @@ for (const [file, original] of originalManifests) {
 // 5. Keep published extension manifests aligned with their packages.
 for (const manifestPath of [
   'integrations/external-context-mem0/qwen-extension.json',
-  'packages/channels/msteams/qwen-extension.json',
 ]) {
   const manifest = readJson(manifestPath);
   manifest.version = newVersion;

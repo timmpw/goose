@@ -51,9 +51,6 @@ const UNBUILT = new Set(['@qwen-code/mobile-mcp']);
 const compiledTestDirs = new Set([
   'packages/acp-bridge',
   'packages/audio-capture',
-  'packages/harness/cli',
-  'packages/harness/core',
-  'packages/harness/resource',
   'packages/serve',
   'packages/settings',
 ]);

@@ -4968,7 +4968,6 @@ async function runQwenServeImpl(
       stopHostedWorkPoll?: () => void;
       stopMemoryImport?: () => void;
       stopSubscriptionAuth?: () => void;
-      stopWeixinAuth?: () => void;
       stopDaemonHousekeeping?: () => void;
       subSessionStoppers?: Array<() => void | Promise<void>>;
     };
@@ -4994,7 +4993,6 @@ async function runQwenServeImpl(
     stopSafely('Hosted work poll', locals.stopHostedWorkPoll);
     stopSafely('memory import', locals.stopMemoryImport);
     stopSafely('Subscription authorization', locals.stopSubscriptionAuth);
-    stopSafely('WeChat authorization', locals.stopWeixinAuth);
     stopSafely('daemon housekeeping', locals.stopDaemonHousekeeping);
     stopTrustPolicyMonitor(app);
     stopExtensionReconciler(app);

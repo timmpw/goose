@@ -188,21 +188,13 @@
       "@qwen-code/channel-telegram": [
         "../packages/channels/telegram/src/index.ts"
       ],
-      "@qwen-code/channel-weixin": ["../packages/channels/weixin/src/index.ts"],
-      "@qwen-code/channel-dingtalk": [
-        "../packages/channels/dingtalk/src/index.ts"
-      ],
-      "@qwen-code/channel-dws": ["../packages/channels/dws/src/index.ts"],
       "@qwen-code/channel-email": ["../packages/channels/email/src/index.ts"],
-      "@qwen-code/channel-wecom": ["../packages/channels/wecom/src/index.ts"],
-      "@qwen-code/channel-feishu": ["../packages/channels/feishu/src/index.ts"],
       "@qwen-code/channel-generic-webhook": [
         "../packages/channels/generic-webhook/src/index.ts"
       ],
       "@qwen-code/network-policy": ["../packages/network-policy/src/index.ts"],
       "@qwen-code/serve/*": ["../packages/serve/src/*"],
       "@qwen-code/settings/*": ["../packages/settings/src/*"],
-      "@qwen-code/channel-qqbot": ["../packages/channels/qqbot/src/index.ts"],
       "@qwen-code/channel-github": ["../packages/channels/github/src/index.ts"],
       "@qwen-code/channel-gitlab": ["../packages/channels/gitlab/src/index.ts"],
       "@qwen-code/web-templates": ["../packages/web-templates/src/index.ts"],
