@@ -38,7 +38,7 @@ beforeEach(() => {
   fs.mkdirSync(home);
   vi.stubEnv('HOME', home);
   vi.stubEnv('USERPROFILE', home);
-  vi.stubEnv('QWEN_HOME', path.join(home, '.qwen'));
+  vi.stubEnv('QWEN_HOME', path.join(home, '.10router'));
   vi.stubEnv('CLOUD_SHELL', undefined);
   vi.stubEnv('BOUNDARY_REGRESSION_VALUE', undefined);
   for (const key of markerKeys) vi.stubEnv(key, undefined);

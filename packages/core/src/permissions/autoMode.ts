@@ -157,7 +157,7 @@ const DANGEROUS_DIRECTORIES: ReadonlySet<string> = new Set([
   '.vscode',
   '.idea',
   '.husky',
-  '.qwen',
+  '.10router',
 ]);
 
 /** Project runtime data directories that can use the ordinary write path. */
@@ -202,7 +202,7 @@ function isSafeProjectQwenSubpath(relativePath: string): boolean {
   if (segments.includes('..')) return false;
   const firstSegment = segments[0] ?? '';
   if (SAFE_PROJECT_QWEN_SUBDIRS.has(firstSegment)) return true;
-  // Auto-memory files live under `.qwen/projects/<project-id>/memory/...`.
+  // Auto-memory files live under `.10router/projects/<project-id>/memory/...`.
   if (/^projects\/[^/]+\/memory(?:\/|$)/.test(relativePath)) return true;
   return false;
 }
@@ -211,7 +211,7 @@ let globalQwenPrefixesCacheKey: string | undefined;
 let globalQwenPrefixesCache: string[] | undefined;
 
 function getNormalizedGlobalQwenPrefixes(): string[] {
-  const defaultGlobalQwen = path.resolve(os.homedir(), '.qwen');
+  const defaultGlobalQwen = path.resolve(os.homedir(), '.10router');
   const globalQwen = Storage.getGlobalQwenDir();
   const cacheKey = `${defaultGlobalQwen}\0${globalQwen}`;
   if (
@@ -273,7 +273,7 @@ function matchesDangerousPath(normalizedPath: string): boolean {
     const segment = segments[i]!;
     if (segment === '.github' && segments[i + 1] === 'workflows') return true;
     if (!DANGEROUS_DIRECTORIES.has(segment)) continue;
-    if (segment === '.qwen') {
+    if (segment === '.10router') {
       const relativePath = segments.slice(i + 1).join('/');
       if (isSafeProjectQwenSubpath(relativePath)) continue;
     }

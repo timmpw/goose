@@ -149,7 +149,7 @@ async function setup(name: string) {
   const runtimeDir = join(scratch, 'runtime');
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/tui-session-recovery');
+    join(root, '.10router/e2e-tests/tui-session-recovery');
   for (const directory of [workspace, home, runtimeDir, output])
     mkdirSync(directory, { recursive: true });
   const evidence = mkdtempSync(join(output, `${name}-${runtime}-${renderer}-`));

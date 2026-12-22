@@ -76,7 +76,7 @@ export function isValidSessionKind(kind: string): boolean {
 
 /**
  * The Qwen home this process should use: `explicit`, else `QWEN_HOME`, else
- * `~/.qwen`. A leading `~` is expanded and a relative path is resolved
+ * `~/.10router`. A leading `~` is expanded and a relative path is resolved
  * against the working directory, the way 10Router itself reads the
  * variable — two programs that disagree on this never see each other.
  */
@@ -100,7 +100,9 @@ export function resolveQwenHome(explicit?: string): string {
     return path.resolve(resolved);
   }
   const home = os.homedir();
-  return home ? path.join(home, '.qwen') : path.join(os.tmpdir(), '.qwen');
+  return home
+    ? path.join(home, '.10router')
+    : path.join(os.tmpdir(), '.10router');
 }
 
 export function sessionRegistryDir(qwenHome: string): string {

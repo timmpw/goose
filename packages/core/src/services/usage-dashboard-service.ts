@@ -2338,7 +2338,7 @@ function identityConflicts(
 
 /**
  * Read-only snapshot of local token usage for the daemon usage-dashboard API.
- * Loads the global cross-project history (`~/.qwen`) via
+ * Loads the global cross-project history (`~/.10router`) via
  * {@link loadUsageHistoryWithLive} — the persisted `usage_record.jsonl` unioned
  * with a replay of recent transcripts — so the session-granular tiles include
  * daemon / Web Shell and in-progress sessions that the persisted file never

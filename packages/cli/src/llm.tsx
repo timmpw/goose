@@ -1438,7 +1438,7 @@ export async function main() {
       ...new Set([
         ...(config.isSafeMode()
           ? [
-              '⚠ SAFE MODE — all customizations disabled (hooks, extensions, skills, MCP servers, QWEN.md). Restart without --safe-mode to resume normal operation.',
+              '⚠ SAFE MODE — all customizations disabled (hooks, extensions, skills, MCP servers, 10ROUTER.md). Restart without --safe-mode to resume normal operation.',
             ]
           : []),
         ...(await getStartupWarnings()),
@@ -1725,7 +1725,7 @@ export async function main() {
       Object.keys(rawWorkspaceHooks).length > 0
     ) {
       writeStderrLine(
-        'Project hooks in .qwen/settings.json were not loaded: the folder is not explicitly trusted. Enable security.folderTrust.enabled and trust the folder to run them.',
+        'Project hooks in .10router/settings.json were not loaded: the folder is not explicitly trusted. Enable security.folderTrust.enabled and trust the folder to run them.',
       );
     }
 

@@ -87,18 +87,18 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
         await fs.mkdir(target, { recursive: true });
         execFileSync('git', ['init', '-q'], { cwd: repo });
         await writeWorkflow(
-          path.join(repo, '.qwen', 'workflows'),
+          path.join(repo, '.10router', 'workflows'),
           'audit',
           marker,
           marker === 'A',
         );
         await writeWorkflow(
-          path.join(repo, '.qwen', 'workflows'),
+          path.join(repo, '.10router', 'workflows'),
           'ancestor-only',
           marker,
         );
         await writeWorkflow(
-          path.join(target, '.qwen', 'workflows'),
+          path.join(target, '.10router', 'workflows'),
           'own',
           'target-' + marker,
         );
@@ -221,7 +221,7 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
           clientId,
         );
         expect(detail.workflow?.scriptPath).toBe(
-          path.join(workspace.repo, '.qwen', 'workflows', 'audit.js'),
+          path.join(workspace.repo, '.10router', 'workflows', 'audit.js'),
         );
         expect(detail.workflow?.script).toContain(workspace.marker);
         const started = await daemon!.client.sessionWorkflowTaskAction(
@@ -314,9 +314,9 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
         expect.arrayContaining(['ancestor-only', 'audit', 'own', 'user-only']),
       );
       for (const [name, expectedPath] of [
-        ['ancestor-only', path.join(workspace.repo, '.qwen', 'workflows')],
-        ['audit', path.join(workspace.repo, '.qwen', 'workflows')],
-        ['own', path.join(workspace.target, '.qwen', 'workflows')],
+        ['ancestor-only', path.join(workspace.repo, '.10router', 'workflows')],
+        ['audit', path.join(workspace.repo, '.10router', 'workflows')],
+        ['own', path.join(workspace.target, '.10router', 'workflows')],
         ['user-only', path.join(home, 'workflows')],
       ] as const) {
         const detail = await daemon!.client.sessionSavedWorkflow(
@@ -399,7 +399,7 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
               peer.session!.clientId,
             )
           ).workflow?.scriptPath,
-        ).toBe(path.join(peer.repo, '.qwen', 'workflows', 'audit.js'));
+        ).toBe(path.join(peer.repo, '.10router', 'workflows', 'audit.js'));
       }
       await writeJson(trustPath, rules());
       await expect
@@ -415,7 +415,7 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
           { timeout: 15_000 },
         )
         .toBe(
-          path.join(primary.repo, '.qwen', 'workflows', 'ancestor-only.js'),
+          path.join(primary.repo, '.10router', 'workflows', 'ancestor-only.js'),
         );
     }, 60_000);
   },

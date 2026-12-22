@@ -152,8 +152,8 @@ export default {
   // ============================================================================
   // Commands - General
   // ============================================================================
-  'Analyzes the project and creates a tailored QWEN.md file.':
-    'Analisa o projeto e cria um arquivo QWEN.md personalizado.',
+  'Analyzes the project and creates a tailored 10ROUTER.md file.':
+    'Analisa o projeto e cria um arquivo 10ROUTER.md personalizado.',
   'List available 10Router tools. Usage: /tools [desc]':
     'Listar ferramentas 10Router disponíveis. Uso: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
@@ -162,16 +162,16 @@ export default {
   'Skills configuration saved.': 'Configuração de habilidades salva.',
   'Skills configuration saved, but refresh failed: {{error}}. Restart to ensure the new state is applied.':
     'Configuração de habilidades salva, mas a atualização falhou: {{error}}. Reinicie para garantir que o novo estado seja aplicado.',
-  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.qwen/settings.json directly to manage skills at user scope.':
-    'O espaço de trabalho não é confiável; as configurações do espaço de trabalho são ignoradas pela configuração combinada. Execute /trust primeiro, ou edite ~/.qwen/settings.json diretamente para gerenciar habilidades no escopo do usuário.',
+  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.10router/settings.json directly to manage skills at user scope.':
+    'O espaço de trabalho não é confiável; as configurações do espaço de trabalho são ignoradas pela configuração combinada. Execute /trust primeiro, ou edite ~/.10router/settings.json diretamente para gerenciar habilidades no escopo do usuário.',
   'SkillManager not available.': 'SkillManager indisponível.',
   'Loading skills…': 'Carregando habilidades…',
   'Failed to load skills: {{error}}':
     'Falha ao carregar habilidades: {{error}}',
   'Failed to save skills configuration: {{error}}':
     'Falha ao salvar a configuração de habilidades: {{error}}',
-  'All available skills are disabled. Edit ~/.qwen/settings.json or .qwen/settings.json (skills.disabled) to re-enable.':
-    'Todas as habilidades disponíveis estão desativadas. Edite ~/.qwen/settings.json ou .qwen/settings.json (skills.disabled) para reativá-las.',
+  'All available skills are disabled. Edit ~/.10router/settings.json or .10router/settings.json (skills.disabled) to re-enable.':
+    'Todas as habilidades disponíveis estão desativadas. Edite ~/.10router/settings.json ou .10router/settings.json (skills.disabled) para reativá-las.',
   'Press esc to close.': 'Pressione Esc para fechar.',
   '{{count}} skills · ': '{{count}} habilidades · ',
   '{{matched}} / {{total}} skills · ': '{{matched}} / {{total}} habilidades · ',
@@ -373,8 +373,8 @@ export default {
   // ============================================================================
   // Agents - Creation Wizard
   // ============================================================================
-  'Project Level (.qwen/agents/)': 'Nível de Projeto (.qwen/agents/)',
-  'User Level (~/.qwen/agents/)': 'Nível de Usuário (~/.qwen/agents/)',
+  'Project Level (.10router/agents/)': 'Nível de Projeto (.10router/agents/)',
+  'User Level (~/.10router/agents/)': 'Nível de Usuário (~/.10router/agents/)',
   '✓ Subagent Created Successfully!': '✓ Subagente criado com sucesso!',
   'Subagent "{{name}}" has been saved to {{level}} level.':
     'O subagente "{{name}}" foi salvo no nível {{level}}.',
@@ -627,8 +627,8 @@ export default {
   remote: 'remoto',
   'This extension will add the following commands: {{commands}}.':
     'Esta extensão adicionará os seguintes comandos: {{commands}}.',
-  'This extension will append info to your QWEN.md context using {{fileName}}':
-    'Esta extensão anexará informações ao seu contexto QWEN.md usando {{fileName}}',
+  'This extension will append info to your 10ROUTER.md context using {{fileName}}':
+    'Esta extensão anexará informações ao seu contexto 10ROUTER.md usando {{fileName}}',
   'This extension will install the following skills:':
     'Esta extensão instalará as seguintes habilidades:',
   'This extension will install the following subagents:':
@@ -1075,8 +1075,8 @@ export default {
   // =========================================================
   // Commands - Summary
   // ============================================================================
-  'Generate a project summary and save it to .qwen/PROJECT_SUMMARY.md':
-    'Gerar um resumo do projeto e salvá-lo em .qwen/PROJECT_SUMMARY.md',
+  'Generate a project summary and save it to .10router/PROJECT_SUMMARY.md':
+    'Gerar um resumo do projeto e salvá-lo em .10router/PROJECT_SUMMARY.md',
   'No chat client available to generate summary.':
     'Nenhum cliente de chat disponível para gerar o resumo.',
   'Already generating summary, wait for previous request to complete':
@@ -1165,8 +1165,8 @@ export default {
     'O comando /directory add não é suportado em perfis de sandbox restritivos. Use --include-directories ao iniciar a sessão.',
   "Error adding '{{path}}': {{error}}":
     "Erro ao adicionar '{{path}}': {{error}}",
-  'Successfully added QWEN.md files from the following directories if there are:\n- {{directories}}':
-    'Arquivos QWEN.md adicionados com sucesso dos seguintes diretórios, se houverem:\n- {{directories}}',
+  'Successfully added 10ROUTER.md files from the following directories if there are:\n- {{directories}}':
+    'Arquivos 10ROUTER.md adicionados com sucesso dos seguintes diretórios, se houverem:\n- {{directories}}',
   'Error refreshing memory: {{error}}': 'Erro ao atualizar memória: {{error}}',
   'Successfully added directories:\n- {{directories}}':
     'Diretórios adicionados com sucesso:\n- {{directories}}',
@@ -1415,9 +1415,10 @@ export default {
   'From project settings': 'Das configurações do projeto',
   'From session': 'Da sessão',
   'Project settings': 'Configurações do projeto',
-  'Checked in at .qwen/settings.json': 'Registrado em .qwen/settings.json',
+  'Checked in at .10router/settings.json':
+    'Registrado em .10router/settings.json',
   'User settings': 'Configurações do usuário',
-  'Saved in at ~/.qwen/settings.json': 'Salvo em ~/.qwen/settings.json',
+  'Saved in at ~/.10router/settings.json': 'Salvo em ~/.10router/settings.json',
   'Add a new rule…': 'Adicionar nova regra…',
   'Add {{type}} permission rule': 'Adicionar {{type}} permission rule',
   'Permission rules are a tool name, optionally followed by a specifier in parentheses.':
@@ -1543,8 +1544,8 @@ export default {
     'Você pode alternar o modo de permissão rapidamente com Shift+Tab ou /approval-mode.',
   'Try /insight to generate personalized insights from your chat history.':
     'Experimente /insight para gerar insights personalizados do seu histórico de conversas.',
-  'Add a QWEN.md file to give 10Router persistent project context.':
-    'Adicione um arquivo QWEN.md para dar ao 10Router um contexto persistente do projeto.',
+  'Add a 10ROUTER.md file to give 10Router persistent project context.':
+    'Adicione um arquivo 10ROUTER.md para dar ao 10Router um contexto persistente do projeto.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     'Use /btw para fazer uma pergunta lateral rápida sem interromper a conversa.',
   'Context is almost full! Run /compress now or start /new to continue.':

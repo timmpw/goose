@@ -71,7 +71,7 @@ function managedMemoryRoots(
     roots.push({ scope, root });
   };
   // Mirror the scanner: it injects from getProjectAutoMemoryRoots(), which
-  // includes the repo-local `<projectRoot>/.qwen/memory` root (and an imported
+  // includes the repo-local `<projectRoot>/.10router/memory` root (and an imported
   // root) in addition to the configured project root.
   for (const root of getProjectAutoMemoryRoots(
     projectRoot,

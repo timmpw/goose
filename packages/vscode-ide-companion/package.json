@@ -39,7 +39,7 @@
   "contributes": {
     "jsonValidation": [
       {
-        "fileMatch": "**/.qwen/settings.json",
+        "fileMatch": "**/.10router/settings.json",
         "url": "./schemas/settings.schema.json"
       }
     ],

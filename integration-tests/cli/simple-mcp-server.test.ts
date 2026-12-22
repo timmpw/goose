@@ -191,7 +191,7 @@ describe('simple-mcp-server', () => {
     });
 
     previousMcpApprovalsPath = process.env['QWEN_CODE_MCP_APPROVALS_PATH'];
-    const approvalsPath = join(rig.testDir!, '.qwen', 'mcpApprovals.json');
+    const approvalsPath = join(rig.testDir!, '.10router', 'mcpApprovals.json');
     process.env['QWEN_CODE_MCP_APPROVALS_PATH'] = approvalsPath;
     writeFileSync(
       approvalsPath,

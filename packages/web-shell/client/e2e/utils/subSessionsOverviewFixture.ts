@@ -23,7 +23,10 @@ export const SUBSESSION_EVIDENCE_DIR = process.env[
   'QWEN_SUBSESSIONS_EVIDENCE_DIR'
 ]
   ? resolve(process.env['QWEN_SUBSESSIONS_EVIDENCE_DIR']!)
-  : resolve(process.cwd(), '../../.qwen/e2e-tests/ss-s7-f224f4-subsessions');
+  : resolve(
+      process.cwd(),
+      '../../.10router/e2e-tests/ss-s7-f224f4-subsessions',
+    );
 
 export function makeSanitizedSession(
   sessionId: string,

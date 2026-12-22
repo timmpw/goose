@@ -23,7 +23,7 @@ beforeEach(() => {
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'workspace-skills-'));
   runtime = Storage.getRuntimeBaseDir();
   Storage.setRuntimeBaseDir(path.join(root, 'runtime'));
-  dir = path.join(root, '.qwen', 'skills');
+  dir = path.join(root, '.10router', 'skills');
   fs.mkdirSync(path.join(dir, 'one'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'one', 'SKILL.md'), content);
 });

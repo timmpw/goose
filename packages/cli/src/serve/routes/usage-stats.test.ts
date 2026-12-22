@@ -228,7 +228,7 @@ describe('usage-stats route (real loader against seeded history)', () => {
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-route-'));
     originalQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(tmpHome, '.qwen');
+    process.env['QWEN_HOME'] = path.join(tmpHome, '.10router');
     fs.mkdirSync(process.env['QWEN_HOME'], { recursive: true });
   });
 

@@ -67,7 +67,7 @@ export function useDaemonMemory(options: DaemonMemoryOptions = {}) {
       }
       if (file?.scope === 'global') {
         // A workspace-scoped `/file` route cannot read the user's home
-        // QWEN.md on legacy daemons that omit inline memory content.
+        // 10ROUTER.md on legacy daemons that omit inline memory content.
         return workspaceActions.readWorkspaceFile(filePath);
       }
       return readFile(filePath);

@@ -444,7 +444,7 @@ export interface AutofixPrPaths {
 export { repoRoot };
 
 /**
- * The directory a watch's worktree and state live under (`.qwen/tmp`).
+ * The directory a watch's worktree and state live under (`.10router/tmp`).
  *
  * A daemon session runs the fix agent's commands only inside its own working
  * directory, so a watch prepared from a linked worktree must keep its files
@@ -496,7 +496,7 @@ export function cloneWorktreeRoots(): string[] {
 }
 
 /**
- * The worktree whose `.qwen/tmp` holds this PR's state, or null when the clone
+ * The worktree whose `.10router/tmp` holds this PR's state, or null when the clone
  * has no watch of it. A watch lives wherever it was prepared, which a helper
  * cannot re-derive from its own cwd — the session may have moved — so every
  * helper that operates on an existing watch finds it here rather than guessing
@@ -509,7 +509,7 @@ export function findWatchRoot(prNumber: number): string | null {
   let found: string | null = null;
   for (const root of vouchedScanRoots(cloneWorktreeRoots())) {
     const paths = autofixPrPaths(root, prNumber);
-    // A sibling whose `.qwen/tmp` is a regular file or inaccessible throws
+    // A sibling whose `.10router/tmp` is a regular file or inaccessible throws
     // ENOTDIR/EACCES here; isolate it so a healthy watch elsewhere is still
     // discovered (the listing isolates the same failure).
     let hasState: boolean;
@@ -560,7 +560,7 @@ export function resolveWatchRoot(prNumber: number): string {
 export function anchorStoreRoot(): string {
   return (
     process.env['QWEN_AUTOFIX_ANCHOR_DIR'] ??
-    join(homedir(), '.qwen', 'autofix-anchors')
+    join(homedir(), '.10router', 'autofix-anchors')
   );
 }
 
@@ -684,7 +684,7 @@ function normalizeRootLookupKey(path: string): string {
 }
 
 /**
- * Drop any root located at or inside another root's `.qwen/tmp`. Uses an
+ * Drop any root located at or inside another root's `.10router/tmp`. Uses an
  * ancestor walk against a precomputed set (`O(N * depth)`) instead of an
  * `O(N^2)` pairwise `path.relative` scan so large clones with hundreds of
  * worktrees do not stall the daemon event loop.
@@ -692,7 +692,7 @@ function normalizeRootLookupKey(path: string): string {
 function filterNonNestedRoots(roots: string[]): string[] {
   const tmpRoots = new Set<string>();
   for (const other of roots) {
-    tmpRoots.add(normalizeRootLookupKey(join(other, '.qwen', 'tmp')));
+    tmpRoots.add(normalizeRootLookupKey(join(other, '.10router', 'tmp')));
   }
   return roots.filter((r) => {
     let cur = normalizeRootLookupKey(r);
@@ -707,7 +707,7 @@ function filterNonNestedRoots(roots: string[]): string[] {
 
 /**
  * The worktree roots a watch scan may read, main first. Drops watch worktrees
- * nested in another root's `.qwen/tmp` (a state file force-added there would
+ * nested in another root's `.10router/tmp` (a state file force-added there would
  * forge a watch), and vouches each remaining root against the genuine clone: a
  * stale entry an unrelated repository now occupies, or a sibling whose `.git`
  * was rewritten, is not this clone's worktree and must not be read as one.
@@ -926,7 +926,7 @@ export function statePaths(
 export function autofixPrPaths(root: string, prNumber: number): AutofixPrPaths {
   // The number goes into file names, the branch name and `refs/pull/<n>/head`.
   assertPositiveInteger(prNumber, 'PR number');
-  const tmp = join(root, '.qwen', 'tmp');
+  const tmp = join(root, '.10router', 'tmp');
   return {
     worktreePath: join(tmp, `autofix-pr-${prNumber}`),
     statePath: join(tmp, `autofix-pr-${prNumber}-state.json`),
@@ -1566,7 +1566,7 @@ export async function readStateAsync(
 /**
  * Writes of a watch's files replace a link rather than follow it: the code
  * a round runs could plant one there to have a helper write outside
- * `.qwen/tmp`.
+ * `.10router/tmp`.
  */
 export const NO_FOLLOW = { noFollow: true } as const;
 
@@ -1976,7 +1976,7 @@ export function watchFilePathspecs(prNumber: number): string[] {
 
 function isWatchFilePath(entry: string, prNumber: number): boolean {
   const lower = entry.toLowerCase();
-  const base = `.qwen/tmp/autofix-pr-${prNumber}`;
+  const base = `.10router/tmp/autofix-pr-${prNumber}`;
   return (
     lower.startsWith(`${base}-`) ||
     lower.startsWith(`${base}.lock`) ||
@@ -2002,7 +2002,7 @@ function throwTrackedWatchFiles(
 /**
  * Refuse when any watch file of this PR is tracked in the local git index
  * (state, history, gate cursor, instructions, replies, lock/lock-break, or
- * worktree entry under `.qwen/tmp/autofix-pr-<n>*`). Uses sanitized git env,
+ * worktree entry under `.10router/tmp/autofix-pr-<n>*`). Uses sanitized git env,
  * explicit pathspec-magic env resets, and `GIT_TIMEOUT_MS`; fails closed on
  * any git error.
  */
@@ -2066,7 +2066,7 @@ function listTreeEntries(
 
 /**
  * Refuse when the fetched PR head tree tracks any watch file of this PR.
- * Walks root -> `.qwen/` -> `tmp/` case-insensitively without `ls-tree`
+ * Walks root -> `.10router/` -> `tmp/` case-insensitively without `ls-tree`
  * pathspec magic (which git `ls-tree` rejects), so a behind checkout or an
  * in-place fast-forward can never materialize a forged watch file from the
  * PR branch.
@@ -2078,7 +2078,7 @@ export function assertTreeHasNoWatchFiles(
 ): void {
   const top = listTreeEntries(checkout, treeish, prNumber);
   const qwenDirs = top.filter(
-    (e) => e.type === 'tree' && e.name.toLowerCase() === '.qwen',
+    (e) => e.type === 'tree' && e.name.toLowerCase() === '.10router',
   );
   if (qwenDirs.length === 0) return;
   const tracked: string[] = [];

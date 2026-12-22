@@ -260,7 +260,7 @@ describe('workspace-extension-manifest', () => {
     const root = await makeTempDir('qwen-ws-symlink-');
     const ws = path.join(root, 'ws');
     const outside = path.join(root, 'outside.json');
-    await fs.mkdir(path.join(ws, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(ws, '.10router'), { recursive: true });
     await fs.writeFile(outside, JSON.stringify({ version: 1, extensions: {} }));
     fsSync.symlinkSync(outside, getWorkspaceExtensionsManifestPath(ws));
 
@@ -583,10 +583,10 @@ describe('workspace-extension-manifest', () => {
     'restores a pre-existing %s workspace activation when the declaration write fails',
     async (previousActivation) => {
       const ws = await makeTempDir('qwen-ws-rollback-');
-      // A file at the workspace .qwen path makes the manifest unreadable, so
+      // A file at the workspace .10router path makes the manifest unreadable, so
       // the declaration write fails deterministically without permission bits
       // (which root bypasses).
-      await fs.writeFile(path.join(ws, '.qwen'), 'not a directory');
+      await fs.writeFile(path.join(ws, '.10router'), 'not a directory');
       const identity = { id: 'local:default:foo@1.0.0', name: 'foo' };
       const declaration = {
         source: { type: 'local' as const, source: '/tmp/foo' },
@@ -626,7 +626,7 @@ describe('workspace-extension-manifest', () => {
 
   it('clears the just-committed activation when the declaration write fails without a prior selection', async () => {
     const ws = await makeTempDir('qwen-ws-rollback-clear-');
-    await fs.writeFile(path.join(ws, '.qwen'), 'not a directory');
+    await fs.writeFile(path.join(ws, '.10router'), 'not a directory');
     const identity = { id: 'local:default:foo@1.0.0', name: 'foo' };
     const declaration = {
       source: { type: 'local' as const, source: '/tmp/foo' },
@@ -692,7 +692,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
 
   async function setupHarness() {
     const root = await makeTempDir('qwen-ws-decl-mgr-');
-    const qwenHome = path.join(root, '.qwen');
+    const qwenHome = path.join(root, '.10router');
     const extensionsDir = path.join(qwenHome, 'extensions');
     const versionsDir = path.join(qwenHome, 'extension-versions');
     const storeDir = path.join(qwenHome, 'extension-store');
@@ -818,7 +818,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
     });
   });
 
-  it('ignores .qwen/extensions.json completely in untrusted workspaces (fail-closed)', async () => {
+  it('ignores .10router/extensions.json completely in untrusted workspaces (fail-closed)', async () => {
     const { sourcesDir, wsMain, wsWorktree, makeManager } =
       await setupHarness();
     const srcV1 = await createLocalSource(sourcesDir, 'foo', '1.0.0');
@@ -887,7 +887,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
     const mgrMain = await makeManager(wsMain);
     await install(mgrMain, wsMain, srcV1, 'user');
 
-    await fs.mkdir(path.join(wsWorktree, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(wsWorktree, '.10router'), { recursive: true });
     await fs.writeFile(
       getWorkspaceExtensionsManifestPath(wsWorktree),
       JSON.stringify({ version: 2, extensions: {} }),
@@ -956,7 +956,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
       const mgr = await makeManager(wsMain);
       const v1 = await install(mgr, wsMain, srcV1);
 
-      const qwenDir = path.join(wsMain, '.qwen');
+      const qwenDir = path.join(wsMain, '.10router');
       await fs.chmod(qwenDir, 0o555);
       try {
         await expect(install(mgr, wsMain, srcV2)).rejects.toThrow(
@@ -1042,7 +1042,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
           .workspaceOverrides[workspace],
       ).toBe('enabled');
 
-      const qwenDir = path.join(wsMain, '.qwen');
+      const qwenDir = path.join(wsMain, '.10router');
       await fs.mkdir(qwenDir, { recursive: true });
       await fs.chmod(qwenDir, 0o555);
       try {
@@ -1174,7 +1174,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
       /untrusted workspace/i,
     );
 
-    // Sync installs missing artifact without rewriting .qwen/extensions.json.
+    // Sync installs missing artifact without rewriting .10router/extensions.json.
     const mgrWorktree = await makeManager(wsWorktree);
     expect(mgrWorktree.getWorkspaceExtensionDiagnostics()).toHaveLength(1);
     const synced = await mgrWorktree.syncWorkspaceExtensions();
@@ -1512,7 +1512,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
     ).toBeDefined();
   });
 
-  it('uninstalls a host-local extension even when .qwen/extensions.json is invalid', async () => {
+  it('uninstalls a host-local extension even when .10router/extensions.json is invalid', async () => {
     const { sourcesDir, wsMain, makeManager } = await setupHarness();
     const src = await createLocalSource(sourcesDir, 'bar', '1.0.0');
 
@@ -1531,7 +1531,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
     ).toBeUndefined();
   });
 
-  it('layers non-sensitive .qwen/extensions.json settings between user and host workspace overrides while ignoring sensitive keys', async () => {
+  it('layers non-sensitive .10router/extensions.json settings between user and host workspace overrides while ignoring sensitive keys', async () => {
     const { sourcesDir, wsMain, makeManager } = await setupHarness();
     const src = path.join(sourcesDir, 'cfg-ext');
     await fs.mkdir(src, { recursive: true });
@@ -1640,7 +1640,7 @@ describe('ExtensionManager workspace manifest selection precedence', () => {
     // A user-scope setting without a declared default survives alongside the
     // declared defaults: dropping the user layer from the merge would lose it.
     expect(env['REGION']).toBe('eu-west');
-    // Sensitive key declared in .qwen/extensions.json is never applied.
+    // Sensitive key declared in .10router/extensions.json is never applied.
     expect(env['API_TOKEN']).not.toBe('leaked-in-repo');
   });
 

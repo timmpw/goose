@@ -75,11 +75,11 @@ describe('a Mod reading the environment and settings in headless runs', () => {
     scratch = mkdtempSync(join(tmpdir(), 'qwen-mods-reads-'));
     workspace = join(scratch, 'workspace');
     home = join(scratch, 'home');
-    const qwenHome = join(home, '.qwen');
+    const qwenHome = join(home, '.10router');
     const plugin = join(scratch, 'reads-mod');
     for (const directory of [
       workspace,
-      join(workspace, '.qwen'),
+      join(workspace, '.10router'),
       qwenHome,
       join(plugin, '.claude-plugin'),
       join(plugin, 'hooks'),
@@ -90,7 +90,7 @@ describe('a Mod reading the environment and settings in headless runs', () => {
       'PROBE_SOURCE_TOKEN=fixture-home-value\n',
     );
     writeFileSync(
-      join(workspace, '.qwen', '.env'),
+      join(workspace, '.10router', '.env'),
       'PROBE_SOURCE_TOKEN=fixture-workspace-value\nPROBE_WORKSPACE_ACTIVE=loaded\n',
     );
     json(join(qwenHome, 'settings.json'), {

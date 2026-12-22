@@ -175,7 +175,7 @@ describe('collectContextData (contextCommand)', () => {
     // unrelated directory, an installed extension) stay non-interactive.
     const admissionRoot = '/workspace/repo';
     const workingDir = '/workspace/repo/sub';
-    const globalMemory = path.join(Storage.getGlobalQwenDir(), 'QWEN.md');
+    const globalMemory = path.join(Storage.getGlobalQwenDir(), '10ROUTER.md');
     const rootFile = path.join(admissionRoot, 'AGENTS.md');
     const subdirFile = path.join(workingDir, 'AGENTS.md');
     const outsideFile = '/tmp/outside/AGENTS.md';
@@ -222,7 +222,7 @@ describe('collectContextData (contextCommand)', () => {
     process.env['QWEN_HOME'] = '/srv/qwen/';
     try {
       const workingDir = '/workspace';
-      const globalMemory = path.join('/srv/qwen/', 'QWEN.md');
+      const globalMemory = path.join('/srv/qwen/', '10ROUTER.md');
       const relative = path.relative(workingDir, globalMemory);
       const config = {
         ...makeMockConfig(200_000),
@@ -550,15 +550,15 @@ describe('collectContextData (contextCommand)', () => {
         const policy = 'Automatic memory policy. '.repeat(50);
         Object.assign(config, {
           getUserMemory: () =>
-            '--- Context from: QWEN.md ---\n' +
+            '--- Context from: 10ROUTER.md ---\n' +
             instructions +
-            '\n--- End of Context from: QWEN.md ---',
+            '\n--- End of Context from: 10ROUTER.md ---',
           getAutoMemoryPrompt: () => policy,
           getAutoMemoryContext: () => '',
         });
         const data = await collectContextData(config, true);
         expect(data.instructionFiles?.map((file) => file.path)).toEqual([
-          'QWEN.md',
+          '10ROUTER.md',
         ]);
         expect(data.memoryFiles.map((file) => file.path)).toEqual([
           t('auto memory'),
@@ -601,9 +601,9 @@ describe('collectContextData (contextCommand)', () => {
     it('preserves instruction and auto-memory estimates above the provider total', async () => {
       const sources = {
         getUserMemory: () =>
-          '--- Context from: QWEN.md ---\n' +
+          '--- Context from: 10ROUTER.md ---\n' +
           'Project instructions. '.repeat(100) +
-          '\n--- End of Context from: QWEN.md ---',
+          '\n--- End of Context from: 10ROUTER.md ---',
         getAutoMemoryPrompt: () => 'Automatic memory policy. '.repeat(50),
         getAutoMemoryContext: () => '',
       };
@@ -860,7 +860,7 @@ describe('collectContextData (contextCommand)', () => {
         });
         vi.mocked(config.getSystemPrompt).mockReturnValue('s'.repeat(40_000));
         vi.mocked(config.getUserMemory).mockReturnValue(
-          '--- Context from: QWEN.md ---\nProject instructions.\n--- End of Context from: QWEN.md ---',
+          '--- Context from: 10ROUTER.md ---\nProject instructions.\n--- End of Context from: 10ROUTER.md ---',
         );
         vi.mocked(config.getAutoMemoryPrompt).mockReturnValue('Memory policy.');
         const data = await collectContextData(config, true);
@@ -1293,7 +1293,7 @@ describe('collectContextData (contextCommand)', () => {
 
     it('gives a detail row to a listing entry listSkills does not return', async () => {
       // `collectAvailableSkillEntries` merges model-invocable commands (a user's
-      // `.qwen/commands/*.toml`, extension saved workflows) into the listing, so
+      // `.10router/commands/*.toml`, extension saved workflows) into the listing, so
       // their tokens are inside the measured block `skills` bills while
       // `listSkills()` never returns them: billed with no row.
       const commandEntry =
@@ -2200,7 +2200,7 @@ describe('collectContextData (contextCommand)', () => {
     // which in ACP/daemon-served sessions differs from process.cwd(); global
     // files must render as `~/...` instead of `../../..` chains.
     const workingDir = path.join(os.tmpdir(), 'context-session-dir');
-    const globalFile = path.join(os.homedir(), '.qwen', 'QWEN.md');
+    const globalFile = path.join(os.homedir(), '.10router', '10ROUTER.md');
     const markerPath = path.relative(workingDir, globalFile);
     const memory =
       `--- Context from: ${markerPath} ---\n` +
@@ -2218,7 +2218,7 @@ describe('collectContextData (contextCommand)', () => {
 
     expect(data.instructionFiles!).toHaveLength(1);
     expect(data.instructionFiles![0].path).toBe(
-      path.join('~', '.qwen', 'QWEN.md'),
+      path.join('~', '.10router', '10ROUTER.md'),
     );
   });
 
@@ -2228,12 +2228,12 @@ describe('collectContextData (contextCommand)', () => {
     // anchor renders every project-local file as a ../.. chain.
     const workingDir = path.join(os.tmpdir(), 'context-session-dir');
     const memory =
-      `--- Context from: QWEN.md ---\n` +
+      `--- Context from: 10ROUTER.md ---\n` +
       `project rules\n` +
-      `--- End of Context from: QWEN.md ---\n` +
-      `--- Context from: docs/QWEN.md ---\n` +
+      `--- End of Context from: 10ROUTER.md ---\n` +
+      `--- Context from: docs/10ROUTER.md ---\n` +
       `docs rules\n` +
-      `--- End of Context from: docs/QWEN.md ---`;
+      `--- End of Context from: docs/10ROUTER.md ---`;
     const config = {
       ...makeMockConfig(),
       getUserMemory: vi.fn().mockReturnValue(memory),
@@ -2245,8 +2245,10 @@ describe('collectContextData (contextCommand)', () => {
     const data = await collectContextData(config, true);
 
     expect(data.instructionFiles!).toHaveLength(2);
-    expect(data.instructionFiles![0].path).toBe('QWEN.md');
-    expect(data.instructionFiles![1].path).toBe(path.join('docs', 'QWEN.md'));
+    expect(data.instructionFiles![0].path).toBe('10ROUTER.md');
+    expect(data.instructionFiles![1].path).toBe(
+      path.join('docs', '10ROUTER.md'),
+    );
   });
 
   it('attributes all injected skill bodies after refresh, removal and disable', async () => {
@@ -2356,12 +2358,12 @@ describe('collectContextData (contextCommand)', () => {
       workingDir,
       'extensions',
       'report-tools',
-      'QWEN.md',
+      '10ROUTER.md',
     );
     const memory =
-      `--- Context from: QWEN.md ---\n` +
+      `--- Context from: 10ROUTER.md ---\n` +
       `project rules\n` +
-      `--- End of Context from: QWEN.md ---\n` +
+      `--- End of Context from: 10ROUTER.md ---\n` +
       `--- Context from: ${extensionFile} ---\n` +
       `extension rules\n` +
       `--- End of Context from: ${extensionFile} ---`;
@@ -2384,9 +2386,9 @@ describe('collectContextData (contextCommand)', () => {
 
     expect(data.instructionFiles!).toHaveLength(2);
     // The project file keeps its path; only the extension's file is renamed.
-    expect(data.instructionFiles![0].path).toBe('QWEN.md');
+    expect(data.instructionFiles![0].path).toBe('10ROUTER.md');
     expect(data.instructionFiles![1].path).toBe(
-      `${t('Extension')}: Report Tools · QWEN.md`,
+      `${t('Extension')}: Report Tools · 10ROUTER.md`,
     );
   });
 
@@ -2394,7 +2396,7 @@ describe('collectContextData (contextCommand)', () => {
     const workingDir = path.join(os.tmpdir(), 'context-extension-dir');
     const extensionRoot = path.join(workingDir, 'extensions', 'report-tools');
     const files = ['docs', 'prompts'].map((dir) =>
-      path.join(extensionRoot, dir, 'QWEN.md'),
+      path.join(extensionRoot, dir, '10ROUTER.md'),
     );
     const memory = files
       .map((file) => {
@@ -2424,7 +2426,7 @@ describe('collectContextData (contextCommand)', () => {
     expect(after.instructionFiles!.map((file) => file.path)).toEqual(
       ['docs', 'prompts'].map(
         (dir) =>
-          `${t('Extension')}: Report Tools · ${path.join(dir, 'QWEN.md')}`,
+          `${t('Extension')}: Report Tools · ${path.join(dir, '10ROUTER.md')}`,
       ),
     );
     expect(after.instructionFiles!.map((file) => file.tokens)).toEqual(
@@ -2435,8 +2437,8 @@ describe('collectContextData (contextCommand)', () => {
   it('leaves memory rows alone when no extension owns them (#12030)', async () => {
     const workingDir = path.join(os.tmpdir(), 'context-extension-dir');
     const memory =
-      `--- Context from: QWEN.md ---\nproject rules\n` +
-      `--- End of Context from: QWEN.md ---`;
+      `--- Context from: 10ROUTER.md ---\nproject rules\n` +
+      `--- End of Context from: 10ROUTER.md ---`;
     const config = {
       ...makeMockConfig(),
       getUserMemory: vi.fn().mockReturnValue(memory),
@@ -2450,7 +2452,7 @@ describe('collectContextData (contextCommand)', () => {
     const data = await collectContextData(config, true);
 
     expect(data.instructionFiles!).toHaveLength(1);
-    expect(data.instructionFiles![0].path).toBe('QWEN.md');
+    expect(data.instructionFiles![0].path).toBe('10ROUTER.md');
   });
 
   it('measures the listing a session would send before a chat exists (#12235)', async () => {
@@ -2556,13 +2558,13 @@ it.each([false, true])(
       builtinTools: [],
       mcpTools: [],
       skills: [],
-      memoryFiles: [{ path: 'QWEN.md', tokens: 200 }],
+      memoryFiles: [{ path: '10ROUTER.md', tokens: 200 }],
       showDetails,
     });
     expect(text).toMatch(/Memory files\s+200 tokens/);
     expect(text).not.toContain('Instruction files');
     expect(text).not.toContain('Auto memory');
-    expect(text.includes('QWEN.md')).toBe(showDetails);
+    expect(text.includes('10ROUTER.md')).toBe(showDetails);
     expect(text.includes('**Memory files**')).toBe(showDetails);
   },
 );

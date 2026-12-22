@@ -15,8 +15,8 @@
 //   3. `gh pr view ...` to fetch metadata (head/base ref names, head SHA,
 //      diff stats, cross-repo flag).
 //   4. `git worktree add` to create an ephemeral worktree at
-//      `.qwen/tmp/review-pr-<n>` so subsequent steps can run in isolation.
-//   5. Capture the review diff to `.qwen/tmp/qwen-review-pr-<n>-diff.txt` and
+//      `.10router/tmp/review-pr-<n>` so subsequent steps can run in isolation.
+//   5. Capture the review diff to `.10router/tmp/qwen-review-pr-<n>-diff.txt` and
 //      partition it into chunks. Review agents `read_file` a chunk's line
 //      range instead of running `git diff` themselves: Shell keeps a 30 000
 //      character persistence trigger but returns an approximately 4 000
@@ -974,12 +974,12 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
   // The scratch directory, refused outright when the workspace redirected
   // it — before the worktree, the diff and the plan land there (see
   // `ensureReviewTmpDir`). AFTER the launch-directory gate, not ahead of it:
-  // the guard lists the index (`gitRaw`) and creates `.qwen/tmp`, and the gate
+  // the guard lists the index (`gitRaw`) and creates `.10router/tmp`, and the gate
   // above promises that no git call and no state change precedes it. The
   // wrapper would refuse the listing on its own, but the guard's `catch`
   // rewords that refusal as a listing failure, and outside a repository it
   // goes on to create the directory. BEFORE the lease gate: the lease no
-  // longer lives under `.qwen/tmp`, but a round that cannot write its side
+  // longer lives under `.10router/tmp`, but a round that cannot write its side
   // files must not take the lock either.
   ensureReviewTmpDir('fetch-pr');
 
@@ -1237,7 +1237,7 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
     // The walk starts AT `wt`, not at its parent. A link at the leaf is the
     // cheaper plant of the two: `releaseWorktree` unlinks one it can reach,
     // but `cleanStale` only WARNS when that release reports `freed: false`
-    // (an EACCES on `.qwen/tmp` is enough) and runs on to here, and `git
+    // (an EACCES on `.10router/tmp` is enough) and runs on to here, and `git
     // worktree add` through a leaf link creates and checks out at the link's
     // target — measured on git 2.43, exit 0 with the tree in the external
     // directory. `redirectedAncestor` lstats its first component before any
@@ -1302,7 +1302,7 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
     // review-lease directory nothing mounts.
     //
     // `base-tree` builds and certifies the A/B's BASE side at this sha, and
-    // the plan it reads is written into `.qwen/tmp` — the directory the
+    // the plan it reads is written into `.10router/tmp` — the directory the
     // sandbox hands the reviewed code read-write, minutes before the first
     // `base-tree` ask exists. Without a host-side copy, the value the fence
     // pins is whatever the plan says at that first ask, and the pin then
@@ -1998,7 +1998,7 @@ async function runFetchPr(args: FetchPrArgs): Promise<void> {
           // `noFollow` guards the final element: a planted symlink at this
           // deterministic path would redirect the write onto its target. The
           // directory above it is the entry guard's — a redirected
-          // `.qwen/tmp` refused the round before anything was written.
+          // `.10router/tmp` refused the round before anything was written.
           atomicWriteFileSync(
             cacheCandidatePath,
             JSON.stringify(

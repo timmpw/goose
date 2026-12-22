@@ -208,7 +208,7 @@ export function isPromptPath(path: string): boolean {
   // The pipeline's own review rules: load-rules reads them FIRST and bakes
   // them into every brief — instruction prose it provably follows, matching
   // none of the reserved shapes above.
-  if (/(^|\/)\.qwen\/review-rules\.md$/.test(path)) return true;
+  if (/(^|\/)\.10router\/review-rules\.md$/.test(path)) return true;
   // Test code ABOUT prompts pins them; it is not itself followed as one.
   // Guard the token fallback only: a file in a reserved directory is
   // followed as instructions under ANY name (FileCommandLoader globs
@@ -218,7 +218,7 @@ export function isPromptPath(path: string): boolean {
   // a SKILL.md — rather than by one more filename: everything prose in a
   // bundle is read AND followed (SKILL.md says so of `references/posting.md`
   // and `references/persistence.md` verbatim), and a hand-listed set has no
-  // last corner (this file grew `.qwen/review-rules.md` for exactly that
+  // last corner (this file grew `.10router/review-rules.md` for exactly that
   // reason). After the test guard on purpose: a bundle's unit tests pin its
   // prose, they are not followed as it, and the reserved-directory override
   // above is licensed only by FileCommandLoader's untested glob.

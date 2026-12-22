@@ -502,7 +502,7 @@ describe('session-scanner helper resolution', () => {
     fs.writeFileSync(bin, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
     const service = new SessionService(dir, {
-      runtimeBaseDir: path.join(dir, '.qwen'),
+      runtimeBaseDir: path.join(dir, '.10router'),
     });
     const sessionId = '44444444-4444-4444-8444-444444444401';
     const transcript = service.getSessionTranscriptPath(sessionId);
@@ -1072,7 +1072,7 @@ describe('session-scanner helper resolution', () => {
     fs.writeFileSync(bin, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
 
     const service = new SessionService(dir, {
-      runtimeBaseDir: path.join(dir, '.qwen'),
+      runtimeBaseDir: path.join(dir, '.10router'),
     });
     const sessionId = '55555555-5555-4555-8555-555555555501';
     const transcript = service.getSessionTranscriptPath(sessionId);
@@ -3801,7 +3801,7 @@ describe.skipIf(!hasLocalScanner)(
     beforeEach(() => {
       root = fs.mkdtempSync(path.join(tmpdir(), 'qwen-rust-scan-'));
       otherRoot = path.join(root, 'other-project');
-      runtimeBaseDir = path.join(root, '.qwen');
+      runtimeBaseDir = path.join(root, '.10router');
       service = new SessionService(root, { runtimeBaseDir });
       chatsDir = service.getChatsDirForArchiveState('active');
       fs.mkdirSync(chatsDir, { recursive: true });

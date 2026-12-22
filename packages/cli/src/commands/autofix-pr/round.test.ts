@@ -190,7 +190,7 @@ describe('autofix-pr round helpers', () => {
     vi.stubEnv('QWEN_CODE_SESSION_ID', 'session-a');
     vi.stubEnv('AUTOFIX_PR_RETRY_DELAY_MS', '0');
     root = mkdtempSync(join(tmpdir(), 'autofix-round-'));
-    mkdirSync(join(root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(root, '.10router', 'tmp'), { recursive: true });
     mocks.resolveWatchRoot.mockReturnValue(root);
     writeState(autofixPrPaths(root, 12).statePath, makeState(root));
   });
@@ -308,7 +308,7 @@ describe('autofix-pr round helpers', () => {
       mocks.fetchCiLog.mockImplementation(async (_pr, runId) => {
         if (runId === 501) {
           return {
-            path: join(root, '.qwen', 'tmp', 'autofix-pr-12-ci-501.log'),
+            path: join(root, '.10router', 'tmp', 'autofix-pr-12-ci-501.log'),
             jobs: ['unit-test', 'lint'],
             unavailableJobs: ['lint'],
           };
@@ -437,7 +437,7 @@ describe('autofix-pr round helpers', () => {
           throw new Error('gh: HTTP 403 (rate limited)');
         }
         return {
-          path: join(root, '.qwen', 'tmp', 'autofix-pr-12-ci-502.log'),
+          path: join(root, '.10router', 'tmp', 'autofix-pr-12-ci-502.log'),
           jobs: ['e2e'],
           unavailableJobs: [],
         };
@@ -488,7 +488,7 @@ describe('autofix-pr round helpers', () => {
         }),
       );
       mocks.fetchCiLog.mockImplementation(async (_pr, runId) => ({
-        path: join(root, '.qwen', 'tmp', `autofix-pr-12-ci-${runId}.log`),
+        path: join(root, '.10router', 'tmp', `autofix-pr-12-ci-${runId}.log`),
         jobs: [],
         unavailableJobs: [],
       }));
@@ -1154,7 +1154,12 @@ describe('autofix-pr round helpers', () => {
     afterEach(() => vi.useRealTimers());
 
     it('caps push and reply by the budget left after a slow sync, not by their own constants', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockImplementation(() => {
         // A slow submodule fetch eats all but ten seconds of the call.
         vi.setSystemTime(start + CAP_MS - SAFETY_MS - 10_000);
@@ -1181,7 +1186,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('answers budget instead of pushing when the sync used the whole call', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockImplementation(() => {
         vi.setSystemTime(start + CAP_MS);
         return { synced: true, moved: false, headSha: HEAD };
@@ -1200,7 +1210,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('keeps a landed push in the budget answer so it is never pushed twice', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockReturnValue({
         synced: true,
         moved: false,
@@ -1247,7 +1262,12 @@ describe('autofix-pr round helpers', () => {
     // (`blocked`, `stop`) or discards the round's verified fix
     // (`sync_blocked`), so the deadline is read first on every such path.
     it('answers budget, not breakage, for a sync the deadline truncated', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockImplementation(() => {
         vi.setSystemTime(Date.now() + CAP_MS);
         return {
@@ -1298,7 +1318,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('turns a push the deadline killed into budget, not a failed push', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockReturnValue({
         synced: true,
         headSha: HEAD,
@@ -1319,7 +1344,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('adopts a commit sync found already on the remote instead of answering nothing to push', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       const FIX = 'f'.repeat(40);
       mocks.runSync.mockReturnValue({
         synced: true,
@@ -1360,7 +1390,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('passes adopt=true to runPush when sync reports alreadyOnRemote with snapshotRound, or when --adopt is explicit', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       const FIX = 'f'.repeat(40);
       mocks.runSync.mockReturnValue({
         synced: true,
@@ -1423,7 +1458,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('answers budget without auto-discarding or replying when sync times out on its own submodule budget inside the call deadline', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       // `Date.now()` stays well before `deadline` (simulating `sync`'s own
       // 180 s submodule budget running out while the 10-minute call has plenty
       // of time left).
@@ -1482,7 +1522,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('still answers breakage for a sync that failed inside the deadline', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockReturnValue({
         synced: false,
         headSha: HEAD,
@@ -1527,7 +1572,7 @@ describe('autofix-pr round helpers', () => {
         }),
       );
       mocks.fetchCiLog.mockResolvedValue({
-        path: join(root, '.qwen', 'tmp', 'autofix-pr-12-ci-700.log'),
+        path: join(root, '.10router', 'tmp', 'autofix-pr-12-ci-700.log'),
         jobs: [],
         unavailableJobs: [],
       });
@@ -1561,7 +1606,7 @@ describe('autofix-pr round helpers', () => {
         // The first log used what was left of the call.
         vi.setSystemTime(start + CAP_MS);
         return {
-          path: join(root, '.qwen', 'tmp', `autofix-pr-12-ci-${runId}.log`),
+          path: join(root, '.10router', 'tmp', `autofix-pr-12-ci-${runId}.log`),
           jobs: [],
           unavailableJobs: [],
         };
@@ -1580,7 +1625,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('admits a resolve retry only with time for a full pass, not merely time left', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockReturnValue({
         synced: true,
         moved: false,
@@ -1611,7 +1661,12 @@ describe('autofix-pr round helpers', () => {
       vi.useFakeTimers({ toFake: ['Date', 'setTimeout'] });
       vi.setSystemTime(start);
       vi.stubEnv('AUTOFIX_PR_RETRY_DELAY_MS', '2000');
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockReturnValue({
         synced: true,
         moved: false,
@@ -1641,7 +1696,12 @@ describe('autofix-pr round helpers', () => {
     });
 
     it('keeps the pushed sha and claims no retry when the call has no time for one', async () => {
-      const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+      const planPath = join(
+        root,
+        '.10router',
+        'tmp',
+        'autofix-pr-12-plan.json',
+      );
       mocks.runSync.mockReturnValue({
         synced: true,
         moved: false,

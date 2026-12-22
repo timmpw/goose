@@ -492,7 +492,7 @@ describe('Chrome Native Host installer', () => {
         platform: 'linux',
       }),
     ).rejects.toThrow('must be absolute');
-    expect(fs.existsSync(path.join(fixture.homeDir, '.qwen'))).toBe(false);
+    expect(fs.existsSync(path.join(fixture.homeDir, '.10router'))).toBe(false);
   });
 
   it('rejects a missing Native Host before writing anything', async () => {
@@ -505,7 +505,7 @@ describe('Chrome Native Host installer', () => {
         platform: 'linux',
       }),
     ).rejects.toMatchObject({ code: 'ENOENT' });
-    expect(fs.existsSync(path.join(fixture.homeDir, '.qwen'))).toBe(false);
+    expect(fs.existsSync(path.join(fixture.homeDir, '.10router'))).toBe(false);
     expect(
       fs.existsSync(
         path.join(
@@ -532,7 +532,7 @@ describe('Chrome Native Host installer', () => {
     const options = { ...fixture, platform: 'darwin' as const };
     const launcherPath = path.join(
       fixture.homeDir,
-      '.qwen/browser-use/host.sh',
+      '.10router/browser-use/host.sh',
     );
     // A different program's launcher: a shell script without the owned marker.
     const foreign = '#!/bin/sh\nexec /other/tool "$@"\n';
@@ -755,7 +755,7 @@ describe('first-use Native Host setup', () => {
     // What a protocol 2 CLI writes on every first use.
     const legacyLauncher = path.join(
       fixture.homeDir,
-      '.qwen/browser-use/native-host.sh',
+      '.10router/browser-use/native-host.sh',
     );
     const legacyManifest = path.join(
       browserRoot,

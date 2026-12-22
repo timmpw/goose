@@ -28,7 +28,7 @@ describe('managedDiagnosticContextToUsageView', () => {
         details: [
           { category: 'builtinTools', name: 'read_file', tokens: 20 },
           { category: 'mcpTools', name: 'mcp_search', tokens: 10 },
-          { category: 'instructionFiles', name: 'QWEN.md', tokens: 30 },
+          { category: 'instructionFiles', name: '10ROUTER.md', tokens: 30 },
           { category: 'memoryFiles', name: 'auto memory', tokens: 5 },
           { category: 'skills', name: 'review', tokens: 5 },
           { category: 'messages', name: 'conversation', tokens: 200 },
@@ -57,7 +57,9 @@ describe('managedDiagnosticContextToUsageView', () => {
     });
     expect(usage.builtinTools).toEqual([{ name: 'read_file', tokens: 20 }]);
     expect(usage.mcpTools).toEqual([{ name: 'mcp_search', tokens: 10 }]);
-    expect(usage.instructionFiles).toEqual([{ path: 'QWEN.md', tokens: 30 }]);
+    expect(usage.instructionFiles).toEqual([
+      { path: '10ROUTER.md', tokens: 30 },
+    ]);
     expect(usage.memoryFiles).toEqual([{ path: 'auto memory', tokens: 5 }]);
     expect(usage.skills).toEqual([{ name: 'review', tokens: 5 }]);
     // The diagnostics contract carries no free space, autocompact buffer,

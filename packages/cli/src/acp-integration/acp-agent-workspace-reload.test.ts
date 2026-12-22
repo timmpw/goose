@@ -1175,7 +1175,7 @@ describe('sessionLanguage multi-session propagation', () => {
       getSessionId: vi.fn().mockReturnValue('s-a'),
       getOutputLanguageFilePath: vi
         .fn()
-        .mockReturnValue('/proj-a/.qwen/output-language.md'),
+        .mockReturnValue('/proj-a/.10router/output-language.md'),
     });
     const cfgB = makeConfig({
       getSessionId: vi.fn().mockReturnValue('s-b'),

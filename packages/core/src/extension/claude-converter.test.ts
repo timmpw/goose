@@ -1052,7 +1052,7 @@ describe('performVariableReplacement for Claude extensions', () => {
     return fs.readFileSync(path.join(extDir, file), 'utf-8');
   }
 
-  it('should replace .claude with .qwen in shell scripts', () => {
+  it('should replace .claude with .10router in shell scripts', () => {
     const result = replaceIn(
       'ext-sh',
       'setup.sh',
@@ -1061,9 +1061,9 @@ describe('performVariableReplacement for Claude extensions', () => {
       CACHE_DIR="~/.claude/cache"
       LOCAL_DIR="./.claude/local"`,
     );
-    expect(result).toContain('$HOME/.qwen/config');
-    expect(result).toContain('~/.qwen/cache');
-    expect(result).toContain('./.qwen/local');
+    expect(result).toContain('$HOME/.10router/config');
+    expect(result).toContain('~/.10router/cache');
+    expect(result).toContain('./.10router/local');
     expect(result).not.toContain('.claude');
   });
 

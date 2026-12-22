@@ -408,8 +408,8 @@ export default {
   Proxy: '프록시',
   'Memory Usage': '메모리 사용량',
   'IDE Client': 'IDE 클라이언트',
-  'Analyzes the project and creates a tailored QWEN.md file.':
-    '프로젝트를 분석하고 맞춤 QWEN.md 파일을 만듭니다.',
+  'Analyzes the project and creates a tailored 10ROUTER.md file.':
+    '프로젝트를 분석하고 맞춤 10ROUTER.md 파일을 만듭니다.',
   'List available 10Router tools. Usage: /tools [desc]':
     '사용 가능한 10Router 도구를 나열합니다. 사용법: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
@@ -422,15 +422,15 @@ export default {
   'Skills configuration saved.': '스킬 설정을 저장했습니다.',
   'Skills configuration saved, but refresh failed: {{error}}. Restart to ensure the new state is applied.':
     '스킬 설정을 저장했지만 새로 고침에 실패했습니다: {{error}}. 새 상태가 적용되도록 다시 시작하세요.',
-  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.qwen/settings.json directly to manage skills at user scope.':
-    '워크스페이스가 신뢰되지 않아 병합된 설정에서 워크스페이스 설정이 무시됩니다. 여기서 스킬 변경을 유지하려면 먼저 /trust를 실행하거나, 사용자 범위에서 스킬을 관리하려면 ~/.qwen/settings.json을 직접 편집하세요.',
+  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.10router/settings.json directly to manage skills at user scope.':
+    '워크스페이스가 신뢰되지 않아 병합된 설정에서 워크스페이스 설정이 무시됩니다. 여기서 스킬 변경을 유지하려면 먼저 /trust를 실행하거나, 사용자 범위에서 스킬을 관리하려면 ~/.10router/settings.json을 직접 편집하세요.',
   'SkillManager not available.': 'SkillManager를 사용할 수 없습니다.',
   'Loading skills…': '스킬 로드 중…',
   'Failed to load skills: {{error}}': '스킬을 로드하지 못했습니다: {{error}}',
   'Failed to save skills configuration: {{error}}':
     '스킬 설정을 저장하지 못했습니다: {{error}}',
-  'All available skills are disabled. Edit ~/.qwen/settings.json or .qwen/settings.json (skills.disabled) to re-enable.':
-    '사용 가능한 모든 스킬이 비활성화되어 있습니다. 다시 사용하려면 ~/.qwen/settings.json 또는 .qwen/settings.json (skills.disabled)을 편집하세요.',
+  'All available skills are disabled. Edit ~/.10router/settings.json or .10router/settings.json (skills.disabled) to re-enable.':
+    '사용 가능한 모든 스킬이 비활성화되어 있습니다. 다시 사용하려면 ~/.10router/settings.json 또는 .10router/settings.json (skills.disabled)을 편집하세요.',
   'Press esc to close.': 'esc를 눌러 닫으세요.',
   '{{count}} skills · ': '{{count}}개 스킬 · ',
   '{{matched}} / {{total}} skills · ': '{{matched}} / {{total}}개 스킬 · ',
@@ -645,8 +645,8 @@ export default {
   '✗ Error:': '✗ 오류:',
   'Are you sure you want to delete agent "{{name}}"?':
     '에이전트 "{{name}}"을 삭제하시겠습니까?',
-  'Project Level (.qwen/agents/)': '프로젝트 수준 (.qwen/agents/)',
-  'User Level (~/.qwen/agents/)': '사용자 수준 (~/.qwen/agents/)',
+  'Project Level (.10router/agents/)': '프로젝트 수준 (.10router/agents/)',
+  'User Level (~/.10router/agents/)': '사용자 수준 (~/.10router/agents/)',
   '✓ Subagent Created Successfully!': '✓ 서브에이전트를 만들었습니다!',
   'Subagent "{{name}}" has been saved to {{level}} level.':
     '서브에이전트 "{{name}}"을 {{level}} 수준에 저장했습니다.',
@@ -963,8 +963,8 @@ export default {
   remote: '원격',
   'This extension will add the following commands: {{commands}}.':
     '이 확장 기능은 다음 명령을 추가합니다: {{commands}}.',
-  'This extension will append info to your QWEN.md context using {{fileName}}':
-    '이 확장 기능은 {{fileName}}을(를) 사용해 QWEN.md 컨텍스트에 정보를 추가합니다',
+  'This extension will append info to your 10ROUTER.md context using {{fileName}}':
+    '이 확장 기능은 {{fileName}}을(를) 사용해 10ROUTER.md 컨텍스트에 정보를 추가합니다',
   'This extension will install the following skills:':
     '이 확장 기능은 다음 스킬을 설치합니다:',
   'This extension will install the following subagents:':
@@ -1538,8 +1538,8 @@ export default {
   Reason: '이유',
   'Tools must have both name and description to be used by the LLM.':
     'LLM이 사용하려면 도구에 이름과 설명이 모두 있어야 합니다.',
-  'Generate a project summary and save it to .qwen/PROJECT_SUMMARY.md':
-    '프로젝트 요약을 생성하여 .qwen/PROJECT_SUMMARY.md에 저장',
+  'Generate a project summary and save it to .10router/PROJECT_SUMMARY.md':
+    '프로젝트 요약을 생성하여 .10router/PROJECT_SUMMARY.md에 저장',
   'No chat client available to generate summary.':
     '요약을 생성할 채팅 클라이언트가 없습니다.',
   'Already generating summary, wait for previous request to complete':
@@ -1694,8 +1694,8 @@ export default {
   'The /directory add command is not supported in restrictive sandbox profiles. Please use --include-directories when starting the session instead.':
     '제한적인 샌드박스 프로필에서는 /directory add 명령을 지원하지 않습니다. 대신 세션을 시작할 때 --include-directories를 사용하세요.',
   "Error adding '{{path}}': {{error}}": "'{{path}}' 추가 오류: {{error}}",
-  'Successfully added QWEN.md files from the following directories if there are:\n- {{directories}}':
-    '다음 디렉터리에 QWEN.md 파일이 있으면 추가했습니다:\n- {{directories}}',
+  'Successfully added 10ROUTER.md files from the following directories if there are:\n- {{directories}}':
+    '다음 디렉터리에 10ROUTER.md 파일이 있으면 추가했습니다:\n- {{directories}}',
   'Error refreshing memory: {{error}}': '메모리 새로 고침 오류: {{error}}',
   'Successfully added directories:\n- {{directories}}':
     '디렉터리를 추가했습니다:\n- {{directories}}',
@@ -1900,9 +1900,9 @@ export default {
   'From project settings': '프로젝트 설정에서',
   'From session': '세션에서',
   'Project settings': '프로젝트 설정',
-  'Checked in at .qwen/settings.json': '.qwen/settings.json에 체크인됨',
+  'Checked in at .10router/settings.json': '.10router/settings.json에 체크인됨',
   'User settings': '사용자 설정',
-  'Saved in at ~/.qwen/settings.json': '~/.qwen/settings.json에 저장됨',
+  'Saved in at ~/.10router/settings.json': '~/.10router/settings.json에 저장됨',
   'Add a new rule…': '새 규칙 추가…',
   'Add {{type}} permission rule': '{{type}} 권한 규칙 추가',
   'Permission rules are a tool name, optionally followed by a specifier in parentheses.':
@@ -2019,8 +2019,8 @@ export default {
     'Tab 또는 /approval-mode로 권한 모드를 빠르게 전환할 수 있습니다.',
   'Try /insight to generate personalized insights from your chat history.':
     '/insight로 채팅 기록에서 맞춤 인사이트를 생성해 보세요.',
-  'Add a QWEN.md file to give 10Router persistent project context.':
-    'QWEN.md 파일을 추가하면 10Router에 지속적인 프로젝트 컨텍스트를 제공할 수 있습니다.',
+  'Add a 10ROUTER.md file to give 10Router persistent project context.':
+    '10ROUTER.md 파일을 추가하면 10Router에 지속적인 프로젝트 컨텍스트를 제공할 수 있습니다.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     '대화를 방해하지 않고 /btw로 짧은 부가 질문을 할 수 있습니다.',
   'Context is almost full! Run /compress now or start /new to continue.':

@@ -323,7 +323,7 @@ beforeAll(async () => {
       externalReadDir = '';
     }
   }
-  const qwenHome = path.join(homeDir, '.qwen');
+  const qwenHome = path.join(homeDir, '.10router');
   mkdirSync(qwenHome, { recursive: true });
   writeFileSync(
     path.join(qwenHome, 'settings.json'),
@@ -357,7 +357,7 @@ beforeAll(async () => {
       // workspace_mismatch — the SSE / permission / Last-Event-ID
       // tests below would all silently 404. A scratch workspace (not
       // the checkout) also keeps sessions hermetic: the daemon merges
-      // the workspace's `.qwen/settings.json` into every session, and
+      // the workspace's `.10router/settings.json` into every session, and
       // a stray one on a shared runner (e.g. a `tools.sandbox` mode or a
       // disabled `tools.todoWrite` setting) silently breaks
       // the Stop Guard flow below.
@@ -378,7 +378,7 @@ beforeAll(async () => {
           ),
         ),
         HOME: homeDir,
-        QWEN_HOME: path.join(homeDir, '.qwen'),
+        QWEN_HOME: path.join(homeDir, '.10router'),
         QWEN_ACP_LOCAL_READ_ROOTS: '',
         NO_PROXY: '127.0.0.1,localhost',
         no_proxy: '127.0.0.1,localhost',

@@ -67,7 +67,7 @@ export class HostedHarnessProcess {
     });
     this.root = await mkdtemp(path.join(tmpdir(), HOSTED_HOME_PREFIX));
     try {
-      const config = path.join(this.root, '.qwen');
+      const config = path.join(this.root, '.10router');
       await mkdir(config);
       await writeFile(
         path.join(config, 'settings.json'),

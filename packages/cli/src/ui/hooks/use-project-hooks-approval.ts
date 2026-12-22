@@ -34,7 +34,7 @@ export interface PendingProjectHooks {
 /**
  * Drives the startup approval dialog for the workspace's project hooks, the
  * hook counterpart of `useMcpApproval`: a cloned repository's
- * `.qwen/settings.json` can declare arbitrary commands, so they load only
+ * `.10router/settings.json` can declare arbitrary commands, so they load only
  * after the user approves this exact configuration. Approving persists the
  * hash-bound decision, un-gates the hooks for this session and reloads the
  * registry; rejecting persists the rejection; dismissing (Esc) leaves the
@@ -96,7 +96,7 @@ export const useProjectHooksApproval = (
         dismissedHashRef.current = hashProjectHooks(pending.approval);
         addNoticeRef.current?.({
           type: MessageType.INFO,
-          text: 'Project hooks in .qwen/settings.json were not loaded. Restart 10Router to decide in the approval dialog; /hooks shows them as not approved.',
+          text: 'Project hooks in .10router/settings.json were not loaded. Restart 10Router to decide in the approval dialog; /hooks shows them as not approved.',
         });
         return;
       }

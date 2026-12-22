@@ -39,7 +39,7 @@ describe('daemon cleanup agent-worktrees enumeration failures', () => {
     fs.mkdirSync(qwenHome, { recursive: true });
     fs.mkdirSync(workspace, { recursive: true });
     execFileSync('git', ['init', '-q'], { cwd: workspace });
-    worktreesDir = path.join(workspace, '.qwen', 'worktrees');
+    worktreesDir = path.join(workspace, '.10router', 'worktrees');
     fs.mkdirSync(worktreesDir, { recursive: true });
     vi.stubEnv('QWEN_HOME', qwenHome);
     Storage.setRuntimeBaseDir(qwenHome);
@@ -182,7 +182,7 @@ describe('daemon cleanup agent-worktrees enumeration failures', () => {
     // route-facing reader throws, and that refusal must not read as a clean
     // sweep (which would seal the retry for a full interval).
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ worktree: { root: 42 } }),
     );
     const controller = makeController({

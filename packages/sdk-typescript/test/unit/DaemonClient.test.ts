@@ -252,7 +252,7 @@ describe('worktree snapshot restore', () => {
         replayDegraded: true,
         worktree: {
           slug: 'recovered',
-          path: '/work/secondary/.qwen/worktrees/recovered',
+          path: '/work/secondary/.10router/worktrees/recovered',
           branch: '',
         },
       }),
@@ -2152,7 +2152,7 @@ describe('DaemonClient', () => {
       const client = new DaemonClient({ baseUrl: 'http://daemon', fetch });
 
       const err = await client
-        .setWorkspaceSetting('workspace', 'ui.theme', 'Qwen Dark')
+        .setWorkspaceSetting('workspace', 'ui.theme', '10Router Dark')
         .catch((e: unknown) => e);
       expect(err).toBeInstanceOf(DaemonHttpError);
       expect((err as DaemonHttpError).status).toBe(400);
@@ -3212,7 +3212,7 @@ describe('DaemonClient', () => {
           .workspaceByCwd('/work/secondary')
           .workspaceGitHubResolvePullRequest(
             '42',
-            '/work/secondary/.qwen/worktrees/wt-1',
+            '/work/secondary/.10router/worktrees/wt-1',
             'sess-1',
           ),
       ).resolves.toEqual(resolved);
@@ -3258,8 +3258,8 @@ describe('DaemonClient', () => {
       );
       await ws.workspaceGitHubDefaultBranch();
       await ws.workspaceGitWorktrees();
-      await ws.workspaceGitWorktreeStatus('/work/secondary/.qwen/wt');
-      await ws.workspaceGitRemoveWorktree('/work/secondary/.qwen/wt', {
+      await ws.workspaceGitWorktreeStatus('/work/secondary/.10router/wt');
+      await ws.workspaceGitRemoveWorktree('/work/secondary/.10router/wt', {
         force: true,
       });
 
@@ -3287,7 +3287,7 @@ describe('DaemonClient', () => {
       // The destructive one carries the path it was asked for and the force
       // flag the second click adds.
       expect(JSON.parse(calls[11]!.body!)).toEqual({
-        path: '/work/secondary/.qwen/wt',
+        path: '/work/secondary/.10router/wt',
         force: true,
       });
       expect(JSON.parse(calls[1]!.body!)).toEqual({ ref: 'feat/thing' });
@@ -3458,7 +3458,7 @@ describe('DaemonClient', () => {
       const { fetch, calls } = recordingFetch(() => jsonResponse(200, ok));
       const client = new DaemonClient({ baseUrl: 'http://daemon', fetch });
       const ws = client.workspaceByCwd('/work/secondary');
-      const cwd = '/repo/.qwen/worktrees/branch-a';
+      const cwd = '/repo/.10router/worktrees/branch-a';
       const sessionId = 'session-a';
 
       await ws.workspaceGit({ cwd, sessionId });
@@ -3872,7 +3872,7 @@ describe('DaemonClient', () => {
           sessionId: 'with/slash',
           name: 'deep review',
           source: 'project' as const,
-          scriptPath: '/work/a/.qwen/workflows/deep review.js',
+          scriptPath: '/work/a/.10router/workflows/deep review.js',
           script: 'export const meta = { name: "deep review" }',
           meta: null,
           metaError: 'missing description',
@@ -7156,7 +7156,7 @@ describe('DaemonClient', () => {
       const reply = {
         sessionId: 'branch-worktree',
         workspaceCwd: '/work/a',
-        currentCwd: '/repo/.qwen/worktrees/branch-worktree',
+        currentCwd: '/repo/.10router/worktrees/branch-worktree',
         attached: false,
         clientId: 'branch-client',
         state: {},
@@ -7167,7 +7167,7 @@ describe('DaemonClient', () => {
         },
         worktree: {
           slug: 'branch-worktree',
-          path: '/repo/.qwen/worktrees/branch-worktree',
+          path: '/repo/.10router/worktrees/branch-worktree',
           branch: 'worktree-branch-worktree',
         },
       };
@@ -10323,7 +10323,7 @@ describe('DaemonClient', () => {
       const response = {
         skillName: 'demo-skill',
         scope: 'workspace',
-        installedPath: '/workspace/.qwen/skills/demo-skill/SKILL.md',
+        installedPath: '/workspace/.10router/skills/demo-skill/SKILL.md',
       };
       const { fetch, calls } = recordingFetch(() =>
         jsonResponse(200, response),
@@ -10372,11 +10372,11 @@ describe('DaemonClient', () => {
   describe('initWorkspace (#4175 Wave 4 PR 17)', () => {
     it('POSTs an empty body when force is omitted', async () => {
       const { fetch, calls } = recordingFetch(() =>
-        jsonResponse(200, { path: '/work/QWEN.md', action: 'created' }),
+        jsonResponse(200, { path: '/work/10ROUTER.md', action: 'created' }),
       );
       const client = new DaemonClient({ baseUrl: 'http://daemon', fetch });
       const result = await client.initWorkspace();
-      expect(result).toEqual({ path: '/work/QWEN.md', action: 'created' });
+      expect(result).toEqual({ path: '/work/10ROUTER.md', action: 'created' });
       expect(calls[0]?.url).toBe('http://daemon/workspace/init');
       expect(calls[0]?.method).toBe('POST');
       expect(JSON.parse(calls[0]!.body!)).toEqual({});
@@ -10384,7 +10384,7 @@ describe('DaemonClient', () => {
 
     it('forwards force:true in the body', async () => {
       const { fetch, calls } = recordingFetch(() =>
-        jsonResponse(200, { path: '/work/QWEN.md', action: 'overwrote' }),
+        jsonResponse(200, { path: '/work/10ROUTER.md', action: 'overwrote' }),
       );
       const client = new DaemonClient({ baseUrl: 'http://daemon', fetch });
       const result = await client.initWorkspace({ force: true });
@@ -10394,7 +10394,7 @@ describe('DaemonClient', () => {
 
     it('omits force when explicitly false (default-empty body)', async () => {
       const { fetch, calls } = recordingFetch(() =>
-        jsonResponse(200, { path: '/work/QWEN.md', action: 'created' }),
+        jsonResponse(200, { path: '/work/10ROUTER.md', action: 'created' }),
       );
       const client = new DaemonClient({ baseUrl: 'http://daemon', fetch });
       await client.initWorkspace({ force: false });
@@ -10406,7 +10406,7 @@ describe('DaemonClient', () => {
         jsonResponse(409, {
           error: 'file exists',
           code: 'workspace_init_conflict',
-          path: '/work/QWEN.md',
+          path: '/work/10ROUTER.md',
           existingSize: 1234,
         }),
       );
@@ -10519,11 +10519,11 @@ describe('DaemonClient', () => {
     const permissionsStatus = {
       v: 1,
       user: {
-        path: '/home/.qwen/settings.json',
+        path: '/home/.10router/settings.json',
         rules: { allow: ['Bash(git status)'], ask: [], deny: [] },
       },
       workspace: {
-        path: '/work/.qwen/settings.json',
+        path: '/work/.10router/settings.json',
         rules: { allow: [], ask: ['Bash(npm *)'], deny: ['Read(.env)'] },
       },
       merged: {
@@ -12422,7 +12422,7 @@ describe('DaemonClient', () => {
         files: [
           {
             kind: 'memory_file' as const,
-            path: '/work/a/QWEN.md',
+            path: '/work/a/10ROUTER.md',
             scope: 'workspace' as const,
             bytes: 42,
           },
@@ -12450,7 +12450,7 @@ describe('DaemonClient', () => {
         files: [
           {
             kind: 'memory_file' as const,
-            path: '/work/b/QWEN.md',
+            path: '/work/b/10ROUTER.md',
             scope: 'workspace' as const,
             bytes: 12,
             content: '# Secondary\n',
@@ -12483,7 +12483,7 @@ describe('DaemonClient', () => {
     it('POSTs /workspace/memory and forwards X-Qwen-Client-Id', async () => {
       const reply = {
         ok: true,
-        filePath: '/work/QWEN.md',
+        filePath: '/work/10ROUTER.md',
         bytesWritten: 17,
         mode: 'append',
         changed: true,

@@ -236,7 +236,7 @@ test('dynamic host changes update an open picker @smoke', async ({
     ),
   );
   await expect(page.locator(menuOptions)).toHaveCount(2);
-  const directory = resolve('../../.qwen/e2e-tests/approval-mode-evidence');
+  const directory = resolve('../../.10router/e2e-tests/approval-mode-evidence');
   await mkdir(directory, { recursive: true });
   await page.screenshot({
     path: resolve(directory, 'allowed-default-auto-menu.png'),

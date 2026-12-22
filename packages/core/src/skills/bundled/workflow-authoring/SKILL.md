@@ -141,7 +141,7 @@ say explicitly what each one should read and whether it may edit files.
   to null and the failure states how many submissions failed and the last
   error; check for null.
 - `agentType` (string) — resolves against the declarative-agents registry
-  (`.qwen/agents/<name>.md`, project then user then built-in). Unresolved names
+  (`.10router/agents/<name>.md`, project then user then built-in). Unresolved names
   make the admitted agent() resolve to null and record "agent({agentType}):
   agent type 'X' not found"; check for null.
 - `model` (string) — per-call model override; routes provider correctly via the
@@ -165,7 +165,7 @@ say explicitly what each one should read and whether it may edit files.
   only for the hardest verify or judge stages. A different effort is a
   different resume cache key.
 - `isolation` — `'worktree'` provisions a fresh git worktree under
-  `worktree.root` (default `.qwen/worktrees/agent-<7hex>`); auto-removed if
+  `worktree.root` (default `.10router/worktrees/agent-<7hex>`); auto-removed if
   no changes, otherwise the path and branch are returned alongside the result.
   `'remote'` makes the admitted agent() resolve to null and records
   "agent({isolation:'remote'}) is not available in this build". A `'worktree'`
@@ -338,8 +338,8 @@ individual traces grouping their agents. It nests one level only;
 a nested `workflow()` call throws.
 
 It takes one of two forms. `workflow('<name>')` resolves a name against
-`<projectRoot>/.qwen/workflows` (project scope, also surfaced as `/<name>`
-slash commands) and `~/.qwen/workflows` (user scope). Local hosts may also enable trusted ancestor `.qwen/workflows` directories up to the nearest Git root, as project scope. Lookup prefers the current target, nearest trusted ancestors, then user scope; project saves remain in the current session target. An active extension's workflow is always named
+`<projectRoot>/.10router/workflows` (project scope, also surfaced as `/<name>`
+slash commands) and `~/.10router/workflows` (user scope). Local hosts may also enable trusted ancestor `.10router/workflows` directories up to the nearest Git root, as project scope. Lookup prefers the current target, nearest trusted ancestors, then user scope; project saves remain in the current session target. An active extension's workflow is always named
 `'<extension>:<name>'`. `workflow({ scriptPath: '<absolute path>' })` loads a
 script file directly from either base directory, a direct legal `<name>.js` file in an admitted ancestor directory, an active extension's
 workflow file, or the generated-scripts root

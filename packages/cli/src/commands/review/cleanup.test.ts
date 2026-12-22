@@ -122,7 +122,7 @@ const mocks = vi.hoisted(() => ({
   getGhHost: vi.fn((): string | undefined => undefined),
 }));
 
-// The fixtures below key on POSIX path literals (`/repo/.qwen/tmp/…`), but
+// The fixtures below key on POSIX path literals (`/repo/.10router/tmp/…`), but
 // cleanup.ts and the helpers it calls (redirectedAncestor, promptRecordDir,
 // the deadline readers) run those strings through node:path. On Windows that
 // would spell them with a drive letter and backslashes, so no literal-keyed
@@ -220,15 +220,15 @@ vi.mock(
     return {
       ...actual,
       worktreePath: (prNumber: string) =>
-        `/repo/.qwen/tmp/review-pr-${prNumber}`,
+        `/repo/.10router/tmp/review-pr-${prNumber}`,
       probeWorktreePath: (path: string) => `${path}-probe`,
       baseWorktreePath: (path: string) => `${path}-base`,
       scratchWorktreePrefix: (path: string) => `${path}-scratch-`,
       reviewBranch: (prNumber: string) => `qwen-review/pr-${prNumber}`,
       LEASE_PREFIX: 'qwen-review-lease-',
-      REVIEW_TMP_DIR: '/repo/.qwen/tmp',
+      REVIEW_TMP_DIR: '/repo/.10router/tmp',
       tmpFile: (target: string, suffix: string) =>
-        `/repo/.qwen/tmp/qwen-review-${target}-${suffix}`,
+        `/repo/.10router/tmp/qwen-review-${target}-${suffix}`,
       tmpPrefix: (target: string) => `qwen-review-${target}-`,
     };
   },
@@ -690,7 +690,7 @@ describe('runCleanup', () => {
       promptId: 'prompt-a',
       target: 'pr-123',
       repositoryRoot: '/repo',
-      worktreePath: '/repo/.qwen/tmp/review-pr-123',
+      worktreePath: '/repo/.10router/tmp/review-pr-123',
       branch: 'qwen-review/pr-123',
     };
     mocks.readReviewWorktreeLease.mockReturnValueOnce(lease);
@@ -736,7 +736,7 @@ describe('runCleanup', () => {
       promptId: 'prompt-b',
       target: 'pr-123',
       repositoryRoot: '/repo',
-      worktreePath: '/repo/.qwen/tmp/review-pr-123',
+      worktreePath: '/repo/.10router/tmp/review-pr-123',
       branch: 'qwen-review/pr-123',
     };
     mocks.readReviewWorktreeLease.mockReturnValueOnce(lease);
@@ -763,7 +763,7 @@ describe('runCleanup', () => {
       promptId: 'prompt-b',
       target: 'pr-123',
       repositoryRoot: '/repo',
-      worktreePath: '/repo/.qwen/tmp/review-pr-123',
+      worktreePath: '/repo/.10router/tmp/review-pr-123',
       branch: 'qwen-review/pr-123',
     };
     // First read (the gate): no lease yet — the gate short-circuits on the
@@ -825,9 +825,9 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.releaseWorktree.mock.calls.map((c) => c[0])).toEqual([
-      '/repo/.qwen/tmp/review-pr-123',
-      '/repo/.qwen/tmp/review-pr-123-probe',
-      '/repo/.qwen/tmp/review-pr-123-base',
+      '/repo/.10router/tmp/review-pr-123',
+      '/repo/.10router/tmp/review-pr-123-probe',
+      '/repo/.10router/tmp/review-pr-123-base',
     ]);
   });
 
@@ -975,7 +975,7 @@ describe('runCleanup', () => {
           promptId: 'prompt-a',
           target: 'pr-123',
           repositoryRoot: '/repo',
-          worktreePath: '/repo/.qwen/tmp/review-pr-123',
+          worktreePath: '/repo/.10router/tmp/review-pr-123',
           branch: 'qwen-review/pr-123',
         };
         mocks.readReviewWorktreeLease.mockReturnValueOnce(lease);
@@ -1913,11 +1913,11 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.releaseWorktree.mock.calls.map((c) => c[0])).toEqual([
-      '/repo/.qwen/tmp/review-pr-123',
-      '/repo/.qwen/tmp/review-pr-123-probe',
-      '/repo/.qwen/tmp/review-pr-123-base',
-      '/repo/.qwen/tmp/review-pr-123-scratch-verify--round-1--aaa',
-      '/repo/.qwen/tmp/review-pr-123-scratch-verify--round-2--bbb',
+      '/repo/.10router/tmp/review-pr-123',
+      '/repo/.10router/tmp/review-pr-123-probe',
+      '/repo/.10router/tmp/review-pr-123-base',
+      '/repo/.10router/tmp/review-pr-123-scratch-verify--round-1--aaa',
+      '/repo/.10router/tmp/review-pr-123-scratch-verify--round-2--bbb',
     ]);
   });
 
@@ -1939,7 +1939,7 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.rmSync).toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/review-pr-123-scratch-verify--round-1--aaa',
+      '/repo/.10router/tmp/review-pr-123-scratch-verify--round-1--aaa',
       { force: true },
     );
     expect(mocks.writeStdoutLine).toHaveBeenCalledWith(
@@ -1967,15 +1967,18 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.releaseWorktree).not.toHaveBeenCalled();
-    expect(mocks.rmSync).toHaveBeenCalledWith('/repo/.qwen/tmp/review-pr-123', {
-      force: true,
-    });
     expect(mocks.rmSync).toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/review-pr-123-probe',
+      '/repo/.10router/tmp/review-pr-123',
+      {
+        force: true,
+      },
+    );
+    expect(mocks.rmSync).toHaveBeenCalledWith(
+      '/repo/.10router/tmp/review-pr-123-probe',
       { force: true },
     );
     expect(mocks.rmSync).toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/review-pr-123-base',
+      '/repo/.10router/tmp/review-pr-123-base',
       { force: true },
     );
     expect(mocks.writeStdoutLine).toHaveBeenCalledWith(
@@ -2020,8 +2023,8 @@ describe('runCleanup', () => {
     // side file, all resolved through the same redirected ancestor.
     mocks.execFileSync.mockReturnValue(Buffer.from(''));
     mocks.lstatSync.mockImplementation((p: string) => ({
-      isSymbolicLink: () => String(p) === '/repo/.qwen',
-      isDirectory: () => String(p) !== '/repo/.qwen',
+      isSymbolicLink: () => String(p) === '/repo/.10router',
+      isDirectory: () => String(p) !== '/repo/.10router',
     }));
 
     runCleanup('pr-123');
@@ -2044,7 +2047,7 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.rmSync).toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/review-pr-123-base.lock',
+      '/repo/.10router/tmp/review-pr-123-base.lock',
       { recursive: true, force: true },
     );
     // ...AND the host-side one, once the tree it guards is gone (the default
@@ -2070,7 +2073,7 @@ describe('runCleanup', () => {
     // staleness window.
     mocks.execFileSync.mockReturnValue(Buffer.from(''));
     mocks.existsSync.mockImplementation(
-      (path: string) => path === '/repo/.qwen/tmp/review-pr-123-base',
+      (path: string) => path === '/repo/.10router/tmp/review-pr-123-base',
     );
 
     runCleanup('pr-123');
@@ -2094,7 +2097,7 @@ describe('runCleanup', () => {
     runCleanup('lease');
 
     expect(mocks.rmSync).not.toHaveBeenCalledWith(
-      join('/repo/.qwen/tmp', 'qwen-review-lease-pr-123.json'),
+      join('/repo/.10router/tmp', 'qwen-review-lease-pr-123.json'),
       expect.anything(),
     );
     expect(
@@ -2117,14 +2120,14 @@ describe('runCleanup', () => {
 
     runCleanup('lease');
 
-    const sideFile = join('/repo/.qwen/tmp', 'qwen-review-lease-diff.txt');
+    const sideFile = join('/repo/.10router/tmp', 'qwen-review-lease-diff.txt');
     expect(mocks.rmSync).toHaveBeenCalledWith(sideFile, {
       recursive: true,
       force: true,
     });
     // A live foreign lease survives the very same sweep.
     expect(mocks.rmSync).not.toHaveBeenCalledWith(
-      join('/repo/.qwen/tmp', 'qwen-review-lease-pr-999.json'),
+      join('/repo/.10router/tmp', 'qwen-review-lease-pr-999.json'),
       expect.anything(),
     );
   });
@@ -2138,7 +2141,7 @@ describe('runCleanup', () => {
 
     runCleanup('local');
 
-    const sideFile = join('/repo/.qwen/tmp', 'qwen-review-local-diff.txt');
+    const sideFile = join('/repo/.10router/tmp', 'qwen-review-local-diff.txt');
     expect(mocks.rmSync).toHaveBeenCalledWith(sideFile, {
       recursive: true,
       force: true,
@@ -2180,14 +2183,18 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     const removed = mocks.rmSync.mock.calls.map((c) => c[0]);
-    expect(removed).toContain('/repo/.qwen/tmp/qwen-review-pr-123-fetch.json');
-    expect(removed).toContain('/repo/.qwen/tmp/qwen-review-pr-123-diff.txt');
+    expect(removed).toContain(
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch.json',
+    );
+    expect(removed).toContain(
+      '/repo/.10router/tmp/qwen-review-pr-123-diff.txt',
+    );
     expect(removed).not.toContain(
-      '/repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
     );
     expect(mocks.writeStdoutLine).toHaveBeenCalledWith(
       expect.stringContaining(
-        'Kept /repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+        'Kept /repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       ),
     );
   });
@@ -2200,7 +2207,7 @@ describe('runCleanup', () => {
     mocks.execFileSync.mockReturnValue(Buffer.from(''));
     mocks.existsSync.mockReturnValue(true);
     mocks.readdirSync.mockImplementation((p: string): string[] =>
-      p === '/repo/.qwen/tmp'
+      p === '/repo/.10router/tmp'
         ? ['qwen-review-pr-123-fetch.json', 'qwen-review-pr-123-fetch-prompts']
         : ['reverse-audit--chunk-13--round-1--abc.txt'],
     );
@@ -2213,12 +2220,12 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.rmSync).not.toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       expect.anything(),
     );
     expect(mocks.writeStdoutLine).toHaveBeenCalledWith(
       expect.stringContaining(
-        'Kept /repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+        'Kept /repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       ),
     );
   });
@@ -2229,18 +2236,20 @@ describe('runCleanup', () => {
     // The directory that survived on that evidence must survive again —
     // and "Nothing to clean" must NOT print while something was kept.
     mocks.execFileSync.mockReturnValue(Buffer.from(''));
-    mocks.existsSync.mockImplementation((p: string) => p === '/repo/.qwen/tmp');
+    mocks.existsSync.mockImplementation(
+      (p: string) => p === '/repo/.10router/tmp',
+    );
     mocks.readdirSync.mockReturnValue(['qwen-review-pr-123-fetch-prompts']);
 
     runCleanup('pr-123');
 
     expect(mocks.rmSync).not.toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       expect.anything(),
     );
     expect(mocks.writeStdoutLine).toHaveBeenCalledWith(
       expect.stringContaining(
-        'Kept /repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+        'Kept /repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       ),
     );
     expect(mocks.writeStdoutLine).not.toHaveBeenCalledWith(
@@ -2256,7 +2265,7 @@ describe('runCleanup', () => {
     mocks.execFileSync.mockReturnValue(Buffer.from(''));
     mocks.existsSync.mockReturnValue(true);
     mocks.readdirSync.mockImplementation((p: string): string[] =>
-      p === '/repo/.qwen/tmp'
+      p === '/repo/.10router/tmp'
         ? ['qwen-review-pr-123-fetch.json', 'qwen-review-pr-123-fetch-prompts']
         : [],
     );
@@ -2286,12 +2295,12 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.rmSync).not.toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       expect.anything(),
     );
     expect(mocks.writeStdoutLine).toHaveBeenCalledWith(
       expect.stringContaining(
-        'Kept /repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+        'Kept /repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       ),
     );
   });
@@ -2311,7 +2320,7 @@ describe('runCleanup', () => {
     runCleanup('pr-123');
 
     expect(mocks.rmSync).toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/qwen-review-pr-123-fetch-prompts',
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch-prompts',
       { recursive: true, force: true },
     );
   });
@@ -2491,7 +2500,7 @@ describe('runCleanup — bypass-write audit', () => {
     runCleanup('pr-123');
 
     expect(mocks.readFileSync).toHaveBeenCalledWith(
-      '/repo/.qwen/tmp/qwen-review-pr-123-fetch.json',
+      '/repo/.10router/tmp/qwen-review-pr-123-fetch.json',
       'utf8',
     );
     expect(mocks.setGhHost).toHaveBeenCalledWith('ghe.example.com');

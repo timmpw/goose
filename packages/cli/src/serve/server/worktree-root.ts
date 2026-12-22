@@ -139,7 +139,7 @@ export function readRuntimeWorktreeRootForRoute(
  * {@link resolveWorkspaceWorktreeRootSetting} when `worktree.root` settings
  * are invalid or unreadable. Passing this into `preclassifyWorktreeCleanup` or
  * `GitWorktreeService` forces fail-closed rejection (never silently falls back
- * to `.qwen/worktrees`), while `SessionServiceOptions.worktreeRoot` (consumed
+ * to `.10router/worktrees`), while `SessionServiceOptions.worktreeRoot` (consumed
  * by `sessionBelongsToCurrentProject`) ignores invalid values without breaking
  * ordinary non-worktree listing.
  */

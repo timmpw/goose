@@ -84,7 +84,8 @@ export function resolvePreferredMemoryFile(dir: string): string {
   return (
     names
       .map((name) => path.join(dir, name))
-      .find((file) => existsSync(file)) ?? path.join(dir, names[0] ?? 'QWEN.md')
+      .find((file) => existsSync(file)) ??
+    path.join(dir, names[0] ?? '10ROUTER.md')
   );
 }
 

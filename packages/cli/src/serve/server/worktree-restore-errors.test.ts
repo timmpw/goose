@@ -16,14 +16,16 @@ import {
 describe('worktree restore integrity errors', () => {
   it('returns workspace-relative paths only when contained in a root', () => {
     expect(
-      formatSafeWorktreePath('/work/repo/.qwen/worktrees/task', [
+      formatSafeWorktreePath('/work/repo/.10router/worktrees/task', [
         '/work/repo/',
-        '/work/repo/.qwen',
+        '/work/repo/.10router',
       ]),
     ).toBe('worktrees/task');
     expect(
-      formatSafeWorktreePath('C:\\repo\\.qwen\\worktrees\\task', ['C:\\repo']),
-    ).toBe('.qwen/worktrees/task');
+      formatSafeWorktreePath('C:\\repo\\.10router\\worktrees\\task', [
+        'C:\\repo',
+      ]),
+    ).toBe('.10router/worktrees/task');
     expect(formatSafeWorktreePath('/etc/passwd', ['/work/repo'])).toBe(
       undefined,
     );
@@ -38,14 +40,14 @@ describe('worktree restore integrity errors', () => {
   it('keeps absolute paths off the error and exposes session, code, and safe path', () => {
     const checkout = new WorktreeCheckoutMissingError(
       'session-1',
-      '.qwen/worktrees/task',
+      '.10router/worktrees/task',
     );
     expect(checkout).toBeInstanceOf(WorktreeRestoreIntegrityError);
     expect(checkout.code).toBe('worktree_checkout_missing');
     expect(checkout.sessionId).toBe('session-1');
-    expect(checkout.path).toBe('.qwen/worktrees/task');
+    expect(checkout.path).toBe('.10router/worktrees/task');
     expect(checkout.message).toContain('session-1');
-    expect(checkout.message).toContain('.qwen/worktrees/task');
+    expect(checkout.message).toContain('.10router/worktrees/task');
     expect(checkout.message).toContain('Archive or delete the session');
     expect(checkout.message).not.toContain('/work/repo');
 

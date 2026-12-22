@@ -7,7 +7,7 @@
 // Watch profile loading, push budget resolution, proactive audit trigger,
 // lightweight CI external-noise hints, and context-compression signals for
 // `/autofix-pr`. Reads only operator-owned user `settings.json` plus explicit
-// environment variable overrides — never PR repository `.qwen/settings.json`.
+// environment variable overrides — never PR repository `.10router/settings.json`.
 
 import { join } from 'node:path';
 import stripJsonComments from 'strip-json-comments';

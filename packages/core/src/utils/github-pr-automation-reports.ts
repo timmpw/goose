@@ -38,7 +38,7 @@ const MAX_URL_LENGTH = 512;
 const MAX_AUTHOR_LENGTH = 100;
 const MAX_FINDING_COUNT = 1_000_000;
 const MAX_CONFIG_BYTES = 64 * 1024;
-const WORKSPACE_CONFIG_RELATIVE_PATH = '.qwen/pr-automation-reports.json';
+const WORKSPACE_CONFIG_RELATIVE_PATH = '.10router/pr-automation-reports.json';
 
 const HEAD_SHA_REPORT_RE = /^[0-9a-f]{7,64}$/i;
 const RULE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -103,7 +103,7 @@ export interface PrAutomationReport {
 /**
  * Declarative rule for one automation verdict source. Any repository can
  * configure its own bots without code changes by committing
- * `.qwen/pr-automation-reports.json` containing `{ "rules": [...] }` (or a
+ * `.10router/pr-automation-reports.json` containing `{ "rules": [...] }` (or a
  * bare array); workspace rules merge with caller-supplied `rules` by `id`.
  *
  * Example (`source: "bot_comment"`):
@@ -2176,7 +2176,7 @@ export function loadPrAutomationReportRulesFromWorkspace(
   if (typeof workspaceCwd === 'string' && workspaceCwd.trim().length > 0) {
     const filePath = path.join(
       workspaceCwd,
-      '.qwen',
+      '.10router',
       'pr-automation-reports.json',
     );
     const read = readBoundedWorkspaceConfig(filePath);

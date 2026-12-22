@@ -86,14 +86,14 @@ export function MemoryMessage({
         scope: 'workspace',
         title: t('memory.project'),
         description: t('memory.project.desc'),
-        fallbackPath: 'QWEN.md',
+        fallbackPath: '10ROUTER.md',
         file: workspaceFile,
       },
       {
         scope: 'global',
         title: t('memory.global'),
         description: t('memory.global.desc'),
-        fallbackPath: '~/.qwen/QWEN.md',
+        fallbackPath: '~/.10router/10ROUTER.md',
         file: globalFile,
       },
     ];

@@ -64,7 +64,12 @@ async function seedWorktreeTranscript(options: {
 }> {
   const sessionId = options.sessionId ?? randomUUID();
   const slug = options.slug ?? 'swift-owl-cae28f';
-  const worktreePath = path.join(options.ownerCwd, '.qwen', 'worktrees', slug);
+  const worktreePath = path.join(
+    options.ownerCwd,
+    '.10router',
+    'worktrees',
+    slug,
+  );
   const service = new SessionService(options.ownerCwd, {
     runtimeBaseDir: options.baseDir,
   });

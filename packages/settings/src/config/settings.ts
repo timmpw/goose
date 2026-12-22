@@ -115,7 +115,7 @@ function getMergeStrategyForPath(path: string[]): MergeStrategy | undefined {
 export type { Settings, MemoryImportFormat };
 
 // Lazy getters: must NOT be top-level consts. `QWEN_HOME` may be resolved
-// from `~/.env` or `~/.qwen/.env` by `preResolveHomeEnvOverrides()` in
+// from `~/.env` or `~/.10router/.env` by `preResolveHomeEnvOverrides()` in
 // `loadSettings()`, which runs after this module is imported. A const
 // captured here would freeze the pre-bootstrap value and split state across
 // callers.
@@ -1295,7 +1295,7 @@ export interface GlobalSettingsLayersSnapshot {
 
 /**
  * Load and merge settings from all scopes:
- * System Defaults → User (~/.qwen/settings.json) → Workspace → System.
+ * System Defaults → User (~/.10router/settings.json) → Workspace → System.
  */
 export interface LoadSettingsOptions {
   consumeCorruptionEnvVars?: boolean;

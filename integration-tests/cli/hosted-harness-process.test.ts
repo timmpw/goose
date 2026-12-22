@@ -840,7 +840,7 @@ describe(
       expect(JSON.parse(cli.output)).toEqual([
         cli.root,
         cli.root,
-        path.join(cli.root, '.qwen'),
+        path.join(cli.root, '.10router'),
         null,
         'off',
       ]);

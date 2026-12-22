@@ -24,7 +24,7 @@ async function startRuntime(enableShell: boolean) {
     const workspace = join(root, 'workspace');
     const home = join(root, 'home');
     await Promise.all([
-      mkdir(join(workspace, '.qwen'), { recursive: true }),
+      mkdir(join(workspace, '.10router'), { recursive: true }),
       mkdir(home, { recursive: true }),
     ]);
     const settings = JSON.stringify({
@@ -35,7 +35,7 @@ async function startRuntime(enableShell: boolean) {
     const trustedFoldersPath = join(home, 'trustedFolders.json');
     const systemSettingsPath = join(root, 'system.json');
     await Promise.all([
-      writeFile(join(workspace, '.qwen', 'settings.json'), settings),
+      writeFile(join(workspace, '.10router', 'settings.json'), settings),
       writeFile(join(home, 'settings.json'), settings),
       writeFile(
         trustedFoldersPath,

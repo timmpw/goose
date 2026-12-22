@@ -175,7 +175,7 @@ describe('shell-process-probe parsers', () => {
 describe('detectShellOutputRedirectionTarget', () => {
   it.each([
     [
-      'bash -c "node ~/.qwen/scripts/gh-pr-watch.mjs 20309 > /tmp/s4-r13-ciwatch-20309.log 2>&1"',
+      'bash -c "node ~/.10router/scripts/gh-pr-watch.mjs 20309 > /tmp/s4-r13-ciwatch-20309.log 2>&1"',
       '/tmp/s4-r13-ciwatch-20309.log',
     ],
     ['node watch.mjs >> /tmp/watch.log 2>&1', '/tmp/watch.log'],

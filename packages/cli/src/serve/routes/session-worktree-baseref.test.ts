@@ -163,7 +163,7 @@ function makeFixture(worktreeStandbyPools?: WorktreeStandbyPoolManager) {
         PATH: process.env['PATH'],
         HOME: home,
         USERPROFILE: home,
-        QWEN_HOME: path.join(home, '.qwen'),
+        QWEN_HOME: path.join(home, '.10router'),
         QWEN_CODE_SYSTEM_SETTINGS_PATH: path.join(
           dir,
           'missing-system-settings.json',

@@ -43,10 +43,10 @@ describe('workflow ancestor directory safety', () => {
 
   it
     .skipIf(process.platform === 'win32')
-    .each(['', '.qwen', path.join('.qwen', 'workflows')])(
+    .each(['', '.10router', path.join('.10router', 'workflows')])(
     'rejects world-writable %s',
     (component) => {
-      fs.mkdirSync(path.join(directory, '.qwen', 'workflows'), {
+      fs.mkdirSync(path.join(directory, '.10router', 'workflows'), {
         recursive: true,
       });
       const unsafe = path.join(directory, component);
@@ -65,7 +65,7 @@ describe('workflow ancestor directory safety', () => {
       const { statSync } =
         await vi.importActual<typeof import('node:fs')>('node:fs');
       vi.mocked(fs.statSync).mockImplementation((location, ...args) => {
-        if (String(location) === path.join(directory, '.qwen')) {
+        if (String(location) === path.join(directory, '.10router')) {
           throw Object.assign(new Error('denied'), { code: 'EACCES' });
         }
         return statSync(location, ...args);

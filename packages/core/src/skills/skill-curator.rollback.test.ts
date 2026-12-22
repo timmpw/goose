@@ -47,9 +47,9 @@ describe('auto-skill curator rollback', () => {
   });
 
   const liveDir = (directoryName: string) =>
-    path.join(projectRoot, '.qwen', 'skills', directoryName);
+    path.join(projectRoot, '.10router', 'skills', directoryName);
   const archivedDir = (directoryName: string) =>
-    path.join(projectRoot, '.qwen', 'archived-skills', directoryName);
+    path.join(projectRoot, '.10router', 'archived-skills', directoryName);
 
   /** Writes an auto-skill last modified at OLD and records its usage then. */
   async function seedSkill(directoryName: string): Promise<string> {

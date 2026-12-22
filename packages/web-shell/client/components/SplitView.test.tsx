@@ -739,7 +739,9 @@ describe('SplitView', () => {
   });
 
   it('omits title details when the host disables them', () => {
-    sessionsState[0].worktree = { path: '/tmp/project/.qwen/worktrees/one' };
+    sessionsState[0].worktree = {
+      path: '/tmp/project/.10router/worktrees/one',
+    };
     waitingSessions = new Set(['s1']);
     const onPendingPanesChange = vi.fn();
     render({
@@ -752,7 +754,7 @@ describe('SplitView', () => {
       panes().some((pane) => pane.hasAttribute('data-session-details')),
     ).toBe(false);
     expect(panes()[0].getAttribute('data-execution-worktree')).toBe(
-      '/tmp/project/.qwen/worktrees/one',
+      '/tmp/project/.10router/worktrees/one',
     );
     expect(
       container!.querySelector(

@@ -37,9 +37,9 @@ describe('projectSummary', () => {
   });
 
   it('includes a summary fingerprint when a project summary exists', async () => {
-    await fs.mkdir(path.join(testDir, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(testDir, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(testDir, '.qwen', 'PROJECT_SUMMARY.md'),
+      path.join(testDir, '.10router', 'PROJECT_SUMMARY.md'),
       [
         '## Overall Goal',
         'Ship the fix.',

@@ -3928,7 +3928,7 @@ describe('DaemonStatusDialog', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen', '/home/dev/repo'],
+          paths: ['/home/dev/.10router', '/home/dev/repo'],
           roles: ['qwen_home', 'workspace'],
           level: 'critical' as const,
           reason: 'bytes',
@@ -3994,7 +3994,7 @@ describe('DaemonStatusDialog', () => {
       expect(card).not.toBeNull();
       expect(card!.getAttribute('data-level')).toBe('critical');
       expect(card!.textContent).toContain('磁盘空间诊断');
-      expect(card!.textContent).toContain('/home/dev/.qwen');
+      expect(card!.textContent).toContain('/home/dev/.10router');
       expect(card!.textContent).toContain('420 MB');
       expect(card!.textContent).toContain('< 5.0 GB / < 1.0 GB');
       // Raw English issue row is suppressed while the localized card accounts for it.

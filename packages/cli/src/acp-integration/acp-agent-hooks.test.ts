@@ -36,7 +36,7 @@ describe('QwenAgent projectHooksApprove control', () => {
   const mockSettings = {
     merged: {},
     workspace: {
-      path: '/work/repo/.qwen/settings.json',
+      path: '/work/repo/.10router/settings.json',
       originalSettings: { hooks, env: env.settings },
     },
     reloadScopesFromDiskAtomically: vi.fn().mockReturnValue(true),

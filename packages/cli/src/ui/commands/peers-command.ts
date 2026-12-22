@@ -526,7 +526,7 @@ function describeMessagingOff(
 ): string {
   switch (scope) {
     case 'workspace':
-      return 'Cross-session messaging is off: this repository\'s .qwen/settings.json turns "agents.crossSessionMessaging" off. A workspace may only make that setting stricter, so your user settings cannot turn it back on here. Remove the entry from that file, then restart.';
+      return 'Cross-session messaging is off: this repository\'s .10router/settings.json turns "agents.crossSessionMessaging" off. A workspace may only make that setting stricter, so your user settings cannot turn it back on here. Remove the entry from that file, then restart.';
     case 'system':
       return 'Cross-session messaging is off: system settings set "agents.crossSessionMessaging", and system settings override every other scope. Whoever manages them can remove the entry.';
     case 'system-defaults':

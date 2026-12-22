@@ -38,7 +38,7 @@ export function chromeDiscoveryDirectory(): string {
   return (
     process.env['QWEN_BROWSER_USE_DISCOVERY_DIR']?.trim() ||
     (process.platform === 'win32'
-      ? join(homedir(), '.qwen', 'browser-use', 'profiles')
+      ? join(homedir(), '.10router', 'browser-use', 'profiles')
       : join(
           dirname(defaultChromeBridgeSocketPath()),
           DISCOVERY_DIRECTORY_NAME,

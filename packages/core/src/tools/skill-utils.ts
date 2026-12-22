@@ -566,7 +566,7 @@ export function searchSkillEntries(
 /**
  * Whether a skill's side effects — `allowedTools` session allow rules and
  * frontmatter hooks — may be applied. A project skill is discovered from
- * `<repo>/.qwen/skills/` regardless of folder trust because its body only
+ * `<repo>/.10router/skills/` regardless of folder trust because its body only
  * influences the model, but its side effects grant tool approvals or run
  * repo-supplied commands, so they need explicit folder trust. Disabling
  * folder trust does not authorize these side effects. Settings-file project

@@ -541,7 +541,7 @@ describe('WebShellSidebar Event Inbox attention badge', () => {
     const standalone = makeSidebarSession('standalone-error', {
       // The wire summary carries a real working directory; the badge must
       // still key it on the inbox's empty-cwd `\0<sessionId>` identity.
-      workspaceCwd: '/home/user/.qwen/standalone/standalone-error',
+      workspaceCwd: '/home/user/.10router/standalone/standalone-error',
       sourceType: 'standalone',
       hasTurnError: true,
       updatedAt: '2026-12-17T10:00:00.000Z',
@@ -580,7 +580,7 @@ describe('WebShellSidebar Event Inbox attention badge', () => {
     mocks.workspace.client.listStandaloneSessionsPage.mockResolvedValue({
       sessions: [
         makeSidebarSession('standalone-blocked', {
-          workspaceCwd: '/home/user/.qwen/standalone/standalone-blocked',
+          workspaceCwd: '/home/user/.10router/standalone/standalone-blocked',
           sourceType: 'standalone',
           isWaitingForPermission: true,
         }),
@@ -599,7 +599,7 @@ describe('WebShellSidebar Event Inbox attention badge', () => {
     mocks.workspace.client.listStandaloneSessionsPage.mockResolvedValue({
       sessions: [
         makeSidebarSession('standalone-idle', {
-          workspaceCwd: '/home/user/.qwen/standalone/standalone-idle',
+          workspaceCwd: '/home/user/.10router/standalone/standalone-idle',
           sourceType: 'standalone',
         }),
       ],
@@ -662,12 +662,12 @@ describe('WebShellSidebar Event Inbox attention badge', () => {
   it('counts standalone permission and sub-session blockers via StandaloneRecents even without workspace_qualified_rest_core', async () => {
     setSessions([]);
     const parentBlocker = makeSidebarSession('sa-perm', {
-      workspaceCwd: '/home/user/.qwen/standalone/sa-perm',
+      workspaceCwd: '/home/user/.10router/standalone/sa-perm',
       sourceType: 'standalone',
       isWaitingForPermission: true,
     });
     const childError = makeSidebarSession('sa-child-err', {
-      workspaceCwd: '/home/user/.qwen/standalone/sa-child-err',
+      workspaceCwd: '/home/user/.10router/standalone/sa-child-err',
       sourceType: 'standalone',
       parentSessionId: 'sa-perm',
       hasTurnError: true,

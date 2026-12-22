@@ -142,7 +142,7 @@ const RECORDED_ARGS_MAX_BYTES = 64 * 1024;
  * flag when present — that spelling carries no URL host, and the flag is
  * the only recorded platform evidence.
  *
- * The scan is HARDENED — the store lives under `.qwen/tmp/`, which also
+ * The scan is HARDENED — the store lives under `.10router/tmp/`, which also
  * holds review worktrees checked out from the PR's own tree, so the
  * content there is attacker-influenceable:
  *  - only `s-*` session directories are scanned (never `review-pr-*`
@@ -205,7 +205,7 @@ function lookupRecordedHost(
   ]);
   try {
     for (const entry of readdirSync(SKILL_ARGS_DIR, { withFileTypes: true })) {
-      // Session directories ONLY — `.qwen/tmp/` also holds review
+      // Session directories ONLY — `.10router/tmp/` also holds review
       // worktrees materialized from the reviewed PR's own tree; their
       // content is attacker-controlled and must never supply a host.
       if (!entry.isDirectory() || entry.isSymbolicLink()) continue;

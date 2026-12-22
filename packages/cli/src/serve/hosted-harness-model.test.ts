@@ -2121,7 +2121,7 @@ describe('Hosted Harness model boundary', () => {
           value: {
             callId: 'call-1',
             name: 'read_file',
-            args: { file_path: 'QWEN.md' },
+            args: { file_path: '10ROUTER.md' },
             isClientInitiated: false,
             prompt_id: input.promptId,
           },

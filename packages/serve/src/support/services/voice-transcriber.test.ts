@@ -274,7 +274,7 @@ describe('voice-transcriber', () => {
     const workspaceDir = fs.mkdtempSync(
       path.join(os.tmpdir(), 'voice-transcriber-keyterms-'),
     );
-    const qwenDir = path.join(workspaceDir, '.qwen');
+    const qwenDir = path.join(workspaceDir, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     fs.writeFileSync(path.join(qwenDir, 'voice-keyterms.txt'), 'Paraformer\n');
     try {
@@ -312,7 +312,7 @@ describe('voice-transcriber', () => {
     const workspaceDir = fs.mkdtempSync(
       path.join(os.tmpdir(), 'voice-transcriber-keyterms-'),
     );
-    const qwenDir = path.join(workspaceDir, '.qwen');
+    const qwenDir = path.join(workspaceDir, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     fs.writeFileSync(path.join(qwenDir, 'voice-keyterms.txt'), 'Paraformer\n');
     try {

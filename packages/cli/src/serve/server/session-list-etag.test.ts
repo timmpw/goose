@@ -643,7 +643,7 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
     await writeTranscript(sessionA, 'worktree session');
     const worktreeDir = path.join(
       workspaceCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'etag-task',
     );
@@ -1250,7 +1250,7 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
   });
 
   it('validates worktree markers concurrently on 304 and uses settled lstat stamps on subsequent checks while catching rewrites/removals (issue #19594)', async () => {
-    const wtRoot = path.join(workspaceCwd, '.qwen', 'worktrees');
+    const wtRoot = path.join(workspaceCwd, '.10router', 'worktrees');
     await fs.mkdir(wtRoot, { recursive: true });
     const count = 10;
     const sids: string[] = [];
@@ -1376,7 +1376,7 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
 
   it('memoizes fast 304 for pages containing removed worktrees and invalidates on snapshot, twin, checkout, or parent-symlink changes (issue #19594)', async () => {
     execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: workspaceCwd });
-    const wtRoot = path.join(workspaceCwd, '.qwen', 'worktrees');
+    const wtRoot = path.join(workspaceCwd, '.10router', 'worktrees');
     await fs.mkdir(wtRoot, { recursive: true });
     const remSid = '550e8400-e29b-41d4-a716-446655440701';
     const remArchiveKey = `${remSid}.1700000000000.1234.worktree-snapshot.tar.gz`;
@@ -1515,7 +1515,7 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
       expect(lookupSpy).toHaveBeenCalled();
       await fs.rm(remWtPath, { recursive: true, force: true });
 
-      // 4. Replacing .qwen/worktrees with a symlink invalidates fast 304.
+      // 4. Replacing .10router/worktrees with a symlink invalidates fast 304.
       await fs.writeFile(path.join(chatsDir, remArchiveKey), 'fake-tar-gz');
       await new Promise((r) => setTimeout(r, 80));
       const beforeSymlink = await get(url).expect(200);
@@ -1536,8 +1536,8 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
       expect(lookupSpy).toHaveBeenCalled();
       expect(afterSymlink.body.sessions[0]?.worktree?.canRestore).toBe(false);
 
-      // 4b. Moving an ancestor (.qwen) into .git and symlinking it back
-      // preserves .qwen/worktrees dev/ino/mode on lstat, so realpath must
+      // 4b. Moving an ancestor (.10router) into .git and symlinking it back
+      // preserves .10router/worktrees dev/ino/mode on lstat, so realpath must
       // invalidate fast 304 and flip canRestore to false.
       await fs.unlink(wtRoot);
       await fs.mkdir(wtRoot, { recursive: true });
@@ -1552,7 +1552,7 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
       await get(url).set('If-None-Match', etag5b).expect(304);
       expect(lookupSpy).not.toHaveBeenCalled();
 
-      const qwenDir = path.join(workspaceCwd, '.qwen');
+      const qwenDir = path.join(workspaceCwd, '.10router');
       const relocatedQwenDir = path.join(
         workspaceCwd,
         '.git',
@@ -1671,7 +1671,7 @@ describe('session list ETag & pre-scan 304 short-circuit (issue #19442)', () => 
 
   it('skips fast-304 memoization at record time when a non-restorable active removed row still has both pair files in chats/ or carries a hostile archiveKey', async () => {
     const remSid = '550e8400-e29b-41d4-a716-446655440811';
-    const wtRoot = path.join(workspaceCwd, '.qwen', 'worktrees');
+    const wtRoot = path.join(workspaceCwd, '.10router', 'worktrees');
     const remWtPath = path.join(wtRoot, 'removed-direct');
     const remArchiveKey = `${remSid}.1700000000000.1.worktree-snapshot.tar.gz`;
     const remMetaKey = `${remSid}.1700000000000.1.worktree-snapshot.json`;

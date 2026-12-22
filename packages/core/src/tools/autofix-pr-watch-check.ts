@@ -294,7 +294,7 @@ function normalizeRootLookupKey(p: string): string {
 function filterNonNestedRoots(roots: string[]): string[] {
   const tmpRoots = new Set<string>();
   for (const other of roots) {
-    tmpRoots.add(normalizeRootLookupKey(path.join(other, '.qwen', 'tmp')));
+    tmpRoots.add(normalizeRootLookupKey(path.join(other, '.10router', 'tmp')));
   }
   return roots.filter((r) => {
     let cur = normalizeRootLookupKey(r);
@@ -391,7 +391,7 @@ function vouchedScanRoots(roots: string[]): string[] {
 function anchorStoreRoot(): string {
   return (
     process.env['QWEN_AUTOFIX_ANCHOR_DIR'] ??
-    path.join(os.homedir(), '.qwen', 'autofix-anchors')
+    path.join(os.homedir(), '.10router', 'autofix-anchors')
   );
 }
 
@@ -401,7 +401,7 @@ function anchorPathFor(
   cloneRoot: string,
 ): { storeRoot: string; file: string } {
   // The configured store root is the user's own layout, not the PR's: a
-  // dotfiles-managed `~/.qwen` or a store symlinked to another volume is
+  // dotfiles-managed `~/.10router` or a store symlinked to another volume is
   // benign, and the CLI's `readAnchor` reads through it. Resolve it so the
   // ancestor walk below starts INSIDE the store — otherwise the root itself
   // reads as a redirect and every anchor there is refused forever, with a
@@ -912,7 +912,12 @@ function hasFreshFixMarker(
   pr: number,
   now = Date.now(),
 ): boolean {
-  const fixPath = path.join(root, '.qwen', 'tmp', `autofix-pr-${pr}-fix.json`);
+  const fixPath = path.join(
+    root,
+    '.10router',
+    'tmp',
+    `autofix-pr-${pr}-fix.json`,
+  );
   if (redirectedAncestor(fixPath, root) !== null) return false;
   let st;
   try {
@@ -987,7 +992,7 @@ function scanWatchStates(
   for (const root of scanRoots) {
     const statePath = path.join(
       root,
-      '.qwen',
+      '.10router',
       'tmp',
       `autofix-pr-${pr}-state.json`,
     );
@@ -1020,7 +1025,7 @@ function scanWatchStates(
     }
     const candidateWt = parsed.inPlace
       ? parsed.worktreePath
-      : path.join(root, '.qwen', 'tmp', `autofix-pr-${pr}`);
+      : path.join(root, '.10router', 'tmp', `autofix-pr-${pr}`);
     const wtExists = existsSync(candidateWt);
     if (selected === null || (!selected.worktreeExists && wtExists)) {
       selected = { root, state: parsed, worktreeExists: wtExists };
@@ -1059,7 +1064,7 @@ export async function probeRoundBeginSkip(
   // Every payload is the coded reason and the PR number, never the state's
   // own strings: `ended.reason` is free text the CLI writes (a branch held by
   // another checkout, uncommitted changes), and relaying it verbatim would
-  // hand a process that can write the clone's `.qwen/tmp` a prompt-free line
+  // hand a process that can write the clone's `.10router/tmp` a prompt-free line
   // into the model's context. The skill selects each answer by `reason`.
   if (state.ended !== null) {
     return { action: 'skip', reason: 'watch_stopped', pr };
@@ -1191,7 +1196,7 @@ export async function inspectConfirmedWatch(
 
   const actualWorktreePath = state.inPlace
     ? state.worktreePath
-    : path.join(selectedRoot, '.qwen', 'tmp', `autofix-pr-${pr}`);
+    : path.join(selectedRoot, '.10router', 'tmp', `autofix-pr-${pr}`);
   let wtStat;
   try {
     wtStat = lstatSync(actualWorktreePath);

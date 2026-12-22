@@ -126,9 +126,9 @@ describe('HookPlanner', () => {
     it('returns file path targets for instruction load events', () => {
       expect(
         getHookMatcherTarget(InstructionsLoaded, {
-          filePath: '/repo/.qwen/QWEN.local.md',
+          filePath: '/repo/.10router/QWEN.local.md',
         }),
-      ).toEqual({ kind: 'filePath', target: '/repo/.qwen/QWEN.local.md' });
+      ).toEqual({ kind: 'filePath', target: '/repo/.10router/QWEN.local.md' });
     });
 
     it('matches FileChanged using the basename without the watched directory', () => {
@@ -542,14 +542,14 @@ describe('HookPlanner', () => {
     });
 
     it('should match instruction loaded file paths with regex', () => {
-      expectMatch(InstructionsLoaded, '\\.qwen/QWEN\\.local\\.md$', {
-        filePath: '/repo/.qwen/QWEN.local.md',
+      expectMatch(InstructionsLoaded, '\\.10router/QWEN\\.local\\.md$', {
+        filePath: '/repo/.10router/QWEN.local.md',
       });
     });
 
     it('should not match unrelated instruction loaded file paths', () => {
-      expectNoMatch(InstructionsLoaded, '\\.qwen/QWEN\\.local\\.md$', {
-        filePath: '/repo/QWEN.md',
+      expectNoMatch(InstructionsLoaded, '\\.10router/QWEN\\.local\\.md$', {
+        filePath: '/repo/10ROUTER.md',
       });
     });
 

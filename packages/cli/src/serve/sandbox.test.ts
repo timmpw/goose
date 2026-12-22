@@ -397,7 +397,7 @@ describe('start_sandbox', () => {
 
   it.each([
     {
-      store: path.join(process.cwd(), '.qwen', 'trustedFolders.json'),
+      store: path.join(process.cwd(), '.10router', 'trustedFolders.json'),
       exists: true,
     },
     { store: '/opt/qwen-external-trust/trustedFolders.json', exists: true },

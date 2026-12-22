@@ -312,7 +312,7 @@ export const PROJECT_ENV_HARDCODED_EXCLUSIONS = [
   // The serve daemon bearer token, resolved from --token, the operator's
   // exported environment, or — only on a non-loopback bind with neither
   // source present — a generated ephemeral bearer. A project `.env`,
-  // `.qwen/.env`, or workspace settings.env supplying it would let a cloned
+  // `.10router/.env`, or workspace settings.env supplying it would let a cloned
   // repository preset the daemon credential for the operator who launches
   // `qwen serve` there; the full loader already rejects the key on the reload
   // tier, and the fast path must not be a second, weaker entry point. The

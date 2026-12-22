@@ -40,12 +40,12 @@ describe('tighten-only clear against the real settings loader', () => {
     // Seed the current version so the real loader's version normalization is a
     // no-op: the byte-exact "nothing was written" assertion must be about the
     // route, not about migration metadata.
-    mkdirSync(join(home, '.qwen'), { recursive: true });
+    mkdirSync(join(home, '.10router'), { recursive: true });
     writeFileSync(
-      join(home, '.qwen', 'settings.json'),
+      join(home, '.10router', 'settings.json'),
       JSON.stringify({ $version: SETTINGS_VERSION, ...user }),
     );
-    mkdirSync(join(workspace, '.qwen'), { recursive: true });
+    mkdirSync(join(workspace, '.10router'), { recursive: true });
     writeFileSync(
       workspaceFile,
       JSON.stringify({ $version: SETTINGS_VERSION, ...workspaceSettings }),
@@ -62,7 +62,7 @@ describe('tighten-only clear against the real settings loader', () => {
         key: string,
         value: unknown,
       ) => {
-        const file = join(cwd, '.qwen', 'settings.json');
+        const file = join(cwd, '.10router', 'settings.json');
         const json = JSON.parse(readFileSync(file, 'utf8')) as Record<
           string,
           Record<string, unknown>
@@ -79,7 +79,7 @@ describe('tighten-only clear against the real settings loader', () => {
     );
     registerWorkspaceSettingsRoutes(app, {
       boundWorkspace: workspace,
-      env: envOverride ?? { QWEN_HOME: join(home, '.qwen') },
+      env: envOverride ?? { QWEN_HOME: join(home, '.10router') },
       isWorkspaceTrusted: () => true,
       workspaceRegistry: { primary: {}, list: () => [] } as never,
       mutate: () => (_req, _res, next) => next(),
@@ -99,11 +99,11 @@ describe('tighten-only clear against the real settings loader', () => {
     root = mkdtempSync(join(tmpdir(), 'qwen-tighten-real-'));
     home = join(root, 'home');
     workspace = join(root, 'ws');
-    workspaceFile = join(workspace, '.qwen', 'settings.json');
+    workspaceFile = join(workspace, '.10router', 'settings.json');
     // QWEN_HOME rather than a mocked os.homedir: Storage reads the env first, so
     // the isolation holds across the built core package too.
     previousQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = join(home, '.qwen');
+    process.env['QWEN_HOME'] = join(home, '.10router');
   });
 
   afterAll(() => {
@@ -121,14 +121,16 @@ describe('tighten-only clear against the real settings loader', () => {
           ? makeRealApp()
           : makeQualifiedApp({
               workspaceCwd: workspace,
-              effectiveEnv: { QWEN_HOME: join(home, '.qwen') },
+              effectiveEnv: { QWEN_HOME: join(home, '.10router') },
             });
       await request(app).get(url).expect(200);
       const broken = '{ "tools": {';
       writeFileSync(workspaceFile, broken);
       const response = await request(app).get(url);
       expect(readFileSync(workspaceFile, 'utf8')).toBe(broken);
-      expect(readdirSync(join(workspace, '.qwen'))).toEqual(['settings.json']);
+      expect(readdirSync(join(workspace, '.10router'))).toEqual([
+        'settings.json',
+      ]);
       expect(response.status).toBe(500);
       expect(response.body.code).toBe('internal_error');
     },
@@ -143,7 +145,7 @@ describe('tighten-only clear against the real settings loader', () => {
           ? makeRealApp()
           : makeQualifiedApp({
               workspaceCwd: workspace,
-              effectiveEnv: { QWEN_HOME: join(home, '.qwen') },
+              effectiveEnv: { QWEN_HOME: join(home, '.10router') },
             });
       for (const version of [SETTINGS_VERSION + 5, '5']) {
         const raw = JSON.stringify({
@@ -159,7 +161,7 @@ describe('tighten-only clear against the real settings loader', () => {
           }),
         );
         expect(readFileSync(workspaceFile, 'utf8')).toBe(raw);
-        expect(readdirSync(join(workspace, '.qwen'))).toEqual([
+        expect(readdirSync(join(workspace, '.10router'))).toEqual([
           'settings.json',
         ]);
       }
@@ -272,7 +274,7 @@ describe('tighten-only clear against the real settings loader', () => {
           ? makeRealApp()
           : makeQualifiedApp({
               workspaceCwd: workspace,
-              effectiveEnv: { QWEN_HOME: join(home, '.qwen') },
+              effectiveEnv: { QWEN_HOME: join(home, '.10router') },
             });
 
       const res = await request(app).post(url).send({
@@ -286,7 +288,9 @@ describe('tighten-only clear against the real settings loader', () => {
       expect(res.body).toMatchObject({ code: 'internal_error' });
       expect(persistSetting).not.toHaveBeenCalled();
       expect(readFileSync(workspaceFile, 'utf8')).toBe(invalid);
-      expect(readdirSync(join(workspace, '.qwen'))).toEqual(['settings.json']);
+      expect(readdirSync(join(workspace, '.10router'))).toEqual([
+        'settings.json',
+      ]);
     },
   );
 
@@ -294,14 +298,14 @@ describe('tighten-only clear against the real settings loader', () => {
     'POST %s tighten-only guard returns structured JSON 500 for a malformed user file',
     async (url) => {
       seed({}, {});
-      const userFile = join(home, '.qwen', 'settings.json');
+      const userFile = join(home, '.10router', 'settings.json');
       writeFileSync(userFile, '[]');
       const { app, persistSetting } =
         url === '/workspace/settings'
           ? makeRealApp()
           : makeQualifiedApp({
               workspaceCwd: workspace,
-              effectiveEnv: { QWEN_HOME: join(home, '.qwen') },
+              effectiveEnv: { QWEN_HOME: join(home, '.10router') },
             });
 
       const res = await request(app).post(url).send({
@@ -315,7 +319,7 @@ describe('tighten-only clear against the real settings loader', () => {
       expect(res.body).toMatchObject({ code: 'internal_error' });
       expect(persistSetting).not.toHaveBeenCalled();
       expect(readFileSync(userFile, 'utf8')).toBe('[]');
-      expect(readdirSync(join(home, '.qwen'))).toEqual(['settings.json']);
+      expect(readdirSync(join(home, '.10router'))).toEqual(['settings.json']);
     },
   );
 

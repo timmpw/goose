@@ -31,13 +31,13 @@ describe('sessionLanguage multi-session propagation', () => {
       getSessionId: vi.fn().mockReturnValue('s-a'),
       getOutputLanguageFilePath: vi
         .fn()
-        .mockReturnValue('/proj-a/.qwen/output-language.md'),
+        .mockReturnValue('/proj-a/.10router/output-language.md'),
     });
     const cfgB = makeConfig({
       getSessionId: vi.fn().mockReturnValue('s-b'),
       getOutputLanguageFilePath: vi
         .fn()
-        .mockReturnValue('/proj-b/.qwen/output-language.md'),
+        .mockReturnValue('/proj-b/.10router/output-language.md'),
     });
     const cfgC = makeConfig({
       getSessionId: vi.fn().mockReturnValue('s-c'),
@@ -114,7 +114,7 @@ describe('sessionLanguage multi-session propagation', () => {
     // Session B (different project path): updateOutputLanguageFile called
     expect(updateOutputLanguageFile).toHaveBeenCalledWith(
       'zh',
-      '/proj-b/.qwen/output-language.md',
+      '/proj-b/.10router/output-language.md',
     );
 
     // Session C (no path): writeOutputLanguageAndRegisterPath called
@@ -142,13 +142,13 @@ describe('sessionLanguage multi-session propagation', () => {
       getSessionId: vi.fn().mockReturnValue('s-a'),
       getOutputLanguageFilePath: vi
         .fn()
-        .mockReturnValue('/proj-a/.qwen/output-language.md'),
+        .mockReturnValue('/proj-a/.10router/output-language.md'),
     });
     const cfgB = makeConfig({
       getSessionId: vi.fn().mockReturnValue('s-b'),
       getOutputLanguageFilePath: vi
         .fn()
-        .mockReturnValue('/proj-b/.qwen/output-language.md'),
+        .mockReturnValue('/proj-b/.10router/output-language.md'),
     });
 
     const sessionConfigs = [cfgA, cfgB];
@@ -221,7 +221,7 @@ describe('sessionLanguage multi-session propagation', () => {
     );
     expect(updateOutputLanguageFile).toHaveBeenCalledWith(
       'auto',
-      '/proj-b/.qwen/output-language.md',
+      '/proj-b/.10router/output-language.md',
     );
     expect(resolveOutputLanguageOrPreserveAuto).toHaveBeenCalledWith('auto');
     expect(result).toMatchObject({ outputLanguage: 'auto' });
@@ -239,7 +239,7 @@ describe('sessionLanguage multi-session propagation', () => {
       getSessionId: vi.fn().mockReturnValue('s-fail'),
       getOutputLanguageFilePath: vi
         .fn()
-        .mockReturnValue('/readonly/.qwen/output-language.md'),
+        .mockReturnValue('/readonly/.10router/output-language.md'),
     });
 
     const sessionConfigs = [cfgOk, cfgFail];
@@ -294,7 +294,7 @@ describe('sessionLanguage multi-session propagation', () => {
     // Make writes for cfgFail's path throw
     vi.mocked(updateOutputLanguageFile).mockImplementation(
       (_value: string, path?: string) => {
-        if (path === '/readonly/.qwen/output-language.md') {
+        if (path === '/readonly/.10router/output-language.md') {
           throw new Error('EACCES');
         }
       },
@@ -834,8 +834,8 @@ describe('sessionLanguage multi-session propagation', () => {
     // settings cache for a fresh load that already carries the new state.
     const freshSettings = {
       merged: { experimental: { sessionWorkflow: true } },
-      user: { settings: {}, path: '/home/u/.qwen/settings.json' },
-      workspace: { settings: {}, path: '/reload/.qwen/settings.json' },
+      user: { settings: {}, path: '/home/u/.10router/settings.json' },
+      workspace: { settings: {}, path: '/reload/.10router/settings.json' },
       isTrusted: true,
       reloadScopeFromDisk: vi.fn(),
       getSystemHooks: vi.fn().mockReturnValue(undefined),
@@ -935,8 +935,8 @@ describe('sessionLanguage multi-session propagation', () => {
     // settings cache for a fresh load that already carries the new state.
     const freshSettings = {
       merged: { tools: { approvalMode: 'plan' } },
-      user: { settings: {}, path: '/home/u/.qwen/settings.json' },
-      workspace: { settings: {}, path: '/reload/.qwen/settings.json' },
+      user: { settings: {}, path: '/home/u/.10router/settings.json' },
+      workspace: { settings: {}, path: '/reload/.10router/settings.json' },
       isTrusted: true,
       reloadScopeFromDisk: vi.fn(),
       getSystemHooks: vi.fn().mockReturnValue(undefined),

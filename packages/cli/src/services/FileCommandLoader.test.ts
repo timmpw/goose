@@ -561,7 +561,7 @@ describe('FileCommandLoader', () => {
       ).getProjectCommandsDir();
       const extensionDir = path.join(
         process.cwd(),
-        '.qwen/extensions/test-ext',
+        '.10router/extensions/test-ext',
       );
 
       mock({
@@ -610,7 +610,7 @@ describe('FileCommandLoader', () => {
     it('ignores commands bundled in manually discovered Agent Plugins', async () => {
       const extensionDir = path.join(
         process.cwd(),
-        '.qwen/extensions/agent-plugin',
+        '.10router/extensions/agent-plugin',
       );
       mock({
         [extensionDir]: {
@@ -648,7 +648,7 @@ describe('FileCommandLoader', () => {
       ).getProjectCommandsDir();
       const extensionDir = path.join(
         process.cwd(),
-        '.qwen/extensions/test-ext',
+        '.10router/extensions/test-ext',
       );
 
       mock({
@@ -744,11 +744,11 @@ describe('FileCommandLoader', () => {
     it('only loads commands from active extensions', async () => {
       const extensionDir1 = path.join(
         process.cwd(),
-        '.qwen/extensions/active-ext',
+        '.10router/extensions/active-ext',
       );
       const extensionDir2 = path.join(
         process.cwd(),
-        '.qwen/extensions/inactive-ext',
+        '.10router/extensions/inactive-ext',
       );
 
       mock({
@@ -803,7 +803,7 @@ describe('FileCommandLoader', () => {
     it('handles missing extension commands directory gracefully', async () => {
       const extensionDir = path.join(
         process.cwd(),
-        '.qwen/extensions/no-commands',
+        '.10router/extensions/no-commands',
       );
 
       mock({
@@ -835,7 +835,7 @@ describe('FileCommandLoader', () => {
     });
 
     it('reads the commands path from a manifest saved with a UTF-8 BOM', async () => {
-      const extensionDir = path.join(process.cwd(), '.qwen/extensions/bom');
+      const extensionDir = path.join(process.cwd(), '.10router/extensions/bom');
 
       mock({
         [extensionDir]: {
@@ -869,7 +869,7 @@ describe('FileCommandLoader', () => {
     });
 
     it('handles nested command structure in extensions', async () => {
-      const extensionDir = path.join(process.cwd(), '.qwen/extensions/a');
+      const extensionDir = path.join(process.cwd(), '.10router/extensions/a');
 
       mock({
         [extensionDir]: {

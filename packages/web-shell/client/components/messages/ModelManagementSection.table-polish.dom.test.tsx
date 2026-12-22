@@ -336,9 +336,9 @@ describe('ModelManagementSection delete impact preview', () => {
     expect(impact).not.toBeNull();
     expect(impact.textContent).toContain('Configuration file');
     expect(impact.textContent).toContain('User');
-    expect(impact.textContent).toContain('~/.qwen/settings.json');
+    expect(impact.textContent).toContain('~/.10router/settings.json');
     expect(dialog.querySelector('code')?.textContent).toBe(
-      '~/.qwen/settings.json',
+      '~/.10router/settings.json',
     );
     expect(impact.textContent).toContain('Also cleared or updated on delete:');
     expect(impact.textContent).toContain(
@@ -371,9 +371,9 @@ describe('ModelManagementSection delete impact preview', () => {
     const dialog = openDeleteDialog(container, 'DeepSeek V4');
     const impact = dialog.querySelector('[data-testid="delete-impact"]')!;
     expect(impact.textContent).toContain('Workspace');
-    expect(impact.textContent).toContain('.qwen/settings.json');
+    expect(impact.textContent).toContain('.10router/settings.json');
     expect(dialog.querySelector('code')?.textContent).toBe(
-      '.qwen/settings.json',
+      '.10router/settings.json',
     );
     expect(impact.textContent).not.toContain(
       'Also cleared or updated on delete:',

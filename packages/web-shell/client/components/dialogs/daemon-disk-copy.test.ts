@@ -31,7 +31,7 @@ function sampleSnapshot(
       {
         deviceKey: 'dev:1',
         probePath: '/home/dev',
-        paths: ['/home/dev/.qwen', '/home/dev/repo'],
+        paths: ['/home/dev/.10router', '/home/dev/repo'],
         roles: ['qwen_home', 'workspace'],
         level: 'warning',
         reason: 'bytes',
@@ -212,7 +212,7 @@ describe('daemon-disk-copy', () => {
     const text = formatDiskDiagnosticsText(sampleSnapshot());
     expect(text).toContain('Daemon disk space diagnostics (warning)');
     expect(text).toContain('[warning:bytes] /home/dev (qwen_home, workspace)');
-    expect(text).toContain('paths: /home/dev/.qwen, /home/dev/repo');
+    expect(text).toContain('paths: /home/dev/.10router, /home/dev/repo');
   });
 
   it('uses one compact formatter across the strip, runtime row, and card copy', () => {

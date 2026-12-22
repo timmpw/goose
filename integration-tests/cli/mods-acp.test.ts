@@ -99,7 +99,7 @@ describe('Mods in an ACP session', () => {
     scratch = mkdtempSync(join(tmpdir(), 'qwen-mods-acp-'));
     const workspace = join(scratch, 'workspace');
     const home = join(scratch, 'home');
-    const qwenHome = join(home, '.qwen');
+    const qwenHome = join(home, '.10router');
     const plugin = join(scratch, 'acp-probe');
     for (const directory of [
       workspace,

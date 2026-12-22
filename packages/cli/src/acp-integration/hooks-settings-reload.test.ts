@@ -112,8 +112,8 @@ describe('ACP hooks settings reload & watcher', () => {
 
   it('triggers hooks reload automatically on disk settings edit and stops cleanly when disposed', async () => {
     const dir = makeTmpDir();
-    const userDir = path.join(dir, 'user', '.qwen');
-    const wsDir = path.join(dir, 'ws', '.qwen');
+    const userDir = path.join(dir, 'user', '.10router');
+    const wsDir = path.join(dir, 'ws', '.10router');
     fs.mkdirSync(userDir, { recursive: true });
     fs.mkdirSync(wsDir, { recursive: true });
     const userPath = path.join(userDir, 'settings.json');

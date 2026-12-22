@@ -354,7 +354,7 @@
       "additionalProperties": true
     },
     "plansDirectory": {
-      "description": "Custom directory for approved Plan Mode files. Relative paths are resolved from the project root, and the resolved path must stay within the project root. Defaults to ~/.qwen/plans.",
+      "description": "Custom directory for approved Plan Mode files. Relative paths are resolved from the project root, and the resolved path must stay within the project root. Defaults to ~/.10router/plans.",
       "type": "string"
     },
     "env": {
@@ -375,7 +375,7 @@
           "type": "string"
         },
         "outputStyle": {
-          "description": "Name of the output style that shapes how responses are written: a built-in such as \"Concise\" or \"Explanatory\", or a custom style's name — its frontmatter `name`, defaulting to the file name without \".md\" — from ~/.qwen/output-styles or .qwen/output-styles. Leave unset for the default style. Change it with /output-style. Only the built-ins are available in --bare and --safe-mode.",
+          "description": "Name of the output style that shapes how responses are written: a built-in such as \"Concise\" or \"Explanatory\", or a custom style's name — its frontmatter `name`, defaulting to the file name without \".md\" — from ~/.10router/output-styles or .10router/output-styles. Leave unset for the default style. Change it with /output-style. Only the built-ins are available in --bare and --safe-mode.",
           "type": "string"
         },
         "vimMode": {
@@ -406,7 +406,7 @@
               "default": ""
             },
             "keytermsFile": {
-              "description": "Path to a custom keyterms file (one term per line, \"#\" for comments) that biases voice transcription toward domain-specific terms. Relative paths resolve from the workspace root; defaults to \".qwen/voice-keyterms.txt\" when present. The file contents are sent to the ASR provider and it is read only in trusted workspaces. Only applies to Qwen ASR models (qwen3-asr-*).",
+              "description": "Path to a custom keyterms file (one term per line, \"#\" for comments) that biases voice transcription toward domain-specific terms. Relative paths resolve from the workspace root; defaults to \".10router/voice-keyterms.txt\" when present. The file contents are sent to the ASR provider and it is read only in trusted workspaces. Only applies to Qwen ASR models (qwen3-asr-*).",
               "type": "string",
               "default": ""
             },
@@ -434,7 +434,7 @@
           "minimum": 1
         },
         "cleanupPeriodDays": {
-          "description": "Number of days to retain ~/.qwen/file-history/ session backups used by /rewind, background subagent transcripts under <projectDir>/subagents/, and session debug logs under the runtime debug/ directory. Data older than this is removed by a background housekeeping pass that runs at most once per day. Set to 0 for minimum retention (~1 hour) — protects sessions touched in the last hour, plus the currently active session.",
+          "description": "Number of days to retain ~/.10router/file-history/ session backups used by /rewind, background subagent transcripts under <projectDir>/subagents/, and session debug logs under the runtime debug/ directory. Data older than this is removed by a background housekeeping pass that runs at most once per day. Set to 0 for minimum retention (~1 hour) — protects sessions touched in the last hour, plus the currently active session.",
           "type": "number",
           "default": 30,
           "minimum": 0
@@ -472,7 +472,7 @@
           "default": false
         },
         "language": {
-          "description": "The language for the user interface. Use \"auto\" to detect from system settings. You can also use custom language codes (e.g., \"it\", \"nl\") by placing JS language files in ~/.qwen/locales/ (e.g., ~/.qwen/locales/it.js). Options: auto, en, zh-TW, zh, ru, de, ja, ko, pt, fr, es, ca, ar",
+          "description": "The language for the user interface. Use \"auto\" to detect from system settings. You can also use custom language codes (e.g., \"it\", \"nl\") by placing JS language files in ~/.10router/locales/ (e.g., ~/.10router/locales/it.js). Options: auto, en, zh-TW, zh, ru, de, ja, ko, pt, fr, es, ca, ar",
           "enum": [
             "auto",
             "en",
@@ -664,7 +664,7 @@
         "theme": {
           "description": "The color theme for the UI.",
           "type": "string",
-          "default": "Qwen Dark"
+          "default": "10Router Dark"
         },
         "brand": {
           "description": "Product name and logo the Web Shell presents. Read from operator scopes only (System Defaults, User, System) — a workspace settings file cannot rebrand the shell, because it commonly comes from a repository the person opening the shell did not write. Web Shell Settings supports user-level edits. Browser-selected logos must be SVG files directly under brand/ beside the user settings file.",
@@ -1645,12 +1645,12 @@
           "minimum": 0
         },
         "enableTeamMemory": {
-          "description": "Enable a project memory tier shared with collaborators via the git-tracked `.qwen/team-memory/` directory. Off by default; writes to it are secret-scanned and reviewable in the git diff.",
+          "description": "Enable a project memory tier shared with collaborators via the git-tracked `.10router/team-memory/` directory. Off by default; writes to it are secret-scanned and reviewable in the git diff.",
           "type": "boolean",
           "default": false
         },
         "enableTeamMemorySync": {
-          "description": "When team memory is enabled, automatically commit, fast-forward-pull, and push the `.qwen/team-memory/` directory at session start so collaborators stay in sync. Off by default; requires a configured git upstream.",
+          "description": "When team memory is enabled, automatically commit, fast-forward-pull, and push the `.10router/team-memory/` directory at session start so collaborators stay in sync. Off by default; requires a configured git upstream.",
           "type": "boolean",
           "default": false
         },
@@ -2255,7 +2255,7 @@
           "additionalProperties": true
         },
         "runtimeOutputDir": {
-          "description": "Custom directory for runtime output (temp files, debug logs, session data, todos, etc.). Config files remain at ~/.qwen (or QWEN_HOME if set). Env var QWEN_RUNTIME_DIR takes priority.",
+          "description": "Custom directory for runtime output (temp files, debug logs, session data, todos, etc.). Config files remain at ~/.10router (or QWEN_HOME if set). Env var QWEN_RUNTIME_DIR takes priority.",
           "type": "string"
         }
       }
@@ -2355,7 +2355,7 @@
           "type": "object",
           "properties": {
             "worktreeBaseDir": {
-              "description": "Custom base directory for Arena worktrees. Defaults to ~/.qwen/arena.",
+              "description": "Custom base directory for Arena worktrees. Defaults to ~/.10router/arena.",
               "type": "string"
             },
             "preserveArtifacts": {
@@ -5227,7 +5227,7 @@
           }
         },
         "InstructionsLoaded": {
-          "description": "Hooks that execute when an instruction file such as QWEN.md is loaded into context.",
+          "description": "Hooks that execute when an instruction file such as 10ROUTER.md is loaded into context.",
           "type": "array",
           "items": {
             "description": "A hook definition with an optional matcher and a list of hook configurations.",
@@ -5671,12 +5671,12 @@
           "default": true
         },
         "root": {
-          "description": "Repository-relative directory where general-purpose CLI worktrees and Web Shell session worktrees are created (default: `.qwen/worktrees`). Must stay inside the repository: absolute paths, `..` traversal, `.git`, and `.qwen` directly are rejected. Does NOT affect Agent Arena worktrees (`agents.arena.worktreeBaseDir`).",
+          "description": "Repository-relative directory where general-purpose CLI worktrees and Web Shell session worktrees are created (default: `.10router/worktrees`). Must stay inside the repository: absolute paths, `..` traversal, `.git`, and `.10router` directly are rejected. Does NOT affect Agent Arena worktrees (`agents.arena.worktreeBaseDir`).",
           "type": "string",
-          "default": ".qwen/worktrees"
+          "default": ".10router/worktrees"
         },
         "symlinkDirectories": {
-          "description": "Directories under the main repository to symlink into every general-purpose worktree on creation. Useful for sharing large opt-in dirs like `node_modules` so the model can run tests / builds inside the worktree without a fresh install. Paths must be relative to the repo root; absolute paths, anything containing `..`, any path inside `.git` or `.qwen`, and any path overlapping the configured `worktree.root` are rejected. Missing source dirs and existing destination paths are silently skipped (no overwrite, no failure).",
+          "description": "Directories under the main repository to symlink into every general-purpose worktree on creation. Useful for sharing large opt-in dirs like `node_modules` so the model can run tests / builds inside the worktree without a fresh install. Paths must be relative to the repo root; absolute paths, anything containing `..`, any path inside `.git` or `.10router`, and any path overlapping the configured `worktree.root` are rejected. Missing source dirs and existing destination paths are silently skipped (no overwrite, no failure).",
           "type": "array",
           "items": {
             "type": "string"
@@ -5866,23 +5866,23 @@
           }
         },
         "storage": {
-          "description": "Managed storage settings under .qwen/omni/.",
+          "description": "Managed storage settings under .10router/omni/.",
           "type": "object",
           "properties": {
             "retentionDays": {
               "type": "integer",
               "minimum": 1,
               "default": 14,
-              "description": "Days an object in .qwen/omni/objects/ that no memory record references survives before garbage collection may remove it. Referenced objects are never removed. Must be at least 1; non-positive values fall back to the default."
+              "description": "Days an object in .10router/omni/objects/ that no memory record references survives before garbage collection may remove it. Referenced objects are never removed. Must be at least 1; non-positive values fall back to the default."
             },
             "maxTotalBytes": {
               "type": "integer",
               "minimum": 1,
               "default": 21474836480,
-              "description": "Soft byte budget for .qwen/omni/objects/. Over budget, garbage collection removes the oldest unreferenced objects regardless of age; if only referenced objects remain it warns and suspends new policy derivations instead of deleting them. Defaults to 20 GiB."
+              "description": "Soft byte budget for .10router/omni/objects/. Over budget, garbage collection removes the oldest unreferenced objects regardless of age; if only referenced objects remain it warns and suspends new policy derivations instead of deleting them. Defaults to 20 GiB."
             },
             "quarantine": {
-              "description": "Retention for failed policy invocations moved to .qwen/omni/quarantine/ for diagnosis. Quarantined content is never recalled into recognition or delivery.",
+              "description": "Retention for failed policy invocations moved to .10router/omni/quarantine/ for diagnosis. Quarantined content is never recalled into recognition or delivery.",
               "type": "object",
               "properties": {
                 "retentionDays": {

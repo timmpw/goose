@@ -485,7 +485,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
     tmpDirs.push(root);
     const home = path.join(root, 'home');
     const ws = path.join(root, 'workspace');
-    const wsSettings = path.join(ws, '.qwen', 'settings.json');
+    const wsSettings = path.join(ws, '.10router', 'settings.json');
     fs.mkdirSync(home, { recursive: true });
     fs.mkdirSync(path.dirname(wsSettings), { recursive: true });
     process.env['QWEN_HOME'] = home;
@@ -600,9 +600,9 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const ws = path.join(tmp, 'ws');
     const sysDir = path.join(tmp, 'system');
     fs.mkdirSync(home, { recursive: true });
-    fs.mkdirSync(path.join(ws, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(ws, '.10router'), { recursive: true });
     fs.mkdirSync(sysDir, { recursive: true });
-    const wsSettings = path.join(ws, '.qwen', 'settings.json');
+    const wsSettings = path.join(ws, '.10router', 'settings.json');
     fs.writeFileSync(
       wsSettings,
       JSON.stringify({
@@ -760,7 +760,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const home = path.join(tmp, 'home');
     const wsDirs = ['ws-a', 'ws-b', 'ws-c'].map((name) => {
       const dir = path.join(tmp, name);
-      fs.mkdirSync(path.join(dir, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(dir, '.10router'), { recursive: true });
       return dir;
     });
     fs.mkdirSync(home, { recursive: true });
@@ -819,7 +819,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
         statSpy.mock.calls.some(([p]) => p === path.join(os.homedir(), '.env')),
       ).toBe(false);
       for (const dir of wsDirs) {
-        expect(countStat(path.join(dir, '.qwen', 'settings.json'))).toBe(1);
+        expect(countStat(path.join(dir, '.10router', 'settings.json'))).toBe(1);
       }
       expect(globalLayersCapture.calls).toBe(1);
 
@@ -836,7 +836,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
       expect(vi.mocked(loadSettings)).not.toHaveBeenCalled();
 
       // Per-workspace edit is observed on the very next pass (same tick).
-      writeJson(path.join(wsDirs[1]!, '.qwen', 'settings.json'), {
+      writeJson(path.join(wsDirs[1]!, '.10router', 'settings.json'), {
         $version: SETTINGS_VERSION,
         experimental: { agentCollaboration: true },
       });
@@ -863,7 +863,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const home = path.join(tmp, 'home');
     const wsDirs = ['ws-1', 'ws-2', 'ws-3'].map((name) => {
       const dir = path.join(tmp, name);
-      fs.mkdirSync(path.join(dir, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(dir, '.10router'), { recursive: true });
       return dir;
     });
     fs.mkdirSync(home, { recursive: true });
@@ -946,8 +946,8 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const goodB = path.join(tmp, 'good-b');
     const badA = path.join(tmp, 'bad-a');
     const badB = path.join(tmp, 'bad-b');
-    const goodSettings = path.join(goodB, '.qwen', 'settings.json');
-    const badSettings = path.join(badA, '.qwen', 'settings.json');
+    const goodSettings = path.join(goodB, '.10router', 'settings.json');
+    const badSettings = path.join(badA, '.10router', 'settings.json');
     fs.mkdirSync(home, { recursive: true });
     const trusted: Record<string, string> = {};
     for (const dir of [goodA, goodB, badA, badB]) trusted[dir] = 'TRUST_FOLDER';
@@ -956,7 +956,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
       JSON.stringify(trusted),
     );
     for (const dir of [goodA, goodB]) {
-      const file = path.join(dir, '.qwen', 'settings.json');
+      const file = path.join(dir, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(
         file,
@@ -967,7 +967,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
       );
     }
     for (const dir of [badA, badB]) {
-      const file = path.join(dir, '.qwen', 'settings.json');
+      const file = path.join(dir, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, '{');
     }
@@ -1013,7 +1013,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const trusted: Record<string, string> = {};
     fs.mkdirSync(home, { recursive: true });
     for (const workspace of workspaces) {
-      const file = path.join(workspace, '.qwen', 'settings.json');
+      const file = path.join(workspace, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(
         file,
@@ -1060,7 +1060,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const trusted: Record<string, string> = {};
     fs.mkdirSync(home, { recursive: true });
     for (const dir of [workspace, otherWorkspace]) {
-      const file = path.join(dir, '.qwen', 'settings.json');
+      const file = path.join(dir, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(
         file,
@@ -1107,7 +1107,7 @@ describe('GET /capabilities caching and ETag / 304', () => {
     const workspace = path.join(tmp, 'workspace');
     const userSettingsFile = path.join(home, 'settings.json');
     fs.mkdirSync(home, { recursive: true });
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
       userSettingsFile,
       JSON.stringify({

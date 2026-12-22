@@ -296,7 +296,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
     ).execute(signal());
     expect(firstClean.error?.message).toContain('transient disable error');
     vi.stubEnv('FAKE_STOPPED_WATCH', '');
-    fs.rmSync(path.join(dir, '.qwen', 'tmp', 'autofix-pr-12-state.json'), {
+    fs.rmSync(path.join(dir, '.10router', 'tmp', 'autofix-pr-12-state.json'), {
       force: true,
     });
     const retryClean = await invocation(
@@ -313,7 +313,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
   });
 
   it('validates round-begin and round-finish parameters and formats CLI arguments', () => {
-    const plan = '/x/.qwen/tmp/autofix-pr-12-plan.json';
+    const plan = '/x/.10router/tmp/autofix-pr-12-plan.json';
     expect(
       validateAutofixPrParams({
         command: 'round-begin',
@@ -381,7 +381,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
       validateAutofixPrParams({
         command: 'round-finish',
         pr: 12,
-        plan: '/x/autofix-pr-12/.qwen/tmp/autofix-pr-12-plan.json',
+        plan: '/x/autofix-pr-12/.10router/tmp/autofix-pr-12-plan.json',
       }),
     ).toMatch(/beside the worktree/);
     expect(
@@ -434,7 +434,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
       'core.hooksPath',
       '.githooks',
     ]);
-    const plan = path.join(dir, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+    const plan = path.join(dir, '.10router', 'tmp', 'autofix-pr-12-plan.json');
 
     await prepare();
 
@@ -470,7 +470,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
     }
 
     // misplacedPlan blocks a plan outside the prepared worktree's tmp directory.
-    const wrongPlan = '/other/.qwen/tmp/autofix-pr-12-plan.json';
+    const wrongPlan = '/other/.10router/tmp/autofix-pr-12-plan.json';
     const refused = await invocation({
       command: 'round-finish',
       pr: 12,
@@ -485,11 +485,16 @@ describe('composite round helpers and one-shot initial schedule', () => {
     const log = path.join(dir, 'calls-rb.log');
     const statePath = path.join(
       dir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-state.json',
     );
-    const fixPath = path.join(dir, '.qwen', 'tmp', 'autofix-pr-12-fix.json');
+    const fixPath = path.join(
+      dir,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-fix.json',
+    );
     vi.stubEnv('FAKE_LOG', log);
 
     const cases: Array<{
@@ -593,7 +598,12 @@ describe('composite round helpers and one-shot initial schedule', () => {
   });
 
   it('never reads a fix marker whose mtime lies ahead of the clock as a live fix', async () => {
-    const fixPath = path.join(dir, '.qwen', 'tmp', 'autofix-pr-12-fix.json');
+    const fixPath = path.join(
+      dir,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-fix.json',
+    );
     writeWatchState();
     fs.writeFileSync(
       fixPath,
@@ -630,7 +640,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
   it('falls through to the fail-closed check for a state file that is present but not a readable plain file', async () => {
     const statePath = path.join(
       dir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-state.json',
     );
@@ -744,7 +754,12 @@ describe('composite round helpers and one-shot initial schedule', () => {
   });
 
   it('grants one-shot watch:initial for schedule right after prepare, consumes it on schedule or any round helper, and withholds it for one-shot --in-place or authorCanPush: false', async () => {
-    const planPath = path.join(dir, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+    const planPath = path.join(
+      dir,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-plan.json',
+    );
     fs.writeFileSync(planPath, JSON.stringify({ replies: [] }));
     const watchMatchForSchedule = async () => {
       const inv = invocation({ command: 'schedule', pr: 12, every: 2 });
@@ -830,7 +845,12 @@ describe('composite round helpers and one-shot initial schedule', () => {
     // payload, and the skip still consumes.
     await prepare();
     writeWatchState();
-    const fixPath = path.join(dir, '.qwen', 'tmp', 'autofix-pr-12-fix.json');
+    const fixPath = path.join(
+      dir,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-fix.json',
+    );
     fs.writeFileSync(
       fixPath,
       JSON.stringify({
@@ -909,7 +929,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
   });
 
   it('validates no_brief and inline plan_data parameters and formats CLI arguments', () => {
-    const plan = '/x/.qwen/tmp/autofix-pr-12-plan.json';
+    const plan = '/x/.10router/tmp/autofix-pr-12-plan.json';
     const planData = { summary: { body: 'Fixed.' }, handled: ['IC_1'] };
 
     expect(
@@ -979,7 +999,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
     await prepare();
     const expectedPlan = path.join(
       dir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-plan.json',
     );
@@ -1023,17 +1043,17 @@ describe('composite round helpers and one-shot initial schedule', () => {
       replyData,
     );
 
-    // Refuses when `.qwen/tmp` itself is a symlink (unprepared targetDir path).
+    // Refuses when `.10router/tmp` itself is a symlink (unprepared targetDir path).
     const symDir = fs.mkdtempSync(path.join(tmpRoot, 'sym-target-'));
-    fs.mkdirSync(path.join(symDir, '.qwen'), { recursive: true });
-    fs.symlinkSync(tmpRoot, path.join(symDir, '.qwen', 'tmp'));
+    fs.mkdirSync(path.join(symDir, '.10router'), { recursive: true });
+    fs.symlinkSync(tmpRoot, path.join(symDir, '.10router', 'tmp'));
     const symResult = await invocation(
       { command: 'reply', pr: 12, plan_data: replyData },
       makeConfig({ getTargetDir: () => symDir }),
     ).execute(signal());
     expect(symResult.error?.message).toMatch(/symlink|non-directory/i);
 
-    // Writes inside <checkout>/.qwen/tmp for an --in-place watch.
+    // Writes inside <checkout>/.10router/tmp for an --in-place watch.
     const inPlaceCheckout = fs.mkdtempSync(path.join(tmpRoot, 'inplace-plan-'));
     vi.stubEnv('FAKE_IN_PLACE', '1');
     vi.stubEnv('FAKE_WORKTREE', inPlaceCheckout);
@@ -1052,7 +1072,7 @@ describe('composite round helpers and one-shot initial schedule', () => {
     expect(inPlaceResult.error).toBeUndefined();
     const inPlacePlan = path.join(
       inPlaceCheckout,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-plan.json',
     );

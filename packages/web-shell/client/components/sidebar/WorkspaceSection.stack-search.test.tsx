@@ -97,7 +97,7 @@ function stackedSessions(): DaemonSessionSummary[] {
       updatedAt: '2026-01-01T00:00:00.000Z',
       worktree: {
         slug: id,
-        path: `/tmp/secondary/.qwen/worktrees/${id}`,
+        path: `/tmp/secondary/.10router/worktrees/${id}`,
         branch: `feat/${id}`,
         ...(base ? { baseBranch: base } : {}),
       },
@@ -129,7 +129,7 @@ function pendingMember(): DaemonSessionSummary {
     scheduledTaskPending: true,
     worktree: {
       slug: 'd',
-      path: '/tmp/secondary/.qwen/worktrees/d',
+      path: '/tmp/secondary/.10router/worktrees/d',
       branch: 'feat/d',
       baseBranch: 'feat/a',
     },
@@ -288,7 +288,7 @@ describe('WorkspaceSection stack derivation under an active search', () => {
       updatedAt: '2026-01-01T00:00:00.000Z',
       worktree: {
         slug: 'ghost',
-        path: '/tmp/secondary/.qwen/worktrees/ghost',
+        path: '/tmp/secondary/.10router/worktrees/ghost',
         branch: 'feat/g',
       },
       prs: [
@@ -310,7 +310,7 @@ describe('WorkspaceSection stack derivation under an active search', () => {
       updatedAt: '2026-01-01T00:00:00.000Z',
       worktree: {
         slug: 'child',
-        path: '/tmp/secondary/.qwen/worktrees/child',
+        path: '/tmp/secondary/.10router/worktrees/child',
         branch: 'feat/child',
         baseBranch: 'feat/g',
       },

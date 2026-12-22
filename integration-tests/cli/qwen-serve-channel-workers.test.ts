@@ -267,7 +267,7 @@ describe('qwen serve multi-workspace channel workers', () => {
     });
     const trustedFoldersPath = path.join(qwenHome, 'trustedFolders.json');
     writeJson(trustedFoldersPath, { [workspace]: 'TRUST_FOLDER' });
-    writeJson(path.join(workspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(workspace, '.10router', 'settings.json'), {
       channels: {
         runtime: {
           type: 'plugin-example',
@@ -458,7 +458,7 @@ describe('qwen serve multi-workspace channel workers', () => {
     });
     const trustedFoldersPath = path.join(qwenHome, 'trustedFolders.json');
     writeJson(trustedFoldersPath, { [workspace]: 'TRUST_FOLDER' });
-    writeJson(path.join(workspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(workspace, '.10router', 'settings.json'), {
       channels: {
         reachable: {
           type: 'plugin-example',
@@ -598,7 +598,7 @@ describe('qwen serve multi-workspace channel workers', () => {
     });
     const trustedFoldersPath = path.join(qwenHome, 'trustedFolders.json');
     writeJson(trustedFoldersPath, { [workspace]: 'TRUST_FOLDER' });
-    writeJson(path.join(workspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(workspace, '.10router', 'settings.json'), {
       channels: {
         unreachable: {
           type: 'plugin-example',
@@ -720,7 +720,7 @@ describe('qwen serve multi-workspace channel workers', () => {
       [primaryWorkspace]: 'TRUST_FOLDER',
       [secondaryWorkspace]: 'TRUST_FOLDER',
     });
-    writeJson(path.join(primaryWorkspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(primaryWorkspace, '.10router', 'settings.json'), {
       channels: {
         primary: {
           type: 'plugin-example',
@@ -731,7 +731,7 @@ describe('qwen serve multi-workspace channel workers', () => {
         },
       },
     });
-    writeJson(path.join(secondaryWorkspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(secondaryWorkspace, '.10router', 'settings.json'), {
       channels: {
         secondary: {
           type: 'plugin-example',
@@ -850,7 +850,7 @@ describe('qwen serve multi-workspace channel workers', () => {
     });
     // Each workspace asks for its own channel the way the management API
     // persists it, and the daemon starts with no --channel at all.
-    writeJson(path.join(primaryWorkspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(primaryWorkspace, '.10router', 'settings.json'), {
       channels: {
         primary: {
           type: 'plugin-example',
@@ -862,7 +862,7 @@ describe('qwen serve multi-workspace channel workers', () => {
       },
       serve: { channels: ['primary'] },
     });
-    writeJson(path.join(secondaryWorkspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(secondaryWorkspace, '.10router', 'settings.json'), {
       channels: {
         secondary: {
           type: 'plugin-example',
@@ -976,7 +976,7 @@ describe('qwen serve multi-workspace channel workers', () => {
     });
     // The daemon boots knowing only the primary workspace, which hosts no
     // channels at all; the secondary workspace arrives through the API.
-    writeJson(path.join(secondaryWorkspace, '.qwen', 'settings.json'), {
+    writeJson(path.join(secondaryWorkspace, '.10router', 'settings.json'), {
       channels: {
         late: {
           type: 'plugin-example',

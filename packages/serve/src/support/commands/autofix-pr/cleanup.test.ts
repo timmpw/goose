@@ -841,11 +841,11 @@ describe('runCleanup (real git)', () => {
     }
   });
 
-  it('ends the watch despite a sibling worktree with a malformed .qwen/tmp', () => {
+  it('ends the watch despite a sibling worktree with a malformed .10router/tmp', () => {
     const sibling = join(dirname(repo), `${basename(repo)}-sibling`);
     run(repo, 'worktree', 'add', '-q', '--detach', sibling);
-    mkdirSync(join(sibling, '.qwen'), { recursive: true });
-    writeFileSync(join(sibling, '.qwen', 'tmp'), 'not a directory');
+    mkdirSync(join(sibling, '.10router'), { recursive: true });
+    writeFileSync(join(sibling, '.10router', 'tmp'), 'not a directory');
     try {
       // Discovery must isolate the sibling's ENOTDIR, not abort: the healthy
       // main-rooted watch is still found and ended.

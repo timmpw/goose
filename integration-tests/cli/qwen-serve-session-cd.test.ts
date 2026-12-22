@@ -14,7 +14,7 @@ async function verifySecondarySessionCd(rootKind: 'ordinary' | 'symlinked') {
   const primary = path.join(root, 'primary');
   const secondary = path.join(root, 'secondary');
   const home = path.join(root, 'home');
-  const qwenHome = path.join(home, '.qwen');
+  const qwenHome = path.join(home, '.10router');
   const runtime = path.join(root, 'runtime');
   const sessionDirectory = path.join(secondary, 'sessions', 'session-a');
   const neighborDirectory = path.join(secondary, 'sessions', 'session-b');

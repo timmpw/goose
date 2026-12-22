@@ -74,7 +74,7 @@ const reviewDocument = {
     held: 2,
   },
   outcomesRecorded: false,
-  markdownReportPath: '.qwen/reviews/pr-123.md',
+  markdownReportPath: '.10router/reviews/pr-123.md',
 };
 
 function renderWith(
@@ -98,7 +98,7 @@ function renderWith(
     root.render(
       <I18nProvider language={language}>
         <CodeReviewArtifactDetail
-          workspacePath=".qwen/reviews/pr-123.json"
+          workspacePath=".10router/reviews/pr-123.json"
           workspaceActions={actions}
         />
       </I18nProvider>,
@@ -235,11 +235,11 @@ describe('CodeReviewArtifactDetail', () => {
     });
 
     expect(actions.readWorkspaceFile).toHaveBeenCalledWith(
-      '.qwen/reviews/pr-123.md',
+      '.10router/reviews/pr-123.md',
     );
     expect(container.textContent).toContain('Durable report');
     expect(
-      container.querySelector('a[href=".qwen/reviews/pr-123.md"]'),
+      container.querySelector('a[href=".10router/reviews/pr-123.md"]'),
     ).toBeNull();
   });
 
@@ -257,13 +257,13 @@ describe('CodeReviewArtifactDetail', () => {
     };
     const actions = {
       readWorkspaceFile: vi.fn((path: string) => {
-        if (path === '.qwen/reviews/pr-123.json') {
+        if (path === '.10router/reviews/pr-123.json') {
           return Promise.resolve({
             content: JSON.stringify(reviewDocument),
             truncated: false,
           });
         }
-        if (path === '.qwen/reviews/pr-123.md') {
+        if (path === '.10router/reviews/pr-123.md') {
           return new Promise<{ content: string; truncated: false }>(
             (resolve) => {
               resolveReport = resolve;
@@ -285,7 +285,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-123.json"
+            workspacePath=".10router/reviews/pr-123.json"
             artifactVersion="1"
             workspaceActions={actions}
           />
@@ -302,7 +302,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-456.json"
+            workspacePath=".10router/reviews/pr-456.json"
             artifactVersion="2"
             workspaceActions={actions}
           />
@@ -353,7 +353,7 @@ describe('CodeReviewArtifactDetail', () => {
       'non-Markdown report path',
       JSON.stringify({
         ...reviewDocument,
-        markdownReportPath: '.qwen/reviews/report.json',
+        markdownReportPath: '.10router/reviews/report.json',
       }),
       'markdownReportPath must be a relative .md path',
     ],
@@ -363,7 +363,7 @@ describe('CodeReviewArtifactDetail', () => {
         ...reviewDocument,
         markdownReportPath: 'docs/report.md',
       }),
-      'markdownReportPath must be a file under .qwen/reviews/',
+      'markdownReportPath must be a file under .10router/reviews/',
     ],
   ])('shows a dedicated error for %s', async (_name, content, expected) => {
     const { container } = renderWith(content);
@@ -400,7 +400,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-123.json"
+            workspacePath=".10router/reviews/pr-123.json"
             artifactVersion="1"
             workspaceActions={actions}
           />
@@ -423,7 +423,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-456.json"
+            workspacePath=".10router/reviews/pr-456.json"
             artifactVersion="2"
             workspaceActions={actions}
           />
@@ -466,7 +466,10 @@ describe('CodeReviewArtifactDetail', () => {
       findings: [
         {
           ...reviewDocument.findings[2],
-          assetFiles: ['.qwen/tmp/shots/evidence.png', '.qwen/tmp/notes.txt'],
+          assetFiles: [
+            '.10router/tmp/shots/evidence.png',
+            '.10router/tmp/notes.txt',
+          ],
         },
       ],
     };
@@ -491,7 +494,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-123.json"
+            workspacePath=".10router/reviews/pr-123.json"
             workspaceActions={actions}
           />
         </I18nProvider>,
@@ -500,15 +503,15 @@ describe('CodeReviewArtifactDetail', () => {
     await flush();
 
     const image = container.querySelector<HTMLImageElement>(
-      'img[alt=".qwen/tmp/shots/evidence.png"]',
+      'img[alt=".10router/tmp/shots/evidence.png"]',
     );
     expect(image?.src).toBe('blob:evidence-0');
     expect(actions.readFileBytes).toHaveBeenCalledWith(
-      '.qwen/tmp/shots/evidence.png',
+      '.10router/tmp/shots/evidence.png',
       expect.objectContaining({ offset: 0 }),
     );
     // A non-image assetFile stays a bare path and is never fetched.
-    expect(container.textContent).toContain('.qwen/tmp/notes.txt');
+    expect(container.textContent).toContain('.10router/tmp/notes.txt');
     expect(actions.readFileBytes).toHaveBeenCalledTimes(1);
   });
 
@@ -530,7 +533,7 @@ describe('CodeReviewArtifactDetail', () => {
     });
 
     expect(actions.readWorkspaceFile).toHaveBeenCalledWith(
-      '.qwen/reviews/pr-123.md',
+      '.10router/reviews/pr-123.md',
     );
     expect(container.textContent).toContain('Durable report');
   });
@@ -552,7 +555,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-123.json"
+            workspacePath=".10router/reviews/pr-123.json"
             workspaceActions={actions}
           />
         </I18nProvider>,
@@ -590,7 +593,7 @@ describe('CodeReviewArtifactDetail', () => {
         root.render(
           <I18nProvider language={language}>
             <CodeReviewArtifactDetail
-              workspacePath=".qwen/reviews/pr-123.json"
+              workspacePath=".10router/reviews/pr-123.json"
               workspaceActions={actions}
             />
           </I18nProvider>,
@@ -637,7 +640,7 @@ describe('CodeReviewArtifactDetail', () => {
       root.render(
         <I18nProvider language="en">
           <CodeReviewArtifactDetail
-            workspacePath=".qwen/reviews/pr-123.json"
+            workspacePath=".10router/reviews/pr-123.json"
             workspaceActions={actions}
           />
         </I18nProvider>,
@@ -685,8 +688,8 @@ describe('CodeReviewArtifactDetail', () => {
     const jsonBytes = JSON.stringify(reviewDocument);
     const mdBytes = '# Durable report\nAll details.';
     const files: Record<string, string> = {
-      '.qwen/reviews/pr-123.json': jsonBytes,
-      '.qwen/reviews/pr-123.md': mdBytes,
+      '.10router/reviews/pr-123.json': jsonBytes,
+      '.10router/reviews/pr-123.md': mdBytes,
     };
     const actions = {
       readWorkspaceFile: vi.fn((path: string) =>
@@ -750,7 +753,7 @@ describe('CodeReviewArtifactDetail', () => {
         root.render(
           <I18nProvider language="en">
             <CodeReviewArtifactDetail
-              workspacePath=".qwen/reviews/pr-123.json"
+              workspacePath=".10router/reviews/pr-123.json"
               workspaceActions={actions}
             />
           </I18nProvider>,
@@ -800,12 +803,12 @@ describe('CodeReviewArtifactDetail', () => {
       expect(await readBlobText(createdBlobs[1]!)).toBe(mdBytes);
 
       // Truncated/invalid JSON fallback still allows downloading the raw JSON file.
-      files['.qwen/reviews/pr-123.json'] = '{not-json';
+      files['.10router/reviews/pr-123.json'] = '{not-json';
       act(() => {
         root.render(
           <I18nProvider language="en">
             <CodeReviewArtifactDetail
-              workspacePath=".qwen/reviews/pr-123.json"
+              workspacePath=".10router/reviews/pr-123.json"
               artifactVersion="v2"
               workspaceActions={actions}
             />

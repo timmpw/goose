@@ -228,7 +228,7 @@ test.describe('trajectory panel', () => {
     );
     const evidenceDir = resolve(
       process.cwd(),
-      '../../.qwen/e2e-tests/trajectory-pr2',
+      '../../.10router/e2e-tests/trajectory-pr2',
     );
     mkdirSync(evidenceDir, { recursive: true });
     const panel = page.getByTestId('trajectory-panel');
@@ -395,7 +395,7 @@ test.describe('trajectory panel', () => {
         .last();
       const output = resolve(
         process.cwd(),
-        '../../.qwen/e2e-tests/trajectory-pr1',
+        '../../.10router/e2e-tests/trajectory-pr1',
       );
       mkdirSync(output, { recursive: true });
       const checkTiming = async (waterfall: boolean) => {
@@ -543,7 +543,7 @@ test.describe('trajectory panel', () => {
         await checkTiming(false);
         const evidenceDir = resolve(
           process.cwd(),
-          '../../.qwen/e2e-tests/trajectory-pr2',
+          '../../.10router/e2e-tests/trajectory-pr2',
         );
         mkdirSync(evidenceDir, { recursive: true });
         await panel.screenshot({
@@ -626,7 +626,7 @@ test.describe('trajectory panel', () => {
     await page.keyboard.press('Escape');
     const output = resolve(
       process.cwd(),
-      '../../.qwen/e2e-tests/trajectory-pr1',
+      '../../.10router/e2e-tests/trajectory-pr1',
     );
     mkdirSync(output, { recursive: true });
     await panel.screenshot({ path: resolve(output, 'all-starts-missing.png') });
@@ -709,7 +709,7 @@ test.describe('trajectory panel', () => {
     expect(await mountedRows(page).count()).toBeGreaterThan(0);
     const output = resolve(
       process.cwd(),
-      '../../.qwen/e2e-tests/trajectory-pr1',
+      '../../.10router/e2e-tests/trajectory-pr1',
     );
     mkdirSync(output, { recursive: true });
     await page.getByTestId('trajectory-panel').screenshot({
@@ -1479,7 +1479,7 @@ test.describe('trajectory panel', () => {
       const latest = panel.getByTestId('trajectory-follow-status');
       const evidence = resolve(
         process.cwd(),
-        '../../.qwen/e2e-tests/pr5-evidence',
+        '../../.10router/e2e-tests/pr5-evidence',
       );
       mkdirSync(evidence, { recursive: true });
       await expect(grid).toHaveAttribute('aria-rowcount', '400');
@@ -1586,7 +1586,7 @@ test.describe('trajectory panel', () => {
         .toBe(before);
       const evidence = resolve(
         process.cwd(),
-        '../../.qwen/e2e-tests/pr5-evidence',
+        '../../.10router/e2e-tests/pr5-evidence',
       );
       mkdirSync(evidence, { recursive: true });
       await panel.screenshot({
@@ -1701,7 +1701,7 @@ test.describe('trajectory panel', () => {
         await expect(grid).toHaveAttribute('aria-rowcount', '400');
         const evidence = resolve(
           process.cwd(),
-          '../../.qwen/e2e-tests/pr5-evidence',
+          '../../.10router/e2e-tests/pr5-evidence',
         );
         mkdirSync(evidence, { recursive: true });
         for (const width of [320, 480]) {

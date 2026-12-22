@@ -402,7 +402,7 @@ const publishedSkills = () =>
       name: 'review',
       description: 'Review code changes.',
       body: 'Consult scripts/review.js before reviewing.',
-      base_directory: '.qwen/skills/review',
+      base_directory: '.10router/skills/review',
     },
   ]);
 

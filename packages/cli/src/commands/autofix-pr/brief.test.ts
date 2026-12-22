@@ -31,7 +31,7 @@ function makeInput(
   root: string,
   overrides: Partial<BriefInput> = {},
 ): BriefInput {
-  const worktreePath = join(root, '.qwen', 'tmp', 'autofix-pr-12');
+  const worktreePath = join(root, '.10router', 'tmp', 'autofix-pr-12');
   return {
     root,
     state: {
@@ -50,7 +50,7 @@ function makeInput(
     },
     worktreePath,
     headSha: HEAD,
-    snapshotPath: join(root, '.qwen', 'tmp', 'autofix-pr-12-snapshot.json'),
+    snapshotPath: join(root, '.10router', 'tmp', 'autofix-pr-12-snapshot.json'),
     events: [
       {
         type: 'ci_failed',
@@ -81,7 +81,7 @@ function makeInput(
     ciLogs: {
       '501': {
         status: 'ok',
-        path: join(root, '.qwen', 'tmp', 'autofix-pr-12-ci-501.log'),
+        path: join(root, '.10router', 'tmp', 'autofix-pr-12-ci-501.log'),
         jobs: ['Unit (shard 1)', 'Test (ubuntu-latest)'],
         failureDigest: {
           failedJobs: [
@@ -193,7 +193,7 @@ describe('autofix-pr brief generator', () => {
       '104': { status: 'unavailable', reason: 'HTTP 502' },
       '105': {
         status: 'ok',
-        path: join(root, '.qwen', 'tmp', 'autofix-pr-12-ci-105.log'),
+        path: join(root, '.10router', 'tmp', 'autofix-pr-12-ci-105.log'),
         jobs: ['job-404'],
         unavailableJobs: ['job-404'],
       },
@@ -206,7 +206,7 @@ describe('autofix-pr brief generator', () => {
       generateRoundBrief(makeInput(root, { events: onlyOwnEvents, ciLogs })),
     ).toBeNull();
     expect(
-      existsSync(join(root, '.qwen', 'tmp', 'autofix-pr-12-brief.md')),
+      existsSync(join(root, '.10router', 'tmp', 'autofix-pr-12-brief.md')),
     ).toBe(false);
 
     // When a fixable event is also present, brief.md is written and lists The round's own items.
@@ -215,7 +215,9 @@ describe('autofix-pr brief generator', () => {
       ciLogs,
     });
     const written = generateRoundBrief(withConflict);
-    expect(written).toBe(join(root, '.qwen', 'tmp', 'autofix-pr-12-brief.md'));
+    expect(written).toBe(
+      join(root, '.10router', 'tmp', 'autofix-pr-12-brief.md'),
+    );
     const body = readFileSync(written!, 'utf8');
     expect(body).toContain('- conflict `conflict`');
     expect(body).toContain("## The round's own items");
@@ -226,7 +228,7 @@ describe('autofix-pr brief generator', () => {
     expect(body).toContain(`needs_human \`job-404@${HEAD}\``);
   });
 
-  it('writes in-place brief under <worktreePath>/.qwen/tmp with in-place wording and strict flag', () => {
+  it('writes in-place brief under <worktreePath>/.10router/tmp with in-place wording and strict flag', () => {
     const checkout = mkdtempSync(join(tmpdir(), 'autofix-inplace-'));
     try {
       const input = makeInput(root, {
@@ -244,7 +246,7 @@ describe('autofix-pr brief generator', () => {
       });
       const expected = resolveBriefPath(root, input.state);
       expect(expected).toBe(
-        join(checkout, '.qwen', 'tmp', 'autofix-pr-12-brief.md'),
+        join(checkout, '.10router', 'tmp', 'autofix-pr-12-brief.md'),
       );
       const written = generateRoundBrief(input);
       expect(written).toBe(expected);
@@ -257,7 +259,7 @@ describe('autofix-pr brief generator', () => {
     }
   });
 
-  it('sanitizes newlines and backticks in external fields and refuses symlinked .qwen/tmp', () => {
+  it('sanitizes newlines and backticks in external fields and refuses symlinked .10router/tmp', () => {
     const content = renderRoundBrief(
       makeInput(root, {
         events: [
@@ -278,19 +280,24 @@ describe('autofix-pr brief generator', () => {
     // Symlinked target file is replaced atomically (NO_FOLLOW) without writing through.
     const outside = join(root, 'outside.txt');
     writeFileSync(outside, 'untouched');
-    mkdirSync(join(root, '.qwen', 'tmp'), { recursive: true });
-    const briefTarget = join(root, '.qwen', 'tmp', 'autofix-pr-12-brief.md');
+    mkdirSync(join(root, '.10router', 'tmp'), { recursive: true });
+    const briefTarget = join(
+      root,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-brief.md',
+    );
     symlinkSync(outside, briefTarget);
     const written = generateRoundBrief(makeInput(root));
     expect(written).toBe(briefTarget);
     expect(readFileSync(outside, 'utf8')).toBe('untouched');
     expect(lstatSync(briefTarget).isSymbolicLink()).toBe(false);
 
-    // Symlinked .qwen/tmp directory is refused.
+    // Symlinked .10router/tmp directory is refused.
     const linkRoot = mkdtempSync(join(tmpdir(), 'autofix-brief-sym-'));
     try {
-      mkdirSync(join(linkRoot, '.qwen'), { recursive: true });
-      symlinkSync(root, join(linkRoot, '.qwen', 'tmp'));
+      mkdirSync(join(linkRoot, '.10router'), { recursive: true });
+      symlinkSync(root, join(linkRoot, '.10router', 'tmp'));
       expect(() => generateRoundBrief(makeInput(linkRoot))).toThrow(
         /non-directory/,
       );

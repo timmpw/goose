@@ -3184,7 +3184,7 @@ export async function runNonInteractive(
             scheduler.setSkipDurableFire((job) =>
               isHeadlessLoopSentinel(job.prompt),
             );
-            // Durable tasks live under ~/.qwen (user-owned, not in the
+            // Durable tasks live under ~/.10router (user-owned, not in the
             // working tree), so no folder-trust gate is needed here.
             await scheduler
               .enableDurable(config.getSessionId())

@@ -127,7 +127,7 @@ vi.mock('../peerMessaging/peer-messaging.js', () => ({
   PeerMessaging: { start: vi.fn() },
 }));
 vi.mock('@qwen-code/qwen-code-core', async (importOriginal) => ({
-  QWEN_DIR: '.qwen',
+  QWEN_DIR: '.10router',
   registerSession: vi.fn(),
   createDebugLogger: () => ({
     debug: vi.fn(),
@@ -449,7 +449,7 @@ describe('QwenAgent loadSession — Phase C worktree context restore', () => {
       // session through a config this suite does not stage. The suite is
       // about worktree restore, so it turns the switch off.
       merged: { mcpServers: {}, agents: { crossSessionMessaging: false } },
-      user: { path: '/home/test/.qwen/settings.json' },
+      user: { path: '/home/test/.10router/settings.json' },
       getSystemHooks: vi.fn().mockReturnValue(undefined),
       getUserHooks: vi.fn().mockReturnValue({}),
       getProjectHooks: vi.fn().mockReturnValue({}),
@@ -579,13 +579,13 @@ describe('QwenAgent loadSession — Phase C worktree context restore', () => {
 
   it('VP2: live sidecar — pendingWorktreeNotice is set to contextMessage', async () => {
     const contextMessage =
-      '[Resumed] Active worktree: "my-feature" at /repo/.qwen/worktrees/my-feature ' +
+      '[Resumed] Active worktree: "my-feature" at /repo/.10router/worktrees/my-feature ' +
       '(branch: worktree-my-feature). Continue using this path for all file operations.';
     mockRestoreWorktreeContext.mockResolvedValueOnce({
       contextMessage,
       session: {
         slug: 'my-feature',
-        worktreePath: '/repo/.qwen/worktrees/my-feature',
+        worktreePath: '/repo/.10router/worktrees/my-feature',
         worktreeBranch: 'worktree-my-feature',
         originalCwd: '/repo',
         originalBranch: 'main',

@@ -231,17 +231,17 @@ describe('managed loop skill parity', () => {
   it('no body claims the workspace project loop.md file', () => {
     for (const profile of MANAGED_LOOP_PROFILES) {
       const b = asset(profile).body;
-      expect(b).not.toContain('`.qwen/loop.md` (project)');
+      expect(b).not.toContain('`.10router/loop.md` (project)');
       expect(b).not.toContain('project wins');
       // The project-path trigger phrase must not be advertised either.
-      expect(b).not.toContain('the tasks in .qwen/loop.md');
+      expect(b).not.toContain('the tasks in .10router/loop.md');
     }
     // The wakeup fire resolves <QWEN_HOME>/loop.md (every managed deployment
     // sets QWEN_HOME), so the bodies must name that spelling, not ~/.qwen.
     expect(asset('union').body).toContain('$QWEN_HOME/loop.md');
     expect(asset('wakeup').body).toContain('$QWEN_HOME/loop.md');
-    expect(asset('union').body).not.toContain('~/.qwen/loop.md');
-    expect(asset('wakeup').body).not.toContain('~/.qwen/loop.md');
+    expect(asset('union').body).not.toContain('~/.10router/loop.md');
+    expect(asset('wakeup').body).not.toContain('~/.10router/loop.md');
   });
 
   it('the bundled-body reference sidecar equals the body the daemon publishes', () => {

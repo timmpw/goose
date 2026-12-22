@@ -172,7 +172,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const sessionId = '11111111-1111-1111-1111-111111111111';
     const innerConfig = await setupSessionMocks(sessionId);
     innerConfig.isWorkflowsEnabled.mockReturnValue(true);
-    const scriptPath = '/tmp/.qwen/workflows/deep-review.js';
+    const scriptPath = '/tmp/.10router/workflows/deep-review.js';
     const script = [
       'export const meta = {',
       "  name: 'deep-review',",
@@ -275,12 +275,12 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       tasks.push({
         runId: 'wf_concurrent',
         status: 'running',
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       });
       tasks.push({
         runId: 'wf_5678efab',
         status: 'running',
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       });
       return { llmContent: 'started', workflowRunId: 'wf_5678efab' };
     });
@@ -298,7 +298,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       {
         name: 'deep-review',
         source: 'project',
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       },
     ]);
 
@@ -328,7 +328,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     });
     expect(buildSessionOwnedBackground).toHaveBeenCalledWith(
       {
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       },
       'deep-review',
     );
@@ -364,7 +364,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       {
         name: 'deep-review',
         source: 'project',
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       },
     ]);
 
@@ -398,7 +398,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       {
         args: { question: 'which tables grew?' },
         sourceRef: { id: 'definition-7', revision: 'rev-3' },
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       },
       'deep-review',
     );
@@ -665,7 +665,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       status: 'failed' as 'failed' | 'running',
       workflowName: 'deep-review',
       script: 'return await agent(args.prompt)',
-      scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+      scriptPath: '/tmp/.10router/workflows/deep-review.js',
       args: { prompt: 'retry this path' },
     };
     const registry = {
@@ -734,7 +734,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       status: 'failed',
       workflowName: 'deep-review',
       script: 'return await agent(args.prompt)',
-      scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+      scriptPath: '/tmp/.10router/workflows/deep-review.js',
       args: { prompt: 'finish the review' },
       argsRecorded: true,
       sourceRef: { id: 'definition-7', revision: 'rev-3' },
@@ -845,7 +845,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
 
       expect(daemon.buildSessionOwnedBackground).toHaveBeenCalledWith(
         {
-          scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+          scriptPath: '/tmp/.10router/workflows/deep-review.js',
           args: { prompt: 'finish the review' },
           sourceRef: { id: 'definition-7', revision: 'rev-3' },
           resumeFromRunId: runId,
@@ -879,7 +879,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
 
       expect(daemon.buildSessionOwnedBackground).toHaveBeenCalledWith(
         {
-          scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+          scriptPath: '/tmp/.10router/workflows/deep-review.js',
           args: { prompt: 'finish the review' },
           sourceRef: { id: 'definition-7', revision: 'rev-3' },
         },
@@ -1507,7 +1507,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       status: 'failed' as 'failed' | 'running',
       workflowName: 'deep-review',
       script: 'return await agent(args.prompt)',
-      scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+      scriptPath: '/tmp/.10router/workflows/deep-review.js',
       args: { prompt: 'rerun everything' },
     };
     const rerun = {

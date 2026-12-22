@@ -83,16 +83,16 @@ describe('ChatRecordingService - artifact summary sidecar', () => {
       getDebugMode: () => false,
       getResumedSessionData: () => undefined,
       storage: {
-        getRuntimeBaseDir: () => path.join(root, '.qwen'),
+        getRuntimeBaseDir: () => path.join(root, '.10router'),
         getProjectDir: () => projectDir,
-        getProjectTempDir: () => path.join(root, '.qwen', 'tmp'),
+        getProjectTempDir: () => path.join(root, '.10router', 'tmp'),
       },
     } as unknown as Config;
   }
 
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), 'qwen-recording-artifacts-'));
-    projectDir = path.join(root, '.qwen', 'projects', 'test-project');
+    projectDir = path.join(root, '.10router', 'projects', 'test-project');
     chatsDir = path.join(projectDir, 'chats');
     mkdirSync(chatsDir, { recursive: true });
     sidecarPath = sessionArtifactSummarySidecarPath(chatsDir, SESSION_ID);

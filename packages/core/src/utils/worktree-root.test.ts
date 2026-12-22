@@ -23,12 +23,12 @@ import {
 } from './worktree-root.js';
 
 describe('worktree-root validation and parsing', () => {
-  it('defaults to .qwen/worktrees when undefined', () => {
+  it('defaults to .10router/worktrees when undefined', () => {
     expect(validateWorktreeRoot(undefined)).toBeUndefined();
     const parsed = parseWorktreeRoot(undefined);
     expect(parsed).toEqual({
       normalized: DEFAULT_WORKTREE_ROOT,
-      segments: ['.qwen', 'worktrees'],
+      segments: ['.10router', 'worktrees'],
       isDefault: true,
     });
   });
@@ -49,14 +49,14 @@ describe('worktree-root validation and parsing', () => {
       segments: ['tmp', 'qwen-wt', 'nested'],
       isDefault: false,
     });
-    expect(parseWorktreeRoot('.qwen/wt')).toEqual({
-      normalized: '.qwen/wt',
-      segments: ['.qwen', 'wt'],
+    expect(parseWorktreeRoot('.10router/wt')).toEqual({
+      normalized: '.10router/wt',
+      segments: ['.10router', 'wt'],
       isDefault: false,
     });
-    expect(parseWorktreeRoot('.qwen\\worktrees\\')).toEqual({
-      normalized: '.qwen/worktrees',
-      segments: ['.qwen', 'worktrees'],
+    expect(parseWorktreeRoot('.10router\\worktrees\\')).toEqual({
+      normalized: '.10router/worktrees',
+      segments: ['.10router', 'worktrees'],
       isDefault: true,
     });
   });
@@ -102,9 +102,9 @@ describe('worktree-root validation and parsing', () => {
     ['trailing dot bypass .qwen.', '.qwen.'],
     ['segment trailing whitespace', 'tmp /wt'],
     ['segment leading whitespace', 'tmp/ wt'],
-    ['.qwen directly', '.qwen'],
-    ['.qwen uppercase directly', '.QWEN'],
-    ['.qwen with trailing slash', '.qwen/'],
+    ['.10router directly', '.10router'],
+    ['.10router uppercase directly', '.QWEN'],
+    ['.10router with trailing slash', '.10router/'],
   ])('rejects invalid worktree.root (%s)', (_label, candidate) => {
     expect(validateWorktreeRoot(candidate)).toBeTypeOf('string');
     expect(() => parseWorktreeRoot(candidate)).toThrow(
@@ -363,35 +363,35 @@ describe('worktree-root runtime symlink/junction containment', () => {
     ).toThrow(InvalidWorktreeRootError);
   });
 
-  it('allows an operator-symlinked default .qwen/worktrees outside the repo while still rejecting .git', async () => {
+  it('allows an operator-symlinked default .10router/worktrees outside the repo while still rejecting .git', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'wt-root-default-'));
     dirs.push(root);
     const repo = path.join(root, 'repo');
     const external = path.join(root, 'external-wt');
     await fs.mkdir(path.join(repo, '.git'), { recursive: true });
-    await fs.mkdir(path.join(repo, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router'), { recursive: true });
     await fs.mkdir(external, { recursive: true });
-    await fs.symlink(external, path.join(repo, '.qwen', 'worktrees'));
+    await fs.symlink(external, path.join(repo, '.10router', 'worktrees'));
 
     await expect(
       assertWorktreeRootContainment(
         repo,
-        path.join(repo, '.qwen', 'worktrees'),
+        path.join(repo, '.10router', 'worktrees'),
         parseWorktreeRoot(undefined),
         path.join(repo, '.git'),
       ),
     ).resolves.toBeUndefined();
 
-    // Repointing default `.qwen/worktrees` into `.git` must still be rejected.
-    await fs.unlink(path.join(repo, '.qwen', 'worktrees'));
+    // Repointing default `.10router/worktrees` into `.git` must still be rejected.
+    await fs.unlink(path.join(repo, '.10router', 'worktrees'));
     await fs.symlink(
       path.join(repo, '.git'),
-      path.join(repo, '.qwen', 'worktrees'),
+      path.join(repo, '.10router', 'worktrees'),
     );
     await expect(
       assertWorktreeRootContainment(
         repo,
-        path.join(repo, '.qwen', 'worktrees'),
+        path.join(repo, '.10router', 'worktrees'),
         parseWorktreeRoot(undefined),
         path.join(repo, '.git'),
       ),
@@ -399,7 +399,7 @@ describe('worktree-root runtime symlink/junction containment', () => {
     expect(() =>
       assertWorktreeRootContainmentSync(
         repo,
-        path.join(repo, '.qwen', 'worktrees'),
+        path.join(repo, '.10router', 'worktrees'),
         parseWorktreeRoot(undefined),
         path.join(repo, '.git'),
       ),

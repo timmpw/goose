@@ -207,7 +207,7 @@ export function preconnectApi(
       method: 'HEAD',
       signal: AbortSignal.timeout(5_000),
       headers: {
-        'User-Agent': 'QwenCode-Preconnect/1.0',
+        'User-Agent': '10Router-Preconnect/1.0',
       },
       dispatcher,
     });

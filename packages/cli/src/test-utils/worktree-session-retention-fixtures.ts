@@ -183,7 +183,7 @@ export function makeRetentionRepo(
       effectiveEnv: {
         PATH: process.env['PATH'],
         HOME: home,
-        QWEN_HOME: path.join(home, '.qwen'),
+        QWEN_HOME: path.join(home, '.10router'),
         QWEN_RUNTIME_DIR: runtimeBase,
         LC_ALL: 'C.UTF-8',
       },
@@ -295,7 +295,7 @@ export function configureRetention(
   target: RetentionTestRuntime,
   value: unknown,
 ): void {
-  const dir = path.join(target.repo, '.qwen');
+  const dir = path.join(target.repo, '.10router');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'settings.json'),

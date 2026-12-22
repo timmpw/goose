@@ -131,7 +131,7 @@ describe('runQwenServe bootstrap rate limiter wiring', () => {
     );
     captured.rejectedCalls.length = 0;
     captured.disposeCalls.length = 0;
-    vi.stubEnv('QWEN_HOME', path.join(tmpDir, '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(tmpDir, '.10router'));
     vi.stubEnv('QWEN_RUNTIME_DIR', path.join(tmpDir, 'runtime'));
   });
 

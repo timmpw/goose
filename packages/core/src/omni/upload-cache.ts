@@ -26,7 +26,7 @@ interface UploadCacheEntry {
 /**
  * Persistent map from object identity to a still-valid temporary
  * URL: `(sha256, model, scope) → { ossUrl, uploadedAt, expiresAt }`
- * (storage design §8). Lives at `.qwen/omni/upload-cache.json`.
+ * (storage design §8). Lives at `.10router/omni/upload-cache.json`.
  *
  * File mechanics (serialized ops, atomic writes, corrupt backup+rebuild,
  * unreadable-file no-op) live in {@link OmniJsonCacheFile}. Entry

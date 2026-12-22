@@ -20,7 +20,7 @@ test.use({ viewport: { width: 1280, height: 820 } });
 
 const EVIDENCE_DIR = resolve(
   process.cwd(),
-  '../../.qwen/e2e-tests/environment-sub-sessions',
+  '../../.10router/e2e-tests/environment-sub-sessions',
 );
 
 function launch(

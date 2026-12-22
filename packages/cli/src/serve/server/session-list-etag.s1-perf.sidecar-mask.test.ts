@@ -326,7 +326,12 @@ describe('session-list S1 sidecarMask rebuild after 15s watchdog', () => {
 
       // Create .worktree.json mid-refresh and emit its watcher event
       // (which invokes onSidecarMaskDirty without clearing persistedSidecarLoads).
-      const wtDir = path.join(workspaceCwd, '.qwen', 'worktrees', 'wt-race');
+      const wtDir = path.join(
+        workspaceCwd,
+        '.10router',
+        'worktrees',
+        'wt-race',
+      );
       await fs.mkdir(wtDir, { recursive: true });
       await createWorktreeSessionMarkerExclusive(wtDir, sid);
       await writeWorktreeSession(path.join(chatsDir, `${sid}.worktree.json`), {

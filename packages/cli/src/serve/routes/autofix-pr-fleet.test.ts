@@ -208,9 +208,9 @@ describe('registerAutofixPrFleetRoutes', () => {
         process.env['QWEN_CODE_SYSTEM_DEFAULTS_PATH'],
     };
     try {
-      const qwenHome = path.join(tmp, 'home', '.qwen');
+      const qwenHome = path.join(tmp, 'home', '.10router');
       const wsDir = path.join(tmp, 'repo');
-      const wsQwenDir = path.join(wsDir, '.qwen');
+      const wsQwenDir = path.join(wsDir, '.10router');
       mkdirSync(qwenHome, { recursive: true });
       mkdirSync(wsQwenDir, { recursive: true });
 

@@ -45,7 +45,7 @@ describe('cleanupStaleAgentWorktreesWithStats unverifiable worktrees', () => {
     const created = await service.createUserWorktree('agent-aabbccd', 'main');
     expect(created.success).toBe(true);
     worktreePath = created.worktree!.path;
-    worktreesDir = path.join(repoRoot, '.qwen', 'worktrees');
+    worktreesDir = path.join(repoRoot, '.10router', 'worktrees');
   });
 
   afterEach(async () => {

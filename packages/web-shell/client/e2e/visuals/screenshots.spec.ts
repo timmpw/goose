@@ -348,13 +348,13 @@ function createSettingsPanelScenario(
       label: 'Theme',
       category: 'UI',
       requiresRestart: false,
-      default: 'Qwen Dark',
+      default: '10Router Dark',
       options: [
-        { value: 'Qwen Dark', label: 'Qwen Dark' },
-        { value: 'Qwen Light', label: 'Qwen Light' },
+        { value: '10Router Dark', label: '10Router Dark' },
+        { value: '10Router Light', label: '10Router Light' },
       ],
       values: {
-        effective: theme === 'light' ? 'Qwen Light' : 'Qwen Dark',
+        effective: theme === 'light' ? '10Router Light' : '10Router Dark',
       },
     },
     {
@@ -546,7 +546,7 @@ for (const theme of THEMES) {
               },
               builtinTools: [{ name: 'read_file', tokens: 10_000 }],
               mcpTools: [{ name: 'mcp__github__create_issue', tokens: 5_000 }],
-              memoryFiles: [{ path: '/workspace/QWEN.md', tokens: 5_000 }],
+              memoryFiles: [{ path: '/workspace/10ROUTER.md', tokens: 5_000 }],
               skills: [
                 {
                   name: 'review',
@@ -3110,7 +3110,7 @@ for (const theme of THEMES) {
       // `code_review`, and a readable workspace file behind it. Without a
       // scenario seeding all three, the whole detail view stays invisible to
       // the before/after preview.
-      const reviewPath = '.qwen/reviews/pr-1234.json';
+      const reviewPath = '.10router/reviews/pr-1234.json';
       const reviewDocument = {
         schemaVersion: 1,
         target: 'local',
@@ -3174,7 +3174,7 @@ for (const theme of THEMES) {
           held: 0,
         },
         outcomesRecorded: true,
-        markdownReportPath: '.qwen/reviews/pr-1234.md',
+        markdownReportPath: '.10router/reviews/pr-1234.md',
       };
       const reviewDocumentJson = JSON.stringify(reviewDocument);
       const scenario = createWebShellDaemonScenario({

@@ -62,7 +62,7 @@ describe('runQwenServe', () => {
       path.join(os.tmpdir(), 'qwen-serve-runtime-'),
     );
     // Keep real scheduled task state out of startup/shutdown tests; otherwise a
-    // developer's ~/.qwen/scheduled_tasks.json could rehydrate sessions here.
+    // developer's ~/.10router/scheduled_tasks.json could rehydrate sessions here.
     Storage.setRuntimeBaseDir(runtimeDir);
   });
 

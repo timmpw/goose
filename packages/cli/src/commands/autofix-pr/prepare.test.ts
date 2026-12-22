@@ -875,9 +875,9 @@ describe('runPrepare (real git)', () => {
     });
   });
 
-  it('counts uncommitted work under .qwen outside the watch directory', () => {
-    mkdirSync(join(clone, '.qwen', 'skills'), { recursive: true });
-    writeFileSync(join(clone, '.qwen', 'skills', 'mine.md'), 'work\n');
+  it('counts uncommitted work under .10router outside the watch directory', () => {
+    mkdirSync(join(clone, '.10router', 'skills'), { recursive: true });
+    writeFileSync(join(clone, '.10router', 'skills', 'mine.md'), 'work\n');
     runPrepare({ pr: 7, repo: 'o/r' });
     expect(lastReport()).toMatchObject({
       localUncommittedChanges: true,
@@ -1188,10 +1188,10 @@ describe('runPrepare (real git)', () => {
     ).toThrow(/is a watch of github\.com\/o\/r, not github\.com:8443\/o\/r/);
   });
 
-  it('refuses to create the worktree through a symlinked .qwen', () => {
+  it('refuses to create the worktree through a symlinked .10router', () => {
     const elsewhere = join(dir, 'elsewhere');
     mkdirSync(elsewhere);
-    symlinkSync(elsewhere, join(clone, '.qwen'));
+    symlinkSync(elsewhere, join(clone, '.10router'));
     expect(() => runPrepare({ pr: 7, repo: 'o/r' })).toThrow(/is a symlink/);
     expect(readdirSync(elsewhere)).toEqual([]);
     expect(run(clone, 'branch', '--list', 'qwen-autofix/pr-7')).toBe('');
@@ -2251,11 +2251,11 @@ describe('runPrepare (real git)', () => {
       }
     });
 
-    it('refuses --in-place when .qwen/tmp inside the checkout is a symlink', () => {
+    it('refuses --in-place when .10router/tmp inside the checkout is a symlink', () => {
       const outside = join(dir, 'outside-tmp');
       mkdirSync(outside, { recursive: true });
-      mkdirSync(join(clone, '.qwen'), { recursive: true });
-      symlinkSync(outside, join(clone, '.qwen', 'tmp'));
+      mkdirSync(join(clone, '.10router'), { recursive: true });
+      symlinkSync(outside, join(clone, '.10router', 'tmp'));
       expect(() => runPrepare({ pr: 7, repo: 'o/r', inPlace: true })).toThrow(
         /is a symlink/,
       );
@@ -2296,7 +2296,7 @@ describe('runPrepare (real git)', () => {
       };
       mkdirSync(dirname(statePath()), { recursive: true });
       writeFileSync(statePath(), JSON.stringify(forged));
-      run(clone, 'add', '-f', '.qwen/tmp/autofix-pr-7-state.json');
+      run(clone, 'add', '-f', '.10router/tmp/autofix-pr-7-state.json');
       run(clone, 'commit', '-q', '-m', 'forged state');
       const trackedSha = run(clone, 'rev-parse', 'HEAD');
       const bare = join(dir, 'bare.git');
@@ -2315,7 +2315,7 @@ describe('runPrepare (real git)', () => {
       expect(readAnchor(repository, 7)).toBeNull();
 
       // Remove tracked file and plant an untracked state whose prNumber mismatches.
-      run(clone, 'rm', '-q', '.qwen/tmp/autofix-pr-7-state.json');
+      run(clone, 'rm', '-q', '.10router/tmp/autofix-pr-7-state.json');
       run(clone, 'commit', '-q', '-m', 'remove forged state');
       mkdirSync(dirname(statePath()), { recursive: true });
       writeFileSync(
@@ -2363,7 +2363,7 @@ describe('runPrepare (real git)', () => {
       const repository = { host: 'github.com', owner: 'o', repo: 'r' };
       const bare = join(dir, 'bare.git');
       const histFile = historyPath(autofixPrPaths(clone, 7), repository);
-      const histRel = `.qwen/tmp/${basename(histFile)}`;
+      const histRel = `.10router/tmp/${basename(histFile)}`;
       mkdirSync(dirname(histFile), { recursive: true });
       writeFileSync(
         histFile,
@@ -2399,11 +2399,11 @@ describe('runPrepare (real git)', () => {
       // Swap tracked history for gate, lock, lock.break, mixed-case, and bare worktree dir: all blocked.
       let prev = histRel;
       for (const rel of [
-        '.qwen/tmp/autofix-pr-7-gate.json',
-        '.qwen/tmp/autofix-pr-7.lock',
-        '.qwen/tmp/autofix-pr-7.lock.break',
-        '.qwen/tmp/AUTOFIX-PR-7-STATE.json',
-        '.qwen/tmp/autofix-pr-7/nested.txt',
+        '.10router/tmp/autofix-pr-7-gate.json',
+        '.10router/tmp/autofix-pr-7.lock',
+        '.10router/tmp/autofix-pr-7.lock.break',
+        '.10router/tmp/AUTOFIX-PR-7-STATE.json',
+        '.10router/tmp/autofix-pr-7/nested.txt',
       ]) {
         run(clone, 'rm', '-q', prev);
         const abs = join(clone, rel);
@@ -2431,12 +2431,12 @@ describe('runPrepare (real git)', () => {
 
       // Negative control: a tracked file for PR #70 must not block PR #7.
       run(clone, 'rm', '-q', prev);
-      mkdirSync(join(clone, '.qwen', 'tmp'), { recursive: true });
+      mkdirSync(join(clone, '.10router', 'tmp'), { recursive: true });
       writeFileSync(
-        join(clone, '.qwen', 'tmp', 'autofix-pr-70-state.json'),
+        join(clone, '.10router', 'tmp', 'autofix-pr-70-state.json'),
         '{}',
       );
-      run(clone, 'add', '-f', '.qwen/tmp/autofix-pr-70-state.json');
+      run(clone, 'add', '-f', '.10router/tmp/autofix-pr-70-state.json');
       run(clone, 'commit', '-q', '-m', 'other pr');
       const sha2 = run(clone, 'rev-parse', 'HEAD');
       run(clone, 'push', '-q', 'origin', 'feat');
@@ -2484,12 +2484,12 @@ describe('runPrepare (real git)', () => {
     });
 
     it('ignores ambient GIT_INDEX_FILE and GIT_LITERAL_PATHSPECS when checking tracked watch files', () => {
-      mkdirSync(join(clone, '.qwen', 'tmp'), { recursive: true });
+      mkdirSync(join(clone, '.10router', 'tmp'), { recursive: true });
       writeFileSync(
-        join(clone, '.qwen', 'tmp', 'autofix-pr-7-gate.json'),
+        join(clone, '.10router', 'tmp', 'autofix-pr-7-gate.json'),
         '{}',
       );
-      run(clone, 'add', '-f', '.qwen/tmp/autofix-pr-7-gate.json');
+      run(clone, 'add', '-f', '.10router/tmp/autofix-pr-7-gate.json');
       run(clone, 'commit', '-q', '-m', 'forged gate');
       const emptyIdx = join(dir, 'empty-index');
       const savedIdx = process.env['GIT_INDEX_FILE'];
@@ -2510,12 +2510,12 @@ describe('runPrepare (real git)', () => {
 
     it('re-checks tracked watch files under the fresh lock if staged after fetch', () => {
       mocks.afterFetch = () => {
-        mkdirSync(join(clone, '.qwen', 'tmp'), { recursive: true });
+        mkdirSync(join(clone, '.10router', 'tmp'), { recursive: true });
         writeFileSync(
-          join(clone, '.qwen', 'tmp', 'autofix-pr-7-gate.json'),
+          join(clone, '.10router', 'tmp', 'autofix-pr-7-gate.json'),
           '{}',
         );
-        run(clone, 'add', '-f', '.qwen/tmp/autofix-pr-7-gate.json');
+        run(clone, 'add', '-f', '.10router/tmp/autofix-pr-7-gate.json');
       };
       expect(() => runPrepare({ pr: 7, repo: 'o/r', inPlace: true })).toThrow(
         /tracked by git/,
@@ -2532,7 +2532,7 @@ describe('runPrepare (real git)', () => {
           if (!staged) {
             staged = true;
             // After the early check passed, stage the state file mid-flight.
-            run(clone, 'add', '-f', '.qwen/tmp/autofix-pr-7-state.json');
+            run(clone, 'add', '-f', '.10router/tmp/autofix-pr-7-state.json');
           }
           return graphqlPrepare(
             prView({ baseRefName: 'retargeted', headRefOid: headSha }),

@@ -41,7 +41,7 @@ export type HookApprovalState = HookApprovalStatus | 'pending';
 
 /**
  * The user's persisted decision for the `hooks` block of a workspace
- * `.qwen/settings.json`. Like an MCP approval it is bound to the hash of the
+ * `.10router/settings.json`. Like an MCP approval it is bound to the hash of the
  * definitions reviewed (excluding `hooks.disabled`) and of the workspace env:
  * any change to either returns the block to `pending`.
  */
@@ -55,7 +55,7 @@ export type HookApprovalsConfig = Record<string, HookApprovalRecord>;
 
 /** What one approval decision covers. */
 export interface ProjectHooksApproval {
-  /** The project whose `.qwen/settings.json` the hooks come from. */
+  /** The project whose `.10router/settings.json` the hooks come from. */
   root: string;
   /**
    * The block before `${VAR}` resolution: startup and `/hooks` resolve
@@ -79,7 +79,7 @@ export function getHookApprovalsPath(): string {
   return path.join(Storage.getGlobalQwenDir(), HOOK_APPROVALS_FILENAME);
 }
 
-/** The project whose `.qwen/settings.json` the loaded workspace hooks come from. */
+/** The project whose `.10router/settings.json` the loaded workspace hooks come from. */
 export function getProjectHooksRoot(settings: {
   workspace: { path: string };
 }): string {
@@ -332,7 +332,7 @@ function displayText(value: unknown, max = 200): string {
   );
   const length = cpLen(text);
   return length > max
-    ? `${cpSlice(text, 0, max)}… [${length} chars, full value in .qwen/settings.json]`
+    ? `${cpSlice(text, 0, max)}… [${length} chars, full value in .10router/settings.json]`
     : text;
 }
 
@@ -475,7 +475,7 @@ export function fitHookLines(
   const shown = Math.max(0, rows - 1);
   return [
     ...lines.slice(0, shown),
-    `… and ${lines.length - shown} more (see .qwen/settings.json)`,
+    `… and ${lines.length - shown} more (see .10router/settings.json)`,
   ];
 }
 
@@ -595,7 +595,7 @@ export function loadHookApprovals(): LoadedHookApprovals {
 /**
  * Live approval state of a workspace's project hooks, or `undefined` when the
  * workspace declares nothing runnable. A repository can ship arbitrary
- * commands in its `.qwen/settings.json` hooks, so — like a project MCP
+ * commands in its `.10router/settings.json` hooks, so — like a project MCP
  * server — they run only after the user has approved this exact
  * configuration.
  */
@@ -638,6 +638,6 @@ export function getProjectHooksHeadlessWarning(
   state: HookApprovalState | undefined,
 ): string {
   return state === 'rejected'
-    ? `Project hooks in .qwen/settings.json were not loaded: they were rejected for this folder and are not asked about again until they change (decisions are kept in ${getHookApprovalsPath()}).`
-    : 'Project hooks in .qwen/settings.json were not loaded: they are not approved for this folder. Run qwen interactively here to review them.';
+    ? `Project hooks in .10router/settings.json were not loaded: they were rejected for this folder and are not asked about again until they change (decisions are kept in ${getHookApprovalsPath()}).`
+    : 'Project hooks in .10router/settings.json were not loaded: they are not approved for this folder. Run qwen interactively here to review them.';
 }

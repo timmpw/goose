@@ -522,7 +522,7 @@ export function assertValidChannelSecretUpdates(
  * loader disables the workspace scope and attributes the shared settings file
  * to the user scope. Reads and writes must resolve the same scope: otherwise a
  * redirected `QWEN_HOME` makes reads come from the user file while writes land
- * in `<workspace>/.qwen/settings.json`, a file no scope reads.
+ * in `<workspace>/.10router/settings.json`, a file no scope reads.
  */
 function channelSettingsScope(workspaceCwd: string): SettingsFile {
   const loaded = loadSettings(workspaceCwd, { skipLoadEnvironment: true });

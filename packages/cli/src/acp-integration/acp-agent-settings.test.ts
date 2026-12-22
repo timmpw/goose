@@ -57,7 +57,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
 
     await expect(agent.extMethod('qwen/settings/getPath', {})).resolves.toEqual(
       {
-        path: '/home/test/.qwen/settings.json',
+        path: '/home/test/.10router/settings.json',
       },
     );
     await expect(
@@ -79,9 +79,12 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       }),
     ).resolves.toEqual({
       paths: {
-        userMemoryFile: path.join('/tmp/qwen-global-test', 'QWEN.md'),
-        projectMemoryFile: path.join('/tmp/qwen-memory-cwd-test', 'QWEN.md'),
-        autoMemoryDir: '/tmp/qwen-memory-root-test/.qwen/memory',
+        userMemoryFile: path.join('/tmp/qwen-global-test', '10ROUTER.md'),
+        projectMemoryFile: path.join(
+          '/tmp/qwen-memory-cwd-test',
+          '10ROUTER.md',
+        ),
+        autoMemoryDir: '/tmp/qwen-memory-root-test/.10router/memory',
       },
     });
     await expect(
@@ -162,7 +165,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
 
     // output-language.md is a best-effort mirror of an already-persisted
     // setting, so a filesystem failure here (EACCES/EROFS on an unwritable
-    // ~/.qwen) must not fail the whole route. `mockImplementationOnce` keeps
+    // ~/.10router) must not fail the whole route. `mockImplementationOnce` keeps
     // the throwing implementation from leaking into later tests, since
     // `beforeEach` only clears call records and not implementations.
     vi.mocked(updateOutputLanguageFile).mockImplementationOnce(() => {
@@ -228,7 +231,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     // moved into a subdirectory (post `session/cd`), but its bound storage
     // still resolves the admission worktree root — that stable root, not the
     // live cwd, is what the handlers must load settings for.
-    const worktreeRoot = '/work/project/.qwen/worktrees/slug-a';
+    const worktreeRoot = '/work/project/.10router/worktrees/slug-a';
     const autoMemoryDir = '/runtime/projects/launch/memory';
     (agent as unknown as { sessions: Map<string, unknown> }).sessions.set(
       'worktree-session',
@@ -319,7 +322,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       sessionId: 'worktree-session',
     })) as { paths: { projectMemoryFile: string; autoMemoryDir: string } };
     expect(memoryPaths.paths.projectMemoryFile).toBe(
-      path.join(worktreeRoot, 'QWEN.md'),
+      path.join(worktreeRoot, '10ROUTER.md'),
     );
     expect(memoryPaths.paths.autoMemoryDir).toBe(autoMemoryDir);
 
@@ -343,7 +346,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const { agent, agentPromise } =
       await bootCoreSettingsAgent(bootstrapSettings);
 
-    const worktreeRoot = '/work/project/.qwen/worktrees/slug-a';
+    const worktreeRoot = '/work/project/.10router/worktrees/slug-a';
     vi.mocked(loadSettings).mockImplementation(
       (cwd) =>
         (path.resolve(cwd ?? '') === path.resolve(worktreeRoot)
@@ -382,7 +385,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const settings = makeCoreSettings();
     const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
 
-    const worktreeRoot = '/work/project/.qwen/worktrees/slug-a';
+    const worktreeRoot = '/work/project/.10router/worktrees/slug-a';
     const otherRoot = '/work/project';
     const requestingPm = {
       addPersistentRule: vi.fn(),
@@ -488,7 +491,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
 
     const root = '/work/project';
-    const worktreeRoot = `${root}/.qwen/worktrees/slug-a`;
+    const worktreeRoot = `${root}/.10router/worktrees/slug-a`;
     const makeManager = () => ({
       addPersistentRule: vi.fn(),
       removePersistentRule: vi.fn(),
@@ -564,7 +567,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
 
     const root = '/work/project';
-    const worktreeRoot = `${root}/.qwen/worktrees/slug-a`;
+    const worktreeRoot = `${root}/.10router/worktrees/slug-a`;
     const makeManager = () => ({
       addPersistentRule: vi.fn(),
       removePersistentRule: vi.fn(),
@@ -715,7 +718,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const settings = makeCoreSettings();
     const { agent, agentPromise } = await bootCoreSettingsAgent(settings);
 
-    const worktreeRoot = '/work/project/.qwen/worktrees/slug-a';
+    const worktreeRoot = '/work/project/.10router/worktrees/slug-a';
     const otherRoot = '/work/project';
     const requestingPm = {
       addPersistentRule: vi.fn(),
@@ -857,7 +860,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     expect(result).toEqual({
       v: 1,
       user: {
-        path: '/home/test/.qwen/settings.json',
+        path: '/home/test/.10router/settings.json',
         rules: {
           allow: ['ShellTool(git status)'],
           ask: [],
@@ -865,7 +868,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
         },
       },
       workspace: {
-        path: '/work/.qwen/settings.json',
+        path: '/work/.10router/settings.json',
         rules: {
           allow: ['ShellTool(npm test)'],
           ask: [],

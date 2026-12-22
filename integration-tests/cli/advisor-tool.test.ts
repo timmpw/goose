@@ -77,8 +77,8 @@ function configureEnv(testDir: string, baseUrl: string): void {
     ? CONTAINER_SANDBOX_NO_PROXY
     : '127.0.0.1,localhost';
   vi.stubEnv('HOME', testDir);
-  vi.stubEnv('QWEN_HOME', join(testDir, '.qwen'));
-  vi.stubEnv('QWEN_RUNTIME_DIR', join(testDir, '.qwen'));
+  vi.stubEnv('QWEN_HOME', join(testDir, '.10router'));
+  vi.stubEnv('QWEN_RUNTIME_DIR', join(testDir, '.10router'));
   vi.stubEnv('OPENAI_API_KEY', 'fake-key');
   vi.stubEnv('OPENAI_BASE_URL', baseUrl);
   vi.stubEnv('OPENAI_MODEL', 'executor-model');
@@ -410,9 +410,9 @@ describe('native Advisor tool', () => {
       };
     }, fakeServerHostOptions());
     rig = await setupRig(server.baseUrl);
-    rig.mkdir('.qwen/agents');
+    rig.mkdir('.10router/agents');
     rig.createFile(
-      '.qwen/agents/consultant.md',
+      '.10router/agents/consultant.md',
       '---\nname: consultant\ndescription: Independent reasoning consultant\ntools: advisor\n---\nCONSULTANT_ONLY_SYSTEM: examine your task independently.',
     );
     const output = await runPrompt(

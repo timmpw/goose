@@ -79,7 +79,7 @@ describe('StandaloneDeletionJournal', () => {
 
   beforeEach(async () => {
     homeDir = await fs.mkdtemp(path.join(tmpdir(), 'qwen-deletion-journal-'));
-    stableBaseDir = path.join(homeDir, '.qwen');
+    stableBaseDir = path.join(homeDir, '.10router');
     ownerDirectory = path.join(stableBaseDir, 'conversations');
     await fs.mkdir(ownerDirectory, { recursive: true, mode: 0o700 });
     if (process.platform !== 'win32') {
@@ -326,7 +326,7 @@ describe('StandaloneDeletionJournal', () => {
       const root = await workspace.getRoot();
       const parent = path.join(homeDir, 'journal-parent');
       const redirectedJournal = new StandaloneDeletionJournal(
-        path.join(parent, '.qwen'),
+        path.join(parent, '.10router'),
       );
       await redirectedJournal.writePrepared(await makeRecord('prepared'), root);
       await fs.rename(parent, `${parent}.saved`);

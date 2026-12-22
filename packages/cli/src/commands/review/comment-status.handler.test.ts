@@ -58,7 +58,7 @@ vi.mock(
     ...(await importOriginal<
       typeof import('@qwen-code/serve/support/commands/review/lib/paths.js')
     >()),
-    worktreePath: (n: string | number) => `/repo/.qwen/tmp/review-pr-${n}`,
+    worktreePath: (n: string | number) => `/repo/.10router/tmp/review-pr-${n}`,
   }),
 );
 
@@ -90,7 +90,7 @@ async function run(ownerRepo = 'o/r') {
     $0: 'qwen',
     pr_number: '7632',
     owner_repo: ownerRepo,
-    out: '/repo/.qwen/tmp/qwen-review-pr-7632-comment-status.json',
+    out: '/repo/.10router/tmp/qwen-review-pr-7632-comment-status.json',
   } as unknown as Parameters<typeof handler>[0]);
 }
 
@@ -171,7 +171,7 @@ describe('comment-status handler', () => {
       $0: 'qwen',
       pr_number: '7632',
       owner_repo: 'o/r',
-      out: '/repo/.qwen/tmp/qwen-review-pr-7632-comment-status.json',
+      out: '/repo/.10router/tmp/qwen-review-pr-7632-comment-status.json',
       host: 'github.example.com',
     } as unknown as Parameters<typeof handler>[0]);
     expect(mocks.setGhHost).toHaveBeenCalledWith('github.example.com');

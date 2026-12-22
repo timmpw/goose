@@ -95,7 +95,7 @@ async function setupRealWorktreeFixture(opts?: {
   await fs.mkdir(outsideDir, { recursive: true });
   execFileSync('git', ['init', '-q', workspaceDir]);
 
-  const worktreesRoot = path.join(workspaceDir, '.qwen', 'worktrees');
+  const worktreesRoot = path.join(workspaceDir, '.10router', 'worktrees');
   await fs.mkdir(worktreesRoot, { recursive: true });
   const worktreeDir = path.join(worktreesRoot, 'my-task');
   if (opts?.createTargetAsFile) {

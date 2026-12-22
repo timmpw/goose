@@ -48,7 +48,7 @@ describe('createServeApp', () => {
         path.join(os.tmpdir(), 'qwen-branch-carry-runtime-'),
       );
       const slug = 'branch-carry';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {
@@ -183,7 +183,7 @@ describe('createServeApp', () => {
         path.join(os.tmpdir(), 'qwen-branch-merge-runtime-'),
       );
       const slug = 'branch-merge';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {
@@ -279,7 +279,7 @@ describe('createServeApp', () => {
         path.join(os.tmpdir(), 'qwen-branch-500-runtime-'),
       );
       const slug = 'branch-500';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {
@@ -477,7 +477,7 @@ describe('createServeApp', () => {
           path.join(os.tmpdir(), 'qwen-branch-busy-runtime-'),
         );
         const slug = 'busy-race';
-        const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+        const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
         const worktreeBranch = `worktree-${slug}`;
         try {
           await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
@@ -912,7 +912,7 @@ describe('createServeApp session branch worktree isolation', () => {
         path.join(os.tmpdir(), 'qwen-branch-runtime-'),
       );
       const slug = 'branch-test';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {
@@ -1170,7 +1170,7 @@ describe('createServeApp session branch worktree isolation', () => {
         );
         const daemonLog = fakeDaemonLog();
         const slug = 'branch-disc';
-        const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+        const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
         let branchStarted!: () => void;
         const started = new Promise<void>((r) => {
           branchStarted = r;
@@ -1598,7 +1598,7 @@ describe('createServeApp session branch worktree isolation', () => {
         path.join(os.tmpdir(), 'qwen-branch-overload-rt-'),
       );
       const slug = 'overload-pre';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {
@@ -1706,7 +1706,7 @@ describe('createServeApp session branch worktree isolation', () => {
         path.join(os.tmpdir(), 'qwen-branch-overload-race-rt-'),
       );
       const slug = 'overload-race';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {
@@ -1828,8 +1828,8 @@ describe('createServeApp session branch worktree isolation', () => {
         path.join(os.tmpdir(), 'qwen-branch-diverge-runtime-'),
       );
       const slug = 'branch-diverge';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
-      const siblingPath = path.join(repo, '.qwen', 'worktrees', 'sibling');
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
+      const siblingPath = path.join(repo, '.10router', 'worktrees', 'sibling');
       try {
         await execFileAsync('git', ['init', '-b', 'main'], { cwd: repo });
         await execFileAsync('git', ['config', 'commit.gpgsign', 'false'], {

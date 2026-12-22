@@ -64,7 +64,7 @@ const HINT =
   'Managed worktrees are removed automatically when clean; worktrees with uncommitted changes stay on disk.';
 const LIVE_WORKTREE = {
   slug: 'feat-a',
-  path: '/tmp/project/.qwen/worktrees/feat-a',
+  path: '/tmp/project/.10router/worktrees/feat-a',
   branch: 'worktree-feat-a',
 };
 

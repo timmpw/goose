@@ -531,7 +531,7 @@ describe('loadOutputStylesFromDir', () => {
     });
 
     it('refuses a style reached through a symlinked ancestor', async () => {
-      // A checked-in `.qwen -> /outside`: a final-component lstat sees a
+      // A checked-in `.10router -> /outside`: a final-component lstat sees a
       // plain file, so only the canonical path catches it.
       await writeFiles(outside, { 'notes.md': 'Outside style' });
       const linkedDir = path.join(dir, 'styles');
@@ -554,9 +554,9 @@ describe('loadOutputStyleCatalog', () => {
     fakeHome = path.join(root, 'home');
     projectRoot = path.join(root, 'project');
     homeDirThrows = false;
-    vi.stubEnv('QWEN_HOME', path.join(fakeHome, '.qwen')); // undone in afterEach
-    userDir = path.join(fakeHome, '.qwen', 'output-styles');
-    projectDir = path.join(projectRoot, '.qwen', 'output-styles');
+    vi.stubEnv('QWEN_HOME', path.join(fakeHome, '.10router')); // undone in afterEach
+    userDir = path.join(fakeHome, '.10router', 'output-styles');
+    projectDir = path.join(projectRoot, '.10router', 'output-styles');
     await fs.mkdir(userDir, { recursive: true });
     await fs.mkdir(projectDir, { recursive: true });
   });
@@ -570,7 +570,7 @@ describe('loadOutputStyleCatalog', () => {
   // a relocated QWEN_HOME, a symlink escaping both roots, and a regular style
   // that must survive. Four hand-rolled copies of this had already diverged.
   async function relocatedEscapeFixture(goodName = 'ok.md') {
-    const relocated = path.join(root, 'elsewhere', '.qwen');
+    const relocated = path.join(root, 'elsewhere', '.10router');
     vi.stubEnv('QWEN_HOME', relocated);
     const relocatedStyles = path.join(relocated, 'output-styles');
     await fs.mkdir(relocatedStyles, { recursive: true });
@@ -604,7 +604,7 @@ describe('loadOutputStyleCatalog', () => {
   // degrade the way an absent home does, so the styles it can still read
   // survive.
   it('keeps a relocated catalog usable when os.homedir() throws', async () => {
-    const relocated = path.join(root, 'elsewhere', '.qwen');
+    const relocated = path.join(root, 'elsewhere', '.10router');
     vi.stubEnv('QWEN_HOME', relocated);
     const relocatedStyles = path.join(relocated, 'output-styles');
     await fs.mkdir(relocatedStyles, { recursive: true });
@@ -734,7 +734,7 @@ describe('loadOutputStyleCatalog', () => {
   });
 
   it('skips the project level when the project root is the home directory', async () => {
-    await fs.mkdir(path.join(fakeHome, '.qwen', 'output-styles'), {
+    await fs.mkdir(path.join(fakeHome, '.10router', 'output-styles'), {
       recursive: true,
     });
     await writeFiles(userDir, { 'mine.md': 'Mine' });
@@ -747,7 +747,7 @@ describe('loadOutputStyleCatalog', () => {
   // The user level resolves through QWEN_HOME, so the guard that dedupes it
   // against the project level has to compare the directories actually read.
   it('reads the user level from a relocated QWEN_HOME', async () => {
-    const relocated = path.join(root, 'elsewhere', '.qwen');
+    const relocated = path.join(root, 'elsewhere', '.10router');
     vi.stubEnv('QWEN_HOME', relocated);
     await fs.mkdir(path.join(relocated, 'output-styles'), { recursive: true });
     await writeFiles(path.join(relocated, 'output-styles'), {
@@ -764,7 +764,7 @@ describe('loadOutputStyleCatalog', () => {
   // documented ordinary setup. Confining a relocated level to QWEN_HOME alone
   // drops that same setup even though the target is still the user's own.
   it('follows a relocated user symlink into the home directory', async () => {
-    const relocated = path.join(root, 'elsewhere', '.qwen');
+    const relocated = path.join(root, 'elsewhere', '.10router');
     vi.stubEnv('QWEN_HOME', relocated);
     const relocatedStyles = path.join(relocated, 'output-styles');
     await fs.mkdir(relocatedStyles, { recursive: true });
@@ -876,15 +876,15 @@ describe('loadOutputStyleCatalog', () => {
   });
 
   it('keeps the project level when QWEN_HOME points away from the home directory', async () => {
-    vi.stubEnv('QWEN_HOME', path.join(root, 'elsewhere', '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(root, 'elsewhere', '.10router'));
     await writeFiles(userDir, { 'homestyle.md': 'Home' });
 
     const catalog = await loadOutputStyleCatalog({ projectRoot: fakeHome });
     expect(labels(catalog)).toContain('homestyle:project');
   });
 
-  it('does not relabel user styles when QWEN_HOME is the project .qwen', async () => {
-    vi.stubEnv('QWEN_HOME', path.join(projectRoot, '.qwen'));
+  it('does not relabel user styles when QWEN_HOME is the project .10router', async () => {
+    vi.stubEnv('QWEN_HOME', path.join(projectRoot, '.10router'));
     await writeFiles(projectDir, { 'mine.md': 'Mine' });
 
     const catalog = await loadOutputStyleCatalog({ projectRoot });

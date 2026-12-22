@@ -364,7 +364,7 @@ interface ChatEditorProps {
   onGitModeDraftChange?: (
     update: (current: GitModePopoverDraft) => GitModePopoverDraft,
   ) => void;
-  /** Effective repository-relative worktree root directory (default `.qwen/worktrees`). */
+  /** Effective repository-relative worktree root directory (default `.10router/worktrees`). */
   gitWorktreeRoot?: string;
   /** Enriched working-tree summary (dirty / ahead-behind / stash / operation). */
   gitStatus?: DaemonWorkspaceGitStatus;

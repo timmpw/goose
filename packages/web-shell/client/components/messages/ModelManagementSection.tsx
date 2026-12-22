@@ -1199,8 +1199,8 @@ export function ModelManagementSection({
                   </span>
                   <code dir="ltr">
                     {deleteImpact.scope === 'workspace'
-                      ? '.qwen/settings.json'
-                      : '~/.qwen/settings.json'}
+                      ? '.10router/settings.json'
+                      : '~/.10router/settings.json'}
                   </code>
                 </div>
               )}

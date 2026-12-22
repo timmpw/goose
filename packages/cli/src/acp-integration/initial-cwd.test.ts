@@ -59,7 +59,7 @@ describe('ACP initial-cwd helpers', () => {
       await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-initial-cwd-')),
     );
     workspaceDir = path.join(tmpRoot, 'repo');
-    worktreesRoot = path.join(workspaceDir, '.qwen', 'worktrees');
+    worktreesRoot = path.join(workspaceDir, '.10router', 'worktrees');
     worktreeDir = path.join(worktreesRoot, 'my-task');
     outsideDir = path.join(tmpRoot, 'outside');
     await fs.mkdir(worktreeDir, { recursive: true });

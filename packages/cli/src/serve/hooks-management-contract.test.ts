@@ -220,17 +220,17 @@ describe('checkHookHealth (read-only static)', () => {
   });
 
   it.each([
-    '"$QWEN_PROJECT_DIR/.qwen/hooks/security-check.sh"',
-    'bash "${CLAUDE_PROJECT_DIR}/.qwen/hooks/security-check.sh"',
-    'sh $GEMINI_PROJECT_DIR/.qwen/hooks/security-check.sh',
+    '"$QWEN_PROJECT_DIR/.10router/hooks/security-check.sh"',
+    'bash "${CLAUDE_PROJECT_DIR}/.10router/hooks/security-check.sh"',
+    'sh $GEMINI_PROJECT_DIR/.10router/hooks/security-check.sh',
   ])('checks expanded project scripts: %s', (command) => {
     const config = { type: 'command', command };
     expect(checkHookHealth(config, dir)).toMatchObject({
       status: 'broken',
       code: 'missing_script',
     });
-    fs.mkdirSync(path.join(dir, '.qwen/hooks'), { recursive: true });
-    fs.writeFileSync(path.join(dir, '.qwen/hooks/security-check.sh'), '');
+    fs.mkdirSync(path.join(dir, '.10router/hooks'), { recursive: true });
+    fs.writeFileSync(path.join(dir, '.10router/hooks/security-check.sh'), '');
     expect(checkHookHealth(config, dir)).toEqual({ status: 'ok' });
   });
 

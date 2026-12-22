@@ -41,7 +41,7 @@ describe('Web Shell brand settings', () => {
 
   it('reports only operator literals, never workspace, expanded or private path values', async () => {
     const workspaceCwd = join(home, 'ws');
-    mkdirSync(join(workspaceCwd, '.qwen'), { recursive: true });
+    mkdirSync(join(workspaceCwd, '.10router'), { recursive: true });
     const system = join(home, 'system.json');
     const seed = (file: string, name: string, logoPath: string) =>
       writeFileSync(
@@ -51,7 +51,7 @@ describe('Web Shell brand settings', () => {
     seed(join(home, 'settings.json'), '$SECRET', '  brand/team.svg  ');
     seed(system, ' System   Name ', '${SECRET}');
     seed(
-      join(workspaceCwd, '.qwen', 'settings.json'),
+      join(workspaceCwd, '.10router', 'settings.json'),
       'Workspace spoof',
       '$SECRET',
     );

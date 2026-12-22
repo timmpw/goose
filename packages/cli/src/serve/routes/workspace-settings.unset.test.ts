@@ -283,7 +283,7 @@ describe('DELETE /workspace/settings', () => {
     const { app, persistSetting } = makeApp();
     const queryScope = await request(app)
       .post('/workspace/settings?scope=user&key=ui.theme')
-      .send({ value: 'Qwen Dark' });
+      .send({ value: '10Router Dark' });
     expect(queryScope.status).toBe(400);
     expect(queryScope.body.code).toBe('invalid_scope');
 
@@ -291,7 +291,7 @@ describe('DELETE /workspace/settings', () => {
     // it, otherwise POST silently gains a key-resolution contract.
     const queryKey = await request(app)
       .post('/workspace/settings?key=ui.theme')
-      .send({ scope: 'user', value: 'Qwen Dark' });
+      .send({ scope: 'user', value: '10Router Dark' });
     expect(queryKey.status).toBe(400);
     expect(queryKey.body.code).toBe('invalid_key');
     expect(persistSetting).not.toHaveBeenCalled();
@@ -416,7 +416,7 @@ describe('DELETE /workspace/settings', () => {
 
     const res = await request(app)
       .post('/workspace/settings')
-      .send({ scope: 'user', key: 'ui.theme', value: 'Qwen Dark' });
+      .send({ scope: 'user', key: 'ui.theme', value: '10Router Dark' });
     expect(res.status).toBe(200);
     expect(onArrive).toHaveBeenCalledTimes(1);
     expect(onArrive).toHaveBeenCalledWith('POST', '/workspace/settings');
@@ -434,7 +434,7 @@ describe('DELETE /workspace/settings', () => {
     // of hanging until the suite timeout.
     const res = await request(app)
       .post('/workspace/settings')
-      .send({ scope: 'user', key: 'ui.theme', value: 'Qwen Dark' })
+      .send({ scope: 'user', key: 'ui.theme', value: '10Router Dark' })
       .timeout(2000);
     expect(res.status).toBe(500);
     expect(persistSetting).not.toHaveBeenCalled();
@@ -689,13 +689,13 @@ describe('DELETE /workspaces/:workspace/settings', () => {
     const { app, persistSetting } = makeQualifiedApp();
     const queryScope = await request(app)
       .post('/workspaces/secondary/settings?scope=workspace&key=ui.theme')
-      .send({ value: 'Qwen Dark' });
+      .send({ value: '10Router Dark' });
     expect(queryScope.status).toBe(400);
     expect(queryScope.body.code).toBe('invalid_scope');
 
     const queryKey = await request(app)
       .post('/workspaces/secondary/settings?key=ui.theme')
-      .send({ scope: 'workspace', value: 'Qwen Dark' });
+      .send({ scope: 'workspace', value: '10Router Dark' });
     expect(queryKey.status).toBe(400);
     expect(queryKey.body.code).toBe('invalid_key');
     expect(persistSetting).not.toHaveBeenCalled();

@@ -109,7 +109,7 @@ describe('WebShellSidebar session git marker', () => {
         displayName: 'Worktree session',
         worktree: {
           slug: 'feat-a',
-          path: '/tmp/project/.qwen/worktrees/feat-a',
+          path: '/tmp/project/.10router/worktrees/feat-a',
           branch: 'worktree-feat-a',
         },
       }),

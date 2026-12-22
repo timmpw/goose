@@ -9,26 +9,26 @@ import { darkSemanticColors } from './semantic-tokens.js';
 
 const qwenDarkColors: ColorsTheme = {
   type: 'dark',
-  Background: '#141414',
-  Foreground: '#e1e1e1',
-  LightBlue: '#59C2FF',
-  AccentBlue: '#39BAE6',
-  AccentPurple: '#D2A6FF',
-  AccentCyan: '#95E6CB',
-  AccentGreen: '#AAD94C',
-  AccentYellow: '#e5c07b',
-  AccentRed: '#F26D78',
+  Background: '#0E1016',
+  Foreground: '#E6EAF2',
+  LightBlue: '#769DF9',
+  AccentBlue: '#4A7EF7',
+  AccentPurple: '#A78BFA',
+  AccentCyan: '#5EC8E5',
+  AccentGreen: '#5FD49A',
+  AccentYellow: '#F2C14E',
+  AccentRed: '#F2667A',
   AccentYellowDim: '#8B7530',
   AccentRedDim: '#8B3A4A',
-  DiffAdded: '#AAD94C',
-  DiffRemoved: '#F26D78',
-  Comment: '#787880',
-  Gray: '#92929b',
-  GradientColors: ['#a594e8', '#c4b5fd'],
+  DiffAdded: '#5FD49A',
+  DiffRemoved: '#F2667A',
+  Comment: '#7C8597',
+  Gray: '#98A1B3',
+  GradientColors: ['#2463F5', '#769DF9'],
 };
 
 export const QwenDark: Theme = new Theme(
-  'Qwen Dark',
+  '10Router Dark',
   'dark',
   {
     hljs: {

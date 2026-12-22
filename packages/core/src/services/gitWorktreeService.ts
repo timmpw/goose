@@ -1815,7 +1815,7 @@ export const BASELINE_COMMIT_MESSAGE = 'baseline (dirty state overlay)';
 
 /**
  * Default directory and branch-prefix name used for worktrees.
- * Changing this value affects the on-disk layout (`~/.qwen/<WORKTREES_DIR>/`)
+ * Changing this value affects the on-disk layout (`~/.10router/<WORKTREES_DIR>/`)
  * **and** the default git branch prefix (`<WORKTREES_DIR>/<sessionId>/…`).
  */
 export const WORKTREES_DIR = 'worktrees';
@@ -1949,7 +1949,7 @@ interface SessionConfigFile {
 }
 
 export interface GitWorktreeServiceOptions {
-  /** Repository-relative root for user/session worktrees (default: '.qwen/worktrees'). */
+  /** Repository-relative root for user/session worktrees (default: '.10router/worktrees'). */
   worktreeRoot?: string;
 }
 
@@ -2048,7 +2048,7 @@ export class GitWorktreeService {
    * directory. Used by callers that need to anchor general-purpose
    * worktrees at the *repo* root rather than the cwd they were invoked
    * from — otherwise running `qwen` from a monorepo subdirectory would
-   * scatter `.qwen/worktrees/` under each subdirectory instead of
+   * scatter `.10router/worktrees/` under each subdirectory instead of
    * gathering them under the repo root.
    *
    * Returns the canonical top-level path on success, or `null` when the
@@ -3392,7 +3392,7 @@ export class GitWorktreeService {
   // ──────────────────────────────────────────────────────────────────────
   // User-facing worktree APIs (used by EnterWorktree / ExitWorktree tools
   // and AgentTool `isolation: 'worktree'`). These create worktrees under
-  // `<projectRoot>/.qwen/worktrees/<slug>` rather than under the
+  // `<projectRoot>/.10router/worktrees/<slug>` rather than under the
   // session-scoped Arena baseDir.
   // ──────────────────────────────────────────────────────────────────────
 
@@ -3420,7 +3420,7 @@ export class GitWorktreeService {
 
   /**
    * Returns the directory holding all general-purpose worktrees for this
-   * repo: `<projectRoot>/<worktree.root>` (default `<projectRoot>/.qwen/worktrees`).
+   * repo: `<projectRoot>/<worktree.root>` (default `<projectRoot>/.10router/worktrees`).
    */
   getUserWorktreesDir(): string {
     return path.join(this.sourceRepoPath, ...this.userWorktreeRoot.segments);
@@ -3512,7 +3512,7 @@ export class GitWorktreeService {
    * repo.
    *
    * Used by Phase D-1's re-attach path: when `--worktree foo` is passed
-   * and `<repoRoot>/.qwen/worktrees/foo` already exists on disk, we
+   * and `<repoRoot>/.10router/worktrees/foo` already exists on disk, we
    * verify it really IS a Qwen-managed worktree of the current repo (not
    * a standalone `git init` someone dropped at that path) before
    * assuming it's safe to chdir into. Returning the HEAD SHA in the
@@ -3535,7 +3535,7 @@ export class GitWorktreeService {
    * 4. `--show-toplevel` → git's idea of the worktree top. For a real
    *    linked worktree this equals `worktreePath`; for a plain
    *    directory living UNDER the main repo (e.g. `mkdir
-   *    <repo>/.qwen/worktrees/foo`) git walks up to the outer `.git`
+   *    <repo>/.10router/worktrees/foo`) git walks up to the outer `.git`
    *    and returns the OUTER repo's root — which would otherwise pass
    *    the common-dir check and let us "re-attach" to a non-worktree
    *    directory. Compare paths to reject this.
@@ -3935,7 +3935,7 @@ export class GitWorktreeService {
   }
 
   /**
-   * Creates a general-purpose worktree at `<projectRoot>/.qwen/worktrees/<slug>`
+   * Creates a general-purpose worktree at `<projectRoot>/.10router/worktrees/<slug>`
    * with branch `worktree-<slug>`. Used by `EnterWorktreeTool` and
    * `AgentTool isolation:'worktree'`.
    *
@@ -4851,7 +4851,7 @@ export class GitWorktreeService {
       return;
     }
     const gitDirAbs = path.join(repoRootAbs, '.git');
-    const qwenDirAbs = path.join(repoRootAbs, '.qwen');
+    const qwenDirAbs = path.join(repoRootAbs, '.10router');
     const worktreesDirAbs = path.join(
       repoRootAbs,
       ...this.userWorktreeRoot.segments,
@@ -4915,12 +4915,12 @@ export class GitWorktreeService {
       // Refuse to symlink git-internal paths into the worktree. `.git`
       // would silently break commits / status / diff inside the
       // worktree (the worktree's own gitlink file points at the parent
-      // common-dir, and a symlink would shadow it). The whole `.qwen`
-      // tree is also off-limits: linking `.qwen` (parent) would
-      // recursively pull `.qwen/worktrees` into the new worktree,
-      // recreating the loop; linking `.qwen/worktrees` directly
-      // creates the same loop more obviously; and `.qwen/projects`
-      // / `.qwen/tmp` are CLI metadata users have no legitimate
+      // common-dir, and a symlink would shadow it). The whole `.10router`
+      // tree is also off-limits: linking `.10router` (parent) would
+      // recursively pull `.10router/worktrees` into the new worktree,
+      // recreating the loop; linking `.10router/worktrees` directly
+      // creates the same loop more obviously; and `.10router/projects`
+      // / `.10router/tmp` are CLI metadata users have no legitimate
       // reason to share across worktrees.
       // `gitDirAbs` / `qwenDirAbs` are canonical (derived from the
       // realpath'd `repoRootAbs` hoisted above the loop), so these
@@ -4934,7 +4934,7 @@ export class GitWorktreeService {
       if (isWithinRoot(sourceAbs, qwenDirAbs)) {
         debugLogger.warn(
           `symlinkConfiguredDirectories: refusing path "${raw}" — ` +
-            `the .qwen tree is CLI-managed; symlinking any of it could ` +
+            `the .10router tree is CLI-managed; symlinking any of it could ` +
             `create a worktrees-inside-worktrees loop or alias CLI metadata.`,
         );
         continue;
@@ -4974,7 +4974,7 @@ export class GitWorktreeService {
       // containment + blocklist checks against the realpath. The lexical
       // checks above only see `path.resolve(repoRoot, raw)` — they can't
       // tell that `<repo>/node_modules` is actually a symlink chaining
-      // into `.git`, an outside dir, or `.qwen`. Without this step a
+      // into `.git`, an outside dir, or `.10router`. Without this step a
       // committed-or-out-of-band source symlink bypasses every guard the
       // lexical loop set up. Use the realpath as the symlink target so
       // the new link points canonically rather than preserving the chain.
@@ -5001,7 +5001,7 @@ export class GitWorktreeService {
       }
       if (isWithinRoot(realSource, qwenDirAbs)) {
         debugLogger.warn(
-          `symlinkConfiguredDirectories: refusing path "${raw}" — real source ${realSource} resolves inside .qwen`,
+          `symlinkConfiguredDirectories: refusing path "${raw}" — real source ${realSource} resolves inside .10router`,
         );
         continue;
       }
@@ -5134,13 +5134,13 @@ export class GitWorktreeService {
   /**
    * Ignores the managed worktrees directory through the repository's
    * `info/exclude`, idempotently. The rule must not live in a checkout
-   * file: a daemon-written `.qwen/.gitignore` is itself untracked work,
+   * file: a daemon-written `.10router/.gitignore` is itself untracked work,
    * which made the handoff's local-clean gate refuse every pristine
    * checkout and the cleanup's has-work gate preserve every clean
    * worktree. `info/exclude` keeps `git status` clean without adding an
    * entry of its own. A pattern containing a slash anchors at the repo
    * root, so the rule is computed relative to the repository top — a
-   * service rooted at a subdirectory ignores its own `.qwen/worktrees`.
+   * service rooted at a subdirectory ignores its own `.10router/worktrees`.
    */
   async ensureWorktreesGitignored(slug?: string): Promise<boolean> {
     try {
@@ -5161,7 +5161,7 @@ export class GitWorktreeService {
 
   /**
    * Computes the repository's `info/exclude` path and anchored gitignore rule
-   * for either the dedicated default `.qwen/worktrees/` root or a single
+   * for either the dedicated default `.10router/worktrees/` root or a single
    * managed checkout under a custom `worktree.root` (`/<root>/<slug>/`).
    * Scoping custom-root rules per checkout ensures pointing `worktree.root` at
    * a directory that already holds user files never hides those files from git.
@@ -5215,7 +5215,7 @@ export class GitWorktreeService {
   /**
    * Removes the per-checkout `info/exclude` rule previously added for a custom
    * `worktree.root` checkout. Best-effort and idempotent; leaves default
-   * `/.qwen/worktrees/` untouched.
+   * `/.10router/worktrees/` untouched.
    */
   async removeCustomWorktreeExcludeRule(slug: string): Promise<void> {
     if (this.userWorktreeRoot.isDefault) return;
@@ -5281,7 +5281,7 @@ export class GitWorktreeService {
       .join(realRoot, ...targetSegments, 'probe')
       .split(path.sep)
       .join('/');
-    // The legacy daemon .qwen/.gitignore outranks info/exclude and is the
+    // The legacy daemon .10router/.gitignore outranks info/exclude and is the
     // very file the migration removes, so verify with it temporarily moved
     // aside — otherwise it answers for the rule just written and the probe
     // can never attribute the match to info/exclude. A user-curated
@@ -5290,7 +5290,7 @@ export class GitWorktreeService {
     // the migration must keep the legacy file.
     const legacyGitignore = path.join(
       this.sourceRepoPath,
-      '.qwen',
+      '.10router',
       '.gitignore',
     );
     let legacyMoved: string | null = null;
@@ -5302,8 +5302,8 @@ export class GitWorktreeService {
         legacyContent ===
           `# Auto-generated by qwen-code.\n${WORKTREES_DIR}/\n` &&
         (
-          await git.raw(['ls-files', '--others', '--', '.qwen/.gitignore'])
-        ).trim() === '.qwen/.gitignore'
+          await git.raw(['ls-files', '--others', '--', '.10router/.gitignore'])
+        ).trim() === '.10router/.gitignore'
       ) {
         const moved = `${legacyGitignore}.probe-tmp`;
         try {
@@ -5338,7 +5338,7 @@ export class GitWorktreeService {
       : null;
     // Attribute by SOURCE, not by exact pattern: git reports only the first
     // matching pattern, so a broader rule already in this exclude file
-    // (e.g. an older `.qwen/`) answers for the probe even though the rule
+    // (e.g. an older `.10router/`) answers for the probe even though the rule
     // just written also matches. The path is ignored by this file either
     // way, so the migration may complete; requiring pattern equality would
     // strand the legacy file in that shape. A verdict sourced from any
@@ -5353,7 +5353,7 @@ export class GitWorktreeService {
   }
 
   /**
-   * Drop the daemon-generated `.qwen/.gitignore` when it is byte-exactly
+   * Drop the daemon-generated `.10router/.gitignore` when it is byte-exactly
    * ours and UNTRACKED, so checkouts provisioned by an earlier build stop
    * reading as dirty. A tracked file (the user committed it) or any other
    * content is the user's and stays. Called at provisioning and on the
@@ -5364,7 +5364,7 @@ export class GitWorktreeService {
     try {
       const legacyGitignore = path.join(
         this.sourceRepoPath,
-        '.qwen',
+        '.10router',
         '.gitignore',
       );
       const content = await fs.readFile(legacyGitignore, 'utf8');
@@ -5375,7 +5375,7 @@ export class GitWorktreeService {
       // A git pathspec, not a filesystem path: path.join would produce
       // backslashes on win32, which git parses as escapes, matching
       // nothing and unlinking a file the user committed.
-      const tracked = await git.raw(['ls-files', '--', '.qwen/.gitignore']);
+      const tracked = await git.raw(['ls-files', '--', '.10router/.gitignore']);
       if (tracked.trim().length === 0) {
         // Establish the info/exclude replacement BEFORE removing the old
         // mechanism: an upgraded checkout whose worktree predates the

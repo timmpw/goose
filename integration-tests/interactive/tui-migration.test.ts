@@ -81,7 +81,7 @@ describe.sequential(`TUI migration (${runtime}+${renderer})`, () => {
     const defaults = join(scratch, 'defaults.json');
     const evidenceRoot =
       process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-      join(root, '.qwen/e2e-tests/tui-migration');
+      join(root, '.10router/e2e-tests/tui-migration');
     for (const path of [workspace, home, runtimeDir, evidenceRoot]) {
       mkdirSync(path, { recursive: true });
     }

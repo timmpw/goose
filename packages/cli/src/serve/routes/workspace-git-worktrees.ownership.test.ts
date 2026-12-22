@@ -59,7 +59,7 @@ function makeRepo(slugs: string[] = []): {
   git(repo, 'commit', '-q', '-m', 'init');
 
   const worktrees = slugs.map((slug) => {
-    const target = path.join(repo, '.qwen', 'worktrees', slug);
+    const target = path.join(repo, '.10router', 'worktrees', slug);
     git(repo, 'worktree', 'add', '-q', target, '-b', `qwen/${slug}`);
     return target;
   });
@@ -287,7 +287,7 @@ describe('workspace git worktrees multi-workspace ownership & sessionSummary', (
     const [wsBPath, archivedWt, siblingRunningWt, manyWt] = worktrees;
 
     // Create a worktree owned under ws-b's managed root too.
-    const wsBChildWt = path.join(wsBPath!, '.qwen', 'worktrees', 'b-child');
+    const wsBChildWt = path.join(wsBPath!, '.10router', 'worktrees', 'b-child');
     git(repo, 'worktree', 'add', '-q', wsBChildWt, '-b', 'qwen/b-child');
 
     const runningSessionId = '11111111-1111-4111-8111-111111111111';
@@ -468,7 +468,7 @@ describe('workspace git worktrees multi-workspace ownership & sessionSummary', (
     const [userWt] = worktrees;
     const standbyPath = path.join(
       repo,
-      '.qwen',
+      '.10router',
       'worktrees',
       '.standby-abc123',
     );

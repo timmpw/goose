@@ -245,7 +245,7 @@ export const ZH: Messages = {
   'daemon.connection.retry': '重试连接',
   'hooksApproval.title': '此项目想要运行 hooks',
   'hooksApproval.description':
-    '此项目 .qwen/settings.json 中的 hooks 会在你的机器上执行命令。只有你批准这份确切配置后它们才会启用；hooks 或项目 .env 发生变化时会重新询问。',
+    '此项目 .10router/settings.json 中的 hooks 会在你的机器上执行命令。只有你批准这份确切配置后它们才会启用；hooks 或项目 .env 发生变化时会重新询问。',
   'hooksApproval.scopeNote':
     '批准只记录针对此项目的决定。若启用了文件夹信任且此文件夹未受信任，hooks 仍会保持禁用，直到文件夹受信任。',
   'hooksApproval.approve': '批准 hooks',
@@ -1550,7 +1550,7 @@ export const ZH: Messages = {
 
 主会话正在等我回答上面的问题。我想先了解细节，再作答。请先阅读相关代码与上下文。结论以你核实到的事实为准，未核实的内容要标注。
 
-请把解释写成自包含单文件 HTML（内联 CSS，不引用外部资源）。语言要求：整页必须用简体中文写作——每个标题、正文句子、列表项和标签都用中文，不要混用其他语言。借鉴 ASD-STE100 受控句式：一句一个意思、主动语态、每句不超过 20 字（代码与标识符按 1 词计）、同一概念只用一个词、条件写在动作之前、三项以上用列表、不用比喻和感叹号。代码、命令、路径、配置键名原样保留。内容覆盖：每个问题的背景；每个选项的含义、差异、影响与风险；给出建议并说明理由。不要替我作答，也不要改动主会话。文件保存到 .qwen/tmp/ 下（例如 .qwen/tmp/ask-details.html），完成后回复文件路径和一句话摘要。`,
+请把解释写成自包含单文件 HTML（内联 CSS，不引用外部资源）。语言要求：整页必须用简体中文写作——每个标题、正文句子、列表项和标签都用中文，不要混用其他语言。借鉴 ASD-STE100 受控句式：一句一个意思、主动语态、每句不超过 20 字（代码与标识符按 1 词计）、同一概念只用一个词、条件写在动作之前、三项以上用列表、不用比喻和感叹号。代码、命令、路径、配置键名原样保留。内容覆盖：每个问题的背景；每个选项的含义、差异、影响与风险；给出建议并说明理由。不要替我作答，也不要改动主会话。文件保存到 .10router/tmp/ 下（例如 .10router/tmp/ask-details.html），完成后回复文件路径和一句话摘要。`,
   'askUser.multiHint': '可多选',
   'askUser.recommended': '推荐',
   'askUser.progress': (v) => `${v?.current ?? 0}/${v?.total ?? 0} 个问题`,
@@ -2163,7 +2163,7 @@ export const ZH: Messages = {
   'workflowRuns.emptyHistory': '暂时没有已保存的工作流记录。',
   'workflowRuns.emptySaved': '还没有可复用的工作流。',
   'workflowRuns.emptySavedHint':
-    '可以点击“新建”让 10Router 创建、在终端中保存一次已完成的运行，或在 .qwen/workflows 下添加 .js 文件。',
+    '可以点击“新建”让 10Router 创建、在终端中保存一次已完成的运行，或在 .10router/workflows 下添加 .js 文件。',
   'workflowRuns.project': '项目',
   'workflowRuns.user': '用户',
   'workflowRuns.projectDescription': '仅在当前项目中可用',
@@ -3449,7 +3449,7 @@ export const ZH: Messages = {
   'local.pr': '将 GitHub 拉取请求绑定到本会话',
   'local.hooks': '管理 10Router 钩子',
   'local.importConfig': '从 Claude 配置导入 MCP 服务器',
-  'local.init': '分析项目并创建 QWEN.md 文件',
+  'local.init': '分析项目并创建 10ROUTER.md 文件',
   'local.insight': '根据聊天历史生成编程洞察',
   'local.lsp': '显示 LSP 服务器状态',
   'local.remember': '将持久记忆保存到记忆系统',

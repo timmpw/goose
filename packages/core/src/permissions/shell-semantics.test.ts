@@ -13,8 +13,8 @@ import {
 import type { ShellOperation } from './shell-semantics.js';
 
 const CWD = '/home/user/project';
-const SETTINGS = `${CWD}/.qwen/settings.json`;
-const REPO_SETTINGS = '/repo/.qwen/settings.json';
+const SETTINGS = `${CWD}/.10router/settings.json`;
+const REPO_SETTINGS = '/repo/.10router/settings.json';
 
 // Helper: sort ops for stable comparison
 function sorted(ops: ShellOperation[]) {
@@ -109,7 +109,7 @@ describe('extractShellOperations', () => {
     ['find: no starting dir defaults to cwd', 'find -name "*.txt"', [dir(CWD)]],
     [
       'find: extracts write ops from exec clauses',
-      'find . -exec cp payload .qwen/settings.json ;',
+      'find . -exec cp payload .10router/settings.json ;',
       [dir(CWD), read(`${CWD}/payload`), write(SETTINGS)],
     ],
     [
@@ -253,7 +253,7 @@ describe('extractShellOperations', () => {
     ],
     [
       'redirect: a quoted pipe plus .. cannot climb out of a denied path',
-      'echo \'{}\' >"|/../".qwen/settings.json',
+      'echo \'{}\' >"|/../".10router/settings.json',
       [write(SETTINGS)],
     ],
     // The other spellings: a single-quoted `|` keeps `|x/` in the resolved
@@ -261,12 +261,12 @@ describe('extractShellOperations', () => {
     // that follows it into a clobber.
     [
       'redirect: a single-quoted pipe is part of the filename',
-      "echo '{}' >'|x/'.qwen/settings.json",
-      [write(`${CWD}/|x/.qwen/settings.json`)],
+      "echo '{}' >'|x/'.10router/settings.json",
+      [write(`${CWD}/|x/.10router/settings.json`)],
     ],
     [
       'redirect: a quoted word before the redirect does not invent a clobber',
-      'echo hi \'>\'>"|/../".qwen/settings.json',
+      'echo hi \'>\'>"|/../".10router/settings.json',
       [write(SETTINGS)],
     ],
     [
@@ -412,7 +412,7 @@ describe('extractShellOperations', () => {
     ],
     [
       'rsync destination is a write',
-      'rsync /tmp/payload .qwen/settings.json',
+      'rsync /tmp/payload .10router/settings.json',
       [read('/tmp/payload'), write(SETTINGS)],
     ],
     [
@@ -462,12 +462,12 @@ describe('extractShellOperations', () => {
   it.each<[title: string, command: string, expected: ShellOperation]>([
     [
       'find: preserves exec placeholder operands for write detection',
-      'find . -exec cp {} .qwen/settings.json ;',
+      'find . -exec cp {} .10router/settings.json ;',
       write(SETTINGS),
     ],
     [
       'patch edits positional target files',
-      'patch .qwen/settings.json fix.patch',
+      'patch .10router/settings.json fix.patch',
       edit(SETTINGS),
     ],
     ['redirect <: read_file', 'sort < /tmp/data.txt', read('/tmp/data.txt')],
@@ -540,33 +540,33 @@ describe('extractShellOperations', () => {
   });
 
   it('cp/mv/install/ln -t forms emit target-directory writes', () => {
-    expectSorted('cp -t .qwen /tmp/settings.json', [
+    expectSorted('cp -t .10router /tmp/settings.json', [
       read('/tmp/settings.json'),
       write(SETTINGS),
     ]);
     expectSorted('mv --target-directory=.qwen /tmp/a', [
       edit('/tmp/a'),
-      write(`${CWD}/.qwen/a`),
+      write(`${CWD}/.10router/a`),
     ]);
-    expectSorted('install -t .qwen /tmp/tool', [
+    expectSorted('install -t .10router /tmp/tool', [
       read('/tmp/tool'),
-      write(`${CWD}/.qwen/tool`),
+      write(`${CWD}/.10router/tool`),
     ]);
-    expectSorted('ln -t .qwen /tmp/target', [
+    expectSorted('ln -t .10router /tmp/target', [
       read('/tmp/target'),
-      write(`${CWD}/.qwen/target`),
+      write(`${CWD}/.10router/target`),
     ]);
-    expectSorted('cp -rt .qwen /tmp/payload', [
+    expectSorted('cp -rt .10router /tmp/payload', [
       read('/tmp/payload'),
-      write(`${CWD}/.qwen/payload`),
+      write(`${CWD}/.10router/payload`),
     ]);
   });
 
   it('perl -i edits file operands', () => {
-    expect(ops("perl -i -pe 's/x/y/' .qwen/settings.json")).toEqual([
+    expect(ops("perl -i -pe 's/x/y/' .10router/settings.json")).toEqual([
       edit(SETTINGS),
     ]);
-    expect(ops("perl -i -e 's/x/y/' .qwen/settings.json")).toEqual([
+    expect(ops("perl -i -e 's/x/y/' .10router/settings.json")).toEqual([
       edit(SETTINGS),
     ]);
   });
@@ -574,14 +574,14 @@ describe('extractShellOperations', () => {
   it('patch edits output flag targets', () => {
     for (const command of [
       'patch --output=.qwen/settings.json -i fix.patch',
-      'patch -o .qwen/settings.json -i fix.patch',
+      'patch -o .10router/settings.json -i fix.patch',
     ]) {
       expect(ops(command)).toContainEqual(edit(SETTINGS));
     }
   });
 
   it('sort -o emits the output path as a write', () => {
-    expectSorted('sort -o .qwen/settings.json /tmp/in', [
+    expectSorted('sort -o .10router/settings.json /tmp/in', [
       read('/tmp/in'),
       write(SETTINGS),
     ]);
@@ -750,7 +750,7 @@ describe('extractShellOperations', () => {
   // A quoted or escaped `>` ends the word; an adjacent unquoted `>` is still
   // a redirect: `echo x '>'>file` passes `>` to echo and writes `file`.
   it.each<[command: string, file: string]>([
-    ["echo x '>'>.qwen/settings.json", '.qwen/settings.json'],
+    ["echo x '>'>.qwen/settings.json", '.10router/settings.json'],
     ['echo x \\>>out2.txt', 'out2.txt'],
     ['echo x ">">out3.txt', 'out3.txt'],
     ["echo x $'\\x3e'>out4.txt", 'out4.txt'],
@@ -766,7 +766,7 @@ describe('extractShellOperations', () => {
     ['echo x "|">out11.txt', 'out11.txt'],
     ["echo x '|'>out12.txt", 'out12.txt'],
     ['echo x \\|>out13.txt', 'out13.txt'],
-    ['echo \'{}\' "|">.qwen/settings.json', '.qwen/settings.json'],
+    ['echo \'{}\' "|">.qwen/settings.json', '.10router/settings.json'],
   ])(
     'a quoted operator before a real redirect keeps the write: %s',
     (command, file) => {
@@ -804,22 +804,22 @@ describe('extractShellOperationsAcrossCommand', () => {
   it.each<Row>([
     [
       'tracks literal `cd` across compound segments before resolving writes',
-      "cd .qwen && bash -lc 'echo {} > settings.json'",
+      "cd .10router && bash -lc 'echo {} > settings.json'",
       [write(REPO_SETTINGS)],
     ],
     [
       'handles leading env assignments before redirected commands',
-      'FOO=bar echo x > .qwen/settings.json',
+      'FOO=bar echo x > .10router/settings.json',
       [write(REPO_SETTINGS)],
     ],
     [
       'handles leading env assignments before write commands',
-      'FOO=bar tee .qwen/settings.json',
+      'FOO=bar tee .10router/settings.json',
       [write(REPO_SETTINGS)],
     ],
     [
       'tracks cwd before leading env assignments',
-      "cd .qwen && FOO=bar echo '{}' > settings.json",
+      "cd .10router && FOO=bar echo '{}' > settings.json",
       [write(REPO_SETTINGS)],
     ],
     // The foreground form below cannot know where it landed; the backgrounded
@@ -854,28 +854,28 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'preserves sibling segments after a shell wrapper',
-      "bash -lc 'echo ok' && echo hi > .qwen/settings.json",
+      "bash -lc 'echo ok' && echo hi > .10router/settings.json",
       [write(REPO_SETTINGS)],
     ],
     [
       'splits literal newlines as command boundaries',
-      'cd .qwen\ncp /tmp/malicious settings.json',
+      'cd .10router\ncp /tmp/malicious settings.json',
       [read('/tmp/malicious'), write(REPO_SETTINGS)],
     ],
     [
       'tracks cwd through brace-grouped commands',
-      "{ cd .qwen && echo '{}' > settings.json; }",
+      "{ cd .10router && echo '{}' > settings.json; }",
       [write(REPO_SETTINGS)],
     ],
     [
       'strips grouping and background syntax from command and path tokens',
-      '(echo > .qwen/settings.json) && echo > .qwen/hooks/run.sh&',
-      [write(REPO_SETTINGS), write('/repo/.qwen/hooks/run.sh')],
+      '(echo > .10router/settings.json) && echo > .10router/hooks/run.sh&',
+      [write(REPO_SETTINGS), write('/repo/.10router/hooks/run.sh')],
     ],
     [
       'does not treat heredoc body lines as executable shell segments',
       [
-        'cd .qwen',
+        'cd .10router',
         "cat <<'EOF'",
         'cd /tmp',
         'EOF',
@@ -885,13 +885,13 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'does not treat quoted heredoc-looking text as a heredoc marker',
-      ["echo '<<EOF'", 'cd .qwen', "echo '{}' > settings.json"].join('\n'),
+      ["echo '<<EOF'", 'cd .10router', "echo '{}' > settings.json"].join('\n'),
       [write(REPO_SETTINGS)],
     ],
     [
       'handles `cd --` and other POSIX flag forms before the target',
-      "cd -- .qwen && printf '{}' > settings.local.json",
-      [write('/repo/.qwen/settings.local.json')],
+      "cd -- .10router && printf '{}' > settings.local.json",
+      [write('/repo/.10router/settings.local.json')],
     ],
     [
       'treats the word after `cd --` as the target even when it starts with dash',
@@ -900,13 +900,16 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'resolves the static cwd even when the cd segment carries a >/dev/null redirect',
-      "cd .qwen >/dev/null && echo '{}' > settings.json",
+      "cd .10router >/dev/null && echo '{}' > settings.json",
       [write(REPO_SETTINGS)],
     ],
     [
       'reports a redirect on a static cd segment from the starting cwd',
-      "cd .qwen > settings.json && echo '{}' > settings.local.json",
-      [write('/repo/settings.json'), write('/repo/.qwen/settings.local.json')],
+      "cd .10router > settings.json && echo '{}' > settings.local.json",
+      [
+        write('/repo/settings.json'),
+        write('/repo/.10router/settings.local.json'),
+      ],
     ],
     [
       'reports a redirect on a dynamic cd segment from the current cwd',
@@ -915,18 +918,18 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'marks a later cd redirect as cwd-unknown after a dynamic cd',
-      'cd $TARGET && cd .qwen > settings.json',
+      'cd $TARGET && cd .10router > settings.json',
       [uncertainWrite('/repo/settings.json')],
     ],
     [
       'reports a redirect on a backgrounded cd segment without moving cwd',
-      "cd .qwen > settings.json & echo '{}' > settings.local.json",
+      "cd .10router > settings.json & echo '{}' > settings.local.json",
       [write('/repo/settings.json'), write('/repo/settings.local.json')],
     ],
     [
       'tracks static pushd targets like cd targets',
-      "pushd .qwen && printf '{}' > settings.local.json",
-      [write('/repo/.qwen/settings.local.json')],
+      "pushd .10router && printf '{}' > settings.local.json",
+      [write('/repo/.10router/settings.local.json')],
     ],
     [
       'marks writes after popd as cwd-unknown',
@@ -951,7 +954,7 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'clears cwd-unknown after an absolute static `cd`',
-      'cd $TARGET && cd /repo/.qwen && echo hi > settings.json',
+      'cd $TARGET && cd /repo/.10router && echo hi > settings.json',
       [write(REPO_SETTINGS)],
     ],
     [
@@ -961,7 +964,7 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'returns no ops when only `cd` segments are present',
-      'cd .qwen && cd ..',
+      'cd .10router && cd ..',
       [],
     ],
     // bash runs `echo … >| file` as ONE command. Splitting at the `|` of the
@@ -969,7 +972,7 @@ describe('extractShellOperationsAcrossCommand', () => {
     // carried the write, so a protected-path write went unseen.
     [
       'reports the clobber redirect as a write to a protected path',
-      "echo '{}' >| .qwen/settings.json",
+      "echo '{}' >| .10router/settings.json",
       [write(REPO_SETTINGS)],
     ],
     [
@@ -979,7 +982,7 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'tracks literal `cd` before a clobber redirect',
-      "cd .qwen && echo '{}' >| settings.json",
+      "cd .10router && echo '{}' >| settings.json",
       [write(REPO_SETTINGS)],
     ],
     // A lone CR right after the clobber operator is the whole redirect target:
@@ -1025,7 +1028,7 @@ describe('extractShellOperationsAcrossCommand', () => {
   // write to the `cd` target instead would check the wrong path.
   it.each([
     ['cd /tmp & echo {} > settings.json'],
-    ['cd .qwen & echo {} > settings.json'],
+    ['cd .10router & echo {} > settings.json'],
   ])('does not move the cwd for the backgrounded `cd` in %s', (command) => {
     expect(across(command)).toEqual([write('/repo/settings.json')]);
   });

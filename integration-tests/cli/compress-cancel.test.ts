@@ -28,7 +28,7 @@ describe.skipIf(process.platform === 'win32')(
       );
       const workspace = path.join(root, 'workspace');
       const home = path.join(root, 'home');
-      const qwenHome = path.join(home, '.qwen');
+      const qwenHome = path.join(home, '.10router');
       mkdirSync(workspace);
       mkdirSync(qwenHome, { recursive: true });
       writeFileSync(

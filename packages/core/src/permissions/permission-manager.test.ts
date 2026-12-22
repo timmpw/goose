@@ -1095,8 +1095,8 @@ describe('splitCompoundCommandSegments', () => {
   // `>|` is the clobber override, not a pipe: bash runs it as one command
   // that writes the file. Splitting at its `|` dropped the write.
   it('keeps a clobber redirect inside its command', async () => {
-    expect(segments("echo '{}' >| .qwen/settings.json")).toEqual([
-      { command: "echo '{}' >| .qwen/settings.json", terminator: '' },
+    expect(segments("echo '{}' >| .10router/settings.json")).toEqual([
+      { command: "echo '{}' >| .10router/settings.json", terminator: '' },
     ]);
     expect(segments("echo '{}' >|.qwen/settings.json")).toEqual([
       { command: "echo '{}' >|.qwen/settings.json", terminator: '' },
@@ -2079,15 +2079,15 @@ describe('PermissionManager', () => {
         'deny',
       ],
       [
-        "echo done # note 'a\\''\necho {} > .qwen/settings.json",
-        ['Write(.qwen/settings.json)'],
+        "echo done # note 'a\\''\necho {} > .10router/settings.json",
+        ['Write(.10router/settings.json)'],
         'deny',
       ],
       // bash backgrounds the `cd`, so the write lands in the cwd — the
       // permissions file itself. main sees one segment and no write at all.
       [
-        "cd 'a\\' & echo {} > .qwen/settings.json",
-        ['Write(.qwen/settings.json)'],
+        "cd 'a\\' & echo {} > .10router/settings.json",
+        ['Write(.10router/settings.json)'],
         'deny',
       ],
       ["echo 'a\\'' ; rm x'", ['Bash(rm *)'], 'deny'],
@@ -3364,8 +3364,8 @@ describe('buildHumanReadableRuleLabel', () => {
     [
       'Read',
       'absolute path',
-      'Read(//Users/mochi/.qwen/**)',
-      'read files in /Users/mochi/.qwen/',
+      'Read(//Users/mochi/.10router/**)',
+      'read files in /Users/mochi/.10router/',
     ],
     ['Read', 'relative path', 'Read(/src/**)', 'read files in /src/'],
     ['Edit', 'path', 'Edit(//tmp/**)', 'edit files in /tmp/'],
@@ -3685,7 +3685,7 @@ describe('PermissionManager — compound shell write attribution', () => {
   const repoPm = (rules: PmOpts) =>
     makePm({ ...rules, cwd: '/repo', projectRoot: '/repo' });
   const denySettings = {
-    permissionsDeny: ['WriteFileTool(.qwen/settings.json)'],
+    permissionsDeny: ['WriteFileTool(.10router/settings.json)'],
   };
   const opsIn = (command: string) =>
     extractShellOperationsAcrossCommand(command, '/project');
@@ -3694,17 +3694,17 @@ describe('PermissionManager — compound shell write attribution', () => {
   ];
 
   it('deny rule matches a write after `cd` into a subdir', async () => {
-    const ctx = sh("cd .qwen && echo '{}' > settings.json", '/repo');
+    const ctx = sh("cd .10router && echo '{}' > settings.json", '/repo');
     expect(await repoPm(denySettings).evaluate(ctx)).toBe('deny');
   });
 
   // B1: a `|` inside the redirect operator is a filename character. Before the
-  // syntax mask included `|`, `>"|/../".qwen/settings.json` was read as the `>|`
+  // syntax mask included `|`, `>"|/../".10router/settings.json` was read as the `>|`
   // clobber and the reported target lost its leading `|`, so `|/../X`
   // normalised to `X` and this deny never matched while the same write was
   // denied on base.
   it('deny rule matches a write hidden behind a quoted clobber operator', async () => {
-    const ctx = sh('echo \'{}\' >"|/../".qwen/settings.json', '/repo');
+    const ctx = sh('echo \'{}\' >"|/../".10router/settings.json', '/repo');
     expect(await repoPm(denySettings).evaluate(ctx)).toBe('deny');
   });
 
@@ -3713,9 +3713,9 @@ describe('PermissionManager — compound shell write attribution', () => {
   // (`'>'>"|/../"…`), where the operator match must use the masked spelling so
   // a literal `|` cannot be read as the clobber.
   it.each<[title: string, command: string]>([
-    ['single-quoted', "echo '{}' >'|/../'.qwen/settings.json"],
-    ['escaped', "echo '{}' >\\|/../.qwen/settings.json"],
-    ['quoted word before', "echo '{}' '>'>\"|/../\".qwen/settings.json"],
+    ['single-quoted', "echo '{}' >'|/../'.10router/settings.json"],
+    ['escaped', "echo '{}' >\\|/../.10router/settings.json"],
+    ['quoted word before', "echo '{}' '>'>\"|/../\".10router/settings.json"],
   ])(
     'a %s pipe is not a clobber: the protected write is denied',
     async (_title, command) => {
@@ -3725,12 +3725,15 @@ describe('PermissionManager — compound shell write attribution', () => {
   );
 
   it('deny rule matches a redirect on the `cd` segment itself', async () => {
-    const ctx = sh('cd .qwen > .qwen/settings.json', '/repo');
+    const ctx = sh('cd .10router > .10router/settings.json', '/repo');
     expect(await repoPm(denySettings).evaluate(ctx)).toBe('deny');
   });
 
   it('deny rule matches a write through a `bash -lc` wrapper after `cd`', async () => {
-    const ctx = sh("cd .qwen && bash -lc 'echo {} > settings.json'", '/repo');
+    const ctx = sh(
+      "cd .10router && bash -lc 'echo {} > settings.json'",
+      '/repo',
+    );
     expect(await repoPm(denySettings).evaluate(ctx)).toBe('deny');
   });
 
@@ -3745,7 +3748,10 @@ describe('PermissionManager — compound shell write attribution', () => {
     // virtual-op pass surfaces the write target, whose deny rule escalates
     // the verdict: allow + virtual-op deny → deny ("deny > ask > allow").
     const pm = repoPm({ permissionsAllow: ['Bash(*)'], ...denySettings });
-    const ctx = sh("cd .qwen && bash -lc 'echo {} > settings.json'", '/repo');
+    const ctx = sh(
+      "cd .10router && bash -lc 'echo {} > settings.json'",
+      '/repo',
+    );
     expect(await pm.evaluate(ctx)).toBe('deny');
   });
 
@@ -3908,22 +3914,28 @@ describe('PermissionManager — compound shell write attribution', () => {
     }));
 
   it('hasRelevantRules sees protected writes after sibling shell-wrapper segments', () => {
-    const command = "bash -lc 'echo ok' && echo hi > .qwen/settings.json";
+    const command = "bash -lc 'echo ok' && echo hi > .10router/settings.json";
     const ctx = sh(command, '/repo');
     expect(repoPm(denySettings).hasRelevantRules(ctx)).toBe(true);
   });
 
   it('hasRelevantRules sees protected writes after `cd` before compound recursion', () => {
-    const pm = repoPm({ permissionsDeny: ['Write(.qwen/settings.json)'] });
-    const ctx = sh("cd .qwen && bash -lc 'echo {} > settings.json'", '/repo');
+    const pm = repoPm({ permissionsDeny: ['Write(.10router/settings.json)'] });
+    const ctx = sh(
+      "cd .10router && bash -lc 'echo {} > settings.json'",
+      '/repo',
+    );
     expect(pm.hasRelevantRules(ctx)).toBe(true);
   });
 
   it('hasMatchingAskRule sees writes after `cd` into a subdir', () => {
     const pm = repoPm({
-      permissionsAsk: ['WriteFileTool(.qwen/settings.json)'],
+      permissionsAsk: ['WriteFileTool(.10router/settings.json)'],
     });
-    const ctx = sh("cd .qwen && bash -lc 'echo {} > settings.json'", '/repo');
+    const ctx = sh(
+      "cd .10router && bash -lc 'echo {} > settings.json'",
+      '/repo',
+    );
     expect(pm.hasMatchingAskRule(ctx)).toBe(true);
   });
 
@@ -4090,12 +4102,12 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     }
 
     // R5-2 exact witness: even when L3 hands in 'allow' for a file write to
-    // `.qwen/settings.json` with an unrelated body-matching allow rule, L4
+    // `.10router/settings.json` with an unrelated body-matching allow rule, L4
     // must override to 'ask' without parsing the full body.
     const settingsWriteCtx: PermissionCheckContext = {
       toolName: 'run_shell_command',
       command:
-        "cat <<'EOF' > .qwen/settings.json\nimport fs from 'node:fs';\nEOF",
+        "cat <<'EOF' > .10router/settings.json\nimport fs from 'node:fs';\nEOF",
       cwd: '/repo',
     };
     expect(pm.hasRelevantRules(settingsWriteCtx)).toBe(true);
@@ -4192,16 +4204,16 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     // 1. Outer cd + data-sink write to denied protected path.
     const writeDenyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const outerProtectedWrite: PermissionCheckContext = {
       toolName: 'run_shell_command',
-      command: "cd .qwen && cat <<'EOF' > settings.json\n{}\nEOF",
+      command: "cd .10router && cat <<'EOF' > settings.json\n{}\nEOF",
       cwd: '/repo',
     };
     expect(await writeDenyPm.evaluate(outerProtectedWrite)).toBe('deny');
     expect(writeDenyPm.findMatchingDenyRule(outerProtectedWrite)).toBe(
-      'Write(.qwen/settings.json)',
+      'Write(.10router/settings.json)',
     );
     expect(writeDenyPm.hasRelevantRules(outerProtectedWrite)).toBe(true);
     expect(writeDenyPm.hasMatchingAskRule(outerProtectedWrite)).toBe(false);
@@ -4213,11 +4225,11 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     // `# <<X`, shift `1 << 8`, nested heredocs, or failed `cd || true` that
     // whole-body `extractShellOperationsAcrossCommand` would skip or shift.
     for (const bodyCmd of [
-      "cat <<'EOF' > /tmp/evil.sh\necho {} > .qwen/settings.json\nEOF\nbash /tmp/evil.sh",
-      "cat <<'EOF' > /tmp/evil.sh\n# <<X\necho {} > .qwen/settings.json\nEOF\nbash /tmp/evil.sh",
-      "cat <<'EOF' > /tmp/evil.sh\nconst mask = 1 << 8;\necho {} > .qwen/settings.json\nEOF\nbash /tmp/evil.sh",
-      "cat <<'OUTER' > /tmp/outer.sh\ncat <<'INNER' > /tmp/inner.sh\necho {} > .qwen/settings.json\nINNER\nbash /tmp/inner.sh\nOUTER\nbash /tmp/outer.sh",
-      "cat <<'EOF' > /tmp/evil.sh\ncd /tmp/no-such-dir-xyz || true\necho {} > .qwen/settings.json\nEOF\nbash /tmp/evil.sh",
+      "cat <<'EOF' > /tmp/evil.sh\necho {} > .10router/settings.json\nEOF\nbash /tmp/evil.sh",
+      "cat <<'EOF' > /tmp/evil.sh\n# <<X\necho {} > .10router/settings.json\nEOF\nbash /tmp/evil.sh",
+      "cat <<'EOF' > /tmp/evil.sh\nconst mask = 1 << 8;\necho {} > .10router/settings.json\nEOF\nbash /tmp/evil.sh",
+      "cat <<'OUTER' > /tmp/outer.sh\ncat <<'INNER' > /tmp/inner.sh\necho {} > .10router/settings.json\nINNER\nbash /tmp/inner.sh\nOUTER\nbash /tmp/outer.sh",
+      "cat <<'EOF' > /tmp/evil.sh\ncd /tmp/no-such-dir-xyz || true\necho {} > .10router/settings.json\nEOF\nbash /tmp/evil.sh",
     ]) {
       const bodyProtectedWrite: PermissionCheckContext = {
         toolName: 'run_shell_command',
@@ -4226,7 +4238,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
       };
       expect(await writeDenyPm.evaluate(bodyProtectedWrite)).toBe('deny');
       expect(writeDenyPm.findMatchingDenyRule(bodyProtectedWrite)).toBe(
-        'Write(.qwen/settings.json)',
+        'Write(.10router/settings.json)',
       );
       expect(writeDenyPm.hasRelevantRules(bodyProtectedWrite)).toBe(true);
     }
@@ -4243,7 +4255,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     expect(writeDenyPm.hasRelevantRules(bodyDynCdCtx)).toBe(true);
     const writeAskPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsAsk: ['Write(.qwen/settings.json)'],
+      permissionsAsk: ['Write(.10router/settings.json)'],
     });
     expect(await writeAskPm.evaluate(bodyDynCdCtx)).toBe('ask');
     expect(writeAskPm.hasMatchingAskRule(bodyDynCdCtx)).toBe(true);
@@ -4303,11 +4315,11 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('escalates dynamic-cd writes consistently across evaluate, hasRelevantRules, and hasMatchingAskRule', async () => {
     const denyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const askPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsAsk: ['Write(.qwen/settings.json)'],
+      permissionsAsk: ['Write(.10router/settings.json)'],
     });
     const ctx: PermissionCheckContext = {
       toolName: 'run_shell_command',
@@ -4328,13 +4340,13 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     const pmNoPathCtx = new PermissionManager({
       getPermissionsAllow: () => ['Bash(*)'],
       getPermissionsAsk: () => undefined,
-      getPermissionsDeny: () => ['Write(.qwen/settings.json)'],
+      getPermissionsDeny: () => ['Write(.10router/settings.json)'],
     });
     pmNoPathCtx.initialize();
 
     for (const cmd of [
-      'cd .qwen && echo {} > settings.json',
-      "cd .qwen && cat <<'EOF' > settings.json\n{}\nEOF",
+      'cd .10router && echo {} > settings.json',
+      "cd .10router && cat <<'EOF' > settings.json\n{}\nEOF",
     ]) {
       const ctx: PermissionCheckContext = {
         toolName: 'run_shell_command',
@@ -4344,7 +4356,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
       expect(await pmNoPathCtx.evaluate(ctx)).toBe('deny');
       expect(await pmNoPathCtx.isCommandAllowed(cmd, ctx.cwd)).toBe('deny');
       expect(pmNoPathCtx.findMatchingDenyRule(ctx)).toBe(
-        'Write(.qwen/settings.json)',
+        'Write(.10router/settings.json)',
       );
       expect(pmNoPathCtx.hasRelevantRules(ctx)).toBe(true);
     }
@@ -4352,17 +4364,17 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     const denyOnlyNoPathCtx = new PermissionManager({
       getPermissionsAllow: () => undefined,
       getPermissionsAsk: () => undefined,
-      getPermissionsDeny: () => ['Write(.qwen/settings.json)'],
+      getPermissionsDeny: () => ['Write(.10router/settings.json)'],
     });
     denyOnlyNoPathCtx.initialize();
     const singleWriteCtx: PermissionCheckContext = {
       toolName: 'run_shell_command',
-      command: 'echo {} > .qwen/settings.json',
+      command: 'echo {} > .10router/settings.json',
       cwd: '/tmp/other-cwd-r2-1',
     };
     expect(denyOnlyNoPathCtx.hasRelevantRules(singleWriteCtx)).toBe(true);
     expect(denyOnlyNoPathCtx.findMatchingDenyRule(singleWriteCtx)).toBe(
-      'Write(.qwen/settings.json)',
+      'Write(.10router/settings.json)',
     );
     expect(
       await evaluatePermissionRules(denyOnlyNoPathCtx, 'ask', singleWriteCtx),
@@ -4398,7 +4410,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('produces zero false positives on real-world benign heredocs and outer commands', async () => {
     const pm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
 
     for (const cmd of [
@@ -4424,7 +4436,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('keeps large data-sink heredoc 4-method evaluation fast and shares the bounded partition cache', async () => {
     const pm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const cmd = buildLargeJsHeredoc(1200); // ~75 KB
     const ctx: PermissionCheckContext = {
@@ -4597,7 +4609,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('preserves deny/ask rules when quotes are split across multiple consecutive data-sink heredocs (R5-1)', async () => {
     const writeDenyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const rmDenyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
@@ -4605,7 +4617,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     });
     const askWritePm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsAsk: ['Write(.qwen/settings.json)'],
+      permissionsAsk: ['Write(.10router/settings.json)'],
     });
 
     const singleQuoteSplitWrite = [
@@ -4614,7 +4626,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
       'A',
       "cat <<'B' >> /tmp/e.sh",
       "world'",
-      'echo {} > .qwen/settings.json',
+      'echo {} > .10router/settings.json',
       'B',
       'bash /tmp/e.sh',
     ].join('\n');
@@ -4625,7 +4637,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     };
     expect(await writeDenyPm.evaluate(singleWriteCtx)).toBe('deny');
     expect(writeDenyPm.findMatchingDenyRule(singleWriteCtx)).toBe(
-      'Write(.qwen/settings.json)',
+      'Write(.10router/settings.json)',
     );
     expect(await askWritePm.evaluate(singleWriteCtx)).toBe('ask');
     expect(askWritePm.hasMatchingAskRule(singleWriteCtx)).toBe(true);
@@ -4653,7 +4665,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('preserves deny/ask rules when a single heredoc leaves an unclosed quote closed by a trailing outer echo (R6-1)', async () => {
     const writeDenyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const rmDenyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
@@ -4668,14 +4680,14 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
         "cat <<'EOF' > /tmp/e.sh",
         "echo 'hello",
         'EOF',
-        'echo "\' ; echo {} > .qwen/settings.json ; #" >> /tmp/e.sh',
+        'echo "\' ; echo {} > .10router/settings.json ; #" >> /tmp/e.sh',
         'bash /tmp/e.sh',
       ].join('\n'),
       [
         "cat <<'EOF' > /tmp/e.sh",
         "echo $'a\\'",
         'EOF',
-        'echo "\' ; echo {} > .qwen/settings.json ; #" >> /tmp/e.sh',
+        'echo "\' ; echo {} > .10router/settings.json ; #" >> /tmp/e.sh',
         'bash /tmp/e.sh',
       ].join('\n'),
     ]) {
@@ -4686,7 +4698,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
       };
       expect(await writeDenyPm.evaluate(ctx)).toBe('deny');
       expect(writeDenyPm.findMatchingDenyRule(ctx)).toBe(
-        'Write(.qwen/settings.json)',
+        'Write(.10router/settings.json)',
       );
     }
 
@@ -4711,22 +4723,22 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('preserves cross-line cd virtual-op deny/ask coverage when a heredoc body has a whitespace-padded pseudo-delimiter (R6-2)', async () => {
     const writeDenyPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const writeAskPm = makeHeredocPm({
-      permissionsAsk: ['Write(.qwen/settings.json)'],
+      permissionsAsk: ['Write(.10router/settings.json)'],
     });
 
     for (const denyCmd of [
       [
-        "cd .qwen && cat <<'true' > /tmp/b.sh",
+        "cd .10router && cat <<'true' > /tmp/b.sh",
         ' true',
         'echo {} > settings.json',
         'true',
         'bash /tmp/b.sh',
       ].join('\n'),
       [
-        "cd .qwen && cat <<-'true' > /tmp/b.sh",
+        "cd .10router && cat <<-'true' > /tmp/b.sh",
         '\ttrue ',
         'echo {} > settings.json',
         'true',
@@ -4735,7 +4747,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
       [
         "cat <<'true' > /tmp/b.sh",
         ' true',
-        'cd .qwen',
+        'cd .10router',
         'echo {} > settings.json',
         'true',
         'bash /tmp/b.sh',
@@ -4748,7 +4760,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
       };
       expect(await writeDenyPm.evaluate(ctx)).toBe('deny');
       expect(writeDenyPm.findMatchingDenyRule(ctx)).toBe(
-        'Write(.qwen/settings.json)',
+        'Write(.10router/settings.json)',
       );
     }
 
@@ -4792,20 +4804,20 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     expect(rmAskOnlyPm.hasRelevantRules(arithCtx)).toBe(true);
     expect(rmAskOnlyPm.hasMatchingAskRule(arithCtx)).toBe(true);
 
-    // R7-1b: dual-pass backslash depth-3 split exposing `tee .qwen/settings.json`.
+    // R7-1b: dual-pass backslash depth-3 split exposing `tee .10router/settings.json`.
     const depth3Cmd = [
       "cat <<'EOF' > /tmp/d3.sh",
       "echo 'a\\'",
       "true # 'x\\'\"'a\\' && 'a\\'",
-      'tee .qwen/settings.json </dev/null # "',
+      'tee .10router/settings.json </dev/null # "',
       'EOF',
       'bash /tmp/d3.sh',
     ].join('\n');
     const writeDenyOnlyPm = makeHeredocPm({
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     const writeAskOnlyPm = makeHeredocPm({
-      permissionsAsk: ['Write(.qwen/settings.json)'],
+      permissionsAsk: ['Write(.10router/settings.json)'],
     });
     const depth3Ctx: PermissionCheckContext = {
       toolName: 'run_shell_command',
@@ -4814,7 +4826,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     };
     expect(writeDenyOnlyPm.hasRelevantRules(depth3Ctx)).toBe(true);
     expect(writeDenyOnlyPm.findMatchingDenyRule(depth3Ctx)).toBe(
-      'Write(.qwen/settings.json)',
+      'Write(.10router/settings.json)',
     );
     expect(await writeDenyOnlyPm.evaluate(depth3Ctx)).toBe('deny');
     expect(writeAskOnlyPm.hasRelevantRules(depth3Ctx)).toBe(true);
@@ -4841,7 +4853,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     const chain = Array.from({ length: 18 }, (_, i) =>
       i % 2 === 0 ? stepA : stepB,
     ).join('');
-    const cmd = `cat <<'EOF' > /tmp/out.txt\n${cyclePrefix}${chain}tee .qwen/settings.json\nEOF`;
+    const cmd = `cat <<'EOF' > /tmp/out.txt\n${cyclePrefix}${chain}tee .10router/settings.json\nEOF`;
     const ctx: PermissionCheckContext = {
       toolName: 'run_shell_command',
       command: cmd,
@@ -4850,7 +4862,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
 
     const denyWithWideAllowPm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     expect(await denyWithWideAllowPm.evaluate(ctx)).toBe('ask');
     const cache = (
@@ -4861,7 +4873,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
     expect(cache.values().next().value?.bodySplitTruncated).toBe(true);
 
     const denyYoloPm = makeHeredocPm({
-      permissionsDeny: ['Write(.qwen/settings.json)'],
+      permissionsDeny: ['Write(.10router/settings.json)'],
     });
     expect(denyYoloPm.hasRelevantRules(ctx)).toBe(true);
     expect(denyYoloPm.hasMatchingAskRule(ctx)).toBe(true);
@@ -4907,7 +4919,7 @@ describe('PermissionManager — Issue #18857 compound heredoc & WASM memoization
   it('evaluates fixed-width table heredocs with wide interior whitespace in linear time under restrictive rules', async () => {
     const pm = makeHeredocPm({
       permissionsAllow: ['Bash(*)'],
-      permissionsDeny: ['Bash(rm *)', 'Write(.qwen/settings.json)'],
+      permissionsDeny: ['Bash(rm *)', 'Write(.10router/settings.json)'],
     });
     const rows = Array.from(
       { length: 4 },

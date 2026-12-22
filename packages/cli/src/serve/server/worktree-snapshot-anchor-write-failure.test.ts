@@ -62,7 +62,7 @@ describe('detached snapshot anchor creation failures', () => {
       const id = randomUUID();
       const worktreePath = path.join(
         target.repo,
-        '.qwen',
+        '.10router',
         'worktrees',
         'unreachable-anchor',
       );

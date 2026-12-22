@@ -67,7 +67,7 @@ async function startRig(opts: {
 }): Promise<Rig> {
   const homeDir = makeTempWorkspace('feedback-home');
   const workspaceDir = makeTempWorkspace('feedback-ws');
-  const qwenHome = path.join(homeDir, '.qwen');
+  const qwenHome = path.join(homeDir, '.10router');
   mkdirSync(qwenHome, { recursive: true });
   if (opts.workspaceSettings) {
     writeWorkspaceSettings(workspaceDir, opts.workspaceSettings);

@@ -5,7 +5,7 @@
 // recording fake control plane that mirrors the pr-watch wire shapes of
 // managed-channel-client.ts and derives the idempotent input id with the REAL
 // core prWatchInputId (cross-language parity witness). No real GitHub, no real
-// ~/.qwen, no daemon. Run from the repo root after build+bundle:
+// ~/.10router, no daemon. Run from the repo root after build+bundle:
 //   node scripts/run-managed-pr-watch-e2e.mjs
 //
 // Coverage: G1 binding-driven observation + baseline; G3 ci_failure /
@@ -283,14 +283,14 @@ async function fakeControlPlane(opts = {}) {
 function workspace() {
   const cwd = mkdtempSync(join(tmpdir(), 'mgh-prw-cwd-'));
   const home = mkdtempSync(join(tmpdir(), 'mgh-prw-home-'));
-  mkdirSync(join(cwd, '.qwen'), { recursive: true });
+  mkdirSync(join(cwd, '.10router'), { recursive: true });
   cleanups.push(() => rmSync(cwd, { recursive: true, force: true }));
   cleanups.push(() => rmSync(home, { recursive: true, force: true }));
   return { cwd, home };
 }
 function writeSettings(ws, gh) {
   writeFileSync(
-    join(ws.cwd, '.qwen', 'settings.json'),
+    join(ws.cwd, '.10router', 'settings.json'),
     JSON.stringify(
       {
         channels: {

@@ -35,11 +35,11 @@ import { E2E_MEMORY_SETTINGS_DEFAULTS } from '../e2e-memory-defaults.js';
 
 export interface SDKTestHelperOptions {
   /**
-   * Optional settings for .qwen/settings.json
+   * Optional settings for .10router/settings.json
    */
   settings?: Record<string, unknown>;
   /**
-   * Whether to create .qwen/settings.json
+   * Whether to create .10router/settings.json
    */
   createQwenConfig?: boolean;
   /**
@@ -92,9 +92,9 @@ export class SDKTestHelper {
     });
     await mkdir(this.testDir, { recursive: true });
 
-    // Optionally create .qwen/settings.json for CLI configuration
+    // Optionally create .10router/settings.json for CLI configuration
     if (options.createQwenConfig !== false) {
-      const qwenDir = join(this.testDir, '.qwen');
+      const qwenDir = join(this.testDir, '.10router');
       await mkdir(qwenDir, { recursive: true });
 
       const optionsSettings = options.settings ?? {};

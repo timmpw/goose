@@ -321,7 +321,7 @@ describe('backfillWorkspaceSessionPrs', () => {
       sidecarPath,
       JSON.stringify({
         slug,
-        worktreePath: `${workspaceCwd}/.qwen/worktrees/${slug}`,
+        worktreePath: `${workspaceCwd}/.10router/worktrees/${slug}`,
         worktreeBranch: branch,
         originalCwd: workspaceCwd,
         originalBranch: 'main',
@@ -3496,7 +3496,7 @@ describe('backfillWorkspaceSessionPrs', () => {
     await seedSession(SESSION_A);
     await appendUserText(
       SESSION_A,
-      'Save reports under .qwen/tmp/review-pr-<n> (#9205) and run /review 77 before merging',
+      'Save reports under .10router/tmp/review-pr-<n> (#9205) and run /review 77 before merging',
     );
     fetchGitHubPullRequestsMock.mockResolvedValue({
       kind: 'ok',
@@ -5631,7 +5631,7 @@ describe('registerSessionPrBackfillRoutes', () => {
       worktreePath,
       JSON.stringify({
         slug: 'pr-123',
-        worktreePath: `${trustedCwd}/.qwen/worktrees/pr-123`,
+        worktreePath: `${trustedCwd}/.10router/worktrees/pr-123`,
         worktreeBranch: 'worktree-pr-123',
         originalCwd: trustedCwd,
         originalBranch: 'main',
@@ -5731,7 +5731,7 @@ describe('registerSessionPrBackfillRoutes', () => {
       worktreePath,
       JSON.stringify({
         slug: 'pr-123',
-        worktreePath: `${cwd}/.qwen/worktrees/pr-123`,
+        worktreePath: `${cwd}/.10router/worktrees/pr-123`,
         worktreeBranch: 'worktree-pr-123',
         originalCwd: cwd,
         originalBranch: 'main',

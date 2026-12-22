@@ -76,7 +76,7 @@ it('finishes disposal while reporting a failed consumer-history write', async ()
 
   const history = await new WorkspaceRegistrationStore(
     primary.repo,
-    path.join(primary.home, '.qwen'),
+    path.join(primary.home, '.10router'),
   ).readSnapshotConsumerHistory();
   expect(history.complete).toBe(false);
 });
@@ -97,7 +97,7 @@ it('finalizes a committed removal after a real consumer-history write failure', 
   const onWorkspaceRemoved = vi.fn();
   const store = new WorkspaceRegistrationStore(
     primary.repo,
-    path.join(primary.home, '.qwen'),
+    path.join(primary.home, '.10router'),
   );
   await withWorkspaceSnapshotConsumerMutation(
     registry,
@@ -176,7 +176,7 @@ it('removes a re-registered runtime by path instead of replaying the old committ
   const onWorkspaceRemoved = vi.fn();
   const store = new WorkspaceRegistrationStore(
     primary.repo,
-    path.join(primary.home, '.qwen'),
+    path.join(primary.home, '.10router'),
   );
   const { app } = createApp({
     workspaceRegistry: registry,
@@ -264,7 +264,7 @@ it('keeps a registered runtime alive when consumer-history persistence fails', a
   const runtimeRemoval = createRemovalController();
   const store = new WorkspaceRegistrationStore(
     primary.repo,
-    path.join(primary.home, '.qwen'),
+    path.join(primary.home, '.10router'),
   );
   let admitted: WorkspaceRuntime | undefined;
   const { app } = createApp({

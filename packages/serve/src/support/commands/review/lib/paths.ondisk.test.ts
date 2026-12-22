@@ -24,7 +24,7 @@ beforeEach(() => {
   root = fs.realpathSync(fs.mkdtempSync(join(tmpdir(), 'tmpdir-ondisk-')));
   cwd = process.cwd();
   process.chdir(root);
-  fs.mkdirSync(join(root, '.qwen', 'tmp', 'qwen-review-pr-8-prompts'), {
+  fs.mkdirSync(join(root, '.10router', 'tmp', 'qwen-review-pr-8-prompts'), {
     recursive: true,
   });
 });

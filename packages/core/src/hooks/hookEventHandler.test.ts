@@ -363,21 +363,21 @@ describe('HookEventHandler', () => {
     it('should include instruction load metadata in hook input', async () => {
       const input = await captureInput(() =>
         hookEventHandler.fireInstructionsLoadedEvent(
-          '/repo/.qwen/QWEN.local.md',
+          '/repo/.10router/QWEN.local.md',
           'local',
           'include',
-          { parentFilePath: '/repo/QWEN.md' },
+          { parentFilePath: '/repo/10ROUTER.md' },
         ),
       );
 
       expectPlanned(HookEventName.InstructionsLoaded, {
-        filePath: '/repo/.qwen/QWEN.local.md',
+        filePath: '/repo/.10router/QWEN.local.md',
       });
       expectFields(input, {
-        file_path: '/repo/.qwen/QWEN.local.md',
+        file_path: '/repo/.10router/QWEN.local.md',
         memory_type: 'local',
         load_reason: 'include',
-        parent_file_path: '/repo/QWEN.md',
+        parent_file_path: '/repo/10ROUTER.md',
       });
     });
   });
@@ -839,7 +839,7 @@ describe('HookEventHandler', () => {
 
   describe('project-skill trust gate at fire time', () => {
     // The second side of the gate `applySideEffects` enforces on the way
-    // in: a hook registered from a repository's `.qwen/skills/` frontmatter
+    // in: a hook registered from a repository's `.10router/skills/` frontmatter
     // fires only while the folder is STILL trusted. `isExplicitlyTrustedFolder()` is
     // live under an IDE connection, so a revocation mid-session must
     // silence the hook at its next event — no restart, no unregistration.

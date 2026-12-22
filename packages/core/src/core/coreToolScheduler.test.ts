@@ -10024,7 +10024,7 @@ describe('CoreToolScheduler request queueing', () => {
     pendingManualRetryFingerprint?: string;
   };
 
-  const PROTECTED_WRITE_COMMAND = "echo '{}' > .qwen/settings.json";
+  const PROTECTED_WRITE_COMMAND = "echo '{}' > .10router/settings.json";
 
   /**
    * Parks a protected shell write in awaiting_approval under AUTO mode, then
@@ -17700,7 +17700,7 @@ describe('CoreToolScheduler activation wiring', () => {
       name: 'tsx-helper',
       description,
       level: 'project' as const,
-      filePath: '/p/.qwen/skills/tsx-helper/SKILL.md',
+      filePath: '/p/.10router/skills/tsx-helper/SKILL.md',
       body: '',
     };
   }

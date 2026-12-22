@@ -72,7 +72,7 @@ describe('runReply under a composite deadline', () => {
   beforeEach(() => {
     vi.stubEnv('QWEN_CODE_SESSION_ID', 'session-a');
     mocks.root = mkdtempSync(join(tmpdir(), 'autofix-reply-deadline-'));
-    mkdirSync(join(mocks.root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(mocks.root, '.10router', 'tmp'), { recursive: true });
     const paths = autofixPrPaths(mocks.root, 7);
     const initial: AutofixPrState = {
       version: 1,
@@ -95,7 +95,7 @@ describe('runReply under a composite deadline', () => {
       postedCommentIds: [],
     };
     writeState(paths.statePath, initial);
-    planPath = join(mocks.root, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+    planPath = join(mocks.root, '.10router', 'tmp', 'autofix-pr-7-plan.json');
     writeFileSync(planPath, JSON.stringify({ replies: [] }));
     mocks.gh.mockReset();
     mocks.ghWithInput.mockReset();

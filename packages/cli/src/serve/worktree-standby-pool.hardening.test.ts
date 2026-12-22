@@ -152,7 +152,12 @@ describe('WorktreeStandbyPool hardening', () => {
     expect(pool.readyCount).toBe(1);
     blockWarm = true;
 
-    const finalPath = path.join(repoDir, '.qwen', 'worktrees', 'raced-slug');
+    const finalPath = path.join(
+      repoDir,
+      '.10router',
+      'worktrees',
+      'raced-slug',
+    );
     const sentinelFile = path.join(finalPath, 'user-owned.txt');
     const realEnsure = GitWorktreeService.prototype.ensureWorktreesGitignored;
     vi.spyOn(
@@ -177,7 +182,7 @@ describe('WorktreeStandbyPool hardening', () => {
     expect(await fs.readFile(sentinelFile, 'utf8')).toBe('keep me\n');
     expect(await fs.readdir(finalPath)).toEqual(['user-owned.txt']);
     const remainingStandbys = (
-      await fs.readdir(path.join(repoDir, '.qwen', 'worktrees'))
+      await fs.readdir(path.join(repoDir, '.10router', 'worktrees'))
     ).filter(isStandbyWorktreeName);
     expect(remainingStandbys).toHaveLength(0);
     expect(gitSync(repoDir, ['worktree', 'list', '--porcelain'])).not.toContain(
@@ -277,7 +282,7 @@ describe('WorktreeStandbyPool hardening', () => {
     expect(manager.getPool(repoDir)).toBeUndefined();
     expect(fakeBridge.spawnOrAttach).not.toHaveBeenCalled();
 
-    const wtDir = path.join(repoDir, '.qwen', 'worktrees');
+    const wtDir = path.join(repoDir, '.10router', 'worktrees');
     const entries = await fs.readdir(wtDir).catch(() => []);
     expect(entries.filter(isStandbyWorktreeName)).toHaveLength(0);
     expect(entries).not.toContain('mid-remove');
@@ -317,7 +322,7 @@ describe('WorktreeStandbyPool hardening', () => {
     expect(secondDisposeSettled).toBe(true);
     expect(manager.getPool(repoDir)).toBeUndefined();
     const remaining = (
-      await fs.readdir(path.join(repoDir, '.qwen', 'worktrees'))
+      await fs.readdir(path.join(repoDir, '.10router', 'worktrees'))
     ).filter(isStandbyWorktreeName);
     expect(remaining).toHaveLength(0);
   });

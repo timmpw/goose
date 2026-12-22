@@ -115,7 +115,7 @@ const FIVE_EXPORT_SHELL_TASKS: DaemonSessionTaskStatus[] = [
     startTime: 5000,
     runtimeMs: 185_000,
     command:
-      'export PATH="/home/user/opt/node-v22/bin:$PATH" && node ~/.qwen/scripts/gh-pr-watch.mjs 20427',
+      'export PATH="/home/user/opt/node-v22/bin:$PATH" && node ~/.10router/scripts/gh-pr-watch.mjs 20427',
     cwd: '/work/qwen-code',
   },
 ];

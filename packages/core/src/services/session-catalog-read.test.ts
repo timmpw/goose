@@ -32,7 +32,7 @@ describe('SessionService catalog transcript reads', () => {
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(tmpdir(), 'qwen-session-catalog-read-'));
     service = new SessionService(root, {
-      runtimeBaseDir: path.join(root, '.qwen'),
+      runtimeBaseDir: path.join(root, '.10router'),
     });
     transcript = service.getSessionTranscriptPath(SESSION_ID);
     fs.mkdirSync(path.dirname(transcript), { recursive: true });

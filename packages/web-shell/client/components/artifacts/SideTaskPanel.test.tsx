@@ -784,7 +784,7 @@ it.each([
     // instruction tokens survive the language strengthening.
     expect(prompt.startsWith('1. Which cache backend?')).toBe(true);
     expect(prompt).toContain('ASD-STE100');
-    expect(prompt).toContain('.qwen/tmp/');
+    expect(prompt).toContain('.10router/tmp/');
   },
 );
 

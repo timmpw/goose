@@ -128,9 +128,9 @@ describe('headless local workflow ancestor discovery', () => {
     );
     const trustPath = join(home, 'trustedFolders.json');
     if ('workspaceDisablesTrust' in testCase) {
-      mkdirSync(join(target, '.qwen'), { recursive: true });
+      mkdirSync(join(target, '.10router'), { recursive: true });
       writeFileSync(
-        join(target, '.qwen', 'settings.json'),
+        join(target, '.10router', 'settings.json'),
         JSON.stringify({ security: { folderTrust: { enabled: false } } }),
       );
     }
@@ -150,11 +150,11 @@ describe('headless local workflow ancestor discovery', () => {
         `return JSON.stringify({ marker: ${JSON.stringify(marker)}, args });`,
       );
     };
-    writeWorkflow(join(fixtureRoot, '.qwen', 'workflows'), MARKERS.root);
+    writeWorkflow(join(fixtureRoot, '.10router', 'workflows'), MARKERS.root);
     writeWorkflow(join(home, 'workflows'), MARKERS.user);
     if (testCase.nearerDefinition) {
       writeWorkflow(
-        join(fixtureRoot, 'packages', '.qwen', 'workflows'),
+        join(fixtureRoot, 'packages', '.10router', 'workflows'),
         MARKERS.packages,
       );
     }
@@ -213,8 +213,8 @@ describe('headless local workflow ancestor discovery', () => {
     const selectedPath = /^script: (.+)$/m.exec(result)?.[1]?.trim();
     expect(selectedPath).toBeDefined();
     const expectedDir = {
-      root: join(fixtureRoot, '.qwen', 'workflows'),
-      packages: join(fixtureRoot, 'packages', '.qwen', 'workflows'),
+      root: join(fixtureRoot, '.10router', 'workflows'),
+      packages: join(fixtureRoot, 'packages', '.10router', 'workflows'),
       user: join(home, 'workflows'),
     }[testCase.expected];
     expect(realpathSync(selectedPath!)).toBe(

@@ -163,7 +163,7 @@ export const WHAT_NOT_TO_SAVE_SECTION: readonly string[] = [
   '- Git history, recent changes, or who-changed-what — `git log` / `git blame` are authoritative.',
   '- Debugging solutions or fix recipes — the fix is in the code; the commit message has the context.',
   '- MCP tool names, parameter schemas, field mappings, guessed tool-call formats, or raw failed tool-call transcripts — live tool definitions are authoritative and may change. Save a tool-related note only when it captures a confirmed durable workaround, warning, owner, or escalation path.',
-  '- Anything already documented in QWEN.md or AGENTS.md files.',
+  '- Anything already documented in 10ROUTER.md or AGENTS.md files.',
   '- Ephemeral task details: in-progress work, temporary state, current conversation context.',
   '',
   'These exclusions apply even when the user explicitly asks you to save. If they ask you to save a PR list or activity summary, ask what was *surprising* or *non-obvious* about it — that is the part worth keeping.',
@@ -596,7 +596,7 @@ export function buildResidentAutoMemoryPrompt(
         ]
       : []),
     '',
-    'Save one durable fact per `<type>/<name>.md`. Skip code patterns, architecture, file paths, Git history, fix recipes, tool schemas, QWEN.md or AGENTS.md content, and temporary details even when asked. Ask for the non-obvious takeaway.',
+    'Save one durable fact per `<type>/<name>.md`. Skip code patterns, architecture, file paths, Git history, fix recipes, tool schemas, 10ROUTER.md or AGENTS.md content, and temporary details even when asked. Ask for the non-obvious takeaway.',
     '',
     'Start the topic file with YAML frontmatter delimited by `---`. Set `name`, a specific one-line `description`, `type`, `category`, and the lists `keywords` and `usage_scenarios`.',
     `Pick one category from ${AUTO_MEMORY_TREE_CATEGORIES.join(', ')}.`,

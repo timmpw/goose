@@ -619,8 +619,11 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
       label: 'Worktree Root',
       category: 'Tools',
       requiresRestart: false,
-      default: '.qwen/worktrees',
-      values: { effective: '.qwen/worktrees', workspace: '.qwen/worktrees' },
+      default: '.10router/worktrees',
+      values: {
+        effective: '.10router/worktrees',
+        workspace: '.10router/worktrees',
+      },
     };
     const container = renderPanel(makeState([textSetting], setValue), {
       initialCategory: 'Tools',
@@ -645,7 +648,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
     });
 
     expect(input.disabled).toBe(false);
-    expect(input.value).toBe('.qwen/worktrees');
+    expect(input.value).toBe('.10router/worktrees');
     const field = input.closest('[data-slot="field"]')!;
     expect(field.querySelector('[role="alert"]')?.textContent).toBe(
       'Path must stay inside repository',
@@ -663,8 +666,11 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
       label: 'Worktree Root',
       category: 'Tools',
       requiresRestart: false,
-      default: '.qwen/worktrees',
-      values: { effective: '.qwen/worktrees', workspace: '.qwen/worktrees' },
+      default: '.10router/worktrees',
+      values: {
+        effective: '.10router/worktrees',
+        workspace: '.10router/worktrees',
+      },
     };
     const container = renderPanel(makeState([textSetting], setValue), {
       initialCategory: 'Tools',
@@ -705,7 +711,7 @@ describe('SettingsMessage P0 scope policy, bounds, rollback, concurrency, and er
       'input[name="worktree.root"]',
     )!;
     expect(returnedInput.disabled).toBe(false);
-    expect(returnedInput.value).toBe('.qwen/worktrees');
+    expect(returnedInput.value).toBe('.10router/worktrees');
     expect(
       returnedInput
         .closest('[data-slot="field"]')!

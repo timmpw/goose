@@ -1126,7 +1126,7 @@ describe('daemon-housekeeping', () => {
   });
 
   it('loads global retention without reading or rewriting a hostile workspace config', async () => {
-    const hostilePath = path.join(wsA, '.qwen', 'settings.json');
+    const hostilePath = path.join(wsA, '.10router', 'settings.json');
     fs.mkdirSync(path.dirname(hostilePath), { recursive: true });
     fs.writeFileSync(hostilePath, '{untrusted-invalid-json');
     fs.writeFileSync(
@@ -1359,7 +1359,7 @@ describe('daemon-housekeeping', () => {
   });
 
   it('skips a subagent target when its workspace retention settings cannot be read', async () => {
-    fs.mkdirSync(path.join(wsA, '.qwen', 'settings.json'), {
+    fs.mkdirSync(path.join(wsA, '.10router', 'settings.json'), {
       recursive: true,
     });
     const projectDir = new Storage(wsA, fakeQwenDir).getProjectDir();
@@ -1431,7 +1431,7 @@ describe('daemon-housekeeping', () => {
   );
 
   it('preserves malformed settings of a trusted workspace in both bootstrap and a daemon sweep', async () => {
-    const settingsPath = path.join(wsA, '.qwen', 'settings.json');
+    const settingsPath = path.join(wsA, '.10router', 'settings.json');
     const original = '{"general":{"cleanupPeriodDays":365,"unused":true,},}\n';
     fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
     fs.writeFileSync(settingsPath, original);

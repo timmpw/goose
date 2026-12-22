@@ -22,7 +22,7 @@ const repoRoot = resolve(
   '..',
 );
 
-const MANIFEST_RELATIVE_PATH = '.qwen/review-context.json';
+const MANIFEST_RELATIVE_PATH = '.10router/review-context.json';
 
 const expectedManifest = {
   version: 1,
@@ -194,7 +194,7 @@ describe('committed review context manifest', () => {
   });
 
   it.skipIf(!inGitWorktree())(
-    'keeps the manifest un-ignored and tracked despite the .qwen/* ignore',
+    'keeps the manifest un-ignored and tracked despite the .10router/* ignore',
     () => {
       expect(
         exitsZero(['check-ignore', '--no-index', '--', MANIFEST_RELATIVE_PATH]),

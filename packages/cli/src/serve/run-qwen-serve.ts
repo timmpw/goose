@@ -1515,7 +1515,7 @@ export function describeWorkerTlsTrustGaps(opts: {
  *
  * Returning `undefined` leaves the workspace on the daemon's init-default
  * chain — the primary workspace's configured `context.fileName` snapshot
- * (`contextFilenameForInit`), then the hard-coded `QWEN.md` — so a malformed
+ * (`contextFilenameForInit`), then the hard-coded `10ROUTER.md` — so a malformed
  * value keeps the daemon alive rather than producing a garbage filename.
  */
 export function extractContextFilename(value: unknown): string | undefined {
@@ -1965,7 +1965,7 @@ export interface RunQwenServeDeps {
   workspaceRegistrationStore?: WorkspaceRegistrationStore;
   /** Test/embed override; production uses the private user Conversations root. */
   liveConversationWorkspace?: ConversationWorkspace;
-  /** Test/embed override; production uses ~/.qwen for the Live Host locator. */
+  /** Test/embed override; production uses ~/.10router for the Live Host locator. */
   liveDiscoveryStableBaseDir?: string;
   /** Test/embed override; production uses process.platform. */
   runtimePlatform?: NodeJS.Platform;
@@ -4499,7 +4499,7 @@ async function runQwenServeImpl(
   const webShellMounted = !!webShellDir;
   const serveAppLifecycle = new ServeAppLifecycleController();
   const liveDiscoveryStableBaseDir = path.resolve(
-    deps.liveDiscoveryStableBaseDir ?? path.join(os.homedir(), '.qwen'),
+    deps.liveDiscoveryStableBaseDir ?? path.join(os.homedir(), '.10router'),
   );
   let resolveServeAppStartup!: () => void;
   let rejectServeAppStartup!: (error: Error) => void;
@@ -5296,8 +5296,8 @@ async function runQwenServeImpl(
       }
       const homeDir = os.homedir();
       return homeDir
-        ? path.join(homeDir, '.qwen')
-        : path.join(os.tmpdir(), '.qwen');
+        ? path.join(homeDir, '.10router')
+        : path.join(os.tmpdir(), '.10router');
     };
     const logRuntimeEnvFileReadFailures = (
       workspace: string,
@@ -6728,7 +6728,7 @@ async function runQwenServeImpl(
       boundWorkspace,
       isWorkspaceTrusted: () => trustedWorkspace,
       assertGenerationOpen: () => primaryGenerationGuard.assertOpen(),
-      contextFilename: contextFilenameForInit ?? 'QWEN.md',
+      contextFilename: contextFilenameForInit ?? '10ROUTER.md',
       statusProvider,
       workspaceProvidersStatusProvider,
       workspaceModelPreferences,
@@ -7060,7 +7060,7 @@ async function runQwenServeImpl(
       const secondaryContextFilename =
         extractContextFilename(secondarySettings?.merged.context?.fileName) ??
         contextFilenameForInit ??
-        'QWEN.md';
+        '10ROUTER.md';
       const secondaryWorkspaceHash = core.hashDaemonWorkspace(
         workspaceInput.cwd,
       );
@@ -7830,7 +7830,7 @@ async function runQwenServeImpl(
       const wsContextFilename =
         extractContextFilename(wsSettings?.merged.context?.fileName) ??
         contextFilenameForInit ??
-        'QWEN.md';
+        '10ROUTER.md';
       const wsHash = core.hashDaemonWorkspace(cwd);
       const generationGuard =
         buildOptions?.generationGuard ??
@@ -11322,7 +11322,7 @@ async function runQwenServeImpl(
         for (const ignoredKey of bootSettings?.ignoredWorkspaceKeys ?? []) {
           writeStderrLine(
             `qwen serve: ${ignoredKey} in workspace settings ` +
-              `(${path.join(boundWorkspace, '.qwen', 'settings.json')}) is ` +
+              `(${path.join(boundWorkspace, '.10router', 'settings.json')}) is ` +
               'ignored; it is honored from user, system, and system-defaults ' +
               'scopes only.',
           );

@@ -56,7 +56,7 @@ describe('composerTaskHelpers', () => {
   it('prefers trimmed shell description over raw command when distinct', () => {
     expect(
       formatShellTaskSummary(
-        'export PATH="/opt/node/bin:$PATH" && node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+        'export PATH="/opt/node/bin:$PATH" && node ~/.10router/scripts/gh-pr-watch.mjs 20346',
         '  Watch PR #20346 CI  ',
       ),
     ).toBe('Watch PR #20346 CI');
@@ -67,10 +67,10 @@ describe('composerTaskHelpers', () => {
       '# watch script',
       'set -euo pipefail',
       'export PATH="/home/u/opt/node/bin:$PATH"',
-      'NODE_ENV=production node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+      'NODE_ENV=production node ~/.10router/scripts/gh-pr-watch.mjs 20346',
     ].join('\n');
     expect(formatShellTaskSummary(multiLine)).toBe(
-      'node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+      'node ~/.10router/scripts/gh-pr-watch.mjs 20346',
     );
 
     const chained =

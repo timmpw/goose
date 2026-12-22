@@ -148,7 +148,7 @@ describe('IDEServer', () => {
     const port = getPortFromMock(replaceMock);
     const expectedLockFile = path.join(
       '/home/test',
-      '.qwen',
+      '.10router',
       'ide',
       `${port}.lock`,
     );
@@ -178,7 +178,7 @@ describe('IDEServer', () => {
 
       const replaceMock = mockContext.environmentVariableCollection.replace;
       getPortFromMock(replaceMock);
-      const ideDir = path.join('/home/test', '.qwen', 'ide');
+      const ideDir = path.join('/home/test', '.10router', 'ide');
       expect(fs.chmod).toHaveBeenCalledWith(ideDir, 0o700);
     },
   );
@@ -197,7 +197,7 @@ describe('IDEServer', () => {
     const port = getPortFromMock(replaceMock);
     const expectedLockFile = path.join(
       '/home/test',
-      '.qwen',
+      '.10router',
       'ide',
       `${port}.lock`,
     );
@@ -246,7 +246,7 @@ describe('IDEServer', () => {
     const port = getPortFromMock(replaceMock);
     const expectedLockFile = path.join(
       '/home/test',
-      '.qwen',
+      '.10router',
       'ide',
       `${port}.lock`,
     );
@@ -295,7 +295,12 @@ describe('IDEServer', () => {
     );
 
     const port = getPortFromMock(replaceMock);
-    const lockFile = path.join('/home/test', '.qwen', 'ide', `${port}.lock`);
+    const lockFile = path.join(
+      '/home/test',
+      '.10router',
+      'ide',
+      `${port}.lock`,
+    );
     expect(fs.writeFile).toHaveBeenLastCalledWith(
       lockFile,
       JSON.stringify({
@@ -338,7 +343,7 @@ describe('IDEServer', () => {
     const port = getPortFromMock(replaceMock);
     const expectedLockFile = path.join(
       '/home/test',
-      '.qwen',
+      '.10router',
       'ide',
       `${port}.lock`,
     );
@@ -388,7 +393,7 @@ describe('IDEServer', () => {
     const port = getPortFromMock(replaceMock);
     const expectedLockFile = path.join(
       '/home/test',
-      '.qwen',
+      '.10router',
       'ide',
       `${port}.lock`,
     );
@@ -433,7 +438,12 @@ describe('IDEServer', () => {
     await ideServer.start(mockContext);
     const replaceMock = mockContext.environmentVariableCollection.replace;
     const port = getPortFromMock(replaceMock);
-    const lockFile = path.join('/home/test', '.qwen', 'ide', `${port}.lock`);
+    const lockFile = path.join(
+      '/home/test',
+      '.10router',
+      'ide',
+      `${port}.lock`,
+    );
     expect(fs.writeFile).toHaveBeenCalledWith(lockFile, expect.any(String), {
       mode: 0o600,
     });
@@ -464,7 +474,7 @@ describe('IDEServer', () => {
       const port = getPortFromMock(replaceMock);
       const expectedLockFile = path.join(
         '/home/test',
-        '.qwen',
+        '.10router',
         'ide',
         `${port}.lock`,
       );

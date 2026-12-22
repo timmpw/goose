@@ -253,7 +253,7 @@ const EN: Messages = {
   'daemon.connection.retry': 'Retry connection',
   'hooksApproval.title': 'This project wants to run hooks',
   'hooksApproval.description':
-    'Hooks in this project\u2019s .qwen/settings.json run commands on your machine. They stay disabled until you approve this exact configuration. Any change to the hooks or the project .env asks again.',
+    'Hooks in this project\u2019s .10router/settings.json run commands on your machine. They stay disabled until you approve this exact configuration. Any change to the hooks or the project .env asks again.',
   'hooksApproval.scopeNote':
     'Approving records a decision for this project only. If folder trust is enabled and this folder is not trusted, the hooks stay disabled until the folder is trusted.',
   'hooksApproval.approve': 'Approve hooks',
@@ -1562,7 +1562,7 @@ const EN: Messages = {
 
 The main session is waiting for me to answer the questions above. I want to understand the details before answering. Read the relevant code and context first. Base every claim on what you verify, and mark anything unverified.
 
-Write the explanation as a self-contained single-file HTML (inline CSS, no external resources). Language requirement: write the entire page in English — every heading, body sentence, list item, and label must be in English; do not mix in another language. Borrow the ASD-STE100 controlled-language sentence rules: one idea per sentence, active voice, short sentences (about 20 words max), one term per concept, conditions before actions, lists for three or more items, no metaphors or exclamations. Keep code, commands, paths, and config keys verbatim. Cover the background of each question, every option's meaning, differences, impact and risks, and a recommendation with reasons. Do not answer the questions for me and do not change the main session. Save the file under .qwen/tmp/ (for example .qwen/tmp/ask-details.html), then reply with its path and a one-sentence summary.`,
+Write the explanation as a self-contained single-file HTML (inline CSS, no external resources). Language requirement: write the entire page in English — every heading, body sentence, list item, and label must be in English; do not mix in another language. Borrow the ASD-STE100 controlled-language sentence rules: one idea per sentence, active voice, short sentences (about 20 words max), one term per concept, conditions before actions, lists for three or more items, no metaphors or exclamations. Keep code, commands, paths, and config keys verbatim. Cover the background of each question, every option's meaning, differences, impact and risks, and a recommendation with reasons. Do not answer the questions for me and do not change the main session. Save the file under .10router/tmp/ (for example .10router/tmp/ask-details.html), then reply with its path and a one-sentence summary.`,
   'askUser.multiHint': 'multiple choice',
   'askUser.recommended': 'Recommended',
   'askUser.progress': (v) => `${v?.current ?? 0}/${v?.total ?? 0} questions`,
@@ -2225,7 +2225,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'workflowRuns.emptyHistory': 'No saved workflow runs yet.',
   'workflowRuns.emptySaved': 'No reusable workflows saved yet.',
   'workflowRuns.emptySavedHint':
-    'Select New to create one with 10Router, save a completed run from the terminal, or add a .js file under .qwen/workflows.',
+    'Select New to create one with 10Router, save a completed run from the terminal, or add a .js file under .10router/workflows.',
   'workflowRuns.project': 'Project',
   'workflowRuns.user': 'User',
   'workflowRuns.projectDescription': 'Available in this project',
@@ -3622,7 +3622,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   'local.pr': 'Bind a GitHub pull request to this session',
   'local.hooks': 'Manage 10Router hooks',
   'local.importConfig': 'Import MCP servers from Claude configs',
-  'local.init': 'Analyze the project and create a QWEN.md file',
+  'local.init': 'Analyze the project and create a 10ROUTER.md file',
   'local.insight': 'Generate programming insights from chat history',
   'local.lsp': 'Show LSP server status',
   'local.remember': 'Save a durable memory to the memory system',

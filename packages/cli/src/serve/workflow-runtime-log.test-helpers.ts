@@ -52,9 +52,9 @@ export async function expectWorkflowRuntimeLoggerPropagation(deps: {
   };
   const storageOf = (dir: string) => `${dir}-sessions`;
   for (const dir of Object.values(workspaces)) {
-    fs.mkdirSync(path.join(dir, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(dir, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(dir, '.qwen', 'settings.json'),
+      path.join(dir, '.10router', 'settings.json'),
       JSON.stringify({ advanced: { runtimeOutputDir: storageOf(dir) } }),
     );
   }

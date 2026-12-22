@@ -9,26 +9,26 @@ import { lightSemanticColors } from './semantic-tokens.js';
 
 const qwenLightColors: ColorsTheme = {
   type: 'light',
-  Background: '#f8f9fa',
-  Foreground: '#34343c',
-  LightBlue: '#28778d',
-  AccentBlue: '#326dad',
-  AccentPurple: '#7655a3',
-  AccentCyan: '#287866',
-  AccentGreen: '#4d7c35',
-  AccentYellow: '#8a621f',
-  AccentRed: '#b54d5c',
+  Background: '#F7F8FB',
+  Foreground: '#0B1220',
+  LightBlue: '#1E5AE6',
+  AccentBlue: '#2463F5',
+  AccentPurple: '#6D4BD1',
+  AccentCyan: '#0E7490',
+  AccentGreen: '#2F7D4A',
+  AccentYellow: '#8A621F',
+  AccentRed: '#C23A4E',
   AccentYellowDim: '#8B7000',
   AccentRedDim: '#993333',
-  DiffAdded: '#86b300',
-  DiffRemoved: '#f07171',
-  Comment: '#71717a',
-  Gray: '#71717a',
-  GradientColors: ['#7657aa', '#9771cf'],
+  DiffAdded: '#2F7D4A',
+  DiffRemoved: '#C23A4E',
+  Comment: '#6B7280',
+  Gray: '#6B7280',
+  GradientColors: ['#1E5AE6', '#2463F5'],
 };
 
 export const QwenLight: Theme = new Theme(
-  'Qwen Light',
+  '10Router Light',
   'light',
   {
     hljs: {

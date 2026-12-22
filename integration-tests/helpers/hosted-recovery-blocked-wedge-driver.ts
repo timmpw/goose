@@ -98,7 +98,7 @@ class WedgeDaemon {
 
   async start(modelUrl: string): Promise<this> {
     this.root = await mkdtemp(path.join(tmpdir(), HOSTED_HOME_PREFIX));
-    const configDir = path.join(this.root, '.qwen');
+    const configDir = path.join(this.root, '.10router');
     await mkdir(configDir, { recursive: true });
     await writeFile(
       path.join(configDir, 'settings.json'),

@@ -28,7 +28,7 @@ import { createDebugLogger } from '../../utils/debugLogger.js';
 
 const debug = createDebugLogger('BOARD_LOCK');
 
-/** Root for all boards: `~/.qwen/boards/`. */
+/** Root for all boards: `~/.10router/boards/`. */
 export const BOARDS_DIR = 'boards';
 
 export function getBoardsRootDir(): string {
@@ -46,12 +46,12 @@ function boardDirName(board: string): string {
   return board.toLowerCase();
 }
 
-/** `~/.qwen/boards/{board}/` */
+/** `~/.10router/boards/{board}/` */
 export function getBoardDir(board: string): string {
   return path.join(getBoardsRootDir(), boardDirName(board));
 }
 
-/** `~/.qwen/boards/{board}/{collection}/` */
+/** `~/.10router/boards/{board}/{collection}/` */
 export function getCollectionDir(board: string, collection: string): string {
   return path.join(getBoardDir(board), collection);
 }

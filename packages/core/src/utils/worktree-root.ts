@@ -8,9 +8,9 @@ import * as fsSync from 'node:fs';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 
-export const DEFAULT_WORKTREE_ROOT = '.qwen/worktrees';
+export const DEFAULT_WORKTREE_ROOT = '.10router/worktrees';
 export const DEFAULT_WORKTREE_ROOT_SEGMENTS: readonly string[] = [
-  '.qwen',
+  '.10router',
   'worktrees',
 ];
 export const WORKTREE_ROOT_MAX_LENGTH = 240;
@@ -205,10 +205,10 @@ function extractSegments(raw: string): string[] | { error: string } {
   if (segments.some((segment) => segment.toLowerCase() === '.git')) {
     return { error: 'worktree.root must not contain a .git segment' };
   }
-  if (segments.length === 1 && segments[0]!.toLowerCase() === '.qwen') {
+  if (segments.length === 1 && segments[0]!.toLowerCase() === '.10router') {
     return {
       error:
-        'worktree.root must not be ".qwen" directly; use a subdirectory such as ".qwen/worktrees"',
+        'worktree.root must not be ".10router" directly; use a subdirectory such as ".10router/worktrees"',
     };
   }
   return segments;
@@ -216,7 +216,7 @@ function extractSegments(raw: string): string[] | { error: string } {
 
 /**
  * Validates a candidate `worktree.root` setting value. Returns `undefined` when
- * valid (including `undefined`, which uses the default `.qwen/worktrees`), or
+ * valid (including `undefined`, which uses the default `.10router/worktrees`), or
  * a human-readable error message when invalid.
  */
 export function validateWorktreeRoot(value: unknown): string | undefined {
@@ -265,7 +265,7 @@ export function resolveWorktreeRootPath(
 
 /**
  * Returns each cumulative directory prefix from `baseDir` down to the resolved
- * worktree root (e.g. `['<base>/.qwen', '<base>/.qwen/worktrees']`).
+ * worktree root (e.g. `['<base>/.10router', '<base>/.10router/worktrees']`).
  */
 export function getWorktreeRootPrefixes(
   baseDir: string,

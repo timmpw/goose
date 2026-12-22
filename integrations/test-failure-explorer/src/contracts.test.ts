@@ -21,7 +21,7 @@ function persistedSnapshot() {
     schemaVersion: 1,
     reportId: `r1_${'a'.repeat(64)}`,
     source: {
-      relativePath: '.qwen/test-reports/mixed.json',
+      relativePath: '.10router/test-reports/mixed.json',
       sha256: 'b'.repeat(64),
       bytes: 100,
     },

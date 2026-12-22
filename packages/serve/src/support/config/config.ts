@@ -251,7 +251,7 @@ export interface CliArgs {
    * - `--worktree=#123` / `--worktree https://github.com/o/r/pull/123` → PR ref
    *
    * Consumed by `setupStartupWorktree()` before `loadCliConfig()`. When set,
-   * the CLI chdirs into `<repoRoot>/.qwen/worktrees/<slug>/` and the entire
+   * the CLI chdirs into `<repoRoot>/.10router/worktrees/<slug>/` and the entire
    * session runs inside that worktree.
    */
   worktree?: string | undefined;
@@ -1136,7 +1136,7 @@ export function resolveOutputStyle(
 const OUTPUT_STYLE_NAME_ECHO_LIMIT = 64;
 
 /**
- * A repo-committed `.qwen/settings.json` is untrusted input. Beyond the
+ * A repo-committed `.10router/settings.json` is untrusted input. Beyond the
  * terminal escapes `stripAnsiAndControl` removes, Unicode format characters
  * (bidi overrides, zero-width joiners/spaces, BOM) can reorder or hide text
  * in the echoed name, so they are dropped here as well.
@@ -1398,7 +1398,7 @@ export async function loadCliConfig(
 
   // Set runtime output directory from settings (env var QWEN_RUNTIME_DIR
   // is auto-detected inside getRuntimeBaseDir() at each call site).
-  // Pass cwd so that relative paths like ".qwen" resolve per-project.
+  // Pass cwd so that relative paths like ".10router" resolve per-project.
   if (!Storage.hasRuntimeBaseDirContext()) {
     Storage.setRuntimeBaseDir(settings.advanced?.runtimeOutputDir, cwd);
   }
@@ -2104,7 +2104,7 @@ export async function loadCliConfig(
         })
       : undefined;
   // Only operator-owned configuration conflicts with `memory.mem0`. An entry a
-  // checked-in `.qwen/settings.json` ('workspace') or `.mcp.json` ('project')
+  // checked-in `.10router/settings.json` ('workspace') or `.mcp.json` ('project')
   // contributes is not the operator's, and aborting over it would wedge every
   // operator who configured `memory.mem0` inside a folder they do not own and
   // cannot fix — before `assembleMcpServers` ever applied the approval gate that
@@ -2143,7 +2143,7 @@ export async function loadCliConfig(
       ? undefined
       : getPendingGatedMcpServers(mcpServers, cwd);
   // Project hooks are gated like project MCP servers (#4615): a cloned
-  // repository's `.qwen/settings.json` must not run commands unreviewed. Only
+  // repository's `.10router/settings.json` must not run commands unreviewed. Only
   // a YOLO asked for on the command line skips it — a workspace can set
   // `tools.approvalMode` itself — and only while the session stays in YOLO.
   const commandLineYolo =
@@ -2708,7 +2708,7 @@ export async function loadCliConfig(
     configParams.artifactEnabled = false;
     configParams.appendSystemPrompt = [
       argv.appendSystemPrompt,
-      `This is an SSH workspace on ${sshWorkspace.host}. The project directory is ${sshWorkspace.directory}. All file, search and shell tools operate on that remote project. The local directory ${cwd} is only for session storage; it is not the project. Use remote absolute paths or paths relative to the remote project. Read QWEN.md and AGENTS.md at the remote project root before working if they exist. Remote hooks, skills, MCP, LSP, subagents, workflows and worktree management are unavailable in this session.`,
+      `This is an SSH workspace on ${sshWorkspace.host}. The project directory is ${sshWorkspace.directory}. All file, search and shell tools operate on that remote project. The local directory ${cwd} is only for session storage; it is not the project. Use remote absolute paths or paths relative to the remote project. Read 10ROUTER.md and AGENTS.md at the remote project root before working if they exist. Remote hooks, skills, MCP, LSP, subagents, workflows and worktree management are unavailable in this session.`,
     ]
       .filter(Boolean)
       .join('\n\n');

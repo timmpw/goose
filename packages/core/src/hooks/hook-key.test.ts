@@ -69,14 +69,14 @@ describe('computeHookKey', () => {
   it('uses the unexpanded literal command and exec args so identities survive environment changes', () => {
     const base: CommandHookConfig = {
       type: HookType.Command,
-      command: '/home/a/.qwen/hooks/guard.sh',
-      commandForDisplay: '${HOME}/.qwen/hooks/guard.sh',
+      command: '/home/a/.10router/hooks/guard.sh',
+      commandForDisplay: '${HOME}/.10router/hooks/guard.sh',
       args: ['/home/a/scripts/lint.sh'],
       argsForDisplay: ['${HOME}/scripts/lint.sh'],
     };
     const elsewhere: CommandHookConfig = {
       ...base,
-      command: '/home/b/.qwen/hooks/guard.sh',
+      command: '/home/b/.10router/hooks/guard.sh',
       args: ['/home/b/scripts/lint.sh'],
     };
     expect(computeHookKey(base, HookEventName.PreToolUse)).toBe(

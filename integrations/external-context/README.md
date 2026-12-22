@@ -63,7 +63,7 @@ inside that pinned process.
 
 The launcher must also construct an administrator-approved environment rather
 than inherit caller-controlled values. Qwen can subsequently load values from
-the repository's `.env` and `.qwen/.env` files, so the Direct Profile requires
+the repository's `.env` and `.10router/.env` files, so the Direct Profile requires
 the repository, those files, and same-UID code to be trusted. The source pin
 prevents same-name MCP configuration collisions; it is not a process sandbox.
 Use the governed profile when those inputs may be hostile or when credentials

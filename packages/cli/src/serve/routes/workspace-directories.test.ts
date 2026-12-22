@@ -86,9 +86,9 @@ function makeApp(
 }
 
 async function writeWorkspaceSettings(directories: string[]): Promise<void> {
-  await fsp.mkdir(path.join(workspace, '.qwen'), { recursive: true });
+  await fsp.mkdir(path.join(workspace, '.10router'), { recursive: true });
   await fsp.writeFile(
-    path.join(workspace, '.qwen', 'settings.json'),
+    path.join(workspace, '.10router', 'settings.json'),
     JSON.stringify({ context: { includeDirectories: directories } }),
   );
 }

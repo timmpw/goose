@@ -423,8 +423,8 @@ export default {
   // ============================================================================
   // Commands - General
   // ============================================================================
-  'Analyzes the project and creates a tailored QWEN.md file.':
-    '分析项目并创建定制的 QWEN.md 文件',
+  'Analyzes the project and creates a tailored 10ROUTER.md file.':
+    '分析项目并创建定制的 10ROUTER.md 文件',
   'List available 10Router tools. Usage: /tools [desc]':
     '列出可用的 10Router 工具。用法：/tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
@@ -437,15 +437,15 @@ export default {
   'Skills configuration saved.': '技能配置已保存。',
   'Skills configuration saved, but refresh failed: {{error}}. Restart to ensure the new state is applied.':
     '技能配置已保存，但刷新失败：{{error}}。请重启以确保新状态生效。',
-  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.qwen/settings.json directly to manage skills at user scope.':
-    '当前工作区未受信任，工作区设置会被合并配置忽略。请先执行 /trust，或直接编辑 ~/.qwen/settings.json 在用户范围管理技能。',
+  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.10router/settings.json directly to manage skills at user scope.':
+    '当前工作区未受信任，工作区设置会被合并配置忽略。请先执行 /trust，或直接编辑 ~/.10router/settings.json 在用户范围管理技能。',
   'SkillManager not available.': 'SkillManager 不可用。',
   'Loading skills…': '正在加载技能…',
   'Failed to load skills: {{error}}': '加载技能失败：{{error}}',
   'Failed to save skills configuration: {{error}}':
     '保存技能配置失败：{{error}}',
-  'All available skills are disabled. Edit ~/.qwen/settings.json or .qwen/settings.json (skills.disabled) to re-enable.':
-    '所有可用技能均已禁用。请编辑 ~/.qwen/settings.json 或 .qwen/settings.json（skills.disabled）以重新启用。',
+  'All available skills are disabled. Edit ~/.10router/settings.json or .10router/settings.json (skills.disabled) to re-enable.':
+    '所有可用技能均已禁用。请编辑 ~/.10router/settings.json 或 .10router/settings.json（skills.disabled）以重新启用。',
   'Press esc to close.': '按 Esc 关闭。',
   '{{count}} skills · ': '{{count}} 个技能 · ',
   '{{matched}} / {{total}} skills · ': '{{matched}} / {{total}} 个技能 · ',
@@ -670,8 +670,8 @@ export default {
   // ============================================================================
   // Agents - Creation Wizard
   // ============================================================================
-  'Project Level (.qwen/agents/)': '项目级 (.qwen/agents/)',
-  'User Level (~/.qwen/agents/)': '用户级 (~/.qwen/agents/)',
+  'Project Level (.10router/agents/)': '项目级 (.10router/agents/)',
+  'User Level (~/.10router/agents/)': '用户级 (~/.10router/agents/)',
   '✓ Subagent Created Successfully!': '✓ 子智能体创建成功！',
   'Subagent "{{name}}" has been saved to {{level}} level.':
     '子智能体 "{{name}}" 已保存到 {{level}} 级别。',
@@ -1007,8 +1007,8 @@ export default {
   remote: '远程',
   'This extension will add the following commands: {{commands}}.':
     '此扩展将添加以下命令：{{commands}}。',
-  'This extension will append info to your QWEN.md context using {{fileName}}':
-    '此扩展将使用 {{fileName}} 向您的 QWEN.md 上下文追加信息',
+  'This extension will append info to your 10ROUTER.md context using {{fileName}}':
+    '此扩展将使用 {{fileName}} 向您的 10ROUTER.md 上下文追加信息',
   'This extension will install the following skills:': '此扩展将安装以下技能：',
   'This extension will install the following subagents:':
     '此扩展将安装以下子智能体：',
@@ -1607,8 +1607,8 @@ export default {
   // ===========================================================
   // Commands - Summary
   // ============================================================================
-  'Generate a project summary and save it to .qwen/PROJECT_SUMMARY.md':
-    '生成项目摘要并保存到 .qwen/PROJECT_SUMMARY.md',
+  'Generate a project summary and save it to .10router/PROJECT_SUMMARY.md':
+    '生成项目摘要并保存到 .10router/PROJECT_SUMMARY.md',
   'No chat client available to generate summary.':
     '没有可用的聊天客户端来生成摘要',
   'Already generating summary, wait for previous request to complete':
@@ -1766,8 +1766,8 @@ export default {
   'The /directory add command is not supported in restrictive sandbox profiles. Please use --include-directories when starting the session instead.':
     '/directory add 命令在限制性沙箱配置文件中不受支持。请改为在启动会话时使用 --include-directories。',
   "Error adding '{{path}}': {{error}}": "添加 '{{path}}' 时出错：{{error}}",
-  'Successfully added QWEN.md files from the following directories if there are:\n- {{directories}}':
-    '如果存在，已成功从以下目录添加 QWEN.md 文件：\n- {{directories}}',
+  'Successfully added 10ROUTER.md files from the following directories if there are:\n- {{directories}}':
+    '如果存在，已成功从以下目录添加 10ROUTER.md 文件：\n- {{directories}}',
   'Error refreshing memory: {{error}}': '刷新内存时出错：{{error}}',
   'Successfully added directories:\n- {{directories}}':
     '成功添加目录：\n- {{directories}}',
@@ -1989,9 +1989,9 @@ export default {
   'From project settings': '来自项目设置',
   'From session': '来自会话',
   'Project settings': '项目设置',
-  'Checked in at .qwen/settings.json': '保存在 .qwen/settings.json',
+  'Checked in at .10router/settings.json': '保存在 .10router/settings.json',
   'User settings': '用户设置',
-  'Saved in at ~/.qwen/settings.json': '保存在 ~/.qwen/settings.json',
+  'Saved in at ~/.10router/settings.json': '保存在 ~/.10router/settings.json',
   'Add a new rule…': '添加新规则…',
   'Add {{type}} permission rule': '添加 {{type}} permission rule',
   'Permission rules are a tool name, optionally followed by a specifier in parentheses.':
@@ -2117,8 +2117,8 @@ export default {
     '按 Tab 或输入 /approval-mode 可快速切换权限模式。',
   'Try /insight to generate personalized insights from your chat history.':
     '试试 /insight，从聊天记录中生成个性化洞察。',
-  'Add a QWEN.md file to give 10Router persistent project context.':
-    '添加 QWEN.md 文件，为 10Router 提供持久的项目上下文。',
+  'Add a 10ROUTER.md file to give 10Router persistent project context.':
+    '添加 10ROUTER.md 文件，为 10Router 提供持久的项目上下文。',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     '用 /btw 快速问一个小问题，不会打断当前对话。',
   'Context is almost full! Run /compress now or start /new to continue.':

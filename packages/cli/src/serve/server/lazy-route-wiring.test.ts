@@ -131,9 +131,9 @@ describe('createServeApp lazy-route wiring regressions', () => {
   it('R1-5: routes mixed-case and trailing-slash A2A requests through the lazy A2A mount', async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-lazy-a2a-'));
     cleanups.push(() => fs.rm(tmpDir, { recursive: true, force: true }));
-    await fs.mkdir(path.join(tmpDir, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(tmpDir, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(tmpDir, '.qwen', 'settings.json'),
+      path.join(tmpDir, '.10router', 'settings.json'),
       JSON.stringify({ experimental: { agentCollaboration: true } }),
       'utf8',
     );
@@ -367,9 +367,9 @@ describe('createServeApp lazy-route wiring regressions', () => {
   it('R3-2: routes every registered path across all lazy mounts through createServeApp without Express fallthrough 404', async () => {
     const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-lazy-all-'));
     cleanups.push(() => fs.rm(tmpDir, { recursive: true, force: true }));
-    await fs.mkdir(path.join(tmpDir, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(tmpDir, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(tmpDir, '.qwen', 'settings.json'),
+      path.join(tmpDir, '.10router', 'settings.json'),
       JSON.stringify({ experimental: { agentCollaboration: true } }),
       'utf8',
     );

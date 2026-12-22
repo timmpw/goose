@@ -40,7 +40,7 @@ describe('workspace-pr-discussion SDK helpers', () => {
         refresh: true,
         before: 'CURSOR_2',
         repo: 'org/repo',
-        cwd: '/tmp/org/my repo/.qwen/worktrees/w1',
+        cwd: '/tmp/org/my repo/.10router/worktrees/w1',
         sessionId: 'sess-1',
         signal: ac.signal,
       },

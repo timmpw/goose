@@ -57,7 +57,7 @@ describe('usage-scanner discovery frame keys', () => {
 
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-disc-keys-'));
-    const qwenDir = path.join(tmpHome, '.qwen');
+    const qwenDir = path.join(tmpHome, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     globalDirSpy = vi
       .spyOn(Storage, 'getGlobalQwenDir')

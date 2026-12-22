@@ -1944,7 +1944,7 @@ describe('Session', () => {
         ]),
       );
       const notice =
-        '[Resumed] Active worktree: "feat" at /repo/.qwen/worktrees/feat';
+        '[Resumed] Active worktree: "feat" at /repo/.10router/worktrees/feat';
       session.pendingWorktreeNotice = notice;
 
       await session.prompt({

@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 const PREPARE_OUTPUT = JSON.stringify({
-  worktreePath: '/repo/.qwen/tmp/autofix-pr-20820',
+  worktreePath: '/repo/.10router/tmp/autofix-pr-20820',
   branch: 'qwen-autofix/pr-20820',
   headSha: '46d5d9cc30d4fad2626f968fa5123f8395c7dfac',
   headRefName: 'feat/daemon-resource-headroom',
@@ -90,7 +90,7 @@ const ROUND_BEGIN_OUTPUT = JSON.stringify({
   isDraft: false,
   headSha: '46d5d9cc30d4fad2626f968fa5123f8395c7dfac',
   roundId: '51071069-b3d0-40c0-bda4-37469d1d6171',
-  snapshotPath: '/repo/.qwen/tmp/autofix-pr-20820-snapshot.json',
+  snapshotPath: '/repo/.10router/tmp/autofix-pr-20820-snapshot.json',
   eventCount: 13,
   eventTypes: ['ci_pending', 'issue_comment'],
   events: [{ type: 'ci_pending', checks: ['verify'] }],

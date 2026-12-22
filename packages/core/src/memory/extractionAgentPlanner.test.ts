@@ -993,16 +993,16 @@ describe('runAutoMemoryExtractionByAgent', () => {
     // per extraction (prompt builder + touched-topics classifier). Restored
     // below to keep later tests on the suite's POSIX defaults.
     vi.mocked(getAutoMemoryRoot).mockReturnValue(
-      'C:\\Users\\foo\\.qwen\\projects\\proj\\memory',
+      'C:\\Users\\foo\\.10router\\projects\\proj\\memory',
     );
     vi.mocked(getUserAutoMemoryRoot).mockReturnValue(
-      'C:\\Users\\foo\\.qwen\\memories',
+      'C:\\Users\\foo\\.10router\\memories',
     );
 
     try {
       const result = await extract([
-        'C:/Users/foo/.qwen/projects/proj/memory/project/release.md',
-        'C:/Users/foo/.qwen/memories/user/role.md',
+        'C:/Users/foo/.10router/projects/proj/memory/project/release.md',
+        'C:/Users/foo/.10router/memories/user/role.md',
       ]);
       expectScopes(result, ['project', 'user'], { project: true, user: true });
     } finally {

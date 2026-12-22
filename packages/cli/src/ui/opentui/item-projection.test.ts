@@ -189,9 +189,9 @@ describe('projectSummary', () => {
       projectSummary({
         isPending: false,
         stage: 'completed',
-        filePath: '/tmp/QWEN.md',
+        filePath: '/tmp/10ROUTER.md',
       }),
-    ).toContain('Saved to: /tmp/QWEN.md');
+    ).toContain('Saved to: /tmp/10ROUTER.md');
   });
 });
 
@@ -448,7 +448,7 @@ describe('projectContextUsage', () => {
           freeSpace: 800,
           autocompactBuffer: 0,
         },
-        memoryFiles: [{ path: 'QWEN.md', tokens: 200 }],
+        memoryFiles: [{ path: '10ROUTER.md', tokens: 200 }],
         showDetails,
       };
       expectCoherentBreakdown(item);
@@ -456,7 +456,7 @@ describe('projectContextUsage', () => {
       expect(text).toContain('█ Memory files 200 tokens (20.0%)');
       expect(text).not.toContain('Instruction files');
       expect(text).not.toContain('Auto memory');
-      expect(text.includes('QWEN.md')).toBe(showDetails);
+      expect(text.includes('10ROUTER.md')).toBe(showDetails);
     },
   );
 
@@ -472,7 +472,7 @@ describe('projectContextUsage', () => {
         autocompactBuffer: 0,
       },
       showDetails: true,
-      instructionFiles: [{ path: 'QWEN.md', tokens: 20 }],
+      instructionFiles: [{ path: '10ROUTER.md', tokens: 20 }],
       memoryFiles: [{ path: 'auto memory', tokens: 10 }],
     };
     expectCoherentBreakdown(item);
@@ -482,7 +482,7 @@ describe('projectContextUsage', () => {
     const summary = projectContextUsage({ ...item, showDetails: false });
     expect(summary).toContain('█ Instruction files 20 tokens (20.0%)');
     expect(summary).toContain('█ Auto memory 10 tokens (10.0%)');
-    expect(split).toContain('QWEN.md');
+    expect(split).toContain('10ROUTER.md');
     expect(split).not.toContain('Memory files');
     const text = projectContextUsage({
       modelName: 'm',
@@ -692,9 +692,9 @@ describe('extractPromptText', () => {
     // React.createElement(Text, null, '...') shape.
     const element = {
       $$typeof: Symbol.for('react.element'),
-      props: { children: 'Overwrite QWEN.md?' },
+      props: { children: 'Overwrite 10ROUTER.md?' },
     };
-    expect(extractPromptText(element)).toBe('Overwrite QWEN.md?');
+    expect(extractPromptText(element)).toBe('Overwrite 10ROUTER.md?');
     const nested = {
       props: { children: ['A ', { props: { children: 'B' } }] },
     };

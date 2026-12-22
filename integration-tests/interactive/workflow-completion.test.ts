@@ -159,7 +159,7 @@ describe.skipIf(pickE2eRenderer() === 'opentui')(
           },
         }),
       );
-      const workflowDir = join(rig.testDir!, '.qwen', 'workflows');
+      const workflowDir = join(rig.testDir!, '.10router', 'workflows');
       mkdirSync(workflowDir, { recursive: true });
       writeFileSync(join(workflowDir, 'report-probe.js'), testCase.script);
 

@@ -157,7 +157,7 @@ const WEB_SHELL_SETTINGS = new Set([
 ]);
 
 // The primary /workspace/settings route may write the global user scope
-// (~/.qwen/settings.json). The trust-gated workspace-qualified route stays
+// (~/.10router/settings.json). The trust-gated workspace-qualified route stays
 // workspace-only by design.
 const VALID_WRITE_SCOPES = new Set(['workspace', 'user'] as const);
 const QUALIFIED_WRITE_SCOPES = new Set(['workspace'] as const);
@@ -272,7 +272,7 @@ const WORKSPACE_TIGHTEN_ONLY_KEYS = new Set<string>(
  *
  * R8-1: `stripWorkspaceRestrictedSettings` drops these before every merge, so
  * persisting one at workspace scope writes a committable dead entry into the
- * repo's `.qwen/settings.json` and answers 200 + `requiresRestart: true` while
+ * repo's `.10router/settings.json` and answers 200 + `requiresRestart: true` while
  * the feature never turns on — GET then reports `workspace: true` beside
  * `effective: false`, and the warnings channel carries only `corrupted`, so the
  * client never learns the write was inert. `tools.workflowsEnabled` is the

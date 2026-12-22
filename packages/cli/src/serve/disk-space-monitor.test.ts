@@ -139,7 +139,7 @@ describe('createDiskSpaceMonitor', () => {
       autoStart: false,
       now: () => 1_700_000_000_000,
       getTargets: () => [
-        { path: '/home/user/.qwen', role: 'qwen_home' },
+        { path: '/home/user/.10router', role: 'qwen_home' },
         { path: '/tmp', role: 'tmpdir' },
         { path: '/home/user/repo', role: 'workspace' },
         { path: '/data/work-repo', role: 'workspace' },
@@ -167,7 +167,7 @@ describe('createDiskSpaceMonitor', () => {
       level: 'warning',
       reason: 'bytes',
       roles: ['qwen_home', 'workspace', 'tmpdir'],
-      paths: ['/home/user/.qwen', '/tmp', '/home/user/repo'],
+      paths: ['/home/user/.10router', '/tmp', '/home/user/repo'],
     });
     monitor.dispose();
   });
@@ -785,10 +785,10 @@ it('refreshes carried mount attribution to exclude a departed path and keeps its
     getTargets: () =>
       includeSecond
         ? [
-            { path: '/home/.qwen', role: 'qwen_home' },
+            { path: '/home/.10router', role: 'qwen_home' },
             { path: '/home/departed', role: 'workspace' },
           ]
-        : [{ path: '/home/.qwen', role: 'qwen_home' }],
+        : [{ path: '/home/.10router', role: 'qwen_home' }],
     stat: async () => ({ dev: 1 }),
     statfs: async () => {
       if (failHome) throw Object.assign(new Error('EIO'), { code: 'EIO' });
@@ -803,7 +803,7 @@ it('refreshes carried mount attribution to exclude a departed path and keeps its
   const carriedTick = await monitor.refresh();
   const carried = carriedTick.mounts[0]!;
   expect(carriedTick.level).toBe('critical');
-  expect(carried.paths).toEqual(['/home/.qwen']);
+  expect(carried.paths).toEqual(['/home/.10router']);
   expect(carried.roles).toEqual(['qwen_home']);
   // The old reading stays attached to its own sample time, not to this EIO
   // tick; complete-tick time likewise cannot advance merely because it ran.
@@ -854,7 +854,7 @@ it('retains a prior critical inode level and figures when the next read has no u
 describe('collectDaemonDiskSpaceTargets and buildDiskSpaceIssue', () => {
   it('excludes internal workspaces and falls back when no user workspace is registered', () => {
     const withWorkspaces = collectDaemonDiskSpaceTargets({
-      qwenHomeDir: '/home/u/.qwen',
+      qwenHomeDir: '/home/u/.10router',
       tmpDir: '/tmp',
       fallbackWorkspaceCwd: '/fallback',
       getWorkspaces: () => [
@@ -870,26 +870,26 @@ describe('collectDaemonDiskSpaceTargets and buildDiskSpaceIssue', () => {
       ],
     });
     expect(withWorkspaces).toEqual([
-      { path: '/home/u/.qwen', role: 'qwen_home' },
+      { path: '/home/u/.10router', role: 'qwen_home' },
       { path: '/repo/one', role: 'workspace' },
       { path: '/repo/two', role: 'workspace' },
       { path: '/tmp', role: 'tmpdir' },
     ]);
 
     const withFallback = collectDaemonDiskSpaceTargets({
-      qwenHomeDir: '/home/u/.qwen',
+      qwenHomeDir: '/home/u/.10router',
       tmpDir: '/tmp',
       fallbackWorkspaceCwd: '/fallback',
       getWorkspaces: () => [{ workspaceCwd: '/internal/live', internal: true }],
     });
     expect(withFallback).toEqual([
-      { path: '/home/u/.qwen', role: 'qwen_home' },
+      { path: '/home/u/.10router', role: 'qwen_home' },
       { path: '/fallback', role: 'workspace' },
       { path: '/tmp', role: 'tmpdir' },
     ]);
 
     const provenanceOnlyFallback = collectDaemonDiskSpaceTargets({
-      qwenHomeDir: '/home/u/.qwen',
+      qwenHomeDir: '/home/u/.10router',
       tmpDir: '/tmp',
       fallbackWorkspaceCwd: '/fallback',
       // Registry candidates keep provenance rather than an internal flag;
@@ -904,7 +904,7 @@ describe('collectDaemonDiskSpaceTargets and buildDiskSpaceIssue', () => {
       }),
     });
     expect(provenanceOnlyFallback).toEqual([
-      { path: '/home/u/.qwen', role: 'qwen_home' },
+      { path: '/home/u/.10router', role: 'qwen_home' },
       { path: '/fallback', role: 'workspace' },
       { path: '/tmp', role: 'tmpdir' },
     ]);

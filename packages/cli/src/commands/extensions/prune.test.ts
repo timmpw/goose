@@ -71,7 +71,7 @@ describe('extensions prune command', () => {
           id: 'a'.repeat(64),
           name: 'foo',
           versionSlot: '2.0.0',
-          directory: '/tmp/.qwen/extension-versions/foo/2.0.0',
+          directory: '/tmp/.10router/extension-versions/foo/2.0.0',
         },
       ],
       removedWorkspaceRefs: 1,
@@ -87,7 +87,7 @@ describe('extensions prune command', () => {
       'Would prune 1 stale workspace reference(s).',
     );
     expect(mockWriteStdoutLine).toHaveBeenCalledWith(
-      'Would prune foo (2.0.0) at /tmp/.qwen/extension-versions/foo/2.0.0',
+      'Would prune foo (2.0.0) at /tmp/.10router/extension-versions/foo/2.0.0',
     );
   });
 
@@ -98,7 +98,7 @@ describe('extensions prune command', () => {
           id: 'b'.repeat(64),
           name: 'bar',
           versionSlot: '3.0.0',
-          directory: '/tmp/.qwen/extension-versions/bar/3.0.0',
+          directory: '/tmp/.10router/extension-versions/bar/3.0.0',
         },
       ],
       removedWorkspaceRefs: 2,
@@ -114,7 +114,7 @@ describe('extensions prune command', () => {
       'Pruned 2 stale workspace reference(s).',
     );
     expect(mockWriteStdoutLine).toHaveBeenCalledWith(
-      'Pruned bar (3.0.0) at /tmp/.qwen/extension-versions/bar/3.0.0',
+      'Pruned bar (3.0.0) at /tmp/.10router/extension-versions/bar/3.0.0',
     );
   });
 

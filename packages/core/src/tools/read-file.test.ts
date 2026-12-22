@@ -110,7 +110,9 @@ describe('ReadFileTool', () => {
       storage: {
         getProjectTempDir: () => path.join(tempRootDir, '.temp'),
         getProjectDir: () => path.join(tempRootDir, '.project'),
-        getUserSkillsDirs: () => [path.join(os.homedir(), '.qwen', 'skills')],
+        getUserSkillsDirs: () => [
+          path.join(os.homedir(), '.10router', 'skills'),
+        ],
         ...storage,
       },
       getTruncateToolOutputThreshold: () => 2500,
@@ -185,7 +187,7 @@ describe('ReadFileTool', () => {
     tool = new ReadFileTool(
       makeConfig(
         {
-          getPlansDir: () => path.join(os.homedir(), '.qwen', 'plans'),
+          getPlansDir: () => path.join(os.homedir(), '.10router', 'plans'),
           getEffectiveInputModalities: () => ({ ...allModalities }),
         },
         {
@@ -1180,12 +1182,12 @@ describe('ReadFileTool', () => {
       ],
       [
         'should return allow for saved plan files under the plans directory',
-        path.join(os.homedir(), '.qwen', 'plans', 'session-1.md'),
+        path.join(os.homedir(), '.10router', 'plans', 'session-1.md'),
         'allow',
       ],
       [
-        'should still return ask for ~/.qwen files outside the plans directory',
-        path.join(os.homedir(), '.qwen', 'settings.json'),
+        'should still return ask for ~/.10router files outside the plans directory',
+        path.join(os.homedir(), '.10router', 'settings.json'),
         'ask',
       ],
       [
@@ -2294,7 +2296,7 @@ describe('ReadFileTool', () => {
         // per-read freshness `<system-reminder>` must be re-emitted) but MUST
         // still be recorded, or prior-read enforcement on Edit / WriteFile
         // refuses a file the model just read. QWEN_CODE_MEMORY_LOCAL=1 puts
-        // the file under .qwen/<auto-memory>/.
+        // the file under .10router/<auto-memory>/.
         vi.stubEnv('QWEN_CODE_MEMORY_LOCAL', '1'); // restored in afterEach
         const { getAutoMemoryRoot, clearAutoMemoryRootCache } = await import(
           '../memory/paths.js'

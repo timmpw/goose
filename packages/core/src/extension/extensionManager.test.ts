@@ -220,7 +220,7 @@ function createExtension({
     mcpServers,
   });
   if (addContextFile) {
-    fs.writeFileSync(path.join(extDir, 'QWEN.md'), 'context');
+    fs.writeFileSync(path.join(extDir, '10ROUTER.md'), 'context');
   }
   if (contextFileName) {
     fs.writeFileSync(path.join(extDir, contextFileName), 'context');
@@ -857,7 +857,7 @@ describe('extension tests', () => {
           $schema: 'https://agent-plugins.org/schemas/1.1.0/hooks.schema.json',
           hooks: { Stop: [{ command: 'node' }] },
         },
-        'QWEN.md': 'ignored context',
+        '10ROUTER.md': 'ignored context',
         // The Agent Plugins v1 schema defines no workflows, so a shipped
         // workflows/ directory must neither be disclosed nor loaded.
         'workflows/audit.js':
@@ -1360,7 +1360,7 @@ describe('extension tests', () => {
 
         expect(readme).toContain(`${prepared.destinationDirectory}/run.sh`);
         expect(readme).toContain('!{npm install}');
-        expect(readme).toContain('~/.qwen/settings.json');
+        expect(readme).toContain('~/.10router/settings.json');
         expect(readme).not.toContain('${CLAUDE_PLUGIN_ROOT}');
       } finally {
         await manager.disposePreparedExtension(prepared);
@@ -1778,7 +1778,7 @@ describe('extension tests', () => {
         );
         for (const extension of extensions) {
           expect(extension.contextFiles).toEqual([
-            path.join(userExtensionsDir, extension.name, 'QWEN.md'),
+            path.join(userExtensionsDir, extension.name, '10ROUTER.md'),
           ]);
         }
       } finally {
@@ -2319,7 +2319,7 @@ describe('extension tests', () => {
 
         expect(extension?.commands).toEqual(['review']);
         expect(extension?.contextFiles).toEqual([
-          path.join(extensionDir, 'QWEN.md'),
+          path.join(extensionDir, '10ROUTER.md'),
         ]);
         expect(extension?.skills?.map((skill) => skill.name)).toEqual([
           'valid',
@@ -2430,14 +2430,14 @@ describe('extension tests', () => {
       const ext1 = extensions.find((e) => e.config.name === 'ext1');
       const ext2 = extensions.find((e) => e.config.name === 'ext2');
       expect(ext1?.contextFiles).toEqual([
-        path.join(userExtensionsDir, 'ext1', 'QWEN.md'),
+        path.join(userExtensionsDir, 'ext1', '10ROUTER.md'),
       ]);
       expect(ext2?.contextFiles).toEqual([]);
       expect(
         extensions.find((e) => e.name === 'agents-only')?.contextFiles,
       ).toEqual([path.join(agentsOnly, 'AGENTS.md')]);
       expect(extensions.find((e) => e.name === 'both')?.contextFiles).toEqual([
-        path.join(both, 'QWEN.md'),
+        path.join(both, '10ROUTER.md'),
         path.join(both, 'AGENTS.md'),
       ]);
     });
@@ -2466,7 +2466,7 @@ describe('extension tests', () => {
           version: '1.0.0',
           contextFileName: [],
         },
-        'QWEN.md': 'context content',
+        '10ROUTER.md': 'context content',
         'AGENTS.md': 'agents context',
       });
 
@@ -2475,7 +2475,7 @@ describe('extension tests', () => {
       expect(extensions).toHaveLength(1);
       const ext = extensions.find((e) => e.config.name === 'ext-empty-context');
       expect(ext?.contextFiles).toEqual([
-        path.join(userExtensionsDir, 'ext-empty-context', 'QWEN.md'),
+        path.join(userExtensionsDir, 'ext-empty-context', '10ROUTER.md'),
         path.join(userExtensionsDir, 'ext-empty-context', 'AGENTS.md'),
       ]);
     });
@@ -2487,7 +2487,7 @@ describe('extension tests', () => {
           version: '1.0.0',
           contextFileName: '',
         },
-        'QWEN.md': 'context content',
+        '10ROUTER.md': 'context content',
         'AGENTS.md': 'agents context',
       });
 
@@ -2498,7 +2498,7 @@ describe('extension tests', () => {
         (e) => e.config.name === 'ext-empty-string-context',
       );
       expect(ext?.contextFiles).toEqual([
-        path.join(userExtensionsDir, 'ext-empty-string-context', 'QWEN.md'),
+        path.join(userExtensionsDir, 'ext-empty-string-context', '10ROUTER.md'),
         path.join(userExtensionsDir, 'ext-empty-string-context', 'AGENTS.md'),
       ]);
     });
@@ -2517,16 +2517,18 @@ describe('extension tests', () => {
 
       const { extensions } = await ready();
 
-      expect(extensions[0]?.contextFiles).toEqual([path.join(dir, 'QWEN.md')]);
+      expect(extensions[0]?.contextFiles).toEqual([
+        path.join(dir, '10ROUTER.md'),
+      ]);
     });
 
     it.skipIf(process.platform === 'win32')(
-      'should treat implicit AGENTS.md links the same as QWEN.md',
+      'should treat implicit AGENTS.md links the same as 10ROUTER.md',
       async () => {
         const dir = addExt({ name: 'linked' });
         const outside = path.join(userExtensionsDir, 'outside.md');
         fs.writeFileSync(outside, 'context');
-        fs.symlinkSync(outside, path.join(dir, 'QWEN.md'));
+        fs.symlinkSync(outside, path.join(dir, '10ROUTER.md'));
         fs.symlinkSync(outside, path.join(dir, 'AGENTS.md'));
         const dangling = addExt({ name: 'dangling', addContextFile: true });
         fs.symlinkSync('missing.md', path.join(dangling, 'AGENTS.md'));
@@ -2535,10 +2537,10 @@ describe('extension tests', () => {
 
         expect(
           extensions.find((e) => e.name === 'linked')?.contextFiles,
-        ).toEqual([path.join(dir, 'QWEN.md'), path.join(dir, 'AGENTS.md')]);
+        ).toEqual([path.join(dir, '10ROUTER.md'), path.join(dir, 'AGENTS.md')]);
         expect(
           extensions.find((e) => e.name === 'dangling')?.contextFiles,
-        ).toEqual([path.join(dangling, 'QWEN.md')]);
+        ).toEqual([path.join(dangling, '10ROUTER.md')]);
       },
     );
 

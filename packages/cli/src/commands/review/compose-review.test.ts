@@ -98,7 +98,7 @@ vi.mock('@qwen-code/settings/config/settings.js', async (importOriginal) => {
     // The production call carries `{ skipWorkspaceSettings: true }` — the
     // attribution switch resolves from operator scopes only. A caller that
     // forgets the flag reads the workspace-polluted view below instead, and
-    // the handler assertions redden: a repository's `.qwen/settings.json`
+    // the handler assertions redden: a repository's `.10router/settings.json`
     // must not control it.
     loadSettings: vi.fn((...callArgs: unknown[]) => {
       const opts = callArgs[1] as
@@ -5660,7 +5660,7 @@ describe('composeReviewCommand handler (the CLI glue)', () => {
       planPath,
       JSON.stringify({
         prNumber: 8255,
-        worktreePath: '.qwen/tmp/review-pr-8255',
+        worktreePath: '.10router/tmp/review-pr-8255',
         diffPathAbsolute: diffPath,
       }),
       'utf8',
@@ -9779,7 +9779,7 @@ describe('a standing gate Critical enters the posting set exactly once (#9526)',
       planPath,
       JSON.stringify({
         prNumber: 8255,
-        worktreePath: '.qwen/tmp/review-pr-8255',
+        worktreePath: '.10router/tmp/review-pr-8255',
         diffPathAbsolute: diffPath,
       }),
       'utf8',
@@ -9962,7 +9962,7 @@ describe('scriptLintGate — the deterministic gate reads the report', () => {
     writeFileSync(
       p,
       JSON.stringify({
-        worktreePath: '.qwen/tmp/review-pr-1',
+        worktreePath: '.10router/tmp/review-pr-1',
         diffPathAbsolute: freshDiff.path,
         files: [{ path: 'deploy.sh', kind: 'source', addedLines: 3 }],
         ...over,
@@ -10428,7 +10428,7 @@ describe('composeReview — the deterministic gates wired to the verdict', () =>
   ): string {
     const p = coveredPlan(step45Keys, planOpts);
     const planObj = JSON.parse(readFileSync(p, 'utf8'));
-    planObj.worktreePath = '.qwen/tmp/review-pr-1';
+    planObj.worktreePath = '.10router/tmp/review-pr-1';
     writeFileSync(p, JSON.stringify(planObj));
     for (const role of ['1c', '7']) {
       const d = promptRecordDir(p);
@@ -19500,7 +19500,7 @@ describe('composeReview — the decided-stop re-rule', () => {
     // now binds every stop compose (run id or not), so a leftover stamp is
     // cross-test state.
     for (const stem of ['local', 'other']) {
-      rmSync(join(dir, `.qwen/tmp/qwen-review-${stem}-stop.json`), {
+      rmSync(join(dir, `.10router/tmp/qwen-review-${stem}-stop.json`), {
         force: true,
       });
     }
@@ -19635,10 +19635,10 @@ describe('composeReview — the decided-stop re-rule', () => {
     } catch {
       // A cache that does not exist stamps null — the fence re-hashes.
     }
-    mkdirSync(join(dir, '.qwen/tmp'), { recursive: true });
+    mkdirSync(join(dir, '.10router/tmp'), { recursive: true });
     const sidecarPath = join(
       dir,
-      `.qwen/tmp/qwen-review-${opts.target ?? 'local'}-stop.json`,
+      `.10router/tmp/qwen-review-${opts.target ?? 'local'}-stop.json`,
     );
     const reason = opts.reason ?? 'unchanged-since-last-round';
     writeFileSync(
@@ -20339,8 +20339,11 @@ describe('composeReview — the decided-stop re-rule', () => {
 
   it('refuses a sidecar that parses to null with the designed refusal', () => {
     const planPath = stopPlan({ name: 'null-sidecar', sidecar: false });
-    mkdirSync(join(dir, '.qwen/tmp'), { recursive: true });
-    writeFileSync(join(dir, '.qwen/tmp/qwen-review-local-stop.json'), 'null');
+    mkdirSync(join(dir, '.10router/tmp'), { recursive: true });
+    writeFileSync(
+      join(dir, '.10router/tmp/qwen-review-local-stop.json'),
+      'null',
+    );
     expect(() => reRule({ planPath })).toThrow(/no stop sidecar/);
   });
 

@@ -138,7 +138,7 @@ describe('syncTeamMemory', () => {
     const bob = makeWorkingClone(bare, 'bob');
     cleanup.push(path.dirname(bob));
     writeTeamMemory(bob, 'reference/grafana.md', 'oncall dashboard');
-    git(bob, 'add', '--', '.qwen/team-memory');
+    git(bob, 'add', '--', '.10router/team-memory');
     git(bob, 'commit', '-m', 'bob adds reference');
     git(bob, 'push');
 
@@ -158,7 +158,7 @@ describe('syncTeamMemory', () => {
     const bob = makeWorkingClone(bare, 'bob');
     cleanup.push(path.dirname(bob));
     writeTeamMemory(bob, 'reference/grafana.md', 'oncall dashboard');
-    git(bob, 'add', '--', '.qwen/team-memory');
+    git(bob, 'add', '--', '.10router/team-memory');
     git(bob, 'commit', '-m', 'bob adds reference');
     git(bob, 'push');
 
@@ -190,7 +190,7 @@ describe('syncTeamMemory', () => {
     const bob = makeWorkingClone(bare, 'bob');
     cleanup.push(path.dirname(bob));
     writeTeamMemory(bob, 'reference/grafana.md', 'oncall dashboard');
-    git(bob, 'add', '--', '.qwen/team-memory');
+    git(bob, 'add', '--', '.10router/team-memory');
     git(bob, 'commit', '-m', 'bob adds reference');
     git(bob, 'push');
 
@@ -304,7 +304,7 @@ describe('syncTeamMemory', () => {
       git(repo, 'config', 'user.email', 'solo@example.com');
       git(repo, 'config', 'user.name', 'solo');
       writeTeamMemory(repo, 'feedback/seeded.md', 'seeded');
-      git(repo, 'add', '--', '.qwen/team-memory');
+      git(repo, 'add', '--', '.10router/team-memory');
       git(repo, 'commit', '-m', 'seed');
 
       const canary = path.join(repo, 'PWNED');
@@ -340,7 +340,7 @@ describe('syncTeamMemory', () => {
     // The rollback must leave the working tree and index as they were.
     expect(git(repo, 'diff', '--cached', '--name-only').trim()).toBe('');
     expect(
-      fs.existsSync(path.join(repo, '.qwen/team-memory/feedback/x.md')),
+      fs.existsSync(path.join(repo, '.10router/team-memory/feedback/x.md')),
     ).toBe(true);
 
     // A second sync must not read a stale ahead state (which would wedge

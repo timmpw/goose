@@ -1891,9 +1891,9 @@ describe('bootstrap import boundaries', () => {
       mkdirSync(launcherRoot, { recursive: true });
       const bootstrapStat = statSync(entryPath);
 
-      mkdirSync(path.join(tempDir, '.qwen'), { recursive: true });
+      mkdirSync(path.join(tempDir, '.10router'), { recursive: true });
       writeFileSync(
-        path.join(tempDir, '.qwen', '.env'),
+        path.join(tempDir, '.10router', '.env'),
         '\uFEFFQWEN_HOME: ~\\custom\\qwen\n',
       );
       const childEnv: NodeJS.ProcessEnv = {
@@ -1944,7 +1944,7 @@ describe('bootstrap import boundaries', () => {
       ).toMatchObject({ build: 'base' });
 
       writeFileSync(
-        path.join(tempDir, '.qwen', '.env'),
+        path.join(tempDir, '.10router', '.env'),
         `QWEN_HOME:${qwenHome}\n`,
       );
       expect(
@@ -1956,7 +1956,7 @@ describe('bootstrap import boundaries', () => {
         ),
       ).toMatchObject({ build: 'base' });
       writeFileSync(
-        path.join(tempDir, '.qwen', '.env'),
+        path.join(tempDir, '.10router', '.env'),
         `QWEN_HOME:   \nOTHER=${qwenHome}\n`,
       );
       expect(
@@ -1968,7 +1968,7 @@ describe('bootstrap import boundaries', () => {
         ),
       ).toMatchObject({ build: 'base' });
       writeFileSync(
-        path.join(tempDir, '.qwen', '.env'),
+        path.join(tempDir, '.10router', '.env'),
         '\uFEFFQWEN_HOME: ~\\custom\\qwen\n',
       );
       const output = execFileSync(
@@ -2025,7 +2025,7 @@ describe('bootstrap import boundaries', () => {
       );
 
       const emptyHomeRoot = path.join(tempDir, 'empty-home');
-      const emptyQwenHome = path.join(emptyHomeRoot, '.qwen');
+      const emptyQwenHome = path.join(emptyHomeRoot, '.10router');
       mkdirSync(emptyQwenHome, { recursive: true });
       renameSync(
         path.join(qwenHome, 'updates'),

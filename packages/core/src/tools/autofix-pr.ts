@@ -231,7 +231,7 @@ function isPlanPath(plan: string, pr: number | undefined): boolean {
     n >= 3 &&
     parts[n - 1] === `autofix-pr-${pr}-plan.json` &&
     parts[n - 2] === 'tmp' &&
-    parts[n - 3] === '.qwen' &&
+    parts[n - 3] === '.10router' &&
     // Case-folding file systems read AUTOFIX-PR-<n> as the worktree too.
     !parts.some((part) => part.toLowerCase() === `autofix-pr-${pr}`)
   );
@@ -317,7 +317,7 @@ export function validateAutofixPrParams(
         return `"${key}" is not a valid value: ${JSON.stringify(value)}.`;
       }
       if (option === 'plan' && !isPlanPath(value, params.pr)) {
-        return `"plan" must be the absolute path of the reply plan the skill writes, <clone>/.qwen/tmp/autofix-pr-${params.pr ?? '<pr>'}-plan.json beside the worktree.`;
+        return `"plan" must be the absolute path of the reply plan the skill writes, <clone>/.10router/tmp/autofix-pr-${params.pr ?? '<pr>'}-plan.json beside the worktree.`;
       }
     }
   }
@@ -960,9 +960,9 @@ class AutofixPrInvocation extends BaseToolInvocation<
     const watch = preparedWatch(this.config, pr);
     const planDir = watch
       ? watch.inPlace
-        ? path.join(watch.worktree, '.qwen', 'tmp')
+        ? path.join(watch.worktree, '.10router', 'tmp')
         : path.dirname(watch.worktree)
-      : path.join(this.config.getTargetDir(), '.qwen', 'tmp');
+      : path.join(this.config.getTargetDir(), '.10router', 'tmp');
     return path.join(planDir, `autofix-pr-${pr}-plan.json`);
   }
 
@@ -1867,7 +1867,7 @@ class AutofixPrInvocation extends BaseToolInvocation<
 
   /**
    * For a watch this session prepared, the plan must sit in the watch's
-   * `.qwen/tmp`, as the skill writes it; null when it does. A worktree
+   * `.10router/tmp`, as the skill writes it; null when it does. A worktree
    * watch's tmp is the worktree's parent; an in-place watch's worktree IS
    * the user's checkout, so its tmp is inside it.
    */
@@ -1879,7 +1879,7 @@ class AutofixPrInvocation extends BaseToolInvocation<
     const watch = preparedWatch(this.config, pr);
     if (!watch) return null;
     const planDir = watch.inPlace
-      ? path.join(watch.worktree, '.qwen', 'tmp')
+      ? path.join(watch.worktree, '.10router', 'tmp')
       : path.dirname(watch.worktree);
     const expected = path.join(planDir, `autofix-pr-${pr}-plan.json`);
     const given = path.join(
@@ -1893,7 +1893,7 @@ class AutofixPrInvocation extends BaseToolInvocation<
 
   /**
    * Atomically writes inline `plan_data` to the allowed
-   * `.qwen/tmp/autofix-pr-<pr>-plan.json` location with no-symlink enforcement.
+   * `.10router/tmp/autofix-pr-<pr>-plan.json` location with no-symlink enforcement.
    */
   private materializePlanData():
     | { planPath: string }
@@ -1902,7 +1902,7 @@ class AutofixPrInvocation extends BaseToolInvocation<
     const planPath = this.expectedPlanPath();
     if (!planPath || !isPlanPath(planPath, pr)) {
       return {
-        error: `"plan_data" cannot resolve a safe plan path (<clone>/.qwen/tmp/autofix-pr-${pr ?? '<pr>'}-plan.json beside the worktree).`,
+        error: `"plan_data" cannot resolve a safe plan path (<clone>/.10router/tmp/autofix-pr-${pr ?? '<pr>'}-plan.json beside the worktree).`,
         type: ToolErrorType.INVALID_TOOL_PARAMS,
       };
     }
@@ -2161,7 +2161,7 @@ export class AutofixPrTool extends BaseDeclarativeTool<
           no_brief: {
             type: 'boolean',
             description:
-              'round-begin --no-brief: disable automatic generation of .qwen/tmp/autofix-pr-<pr>-brief.md.',
+              'round-begin --no-brief: disable automatic generation of .10router/tmp/autofix-pr-<pr>-brief.md.',
           },
           plan: {
             type: 'string',
@@ -2171,7 +2171,7 @@ export class AutofixPrTool extends BaseDeclarativeTool<
           plan_data: {
             type: 'object',
             description:
-              'Inline reply plan JSON object (reply, round-finish); atomically written to .qwen/tmp/autofix-pr-<pr>-plan.json when `plan` is omitted.',
+              'Inline reply plan JSON object (reply, round-finish); atomically written to .10router/tmp/autofix-pr-<pr>-plan.json when `plan` is omitted.',
           },
           no_post: {
             type: 'boolean',

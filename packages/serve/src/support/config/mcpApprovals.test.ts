@@ -252,7 +252,7 @@ describe('mcpApprovals (hash-bound approval store)', () => {
         }),
       );
       resetMcpApprovalsForTesting();
-      // A synced `~/.qwen` can carry Linux decisions; their case is
+      // A synced `~/.10router` can carry Linux decisions; their case is
       // significant there, so they must round-trip verbatim.
       expect(Object.keys(loadMcpApprovals().file.config)).toEqual([
         '/home/u/Projects/Foo',

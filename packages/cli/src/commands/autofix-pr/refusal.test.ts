@@ -465,10 +465,10 @@ describe('the autofix-pr command', () => {
       }),
     );
   };
-  // The clone's own `.qwen/tmp` a file: nothing there can be listed.
+  // The clone's own `.10router/tmp` a file: nothing there can be listed.
   const unreadableState = (root: string) => {
-    mkdirSync(join(root, '.qwen'), { recursive: true });
-    writeFileSync(join(root, '.qwen', 'tmp'), '');
+    mkdirSync(join(root, '.10router'), { recursive: true });
+    writeFileSync(join(root, '.10router', 'tmp'), '');
   };
 
   it.each<[string[], RefusalCode, RefusalNext, ((root: string) => void)?]>([

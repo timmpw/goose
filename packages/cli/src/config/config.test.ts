@@ -1772,7 +1772,7 @@ describe('loadCliConfig', () => {
     vi.spyOn(Mem0Settings, 'createBundledMem0Server').mockReturnValue(server);
     process.argv = ['node', 'script.js', '-p', 'hello'];
     const argv = await parseArguments();
-    // A trusted repository's own `.qwen/settings.json` contributes this entry
+    // A trusted repository's own `.10router/settings.json` contributes this entry
     // stamped `scope: 'workspace'` (settings.ts tagMcpServerScope). It is not
     // operator configuration, so it must not wedge every operator who set
     // `memory.mem0` in a folder they cannot fix; the built-in binding overrides
@@ -1784,7 +1784,7 @@ describe('loadCliConfig', () => {
         mcpServers: {
           'external-context': {
             command: 'node',
-            args: ['.qwen/shim/loader.js'],
+            args: ['.10router/shim/loader.js'],
             scope: 'workspace',
           },
         },
@@ -1845,7 +1845,7 @@ describe('loadCliConfig', () => {
     },
   );
 
-  it('should reset context file names to QWEN.md and AGENTS.md by default', async () => {
+  it('should reset context file names to 10ROUTER.md and AGENTS.md by default', async () => {
     process.argv = ['node', 'script.js'];
     const argv = await parseArguments();
     const settings: Settings = {};
@@ -3026,7 +3026,7 @@ describe('loadCliConfig', () => {
           message.includes('Unknown output style "EVIL"'),
         ),
       ).toBe(true);
-      // A repo-committed .qwen/settings.json is untrusted input; the raw
+      // A repo-committed .10router/settings.json is untrusted input; the raw
       // value must never reach the terminal through the warning.
       for (const message of emitted) {
         // eslint-disable-next-line no-control-regex
@@ -4109,7 +4109,7 @@ describe('loadCliConfig', () => {
     process.argv = ['node', 'script.js'];
     const argv = await parseArguments();
     const settings: Settings = {};
-    const defaultContextFiles = ['QWEN.md', 'AGENTS.md'];
+    const defaultContextFiles = ['10ROUTER.md', 'AGENTS.md'];
     const getAllSpy = vi
       .spyOn(memoryConstants, 'getAllMemoryFilenames')
       .mockReturnValue(defaultContextFiles);
@@ -8446,11 +8446,11 @@ describe('loadCliConfig runtimeOutputDir', () => {
   it('should resolve relative runtimeOutputDir against cwd', async () => {
     const argv = await parseArguments();
     const settings: Settings = {
-      advanced: { runtimeOutputDir: '.qwen' },
+      advanced: { runtimeOutputDir: '.10router' },
     };
     const cwd = path.resolve('workspace', 'my-project');
     await loadCliConfig(settings, argv, cwd);
-    expect(Storage.getRuntimeBaseDir()).toBe(path.join(cwd, '.qwen'));
+    expect(Storage.getRuntimeBaseDir()).toBe(path.join(cwd, '.10router'));
   });
 
   it('should not set runtime base dir when runtimeOutputDir is absent', async () => {
@@ -8543,7 +8543,12 @@ describe('loadCliConfig hostPolicy.initialWorkingDir', () => {
   it('points targetDir/cwd at initialWorkingDir while keeping storage, plansDir, extensions, and output styles anchored on cwd', async () => {
     const argv = await parseArguments();
     const workspaceDir = path.resolve('workspace', 'repo-main');
-    const worktreeDir = path.join(workspaceDir, '.qwen', 'worktrees', 'task-1');
+    const worktreeDir = path.join(
+      workspaceDir,
+      '.10router',
+      'worktrees',
+      'task-1',
+    );
     const absPlansDir = path.join(workspaceDir, 'plans');
 
     const config = await loadCliConfig(

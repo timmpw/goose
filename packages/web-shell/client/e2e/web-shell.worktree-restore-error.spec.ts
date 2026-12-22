@@ -30,9 +30,9 @@ for (const [language, expectedText] of cases) {
         json: {
           code: 'worktree_checkout_missing',
           error:
-            'The worktree checkout for session web-shell-e2e-session is missing or inaccessible (.qwen/worktrees/demo). Archive or delete the session, or recreate the worktree and try again.',
+            'The worktree checkout for session web-shell-e2e-session is missing or inaccessible (.10router/worktrees/demo). Archive or delete the session, or recreate the worktree and try again.',
           sessionId: scenario.sessionId,
-          path: '.qwen/worktrees/demo',
+          path: '.10router/worktrees/demo',
         },
       });
     });

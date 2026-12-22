@@ -8432,7 +8432,7 @@ export class Session implements SessionContext {
               );
               // Remove review worktrees leased during this prompt and not
               // released by the skill's own cleanup step — a cancelled or
-              // errored /review otherwise leaves `.qwen/tmp/review-pr-<n>`
+              // errored /review otherwise leaves `.10router/tmp/review-pr-<n>`
               // and its branch behind. Unconditional like the headless
               // finally (nonInteractiveCli.ts): the ACP turn loop runs
               // whole turns, so unlike the TUI's per-continuation
@@ -10624,7 +10624,7 @@ export class Session implements SessionContext {
     // checking for work before the load completes would skip start() and
     // leave durable jobs dormant until the next prompt. Missed one-shots
     // are delivered as late fires through the start() callback below.
-    // Durable tasks live under ~/.qwen (user-owned, not in the working
+    // Durable tasks live under ~/.10router (user-owned, not in the working
     // tree), so no folder-trust gate is needed here.
     if (!this.requiresManagedConversationBinding) {
       try {
@@ -11016,18 +11016,18 @@ export class Session implements SessionContext {
     // the current project; a fresh resolver also correctly re-delivers full.
     if (!this.loopTickResolver || this.loopTickResolverRoot !== root) {
       // Resolve the home/global loop.md from the QWEN_HOME-aware global dir (the
-      // rest of Qwen honors QWEN_HOME for `.qwen`); reading raw os.homedir() here
-      // would always hit the real `~/.qwen` and ignore a relocated config home.
+      // rest of Qwen honors QWEN_HOME for `.10router`); reading raw os.homedir() here
+      // would always hit the real `~/.10router` and ignore a relocated config home.
       const { homeConfineRoot, homeQwenDir } = resolveHomeLoopResolverRoots();
       this.loopTickResolver = new LoopTickResolver({
         projectRoot: root,
         homeDir: homeConfineRoot,
         homeQwenDir,
-        // The project `.qwen/loop.md` is repo-controlled, so an untrusted folder
+        // The project `.10router/loop.md` is repo-controlled, so an untrusted folder
         // must not read it and feed it to the model. This is the legacy
         // folder-trust check: loop.md is prompt content, while the stricter
         // explicit-trust gate (getProjectHooks()) covers executable repo
-        // content. The home/global `~/.qwen/loop.md` is user-owned and stays
+        // content. The home/global `~/.10router/loop.md` is user-owned and stays
         // allowed. Pass a getter, not a snapshot: isTrustedFolder() can flip
         // mid-session on an IDE workspace-trust update, and the resolver outlives
         // a single tick — re-read it on every resolve() so a trusted→untrusted
@@ -11129,7 +11129,7 @@ export class Session implements SessionContext {
                 try {
                   loopTick = await resolver.resolve(loopMode, trustedAtResolve);
                 } catch (resolveErr) {
-                  // resolve() reads .qwen/loop.md (project or home/global); an
+                  // resolve() reads .10router/loop.md (project or home/global); an
                   // EACCES/EIO here is a sentinel-RESOLUTION failure, not a
                   // model-call failure — tag it so the two are distinguishable
                   // in logs.
@@ -11139,7 +11139,7 @@ export class Session implements SessionContext {
                   // path (OS username + dir layout) — stays in this LOCAL debug
                   // log only; debug logs are never sent to the ACP client.
                   debugLogger.warn(
-                    `loop.md sentinel resolution failed (mode=${loopMode}, code=${code}) — check .qwen/loop.md permissions/IO`,
+                    `loop.md sentinel resolution failed (mode=${loopMode}, code=${code}) — check .10router/loop.md permissions/IO`,
                     resolveErr,
                   );
                   if (
@@ -11174,7 +11174,7 @@ export class Session implements SessionContext {
                     // so re-throwing the raw fs error would leak that absolute
                     // path. Surface only the candidate labels + errno code via the
                     // shared absentLocations() — reusing the QWEN_HOME-aware home
-                    // label (never a hardcoded `~/.qwen`) and naming the project
+                    // label (never a hardcoded `~/.10router`) and naming the project
                     // candidate only when it was actually read (the captured trust
                     // matches the resolve() probe, so an untrusted folder can't
                     // falsely claim `(project)`).

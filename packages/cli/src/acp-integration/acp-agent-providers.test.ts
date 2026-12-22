@@ -915,7 +915,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const userSkill = await writeSkill(tempHome, '.agents/skills', 'course');
     const projectSkill = await writeSkill(
       tempProject,
-      '.qwen/skills',
+      '.10router/skills',
       'project-course',
     );
 
@@ -1043,7 +1043,12 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const tempProject = await fs.mkdtemp(
       path.join(os.tmpdir(), 'qwen-project-cwd-skill-'),
     );
-    const skillDir = path.join(tempProject, '.qwen', 'skills', 'issue-fixer');
+    const skillDir = path.join(
+      tempProject,
+      '.10router',
+      'skills',
+      'issue-fixer',
+    );
     const skillFile = path.join(skillDir, 'SKILL.md');
     await fs.mkdir(skillDir, { recursive: true });
     await fs.writeFile(
@@ -1119,7 +1124,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
         'disable-model-invocation: true',
       );
       expect(loadSkillsFromDir).toHaveBeenCalledWith(
-        path.join(tempProject, '.qwen', 'skills'),
+        path.join(tempProject, '.10router', 'skills'),
         'project',
       );
       expect(listSkills).not.toHaveBeenCalled();

@@ -42,7 +42,7 @@ const SUBAGENT_A: SubagentConfig = {
   description: 'Specialized agent for searching and analyzing files',
   systemPrompt: 'You are a file search specialist.',
   level: 'project',
-  filePath: '/project/.qwen/agents/file-search.md',
+  filePath: '/project/.10router/agents/file-search.md',
 };
 
 const SUBAGENT_B: SubagentConfig = {
@@ -50,7 +50,7 @@ const SUBAGENT_B: SubagentConfig = {
   description: 'Agent for reviewing code quality and best practices',
   systemPrompt: 'You are a code review specialist.',
   level: 'user',
-  filePath: '/home/user/.qwen/agents/code-review.md',
+  filePath: '/home/user/.10router/agents/code-review.md',
 };
 
 interface Shape {

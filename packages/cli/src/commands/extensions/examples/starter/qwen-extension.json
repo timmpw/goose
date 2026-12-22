@@ -1,7 +1,7 @@
 {
   "name": "starter-example",
   "version": "1.0.0",
-  "contextFileName": "QWEN.md",
+  "contextFileName": "10ROUTER.md",
   "mcpServers": {
     "nodeServer": {
       "command": "node",

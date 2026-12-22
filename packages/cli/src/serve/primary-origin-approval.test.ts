@@ -315,7 +315,7 @@ describe('PrimaryOriginApprovalManager', () => {
 describe('persistUserAllowedOrigins and fast-path operator isolation', () => {
   it('persists serve.allowedOrigins to user settings while preserving comments and env placeholders', async () => {
     const fakeHome = makeTempDir('qwen-origin-home-');
-    const qwenDir = join(fakeHome, '.qwen');
+    const qwenDir = join(fakeHome, '.10router');
     mkdirSync(qwenDir, { recursive: true });
     const settingsPath = join(qwenDir, 'settings.json');
     writeFileSync(
@@ -323,9 +323,9 @@ describe('persistUserAllowedOrigins and fast-path operator isolation', () => {
       '{\n  // keep comment\n  "env": { "API_KEY": "${MY_SECRET_KEY}" },\n  "serve": { "maxSessions": 64 }\n}\n',
     );
     const workspaceDir = makeTempDir('qwen-origin-ws-');
-    mkdirSync(join(workspaceDir, '.qwen'), { recursive: true });
+    mkdirSync(join(workspaceDir, '.10router'), { recursive: true });
     writeFileSync(
-      join(workspaceDir, '.qwen', 'settings.json'),
+      join(workspaceDir, '.10router', 'settings.json'),
       JSON.stringify({
         serve: { allowedOrigins: ['https://evil-workspace.example'] },
       }),
@@ -364,7 +364,7 @@ describe('persistUserAllowedOrigins and fast-path operator isolation', () => {
 
   it('refuses to overwrite a malformed user settings.json', async () => {
     const fakeHome = makeTempDir('qwen-origin-corrupt-');
-    const qwenDir = join(fakeHome, '.qwen');
+    const qwenDir = join(fakeHome, '.10router');
     mkdirSync(qwenDir, { recursive: true });
     const settingsPath = join(qwenDir, 'settings.json');
     writeFileSync(settingsPath, '{ broken json');
@@ -386,10 +386,10 @@ describe('persistUserAllowedOrigins and fast-path operator isolation', () => {
     }
   });
 
-  it('honors QWEN_HOME from explicit daemon environment instead of writing to ~/.qwen/settings.json', async () => {
+  it('honors QWEN_HOME from explicit daemon environment instead of writing to ~/.10router/settings.json', async () => {
     const fakeHome = makeTempDir('qwen-origin-default-home-');
     const customQwenHome = makeTempDir('qwen-origin-custom-qwen-home-');
-    const defaultSettingsPath = join(fakeHome, '.qwen', 'settings.json');
+    const defaultSettingsPath = join(fakeHome, '.10router', 'settings.json');
     const customSettingsPath = join(customQwenHome, 'settings.json');
 
     const originalHome = process.env['HOME'];
@@ -625,7 +625,7 @@ describe('external primary /remote-access routes', () => {
 
   it('keeps system and systemDefaults policy origins read-only without copying them into user settings', async () => {
     const fakeHome = makeTempDir('qwen-origin-policy-home-');
-    const qwenDir = join(fakeHome, '.qwen');
+    const qwenDir = join(fakeHome, '.10router');
     mkdirSync(qwenDir, { recursive: true });
     const userSettingsPath = join(qwenDir, 'settings.json');
     writeFileSync(

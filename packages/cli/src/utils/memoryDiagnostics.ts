@@ -136,7 +136,7 @@ export interface CollectMemoryPressureSamplesOptions {
 }
 
 function defaultHeapSnapshotDir(): string {
-  return path.join(os.homedir(), '.qwen', 'memory-snapshots');
+  return path.join(os.homedir(), '.10router', 'memory-snapshots');
 }
 
 function formatSnapshotTimestamp(now: Date): string {

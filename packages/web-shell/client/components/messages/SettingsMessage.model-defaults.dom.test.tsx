@@ -227,7 +227,7 @@ describe('SettingsMessage Model category session defaults promotion', () => {
       );
     });
     const impact = document.querySelector('[data-testid="delete-impact"]');
-    expect(impact?.textContent).toContain('~/.qwen/settings.json');
+    expect(impact?.textContent).toContain('~/.10router/settings.json');
     expect(impact?.textContent).toContain('Fast Model · User');
   });
 

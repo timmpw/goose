@@ -426,7 +426,7 @@ export class RemoteOAuthProviderClient {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'qwen-code-daemon',
+          'User-Agent': '10router-daemon',
         },
         body: body.toString(),
       },
@@ -456,7 +456,7 @@ export class RemoteOAuthProviderClient {
         headers: {
           Accept: 'application/vnd.github+json',
           Authorization: `Bearer ${accessToken}`,
-          'User-Agent': 'qwen-code-daemon',
+          'User-Agent': '10router-daemon',
         },
       },
       'GitHub user profile',
@@ -525,7 +525,7 @@ export class RemoteOAuthProviderClient {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'qwen-code-daemon',
+          'User-Agent': '10router-daemon',
         },
         body: body.toString(),
       },
@@ -595,7 +595,7 @@ export class RemoteOAuthProviderClient {
           headers: {
             Accept: 'application/json',
             Authorization: `Bearer ${tokenPayload['access_token']}`,
-            'User-Agent': 'qwen-code-daemon',
+            'User-Agent': '10router-daemon',
           },
         },
         'OIDC userinfo',
@@ -863,7 +863,7 @@ export class RemoteOAuthProviderClient {
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'qwen-code-daemon',
+          'User-Agent': '10router-daemon',
         },
       },
       'OIDC discovery',
@@ -926,7 +926,7 @@ export class RemoteOAuthProviderClient {
         method: 'GET',
         headers: {
           Accept: 'application/json',
-          'User-Agent': 'qwen-code-daemon',
+          'User-Agent': '10router-daemon',
         },
       },
       'OIDC JWKS',

@@ -218,7 +218,7 @@ describe('MonitorTool', () => {
         getUserSkillsDirs: vi
           .fn()
           .mockReturnValue(['/home/user/.claude/skills']),
-        getProjectDir: vi.fn().mockReturnValue('/test/project/.qwen'),
+        getProjectDir: vi.fn().mockReturnValue('/test/project/.10router'),
       },
     } as unknown as Config;
 

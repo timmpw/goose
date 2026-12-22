@@ -173,7 +173,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'daemon.connection.retry': '重試連線',
   'hooksApproval.title': '此專案想要執行 hooks',
   'hooksApproval.description':
-    '此專案 .qwen/settings.json 中的 hooks 會在你的機器上執行命令。只有你批准這份確切配置後它們才會啟用；hooks 或專案 .env 發生變化時會重新詢問。',
+    '此專案 .10router/settings.json 中的 hooks 會在你的機器上執行命令。只有你批准這份確切配置後它們才會啟用；hooks 或專案 .env 發生變化時會重新詢問。',
   'hooksApproval.scopeNote':
     '批准只記錄針對此專案的決定。若啟用了資料夾信任且此資料夾未受信任，hooks 仍會保持禁用，直到資料夾受信任。',
   'hooksApproval.approve': '批准 hooks',
@@ -1409,7 +1409,7 @@ export const ZH_TW: Record<string, MessageValue> = {
 
 主會話正在等我回答上面的問題。我想先了解細節，再作答。請先閱讀相關程式碼與上下文。結論以你核實到的事實為準，未核實的內容要標註。
 
-請把解釋寫成自包含單檔案 HTML（內聯 CSS，不引用外部資源）。語言要求：整頁必須用繁體中文寫作——每個標題、正文句子、列表項和標籤都用中文，不要混用其他語言。借鑑 ASD-STE100 受控句式：一句一個意思、主動語態、每句不超過 20 字（程式碼與識別符號按 1 詞計）、同一概念只用一個詞、條件寫在動作之前、三項以上用列表、不用比喻和感嘆號。程式碼、命令、路徑、配置鍵名原樣保留。內容覆蓋：每個問題的背景；每個選項的含義、差異、影響與風險；給出建議並說明理由。不要替我作答，也不要改動主會話。檔案儲存到 .qwen/tmp/ 下（例如 .qwen/tmp/ask-details.html），完成後回覆檔案路徑和一句話摘要。`,
+請把解釋寫成自包含單檔案 HTML（內聯 CSS，不引用外部資源）。語言要求：整頁必須用繁體中文寫作——每個標題、正文句子、列表項和標籤都用中文，不要混用其他語言。借鑑 ASD-STE100 受控句式：一句一個意思、主動語態、每句不超過 20 字（程式碼與識別符號按 1 詞計）、同一概念只用一個詞、條件寫在動作之前、三項以上用列表、不用比喻和感嘆號。程式碼、命令、路徑、配置鍵名原樣保留。內容覆蓋：每個問題的背景；每個選項的含義、差異、影響與風險；給出建議並說明理由。不要替我作答，也不要改動主會話。檔案儲存到 .10router/tmp/ 下（例如 .10router/tmp/ask-details.html），完成後回覆檔案路徑和一句話摘要。`,
   'askUser.multiHint': '可多選',
   'askUser.recommended': '推薦',
   'askUser.progress': (v) => `${v?.current ?? 0}/${v?.total ?? 0} 個問題`,
@@ -2027,7 +2027,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'workflowRuns.emptyHistory': '暫時沒有已儲存的工作流記錄。',
   'workflowRuns.emptySaved': '還沒有可複用的工作流。',
   'workflowRuns.emptySavedHint':
-    '可以點選“新建”讓 10Router 建立、在終端中儲存一次已完成的執行，或在 .qwen/workflows 下新增 .js 檔案。',
+    '可以點選“新建”讓 10Router 建立、在終端中儲存一次已完成的執行，或在 .10router/workflows 下新增 .js 檔案。',
   'workflowRuns.project': '專案',
   'workflowRuns.user': '使用者',
   'workflowRuns.projectDescription': '僅在當前專案中可用',
@@ -3532,7 +3532,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'local.pr': '將 GitHub 拉取請求繫結到本會話',
   'local.hooks': '管理 10Router 鉤子',
   'local.importConfig': '從 Claude 配置匯入 MCP 伺服器',
-  'local.init': '分析專案並建立 QWEN.md 檔案',
+  'local.init': '分析專案並建立 10ROUTER.md 檔案',
   'local.insight': '根據聊天歷史生成程式設計洞察',
   'local.lsp': '顯示 LSP 伺服器狀態',
   'local.remember': '將持久記憶儲存到記憶系統',
@@ -6430,7 +6430,7 @@ export const ZH_TW: Record<string, MessageValue> = {
   'collab.agent.role': '從角色開始',
   'collab.agent.roleNone': '不使用角色',
   'collab.agent.roleHint':
-    '.qwen/agents 裡的角色提供基礎指令和工具，下面寫的內容在它之上補充。',
+    '.10router/agents 裡的角色提供基礎指令和工具，下面寫的內容在它之上補充。',
   'collab.agent.instructions': '工作說明（可選）',
   'collab.agent.instructionsHint': '它負責什麼，結果怎麼交回來。',
   'collab.agent.description': '其他 Agent 什麼時候該找它（可選）',
@@ -6590,9 +6590,9 @@ export const ZH_TW: Record<string, MessageValue> = {
   'settings.scope.daemon': '守護程序',
   'settings.scope.desktop': '桌面應用',
   'settings.scope.workspaceFileHint':
-    '修改將寫入當前工作區的 .qwen/settings.json。',
+    '修改將寫入當前工作區的 .10router/settings.json。',
   'settings.scope.userFileHint':
-    '修改將寫入全域設定 ~/.qwen/settings.json，對所有工作區生效。',
+    '修改將寫入全域設定 ~/.10router/settings.json，對所有工作區生效。',
   'settings.scope.noWorkspaceSettingsInCategory':
     '此分類中的設定僅可在「使用者」作用域中配置。',
   'settings.scope.noSettingsInCategory': '此分類下暫無可配置項。',
@@ -6788,7 +6788,7 @@ export const ZH_TW: Record<string, MessageValue> = {
     '終端失焦多少分鐘後，下一次重新聚焦時觸發自動回顧。預設與 Claude Code 一致為 5 分鐘；如果只是短暫切換視窗，可以調高。',
   'settings.label.general.cleanupPeriodDays': '清理週期（天）',
   'settings.description.general.cleanupPeriodDays':
-    '~/.qwen/file-history/ 中用於 /rewind 的會話備份、以及 runtime debug/ 目錄下的會話 debug 日誌的保留天數。後臺清理最多每天執行一次。設為 0 表示最小保留（約 1 小時），仍會保護最近一小時觸碰過的會話和當前活動會話。',
+    '~/.10router/file-history/ 中用於 /rewind 的會話備份、以及 runtime debug/ 目錄下的會話 debug 日誌的保留天數。後臺清理最多每天執行一次。設為 0 表示最小保留（約 1 小時），仍會保護最近一小時觸碰過的會話和當前活動會話。',
   'settings.label.general.gitCoAuthor.commit': '歸因：commit',
   'settings.description.general.gitCoAuthor.commit':
     '透過 10Router 建立 commit 時，新增 Co-authored-by trailer，並寫入逐檔案 AI 歸因 git note。關閉後兩者都會跳過。',
@@ -6797,7 +6797,7 @@ export const ZH_TW: Record<string, MessageValue> = {
     '執行 gh pr create 時，在 PR 描述中追加 10Router 歸因行。',
   'settings.label.general.language': '語言：介面',
   'settings.description.general.language':
-    '使用者介面的語言。使用 auto 可根據系統設定自動檢測；也可以在 ~/.qwen/locales/ 中放置 JS 語言檔案來使用自定義語言程式碼。',
+    '使用者介面的語言。使用 auto 可根據系統設定自動檢測；也可以在 ~/.10router/locales/ 中放置 JS 語言檔案來使用自定義語言程式碼。',
   'settings.label.general.outputLanguage': '語言：模型輸出',
   'settings.description.general.outputLanguage':
     '模型回覆使用的語言。留空表示自動跟隨你的輸入語言（auto）。修改會重寫當前會話讀取的 output-language.md，並立即作用於當前會話。',
@@ -7046,7 +7046,7 @@ export const ZH_TW: Record<string, MessageValue> = {
     '在受信任的 Git 工作區中，Web Shell 預設會在傳送第一則訊息時建立隔離的工作樹。關閉後預設使用目前的分支。不影響手動選取的模式或背景服務 API。',
   'settings.label.worktree.root': 'Worktree 根目錄',
   'settings.description.worktree.root':
-    '建立通用 CLI worktree 與 Web Shell 會話 worktree 的倉庫內相對目錄（預設 .qwen/worktrees）。必須位於倉庫內部，拒絕絕對路徑、.. 穿越、.git 以及直接設為 .qwen。不影響 Arena worktree（agents.arena.worktreeBaseDir）。',
+    '建立通用 CLI worktree 與 Web Shell 會話 worktree 的倉庫內相對目錄（預設 .10router/worktrees）。必須位於倉庫內部，拒絕絕對路徑、.. 穿越、.git 以及直接設為 .qwen。不影響 Arena worktree（agents.arena.worktreeBaseDir）。',
   'settings.label.worktree.maxRetained': '保留的會話 Worktree 上限',
   'settings.description.worktree.maxRetained':
     '每個歸屬唯一的管理根保留最近相應數量的合規會話 worktree，預設 15。活躍及置頂會話不佔刪除候選配額。設為 0 只關閉自動清掃，不禁止明確復原快照。歸屬不明、根重疊或設定不可讀時保留；不順帶刪除孤立快照。不影響工具/agent worktree。',

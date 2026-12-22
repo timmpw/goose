@@ -94,7 +94,7 @@ describe('session-list worktree stat cache and single-flight', () => {
     const sid = '550e8400-e29b-41d4-a716-446655440811';
     const archiveKey = `${sid}.1700000000000.1234.worktree-snapshot.tar.gz`;
     const metaKey = `${sid}.1700000000000.1234.worktree-snapshot.json`;
-    const wtRoot = path.join(workspaceCwd, '.qwen', 'worktrees');
+    const wtRoot = path.join(workspaceCwd, '.10router', 'worktrees');
     const removedPath = path.join(wtRoot, 'removed-slug');
     await fs.mkdir(wtRoot, { recursive: true });
     await fs.mkdir(chatsDir, { recursive: true });
@@ -188,7 +188,7 @@ describe('session-list worktree stat cache and single-flight', () => {
     );
     const worktreeDir = path.join(
       workspaceCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'shared-stamp-wt',
     );
@@ -276,7 +276,7 @@ describe('session-list worktree stat cache and single-flight', () => {
   it('invalidates cached directory resolution when a multi-level ancestor is swapped to a symlink', async () => {
     const ws = await fs.realpath(workspaceCwd);
     const escaped = path.join(tmpRoot, 'escaped-qwen');
-    const qwenDir = path.join(ws, '.qwen');
+    const qwenDir = path.join(ws, '.10router');
     const wtDir = path.join(qwenDir, 'worktrees', 'wt-ancestor');
     await fs.mkdir(wtDir, { recursive: true });
     await createWorktreeSessionMarkerExclusive(wtDir, sessionA);
@@ -339,7 +339,7 @@ describe('session-list worktree stat cache and single-flight', () => {
     await new Promise((r) => setTimeout(r, 80));
     await get(url).set('If-None-Match', etag).expect(304);
 
-    // Move grandparent `.qwen` outside the workspace and replace it with a
+    // Move grandparent `.10router` outside the workspace and replace it with a
     // symlink: both `lstat(wtDir)` and `lstat(dirname(wtDir))` keep identical
     // dev/ino/mtime/ctime, while `realpath(wtDir)` escapes the workspace.
     await fs.rename(qwenDir, escaped);

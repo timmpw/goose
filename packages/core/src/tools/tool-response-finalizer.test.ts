@@ -1115,7 +1115,7 @@ describe('tool response finalization', () => {
   });
 
   it('keeps a real preview when the persisted pointer cannot fit the allocation', async () => {
-    const artifact = `/home/runner/.qwen/tmp/${'a'.repeat(64)}/tool-results/send-boundary-${'b'.repeat(36)}.txt`;
+    const artifact = `/home/runner/.10router/tmp/${'a'.repeat(64)}/tool-results/send-boundary-${'b'.repeat(36)}.txt`;
     persist.mockImplementation(async (_callId, _toolName, content) => ({
       content,
       outputFile: artifact,

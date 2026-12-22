@@ -37,14 +37,14 @@ describe('worktree-initial-cwd helpers', () => {
   it('resolves canonical allowed roots for workspace and distinct repo top-level', async () => {
     const repoTop = path.join(tmpRoot, 'repo');
     const subWorkspace = path.join(repoTop, 'packages', 'app');
-    const wsWtRoot = path.join(subWorkspace, '.qwen', 'worktrees');
-    const topWtRoot = path.join(repoTop, '.qwen', 'worktrees');
+    const wsWtRoot = path.join(subWorkspace, '.10router', 'worktrees');
+    const topWtRoot = path.join(repoTop, '.10router', 'worktrees');
     await fs.mkdir(wsWtRoot, { recursive: true });
     await fs.mkdir(topWtRoot, { recursive: true });
 
     const roots = await resolveWorktreeCreateAllowedRoots(
       subWorkspace,
-      ['.qwen', 'worktrees'],
+      ['.10router', 'worktrees'],
       async () => repoTop,
     );
     expect(roots).toEqual([wsWtRoot, topWtRoot]);
@@ -56,19 +56,19 @@ describe('worktree-initial-cwd helpers', () => {
 
     const sameTop = await resolveWorktreeCreateAllowedRoots(
       ws,
-      ['.qwen', 'worktrees'],
+      ['.10router', 'worktrees'],
       async () => ws,
     );
-    expect(sameTop).toEqual([path.join(ws, '.qwen', 'worktrees')]);
+    expect(sameTop).toEqual([path.join(ws, '.10router', 'worktrees')]);
 
     const failedTop = await resolveWorktreeCreateAllowedRoots(
       ws,
-      ['.qwen', 'worktrees'],
+      ['.10router', 'worktrees'],
       async () => {
         throw new Error('git unavailable');
       },
     );
-    expect(failedTop).toEqual([path.join(ws, '.qwen', 'worktrees')]);
+    expect(failedTop).toEqual([path.join(ws, '.10router', 'worktrees')]);
   });
 
   it('classifies only known initialCwd rejection errorKinds', () => {
@@ -195,7 +195,7 @@ describe('worktree-initial-cwd helpers', () => {
     const daemonLog = { warn } as unknown as DaemonLogger;
     const worktreeMeta = {
       slug: 'wt-1',
-      path: '/repo/.qwen/worktrees/wt-1',
+      path: '/repo/.10router/worktrees/wt-1',
       branch: 'worktree-wt-1',
     };
 
@@ -274,7 +274,7 @@ describe('worktree-initial-cwd helpers', () => {
       const daemonLog = { warn } as unknown as DaemonLogger;
       const worktreeMeta = {
         slug: 'wt-orphan',
-        path: '/repo/.qwen/worktrees/wt-orphan',
+        path: '/repo/.10router/worktrees/wt-orphan',
         branch: 'worktree-wt-orphan',
       };
 
@@ -292,7 +292,7 @@ describe('worktree-initial-cwd helpers', () => {
         'worktree removal failed during rollback',
         expect.objectContaining({
           slug: 'wt-orphan',
-          path: '/repo/.qwen/worktrees/wt-orphan',
+          path: '/repo/.10router/worktrees/wt-orphan',
           branch: 'worktree-wt-orphan',
           error: expectedError,
         }),
@@ -310,7 +310,7 @@ describe('worktree-initial-cwd helpers', () => {
         err: new Error('spawn failed'),
         worktreeMeta: {
           slug: 'ok',
-          path: '/repo/.qwen/worktrees/ok',
+          path: '/repo/.10router/worktrees/ok',
           branch: '',
         },
         removeWorktree,
@@ -511,7 +511,7 @@ describe('worktree-initial-cwd helpers', () => {
       const warn = vi.fn();
       const worktreeMeta = {
         slug: 'wt-post',
-        path: '/repo/.qwen/worktrees/wt-post',
+        path: '/repo/.10router/worktrees/wt-post',
         branch: 'worktree-wt-post',
         sessionId: 'sess-post',
       };
@@ -535,7 +535,7 @@ describe('worktree-initial-cwd helpers', () => {
         expect.objectContaining({
           sessionId: 'sess-post',
           slug: 'wt-post',
-          path: '/repo/.qwen/worktrees/wt-post',
+          path: '/repo/.10router/worktrees/wt-post',
           branch: 'worktree-wt-post',
           error: 'permission denied',
         }),
@@ -549,7 +549,7 @@ describe('worktree-initial-cwd helpers', () => {
     const daemonLog = { warn } as unknown as DaemonLogger;
     const worktreeMeta = {
       slug: 'wt-reject',
-      path: '/repo/.qwen/worktrees/wt-reject',
+      path: '/repo/.10router/worktrees/wt-reject',
       branch: '',
     };
 
@@ -719,7 +719,7 @@ describe('worktree-initial-cwd helpers', () => {
       const warn = vi.fn();
       const worktreeMeta = {
         slug: 'wt-early',
-        path: '/repo/.qwen/worktrees/wt-early',
+        path: '/repo/.10router/worktrees/wt-early',
         branch: 'worktree-wt-early',
       };
 
@@ -740,7 +740,7 @@ describe('worktree-initial-cwd helpers', () => {
         'worktree removal failed during rollback',
         expect.objectContaining({
           slug: 'wt-early',
-          path: '/repo/.qwen/worktrees/wt-early',
+          path: '/repo/.10router/worktrees/wt-early',
           branch: 'worktree-wt-early',
           error: 'Failed to remove worktree: index.lock held',
         }),

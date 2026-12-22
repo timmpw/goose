@@ -265,7 +265,7 @@ export const directoryCommand: SlashCommand = {
                 context.ui.setMemoryFileCount(fileCount);
                 messages.push(
                   t(
-                    'Successfully added QWEN.md files from the following directories if there are:\n- {{directories}}',
+                    'Successfully added 10ROUTER.md files from the following directories if there are:\n- {{directories}}',
                     { directories: added.join('\n- ') },
                   ),
                 );

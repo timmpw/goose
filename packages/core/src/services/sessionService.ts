@@ -1018,7 +1018,7 @@ async function copyFileHistoryBackupsToStaging(
  * - Removing sessions
  *
  * Sessions are stored as JSONL files, one per session.
- * File location: ~/.qwen/tmp/<project_id>/chats/
+ * File location: ~/.10router/tmp/<project_id>/chats/
  */
 export class SessionService {
   private readonly storage: Storage;
@@ -1265,14 +1265,14 @@ export class SessionService {
     }
 
     // Worktree sessions record cwd as the worktree path
-    // (<repoRoot>/.qwen/worktrees/<slug>), which has a different project
+    // (<repoRoot>/.10router/worktrees/<slug>), which has a different project
     // hash. Infer the repo root from the path and check its hash. This
     // is durable — it doesn't depend on the sidecar file, which is
     // transient and cleared when the worktree is removed. Pure string
     // ops, so check before the file-read runtime status below.
     // Use lastIndexOf to handle nested worktrees: for
-    // /repo/.qwen/worktrees/parent/.qwen/worktrees/child, the innermost
-    // marker gives repoRoot = /repo/.qwen/worktrees/parent (the workspace).
+    // /repo/.10router/worktrees/parent/.10router/worktrees/child, the innermost
+    // marker gives repoRoot = /repo/.10router/worktrees/parent (the workspace).
     if (
       this.worktreeRoot !== undefined &&
       validateWorktreeRoot(this.worktreeRoot) === undefined

@@ -46,7 +46,7 @@ describe('configureHooksPath common-dir fallback', () => {
     execFileSync('git', ['commit', '-qm', 'init'], { cwd: repo });
     await fs.mkdir(path.join(repo, '.git', 'hooks'), { recursive: true });
 
-    const wtPath = path.join(repo, '.qwen', 'worktrees', 'fallback-check');
+    const wtPath = path.join(repo, '.10router', 'worktrees', 'fallback-check');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', wtPath, 'HEAD'], {
       cwd: repo,

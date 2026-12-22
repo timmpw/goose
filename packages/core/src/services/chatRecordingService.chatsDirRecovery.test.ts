@@ -32,16 +32,16 @@ describe('ChatRecordingService - empty chats dir recovery', () => {
       getDebugMode: () => false,
       getResumedSessionData: () => undefined,
       storage: {
-        getRuntimeBaseDir: () => path.join(root, '.qwen'),
+        getRuntimeBaseDir: () => path.join(root, '.10router'),
         getProjectDir: () => projectDir,
-        getProjectTempDir: () => path.join(root, '.qwen', 'tmp'),
+        getProjectTempDir: () => path.join(root, '.10router', 'tmp'),
       },
     } as unknown as Config;
   }
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-chats-recovery-'));
-    projectDir = path.join(root, '.qwen', 'projects', 'test-project');
+    projectDir = path.join(root, '.10router', 'projects', 'test-project');
   });
 
   afterEach(async () => {

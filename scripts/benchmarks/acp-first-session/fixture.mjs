@@ -39,7 +39,7 @@ const fastPathModule = moduleFile('fast-path-');
 fs.mkdirSync(root, { mode: 0o700 });
 const workspace = path.join(root, 'workspace');
 const home = path.join(root, 'home');
-const qwenHome = path.join(home, '.qwen');
+const qwenHome = path.join(home, '.10router');
 fs.mkdirSync(workspace);
 fs.mkdirSync(path.join(root, 'tmp'));
 const inventory = [];
@@ -81,8 +81,8 @@ const addSkill = (base, name) => {
 };
 for (let suite = 1; suite <= 14; suite++) {
   const name = `benchmark-suite-${suite}`;
-  const base = `home/.qwen/extensions/${name}`;
-  const manifest = { name, version: '1.0.0', contextFileName: 'QWEN.md' };
+  const base = `home/.10router/extensions/${name}`;
+  const manifest = { name, version: '1.0.0', contextFileName: '10ROUTER.md' };
   if (suite <= 5) {
     manifest.hooks = {
       UserPromptSubmit: [
@@ -101,7 +101,7 @@ for (let suite = 1; suite <= 14; suite++) {
   }
   put(`${base}/qwen-extension.json`, json(manifest), true);
   put(
-    `${base}/QWEN.md`,
+    `${base}/10ROUTER.md`,
     `# Synthetic suite ${suite}\n\nUse local examples and state assumptions.\n`,
     true,
   );
@@ -115,12 +115,12 @@ for (let suite = 1; suite <= 14; suite++) {
   }
 }
 for (let item = 1; item <= 17; item++) {
-  const base = item === 17 ? 'workspace/.qwen' : 'home/.qwen';
+  const base = item === 17 ? 'workspace/.10router' : 'home/.10router';
   addSkill(`${base}/skills/standalone-${item}`, `benchmark-standalone-${item}`);
 }
 assert.equal(skillCount, 90);
 put(
-  'home/.qwen/settings.json',
+  'home/.10router/settings.json',
   json({
     $version: 4,
     security: { auth: { selectedType: 'openai' } },
@@ -131,7 +131,10 @@ put(
     mcp: { allowed: [] },
   }),
 );
-put('home/.qwen/trustedFolders.json', json({ [workspace]: 'TRUST_FOLDER' }));
+put(
+  'home/.10router/trustedFolders.json',
+  json({ [workspace]: 'TRUST_FOLDER' }),
+);
 const workload = {
   synthetic: true,
   equivalentToPrivateWorkload: false,

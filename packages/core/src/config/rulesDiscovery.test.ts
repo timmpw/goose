@@ -34,7 +34,7 @@ describe('rulesDiscovery', () => {
     return fullPath;
   }
 
-  // Writes each `files` entry (name → body), in order, under <root>/.qwen/rules.
+  // Writes each `files` entry (name → body), in order, under <root>/.10router/rules.
   async function writeRules(files: Record<string, string>, root = projectRoot) {
     for (const [name, body] of Object.entries(files)) {
       await createTestFile(path.join(root, QWEN_DIR, 'rules', name), body);
@@ -272,7 +272,7 @@ Also visible.
         path.join(customQwenHome, 'rules', 'fromCustomHome.md'),
         'CustomHome rule.',
       );
-      // A stale rule in the legacy ~/.qwen/rules must NOT load once
+      // A stale rule in the legacy ~/.10router/rules must NOT load once
       // QWEN_HOME points elsewhere.
       await writeRules({ 'fromLegacyHome.md': 'LegacyHome rule.' }, homedir);
 

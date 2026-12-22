@@ -63,7 +63,9 @@ export async function handleSync(args: SyncArgs = {}) {
           ? t('All declared workspace extensions are already installed.')
           : result.disabledCount > 0
             ? t('No enabled workspace extensions require synchronization.')
-            : t('No workspace extensions declared in .qwen/extensions.json.'),
+            : t(
+                'No workspace extensions declared in .10router/extensions.json.',
+              ),
       );
       return;
     }
@@ -89,7 +91,7 @@ export async function handleSync(args: SyncArgs = {}) {
 export const syncCommand: CommandModule = {
   command: 'sync',
   describe: t(
-    'Installs missing extensions declared in the current workspace .qwen/extensions.json.',
+    'Installs missing extensions declared in the current workspace .10router/extensions.json.',
   ),
   builder: (yargs) =>
     yargs.option('consent', {

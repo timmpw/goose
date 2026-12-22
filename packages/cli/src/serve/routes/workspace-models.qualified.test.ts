@@ -53,7 +53,7 @@ function writeSettings(dir: string, settings: Record<string, unknown>): void {
 }
 
 const readPrimary = () =>
-  fs.readFileSync(path.join(primaryCwd, '.qwen', 'settings.json'), 'utf8');
+  fs.readFileSync(path.join(primaryCwd, '.10router', 'settings.json'), 'utf8');
 
 beforeEach(() => {
   rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-models-qualified-'));
@@ -80,7 +80,7 @@ beforeEach(() => {
     [secondaryCwd, 'secondary-model', 'https://secondary.example/v1'],
     [siblingCwd, 'sibling-model', 'https://sibling.example/v1'],
   ] as const) {
-    writeSettings(path.join(cwd, '.qwen'), {
+    writeSettings(path.join(cwd, '.10router'), {
       modelProviders: { openai: [{ id, baseUrl }] },
     });
   }
@@ -269,7 +269,7 @@ describe('GET /workspaces/:workspace/models', () => {
   });
 
   it('resolves ${VAR} through the selected runtime overlay, not the daemon environment', async () => {
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'secondary-model', baseUrl: '${SECONDARY_BASE_URL}' }],
       },
@@ -292,7 +292,7 @@ describe('GET /workspaces/:workspace/models', () => {
   });
 
   it('does not rewrite a corrupt settings file just because someone listed models', async () => {
-    const file = path.join(secondaryCwd, '.qwen', 'settings.json');
+    const file = path.join(secondaryCwd, '.10router', 'settings.json');
     const corrupt = '{ "modelProviders": { broken';
     fs.writeFileSync(file, corrupt);
     const app = makeApp();
@@ -312,7 +312,7 @@ describe('GET /workspaces/:workspace/models', () => {
   });
 
   it('resolves ${VAR} on legacy GET /workspace/models from deps.env rather than process.env', async () => {
-    writeSettings(path.join(primaryCwd, '.qwen'), {
+    writeSettings(path.join(primaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'primary-model', baseUrl: '${PRIMARY_BASE_URL}' }],
       },
@@ -339,7 +339,7 @@ describe('GET /workspaces/:workspace/models', () => {
   ] as const)(
     'GET %s tolerates a future or non-numeric $version in memory without rewriting the file',
     async (url, getCwd, expectedModelId) => {
-      const file = path.join(getCwd(), '.qwen', 'settings.json');
+      const file = path.join(getCwd(), '.10router', 'settings.json');
       for (const version of [SETTINGS_VERSION + 5, '5']) {
         const raw = JSON.stringify(
           {
@@ -425,7 +425,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
   });
 
   it('resolves ${VAR} from the secondary runtime overlay when matching keys on PATCH', async () => {
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'secondary-model', baseUrl: '${SECONDARY_BASE_URL}' }],
       },
@@ -455,12 +455,12 @@ describe('PATCH /workspaces/:workspace/models', () => {
   });
 
   it('fans out broadcast and cross-runtime reload when PATCH mutates a User-scoped model from a secondary workspace', async () => {
-    writeSettings(path.join(homeDir, '.qwen'), {
+    writeSettings(path.join(homeDir, '.10router'), {
       modelProviders: {
         openai: [{ id: 'user-model', baseUrl: 'https://user.example/v1' }],
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {});
+    writeSettings(path.join(secondaryCwd, '.10router'), {});
     const h = makeQualifiedHarness();
     const listed = await request(h.app)
       .get('/workspaces/secondary/models')
@@ -493,7 +493,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
 
   it('fans out the User-scoped writes a Workspace-owned model patch carries', async () => {
     const oldUrl = 'https://old.example/v1';
-    writeSettings(path.join(homeDir, '.qwen'), {
+    writeSettings(path.join(homeDir, '.10router'), {
       model: {
         preferences: {
           [getModelPreferenceKey('openai', 'ws-model', oldUrl)]: {
@@ -502,7 +502,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
         },
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'ws-model', baseUrl: oldUrl }],
       },
@@ -575,7 +575,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
   it('maps a stale-snapshot partial persist with zero committed writes to 409 without broadcast or reload', async () => {
     const h = makeQualifiedHarness({
       persistSettings: async (_ws, _writes, assertOpen) => {
-        writeSettings(path.join(secondaryCwd, '.qwen'), {
+        writeSettings(path.join(secondaryCwd, '.10router'), {
           modelProviders: {
             openai: [
               {
@@ -617,7 +617,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
   // is untouched.
   it('rejects a concurrent write to a non-owning scope the patch also writes', async () => {
     const oldUrl = 'https://old.example/v1';
-    writeSettings(path.join(homeDir, '.qwen'), {
+    writeSettings(path.join(homeDir, '.10router'), {
       model: {
         preferences: {
           [getModelPreferenceKey('openai', 'ws-model', oldUrl)]: {
@@ -626,12 +626,12 @@ describe('PATCH /workspaces/:workspace/models', () => {
         },
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: { openai: [{ id: 'ws-model', baseUrl: oldUrl }] },
     });
     const h = makeQualifiedHarness({
       persistSettings: async (_ws, _writes, assertOpen) => {
-        writeSettings(path.join(homeDir, '.qwen'), {
+        writeSettings(path.join(homeDir, '.10router'), {
           model: { preferences: { 'openai/other': { contextWindow: 1024 } } },
         });
         assertOpen?.();
@@ -658,12 +658,12 @@ describe('PATCH /workspaces/:workspace/models', () => {
   it('tolerates a concurrent write to a writable scope the patch does not write', async () => {
     const oldUrl = 'https://old.example/v1';
     const newUrl = 'https://new.example/v1';
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: { openai: [{ id: 'ws-model', baseUrl: oldUrl }] },
     });
     const h = makeQualifiedHarness({
       persistSettings: async (_ws, writes, assertOpen) => {
-        writeSettings(path.join(homeDir, '.qwen'), {
+        writeSettings(path.join(homeDir, '.10router'), {
           model: { preferences: { 'openai/other': { contextWindow: 1024 } } },
         });
         assertOpen?.();
@@ -714,7 +714,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
   it('broadcasts every committed write to the target workspace bridge and returns 500 on partial persist', async () => {
     const oldUrl = 'https://old.example/v1';
     const newUrl = 'https://new.example/v1';
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'secondary-model', baseUrl: oldUrl }],
       },
@@ -768,7 +768,7 @@ describe('PATCH /workspaces/:workspace/models', () => {
 
 describe('DELETE /workspaces/:workspace/models', () => {
   it('deletes a workspace-scoped model strictly from the secondary workspace with isolated broadcast and reload', async () => {
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [
           { id: 'secondary-model', baseUrl: '${SECONDARY_BASE_URL}' },
@@ -842,12 +842,12 @@ describe('DELETE /workspaces/:workspace/models', () => {
   });
 
   it('fans out broadcast and cross-runtime reload when DELETE removes a User-scoped model from a secondary workspace', async () => {
-    writeSettings(path.join(homeDir, '.qwen'), {
+    writeSettings(path.join(homeDir, '.10router'), {
       modelProviders: {
         openai: [{ id: 'user-model', baseUrl: 'https://user.example/v1' }],
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {});
+    writeSettings(path.join(secondaryCwd, '.10router'), {});
     const h = makeQualifiedHarness();
     const listed = await request(h.app)
       .get('/workspaces/secondary/models')
@@ -938,7 +938,7 @@ describe('DELETE /workspaces/:workspace/models', () => {
     // Optimistic concurrency conflict when secondary workspace settings change before commit.
     const conflictHarness = makeQualifiedHarness({
       persistSettings: async (_ws, _writes, assertOpen) => {
-        writeSettings(path.join(secondaryCwd, '.qwen'), {
+        writeSettings(path.join(secondaryCwd, '.10router'), {
           modelProviders: {
             openai: [
               {

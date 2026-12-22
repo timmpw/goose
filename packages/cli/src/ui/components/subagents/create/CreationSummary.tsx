@@ -261,8 +261,8 @@ export function CreationSummary({
           <Text color={theme.text.primary}>{t('Location: ')}</Text>
           <Text>
             {state.location === 'project'
-              ? t('Project Level (.qwen/agents/)')
-              : t('User Level (~/.qwen/agents/)')}
+              ? t('Project Level (.10router/agents/)')
+              : t('User Level (~/.10router/agents/)')}
           </Text>
         </Box>
 

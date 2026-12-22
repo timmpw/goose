@@ -1868,7 +1868,7 @@ describe('InputPrompt', () => {
       async () => {
         vi.mocked(clipboardUtils.clipboardHasImage).mockResolvedValue(true);
         vi.mocked(clipboardUtils.saveClipboardImage).mockResolvedValue(
-          '/Users/mochi/.qwen/tmp/clipboard-123.png',
+          '/Users/mochi/.10router/tmp/clipboard-123.png',
         );
 
         const { stdin, unmount } = renderWithProviders(
@@ -1891,7 +1891,7 @@ describe('InputPrompt', () => {
     it('should handle Cmd+V when clipboard has an image', async () => {
       vi.mocked(clipboardUtils.clipboardHasImage).mockResolvedValue(true);
       vi.mocked(clipboardUtils.saveClipboardImage).mockResolvedValue(
-        '/Users/mochi/.qwen/tmp/clipboard-456.png',
+        '/Users/mochi/.10router/tmp/clipboard-456.png',
       );
 
       const { stdin, unmount } = renderWithProviders(
@@ -1916,7 +1916,7 @@ describe('InputPrompt', () => {
         'test',
         'project',
         'src',
-        '.qwen',
+        '.10router',
         'tmp',
         'clipboard.png',
       );
@@ -1935,7 +1935,7 @@ describe('InputPrompt', () => {
 
       await waitFor(() => {
         expect(props.onSubmit).toHaveBeenCalledWith(
-          `@${path.join('.qwen', 'tmp', 'clipboard.png')}\n\ndescribe this image`,
+          `@${path.join('.10router', 'tmp', 'clipboard.png')}\n\ndescribe this image`,
           {
             deferUntilIdle: false,
             submittedPrompt: 'describe this image',
@@ -2928,7 +2928,7 @@ describe('InputPrompt', () => {
     });
 
     it('should insert image path at cursor position with proper spacing', async () => {
-      const imagePath = '/Users/mochi/.qwen/tmp/clipboard-456.png';
+      const imagePath = '/Users/mochi/.10router/tmp/clipboard-456.png';
       vi.mocked(clipboardUtils.clipboardHasImage).mockResolvedValue(true);
       vi.mocked(clipboardUtils.saveClipboardImage).mockResolvedValue(imagePath);
 
@@ -4223,7 +4223,7 @@ describe('InputPrompt', () => {
     const isWindows = process.platform === 'win32';
     vi.mocked(clipboardUtils.clipboardHasImage).mockResolvedValue(true);
     vi.mocked(clipboardUtils.saveClipboardImage).mockResolvedValue(
-      path.join('test', 'project', '.qwen', 'tmp', 'clipboard.png'),
+      path.join('test', 'project', '.10router', 'tmp', 'clipboard.png'),
     );
     vi.mocked(clipboardUtils.cleanupOldClipboardImages).mockResolvedValue(
       undefined,

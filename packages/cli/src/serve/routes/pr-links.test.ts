@@ -143,7 +143,7 @@ describe('Verify-only links', () => {
   beforeEach(async () => {
     const dir = await mkdtemp(join(await realpath(tmpdir()), 'pr-links-'));
     root = join(dir, 'clone');
-    await mkdir(join(root, '.qwen', 'tmp'), { recursive: true });
+    await mkdir(join(root, '.10router', 'tmp'), { recursive: true });
     const script = join(root, 'scripts', 'verify-pr-watch-gate.mjs');
     await mkdir(join(root, 'scripts'));
     await writeFile(script, '');
@@ -210,7 +210,7 @@ describe('Verify-only links', () => {
   });
 
   it.each(['missing', 'symlink'])('skips a %s tmp directory', async (kind) => {
-    const tmp = join(root, '.qwen', 'tmp');
+    const tmp = join(root, '.10router', 'tmp');
     await rm(tmp, { recursive: true });
     if (kind === 'symlink') {
       const foreign = join(root, '..', 'foreign');
@@ -363,7 +363,7 @@ describe('Verify-only links', () => {
     try {
       const real = await realpath(dir);
       await mkdir(join(real, 'scripts'), { recursive: true });
-      await mkdir(join(real, '.qwen', 'tmp'), { recursive: true });
+      await mkdir(join(real, '.10router', 'tmp'), { recursive: true });
       const gate = join(real, 'scripts', 'verify-pr-watch-gate.mjs');
       await writeFile(gate, '');
       tasks.mockResolvedValue([

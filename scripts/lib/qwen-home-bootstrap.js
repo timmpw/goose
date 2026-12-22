@@ -40,7 +40,7 @@ export function resolvePath(dir) {
  * Pre-resolves QWEN_HOME / QWEN_RUNTIME_DIR from home-scoped `.env` files so
  * that helper scripts (sandbox launcher, telemetry) agree with the main CLI's
  * `preResolveHomeEnvOverrides`. Without this, the CLI may route to a custom
- * config dir via `~/.env` while these scripts still read `~/.qwen/...`,
+ * config dir via `~/.env` while these scripts still read `~/.10router/...`,
  * splitting global state across two locations.
  *
  * Project `.env` files are deliberately excluded — only home-scoped files are
@@ -56,7 +56,7 @@ export function bootstrapHomeEnv() {
   const initialQwenHome = process.env.QWEN_HOME;
   const initialQwenDir = initialQwenHome
     ? resolvePath(initialQwenHome)
-    : path.join(os.homedir(), '.qwen');
+    : path.join(os.homedir(), '.10router');
   const candidates = [path.join(initialQwenDir, '.env')];
   if (!initialQwenHome) {
     candidates.push(path.join(os.homedir(), '.env'));

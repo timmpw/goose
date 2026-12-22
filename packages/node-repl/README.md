@@ -85,8 +85,8 @@ On macOS/Linux:
 qwen mcp add --scope user node-repl npx -y @qwen-code/node-repl-mcp@0.27.0
 ```
 
-This writes the server entry to `~/.qwen/settings.json`. Use `--scope project`
-for the current project's `.qwen/settings.json` instead. The equivalent
+This writes the server entry to `~/.10router/settings.json`. Use `--scope project`
+for the current project's `.10router/settings.json` instead. The equivalent
 settings entry is:
 
 ```jsonc
@@ -253,7 +253,7 @@ drive the desktop you are sitting at. On macOS:
 npx -y @qwen-code/node-repl-mcp@0.27.0 desktop-relay install
 ```
 
-This installs the server and `@qwen-code/cua-sdk` under `~/.qwen/desktop-relay`
+This installs the server and `@qwen-code/cua-sdk` under `~/.10router/desktop-relay`
 and registers a launchd socket on `127.0.0.1:47821` in inetd mode: nothing runs
 until something connects, and each connection gets its own short-lived process.
 
@@ -273,7 +273,7 @@ If the browser cannot reach the relay, the remote connection may still be
 running. Request a local disconnect without using the loopback socket:
 
 ```bash
-~/.qwen/desktop-relay/node_modules/.bin/node-repl-mcp desktop-relay disconnect
+~/.10router/desktop-relay/node_modules/.bin/node-repl-mcp desktop-relay disconnect
 ```
 
 This checks the recorded process identity before sending SIGTERM; it does not

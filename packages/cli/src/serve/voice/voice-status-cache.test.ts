@@ -42,7 +42,7 @@ describe('WorkspaceVoiceStatusCache', () => {
     home = path.join(scratch, 'home');
     workspace = path.join(scratch, 'workspace');
     await fsp.mkdir(home, { recursive: true });
-    await fsp.mkdir(path.join(workspace, '.qwen'), { recursive: true });
+    await fsp.mkdir(path.join(workspace, '.10router'), { recursive: true });
     await fsp.writeFile(path.join(home, 'settings.json'), '{}', 'utf8');
     process.env['QWEN_HOME'] = home;
     resetHomeEnvBootstrapForTesting();
@@ -125,7 +125,7 @@ describe('WorkspaceVoiceStatusCache', () => {
     expect(seq).toBe(3);
 
     await fsp.writeFile(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ general: { voice: { mode: 'hold' } } }),
       'utf8',
     );

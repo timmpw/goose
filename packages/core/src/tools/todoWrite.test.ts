@@ -1266,8 +1266,8 @@ describe('TodoWriteTool – runtime output directory', () => {
     expect(await writePath()).toContain(path.join(envRuntimeDir, 'todos'));
   });
 
-  it('should use default ~/.qwen path when no custom dir is configured', async () => {
-    expect(await writePath()).toContain(path.join('.qwen', 'todos'));
+  it('should use default ~/.10router path when no custom dir is configured', async () => {
+    expect(await writePath()).toContain(path.join('.10router', 'todos'));
   });
 
   it('should check file existence in custom runtime dir for getDescription', () => {

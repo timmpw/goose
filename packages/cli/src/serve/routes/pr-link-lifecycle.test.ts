@@ -159,7 +159,7 @@ async function setup(role: 'fix' | 'verify') {
       stopped: null,
     });
     writeFileSync(
-      join(root, '.qwen/tmp/verify-pr-watch-7.owner.json'),
+      join(root, '.10router/tmp/verify-pr-watch-7.owner.json'),
       JSON.stringify({
         version: 1,
         pr: 7,
@@ -199,17 +199,17 @@ beforeEach(() => {
     'origin',
     'https://github.com/o/r.git',
   ]);
-  mkdirSync(join(root, '.qwen/tmp'), { recursive: true });
+  mkdirSync(join(root, '.10router/tmp'), { recursive: true });
 });
 afterEach(() => {
   Storage.setRuntimeBaseDir(null);
   rmSync(root, { recursive: true, force: true });
 });
 
-it('refuses a .qwen/tmp that is a symlink out of the worktree', async () => {
+it('refuses a .10router/tmp that is a symlink out of the worktree', async () => {
   const foreign = mkdtempSync(join(tmpdir(), 'pr-foreign-tmp-'));
   try {
-    const tmp = join(root, '.qwen/tmp');
+    const tmp = join(root, '.10router/tmp');
     rmSync(tmp, { recursive: true });
     symlinkSync(foreign, tmp, 'junction');
     await setup('verify');
@@ -237,7 +237,7 @@ it('rejects Verify mutations after a sibling worktree takes the cursor', async (
       'sibling',
       sibling,
     ]);
-    mkdirSync(join(sibling, '.qwen/tmp'), { recursive: true });
+    mkdirSync(join(sibling, '.10router/tmp'), { recursive: true });
     expect(await act('pause')).toBe(true);
     expect(await act('resume')).toBe(true);
     const before = await current();
@@ -265,7 +265,7 @@ it('lets a Verify watch link and be disabled while a finished sibling Autofix st
       'sibling-ended',
       sibling,
     ]);
-    mkdirSync(join(sibling, '.qwen/tmp'), { recursive: true });
+    mkdirSync(join(sibling, '.10router/tmp'), { recursive: true });
 
     // A finished watch in a sibling worktree no longer claims the cursor.
     fixEnded('abcdef012345', sibling);
@@ -305,7 +305,7 @@ it('refuses a Verify link while a malformed sibling Autofix state still claims t
       'sibling-corrupt',
       sibling,
     ]);
-    mkdirSync(join(sibling, '.qwen/tmp'), { recursive: true });
+    mkdirSync(join(sibling, '.10router/tmp'), { recursive: true });
     writeFileSync(autofixPrPaths(sibling, 7).statePath, '{oops');
     expect(await act('link')).toBe(false);
   } finally {
@@ -486,9 +486,12 @@ it('rejects cross-kind and sessionless gates sharing the same PR cursor', async 
       'verify-claim',
       sibling,
     ]);
-    mkdirSync(join(sibling, '.qwen/tmp'), { recursive: true });
+    mkdirSync(join(sibling, '.10router/tmp'), { recursive: true });
     for (const holder of [root, sibling]) {
-      const ownerFile = join(holder, '.qwen/tmp/verify-pr-watch-7.owner.json');
+      const ownerFile = join(
+        holder,
+        '.10router/tmp/verify-pr-watch-7.owner.json',
+      );
       writeFileSync(
         ownerFile,
         JSON.stringify({

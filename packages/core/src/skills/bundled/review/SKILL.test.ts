@@ -93,7 +93,7 @@ describe('bundled review skill', () => {
     expect(body).toContain('Refresh the deterministic lint at the new head');
     expect(body).toContain('lintDiffPath');
     expect(body).toContain(
-      '--diff .qwen/tmp/qwen-review-{target}-reanchor.diff',
+      '--diff .10router/tmp/qwen-review-{target}-reanchor.diff',
     );
     // Round 3: the config trust boundary is the merge base (trusted
     // exceptions survive, head suppressions never read), and an empty
@@ -221,7 +221,7 @@ describe('bundled review skill', () => {
   });
 
   it('keeps the file-review plan family outside every cleanup sweep prefix', () => {
-    // Step 9 sweeps `.qwen/tmp/qwen-review-<target>-*`, and ANY
+    // Step 9 sweeps `.10router/tmp/qwen-review-<target>-*`, and ANY
     // `qwen-review-…` family sits inside SOME target's sweep — the target
     // whose token prefixes it. A file literally named `file` (or
     // `file-<X>`) cleaning up while another file review ran swept that
@@ -232,7 +232,7 @@ describe('bundled review skill', () => {
     // never glob its family" structurally true.
     const body = skillBody();
     const templates = [
-      ...body.matchAll(/\.qwen\/tmp\/([^\n]+?-plan\.json)/g),
+      ...body.matchAll(/\.10router\/tmp\/([^\n]+?-plan\.json)/g),
     ].map((m) => m[1]);
     const perRun = templates.filter((t) => t.includes('<HHMMSS>'));
     expect(perRun.length).toBeGreaterThan(0);
@@ -388,7 +388,7 @@ describe('bundled review skill', () => {
     // pre-PR ordering — cache read beside the fetch report, after `fetch-pr` —
     // silently degrades every cached-anchor round to a full review.
     expect(body).toContain(
-      'read `.qwen/review-cache/pr-<n>.json` **before** `fetch-pr`',
+      'read `.10router/review-cache/pr-<n>.json` **before** `fetch-pr`',
     );
     expect(body).toContain(
       'pass BOTH fields to the fetch verbatim: `--since <lastCommitSha> ' +
@@ -1264,7 +1264,7 @@ describe('bundled review skill', () => {
     // failure class the meta pins above guard.
     const body = skillBody();
     expect(body).toContain(
-      '[--new-findings .qwen/tmp/qwen-review-{target}-new-findings.json] \\\n  [--host <host>]',
+      '[--new-findings .10router/tmp/qwen-review-{target}-new-findings.json] \\\n  [--host <host>]',
     );
   });
 
@@ -1307,7 +1307,7 @@ describe('bundled review skill', () => {
     // a hand-restored gh call silently routes at github.com.
     const body = skillBody();
     expect(body).toContain(
-      'review fetch-diff <number> --repo <owner>/<repo> --host <host> --out .qwen/tmp/qwen-review-pr-<number>-diff.txt',
+      'review fetch-diff <number> --repo <owner>/<repo> --host <host> --out .10router/tmp/qwen-review-pr-<number>-diff.txt',
     );
     expect(body).toContain(
       '# add --host <host> (every PR target, including github.com) — plan-diff',
@@ -1363,7 +1363,7 @@ describe('bundled review skill', () => {
     // url).
     const body = skillBody();
     expect(body).toContain(
-      'add `--out .qwen/tmp/qwen-review-{target}-body-<id>.md` to the command the note names',
+      'add `--out .10router/tmp/qwen-review-{target}-body-<id>.md` to the command the note names',
     );
     expect(body).toContain('`submit` fills the gap itself');
     expect(body).toContain(
@@ -1395,7 +1395,7 @@ describe('bundled review skill', () => {
       at('Apply each finding to the working tree'),
     );
     expect(
-      at('--outcomes .qwen/tmp/qwen-review-{target}-outcomes.json'),
+      at('--outcomes .10router/tmp/qwen-review-{target}-outcomes.json'),
     ).toBeLessThan(at('review fix-delta \\\n  --since'));
     expect(at('review fix-delta \\\n  --since')).toBeLessThan(
       at('--role fix-audit'),
@@ -1406,9 +1406,9 @@ describe('bundled review skill', () => {
     // Producer and consumer sides derive from the SAME strings: a rename of
     // any producer `--out` path must touch the constant the consumer needle
     // reads, or the auditor reads a stale leftover at the old path.
-    const snapshotPath = '.qwen/tmp/qwen-review-{target}-fix-snapshot.json';
-    const hunksPath = '.qwen/tmp/qwen-review-{target}-fix-hunks.diff';
-    const artifactPath = '.qwen/tmp/qwen-review-{target}-findings.json';
+    const snapshotPath = '.10router/tmp/qwen-review-{target}-fix-snapshot.json';
+    const hunksPath = '.10router/tmp/qwen-review-{target}-fix-hunks.diff';
+    const artifactPath = '.10router/tmp/qwen-review-{target}-findings.json';
     expect(step).toContain(`--out ${snapshotPath}`);
     expect(step).toContain(`--since ${snapshotPath}`);
     expect(step).toContain(`--out ${hunksPath}`);
@@ -2222,16 +2222,18 @@ describe('bundled review skill', () => {
     );
   });
   it('has Step 0 WRITE its verdict, not pipe it past the guard', () => {
-    // The round's first write into `.qwen/tmp` is Step 0's. Through `tee` it
+    // The round's first write into `.10router/tmp` is Step 0's. Through `tee` it
     // was a shell redirection no command could guard, so a workspace that
-    // committed `.qwen/tmp` as a symlink took that write before anything
+    // committed `.10router/tmp` as a symlink took that write before anything
     // checked; `--out` routes it through `ensureReviewTmpDir`. A drift back
     // to `tee` re-opens it with every suite still green.
     const body = skillBody();
     expect(body).toContain(
-      'review parse-args --stdin --out .qwen/tmp/qwen-review-parse-args.json',
+      'review parse-args --stdin --out .10router/tmp/qwen-review-parse-args.json',
     );
-    expect(body).not.toContain('| tee .qwen/tmp/qwen-review-parse-args.json');
+    expect(body).not.toContain(
+      '| tee .10router/tmp/qwen-review-parse-args.json',
+    );
   });
 
   it('checks the candidate is this round\u2019s own before promoting', () => {
@@ -2253,7 +2255,7 @@ describe('bundled review skill', () => {
     // and by the report's clock, not the tree's hash, which two concurrent
     // rounds over an unchanged tree compute alike.
     expect(body).toContain(
-      '`.qwen/tmp/qwen-review-<target>-ledger-<timestamp>.json`',
+      '`.10router/tmp/qwen-review-<target>-ledger-<timestamp>.json`',
     );
     expect(body).toContain("Not the tree's `stateId`");
   });
@@ -2267,7 +2269,7 @@ describe('bundled review skill', () => {
     // local rounds, left open behind a reader that suggested coverage.
     const body = skillBody();
     expect(body).toContain('**Before the cleanup, write the stop sidecar**');
-    expect(body).toContain('.qwen/tmp/qwen-review-pr-<n>-stop.json');
+    expect(body).toContain('.10router/tmp/qwen-review-pr-<n>-stop.json');
     expect(body).toContain(
       'write the stop sidecar exactly as the up-to-date stop below does',
     );

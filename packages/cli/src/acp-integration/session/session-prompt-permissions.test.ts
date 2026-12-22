@@ -2913,7 +2913,7 @@ describe('Session', () => {
           returnDisplay: 'contents',
         });
         const invocation = {
-          params: { path: '/home/u/.qwen/settings.json' },
+          params: { path: '/home/u/.10router/settings.json' },
           getDefaultPermission: vi.fn().mockResolvedValue('ask'),
           getConfirmationDetails: vi.fn().mockResolvedValue({
             type: 'info',
@@ -2950,7 +2950,7 @@ describe('Session', () => {
                   {
                     id: 'call-auto-edit-ask',
                     name: 'read_file',
-                    args: { path: '/home/u/.qwen/settings.json' },
+                    args: { path: '/home/u/.10router/settings.json' },
                   },
                 ],
               },
@@ -3591,12 +3591,12 @@ describe('Session', () => {
         returnDisplay: 'ok',
       });
       const invocation = {
-        params: { file_path: '/repo/.qwen/settings.json', content: '{}' },
+        params: { file_path: '/repo/.10router/settings.json', content: '{}' },
         getDefaultPermission: vi.fn().mockResolvedValue('ask'),
         getConfirmationDetails: vi.fn().mockResolvedValue({
           type: 'edit',
           title: 'Confirm file write',
-          fileName: '/repo/.qwen/settings.json',
+          fileName: '/repo/.10router/settings.json',
           fileDiff: 'diff',
           onConfirm: vi.fn(),
         }),
@@ -3643,7 +3643,7 @@ describe('Session', () => {
                   id: 'call-protected-write',
                   name: core.ToolNames.WRITE_FILE,
                   args: {
-                    file_path: '/repo/.qwen/settings.json',
+                    file_path: '/repo/.10router/settings.json',
                     content: '{}',
                   },
                 },
@@ -3666,7 +3666,7 @@ describe('Session', () => {
 
     it('routes ACP Bash(*) protected writes through AUTO review', async () => {
       const cwd = '/repo';
-      const command = "echo '{}' > .qwen/settings.json";
+      const command = "echo '{}' > .10router/settings.json";
       let denialState = {
         consecutiveBlock: 0,
         consecutiveUnavailable: 0,
@@ -3765,7 +3765,7 @@ describe('Session', () => {
 
     it('blocks ACP Bash(*) protected writes when AUTO classifier denies', async () => {
       const cwd = '/repo';
-      const command = "echo '{}' > .qwen/settings.json";
+      const command = "echo '{}' > .10router/settings.json";
       let denialState = {
         consecutiveBlock: 0,
         consecutiveUnavailable: 0,
@@ -3883,7 +3883,7 @@ describe('Session', () => {
 
     it('asks when the AUTO classifier is unavailable and can switch to Default', async () => {
       const cwd = '/repo';
-      const command = "echo '{}' > .qwen/settings.json";
+      const command = "echo '{}' > .10router/settings.json";
       let approvalMode = ApprovalMode.AUTO;
       let denialState = {
         consecutiveBlock: 0,

@@ -68,7 +68,7 @@ describe('workspace-settings boundary', () => {
     // mask the outward-symlink witness.
     root = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'ws-boundary-')));
     sub = path.join(root, 'packages', 'api');
-    worktree = path.join(root, '.qwen', 'worktrees', 'wt');
+    worktree = path.join(root, '.10router', 'worktrees', 'wt');
     worktreeSub = path.join(worktree, 'packages', 'api');
     // Unique per run: a fixed sibling name in the shared temp dir would let
     // concurrent runs delete a directory they do not own (afterEach rmSync).

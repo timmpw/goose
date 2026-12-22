@@ -188,7 +188,7 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
     vi.stubEnv('QWEN_CODE_SESSION_ID', 'session-a');
     vi.stubEnv('AUTOFIX_PR_RETRY_DELAY_MS', '0');
     root = mkdtempSync(join(tmpdir(), 'autofix-round-s3-'));
-    mkdirSync(join(root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(root, '.10router', 'tmp'), { recursive: true });
     mocks.resolveWatchRoot.mockReturnValue(root);
     writeState(autofixPrPaths(root, 12).statePath, makeState(root));
     mocks.runSync.mockReturnValue({
@@ -204,7 +204,7 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
   });
 
   it('attaches failureDigest on ciLogs and automatically writes brief.md returning briefPath', async () => {
-    const logPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-ci-501.log');
+    const logPath = join(root, '.10router', 'tmp', 'autofix-pr-12-ci-501.log');
     writeFileSync(
       logPath,
       [
@@ -254,7 +254,12 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
         ],
       },
     });
-    const expectedBrief = join(root, '.qwen', 'tmp', 'autofix-pr-12-brief.md');
+    const expectedBrief = join(
+      root,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-brief.md',
+    );
     expect(outcome.briefPath).toBe(expectedBrief);
     expect(existsSync(expectedBrief)).toBe(true);
     const briefText = readFileSync(expectedBrief, 'utf8');
@@ -278,7 +283,7 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
     });
     expect(suppressed.briefPath).toBeUndefined();
     expect(
-      existsSync(join(root, '.qwen', 'tmp', 'autofix-pr-12-brief.md')),
+      existsSync(join(root, '.10router', 'tmp', 'autofix-pr-12-brief.md')),
     ).toBe(false);
 
     mocks.takeSnapshot.mockReturnValue(
@@ -307,11 +312,11 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
     const noFixable = await runRoundBegin({ pr: 12, task: 'aaaaaaaaaaaa' });
     expect(noFixable.briefPath).toBeUndefined();
     expect(
-      existsSync(join(root, '.qwen', 'tmp', 'autofix-pr-12-brief.md')),
+      existsSync(join(root, '.10router', 'tmp', 'autofix-pr-12-brief.md')),
     ).toBe(false);
   });
 
-  it('writes in-place brief under <worktreePath>/.qwen/tmp and returns briefPath', async () => {
+  it('writes in-place brief under <worktreePath>/.10router/tmp and returns briefPath', async () => {
     const checkout = mkdtempSync(join(tmpdir(), 'autofix-round-inplace-'));
     try {
       writeState(
@@ -331,7 +336,7 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
       const outcome = await runRoundBegin({ pr: 12, task: 'aaaaaaaaaaaa' });
       const expectedBrief = join(
         checkout,
-        '.qwen',
+        '.10router',
         'tmp',
         'autofix-pr-12-brief.md',
       );
@@ -346,7 +351,7 @@ describe('autofix-pr round deterministic orchestration (S3)', () => {
   });
 
   it('returns watchActive on round-finish done phase matching live state and task', async () => {
-    const planPath = join(root, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+    const planPath = join(root, '.10router', 'tmp', 'autofix-pr-12-plan.json');
     writeFileSync(planPath, '{"summary":{"body":"ok"}}\n');
     mocks.runPush.mockReturnValue({
       pushed: true,

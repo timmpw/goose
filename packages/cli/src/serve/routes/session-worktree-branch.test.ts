@@ -66,7 +66,7 @@ function makeFixture() {
 
   const slug = 'task';
   const service = new GitWorktreeService(workspaceDir);
-  const worktreeDir = path.join(workspaceDir, '.qwen', 'worktrees', slug);
+  const worktreeDir = path.join(workspaceDir, '.10router', 'worktrees', slug);
 
   const runtimeBaseDir = path.join(tmpRoot, randomUUID());
   const sessionService = new SessionService(workspaceDir, { runtimeBaseDir });

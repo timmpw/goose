@@ -149,7 +149,7 @@ describeLocal('GenAI telemetry fields', () => {
 
     const restoreEnvironment = setEnvironment({
       HOME: rig.testDir!,
-      QWEN_HOME: join(rig.testDir!, '.qwen'),
+      QWEN_HOME: join(rig.testDir!, '.10router'),
       OPENAI_API_KEY: 'fake-key',
       OPENAI_BASE_URL: server.baseUrl,
       OPENAI_MODEL: 'request-model',
@@ -489,7 +489,7 @@ describeLocal('GenAI telemetry fields', () => {
 
     const restoreEnvironment = setEnvironment({
       HOME: rig.testDir!,
-      QWEN_HOME: join(rig.testDir!, '.qwen'),
+      QWEN_HOME: join(rig.testDir!, '.10router'),
       OPENAI_API_KEY: 'fake-key',
       OPENAI_BASE_URL: server.baseUrl,
       OPENAI_MODEL: 'request-model',
@@ -573,7 +573,7 @@ describeLocal('GenAI telemetry fields', () => {
 
     const restoreEnvironment = setEnvironment({
       HOME: rig.testDir!,
-      QWEN_HOME: join(rig.testDir!, '.qwen'),
+      QWEN_HOME: join(rig.testDir!, '.10router'),
       OPENAI_API_KEY: 'fake-key',
       OPENAI_BASE_URL: server.baseUrl,
       OPENAI_MODEL: 'request-model',

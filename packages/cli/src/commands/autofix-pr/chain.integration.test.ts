@@ -282,7 +282,7 @@ describe.skipIf(process.platform === 'win32')(
     }
 
     function writePlan(plan: object) {
-      const path = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const path = join(clone, '.10router', 'tmp', 'autofix-pr-7-plan.json');
       writeFileSync(path, JSON.stringify(plan));
       return path;
     }
@@ -330,11 +330,11 @@ describe.skipIf(process.platform === 'win32')(
     }
 
     function checkoutState() {
-      // The watch's own files sit under `.qwen/tmp` of the clone (design
+      // The watch's own files sit under `.10router/tmp` of the clone (design
       // Section 5), the user's files never do.
       const status = run(clone, 'status', '--porcelain=v1', '-uall')
         .split('\n')
-        .filter((line) => !line.startsWith('?? .qwen/tmp/'))
+        .filter((line) => !line.startsWith('?? .10router/tmp/'))
         .join('\n');
       return [
         run(clone, 'symbolic-ref', 'HEAD'),
@@ -1253,7 +1253,7 @@ describe.skipIf(process.platform === 'win32')(
       ]);
       const planPath = join(
         inPlaceDir,
-        '.qwen',
+        '.10router',
         'tmp',
         'autofix-pr-7-plan.json',
       );
@@ -1469,7 +1469,12 @@ describe.skipIf(process.platform === 'win32')(
         },
       ]);
 
-      const planPath = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const planPath = join(
+        clone,
+        '.10router',
+        'tmp',
+        'autofix-pr-7-plan.json',
+      );
       writeFileSync(
         planPath,
         JSON.stringify({
@@ -1879,7 +1884,12 @@ describe.skipIf(process.platform === 'win32')(
         'export const sum = (a, b) => a + b;\n',
         'fix off-by-one',
       );
-      const planPath = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const planPath = join(
+        clone,
+        '.10router',
+        'tmp',
+        'autofix-pr-7-plan.json',
+      );
       writeFileSync(
         planPath,
         JSON.stringify({
@@ -1968,7 +1978,12 @@ describe.skipIf(process.platform === 'win32')(
         'export const sum = (a, b) => a + b;\n',
         'fix off-by-one',
       );
-      const planPath = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const planPath = join(
+        clone,
+        '.10router',
+        'tmp',
+        'autofix-pr-7-plan.json',
+      );
       writeFileSync(
         planPath,
         JSON.stringify({
@@ -2065,7 +2080,12 @@ describe.skipIf(process.platform === 'win32')(
         'export const sum = (a, b) => a + b;\n',
         'fix off-by-one',
       );
-      const planPath = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const planPath = join(
+        clone,
+        '.10router',
+        'tmp',
+        'autofix-pr-7-plan.json',
+      );
       writeFileSync(
         planPath,
         JSON.stringify({
@@ -2186,7 +2206,7 @@ describe.skipIf(process.platform === 'win32')(
       );
       const planPath = join(
         userClone,
-        '.qwen',
+        '.10router',
         'tmp',
         'autofix-pr-7-plan.json',
       );

@@ -913,7 +913,7 @@ describe('guest-exec-bridge protocol & safety invariants', () => {
         const sockPath = join(dir, 'vf.sock');
         children.push(await startGuestAgentChild(sockPath, scratch, 'normal'));
 
-        // Minimal npm single-package worktree (NOT under .qwen/tmp — proving no host mount needed).
+        // Minimal npm single-package worktree (NOT under .10router/tmp — proving no host mount needed).
         writeFileSync(
           join(wt, 'package.json'),
           JSON.stringify({

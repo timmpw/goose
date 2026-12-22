@@ -70,7 +70,7 @@ afterEach(async () => {
 
 async function fixture(child = true, autonomous = false) {
   const root = child ? join(dir, 'child') : dir;
-  await mkdir(join(root, '.qwen', 'tmp'), { recursive: true });
+  await mkdir(join(root, '.10router', 'tmp'), { recursive: true });
   const parentSessionId = randomUUID();
   const summary = {
     workspaceCwd: dir,

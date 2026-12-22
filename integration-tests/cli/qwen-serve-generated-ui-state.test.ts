@@ -31,7 +31,7 @@ async function startGeneratedUiSession(
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'qwen-ui-skill-')));
   const workspace = path.join(root, 'workspace');
   const home = path.join(root, 'home');
-  const qwenHome = path.join(home, '.qwen');
+  const qwenHome = path.join(home, '.10router');
   mkdirSync(workspace);
   mkdirSync(qwenHome, { recursive: true });
   writeFileSync(
@@ -167,7 +167,7 @@ describe('Generated UI view state through the daemon', () => {
         bootTimeoutMs: 60_000,
         env: {
           HOME: home,
-          QWEN_HOME: path.join(home, '.qwen'),
+          QWEN_HOME: path.join(home, '.10router'),
           QWEN_SANDBOX: 'false',
           QWEN_CODE_NO_RELAUNCH: 'true',
           OPENAI_API_KEY: 'fake-key',
@@ -347,7 +347,7 @@ describe('Generated UI view state through the daemon', () => {
       // records behind the missing active parent.
       const partialId = randomUUID();
       const cwd = realpathSync(workspace);
-      const storage = new Storage(cwd, path.join(home, '.qwen'));
+      const storage = new Storage(cwd, path.join(home, '.10router'));
       const chatsDir = path.join(storage.getProjectDir(), 'chats');
       const common = {
         sessionId: partialId,

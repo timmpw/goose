@@ -261,7 +261,7 @@ async function setupMainEnv(options: {
 
   vi.mocked(loadSettings).mockReturnValue({
     user: {
-      path: path.join(testHome, '.qwen', 'settings.json'),
+      path: path.join(testHome, '.10router', 'settings.json'),
       settings: {},
       originalSettings: {},
     },

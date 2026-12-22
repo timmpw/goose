@@ -17,7 +17,7 @@ import { hashProjectHooks } from '../packages/cli/src/config/hook-approvals.js';
  */
 export function approveProjectHooks(qwenHome: string, workspaceDir: string) {
   const { hooks, env } = JSON.parse(
-    readFileSync(join(workspaceDir, '.qwen', 'settings.json'), 'utf8'),
+    readFileSync(join(workspaceDir, '.10router', 'settings.json'), 'utf8'),
   ) as { hooks: Record<string, unknown>; env?: unknown };
   const root = normalizeProjectRoot(workspaceDir);
   writeFileSync(

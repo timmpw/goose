@@ -371,9 +371,9 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
         path.join(f.workspace, '.env'),
         `QWEN_CONVERSATIONS_DIR=${injected}\n`,
       );
-      await fs.mkdir(path.join(f.workspace, '.qwen'));
+      await fs.mkdir(path.join(f.workspace, '.10router'));
       await fs.writeFile(
-        path.join(f.workspace, '.qwen', 'settings.json'),
+        path.join(f.workspace, '.10router', 'settings.json'),
         JSON.stringify({ env: { QWEN_CONVERSATIONS_DIR: injected } }),
       );
       const daemon = await f.start();

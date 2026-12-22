@@ -68,7 +68,12 @@ describe('auto-skill curator archive re-read guard', () => {
     directoryName: string,
     modifiedAt: Date,
   ): Promise<string> {
-    const directory = path.join(projectRoot, '.qwen', 'skills', directoryName);
+    const directory = path.join(
+      projectRoot,
+      '.10router',
+      'skills',
+      directoryName,
+    );
     const manifest = path.join(directory, 'SKILL.md');
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(
@@ -114,7 +119,7 @@ describe('auto-skill curator archive re-read guard', () => {
       fs.access(
         path.join(
           projectRoot,
-          '.qwen',
+          '.10router',
           'archived-skills',
           'auto-skill-reread',
           'SKILL.md',

@@ -1314,10 +1314,10 @@ it.each(['patch', 'delete', 'delete-workspace'] as const)(
     const workspace = path.join(root, 'workspace');
     const sibling = path.join(root, 'sibling');
     await fsp.mkdir(home);
-    await fsp.mkdir(path.join(workspace, '.qwen'), { recursive: true });
+    await fsp.mkdir(path.join(workspace, '.10router'), { recursive: true });
     await fsp.mkdir(sibling);
     const userPath = path.join(home, 'settings.json');
-    const workspacePath = path.join(workspace, '.qwen/settings.json');
+    const workspacePath = path.join(workspace, '.10router/settings.json');
     for (const [k, v] of Object.entries({
       QWEN_HOME: home,
       QWEN_RUNTIME_DIR: path.join(root, 'runtime'),

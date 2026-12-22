@@ -13,7 +13,7 @@ export interface BrandRouteDeps {
   /**
    * Primary workspace cwd, used only to locate settings files. The response
    * never reflects workspace-scoped settings: `skipWorkspaceSettings` keeps
-   * that layer off disk entirely, so a repository's `.qwen/settings.json`
+   * that layer off disk entirely, so a repository's `.10router/settings.json`
    * cannot rebrand the shell for whoever opens it.
    */
   boundWorkspace: string;

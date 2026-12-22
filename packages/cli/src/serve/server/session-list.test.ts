@@ -2249,7 +2249,7 @@ describe('worktree sidecar enrichment (R3-1)', () => {
     );
     const worktreeDir = path.join(
       workspaceCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'my-task',
     );
@@ -2309,7 +2309,7 @@ describe('worktree sidecar enrichment (R3-1)', () => {
     );
     const worktreeDir = path.join(
       workspaceCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'legacy-task',
     );

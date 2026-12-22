@@ -108,7 +108,7 @@ describe('runRerun', () => {
     repo = realpathSync(mkdtempSync(join(tmpdir(), 'autofix-rerun-')));
     execFileSync('git', ['init', '-q', '-b', 'main', repo]);
     paths = autofixPrPaths(repo, 7);
-    mkdirSync(join(repo, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(repo, '.10router', 'tmp'), { recursive: true });
     const initial: AutofixPrState = {
       version: 1,
       sessionId: 'session-a',

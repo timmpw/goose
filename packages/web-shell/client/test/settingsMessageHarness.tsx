@@ -79,8 +79,8 @@ export function themeSetting(): DaemonSettingDescriptor {
     label: 'Theme',
     category: 'UI',
     requiresRestart: false,
-    default: 'Qwen Dark',
-    values: { effective: 'Qwen Dark' },
+    default: '10Router Dark',
+    values: { effective: '10Router Dark' },
   };
 }
 

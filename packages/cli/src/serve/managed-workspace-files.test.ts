@@ -141,11 +141,11 @@ describe('Managed Workspace file snapshots', () => {
       protocolVersion: 1,
       files: [],
     });
-    await fs.writeFile(path.join(root, 'QWEN.md'), 'q');
-    await fs.symlink('QWEN.md', path.join(root, 'AGENTS.md'));
+    await fs.writeFile(path.join(root, '10ROUTER.md'), 'q');
+    await fs.symlink('10ROUTER.md', path.join(root, 'AGENTS.md'));
     await expect(request('instructions')).resolves.toEqual({
       protocolVersion: 1,
-      files: [{ name: 'QWEN.md', text: 'q' }],
+      files: [{ name: '10ROUTER.md', text: 'q' }],
     });
     const outside = await fs.realpath(
       await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-reference-outside-')),
@@ -159,20 +159,23 @@ describe('Managed Workspace file snapshots', () => {
       );
       await expect(request('instructions')).resolves.toEqual({
         protocolVersion: 1,
-        files: [{ name: 'QWEN.md', text: 'q' }],
+        files: [{ name: '10ROUTER.md', text: 'q' }],
       });
     } finally {
       await fs.rm(outside, { recursive: true, force: true });
     }
     await fs.rm(path.join(root, 'AGENTS.md'));
-    await fs.writeFile(path.join(root, 'QWEN.md'), 'x'.repeat(70 * 1024));
+    await fs.writeFile(path.join(root, '10ROUTER.md'), 'x'.repeat(70 * 1024));
     await fs.writeFile(path.join(root, 'AGENTS.md'), '"'.repeat(10 * 1024));
     const files = async () => {
       const read = (await request('instructions'))['files'] as Array<{
         name: string;
         text: string;
       }>;
-      expect(read.map((file) => file.name)).toEqual(['QWEN.md', 'AGENTS.md']);
+      expect(read.map((file) => file.name)).toEqual([
+        '10ROUTER.md',
+        'AGENTS.md',
+      ]);
       expect(Buffer.byteLength(JSON.stringify(read))).toBeLessThanOrEqual(
         56 * 1024,
       );
@@ -184,7 +187,7 @@ describe('Managed Workspace file snapshots', () => {
 
     // Two files that each fit the per-file cap share the reply instead of
     // the first losing all of its text to the second.
-    await fs.writeFile(path.join(root, 'QWEN.md'), 'x'.repeat(60 * 1024));
+    await fs.writeFile(path.join(root, '10ROUTER.md'), 'x'.repeat(60 * 1024));
     await fs.writeFile(path.join(root, 'AGENTS.md'), 'y'.repeat(60 * 1024));
     for (const [text, char] of (await files()).map(
       (text, index) => [text, 'xy'[index]!] as const,
@@ -193,7 +196,7 @@ describe('Managed Workspace file snapshots', () => {
     }
 
     // Both cuts, the per-file one and the reply one, end on a code point.
-    await fs.writeFile(path.join(root, 'QWEN.md'), '中'.repeat(30 * 1024));
+    await fs.writeFile(path.join(root, '10ROUTER.md'), '中'.repeat(30 * 1024));
     await fs.writeFile(path.join(root, 'AGENTS.md'), '😀'.repeat(16 * 1024));
     for (const text of await files()) {
       expect(text).toMatch(/\n\[Truncated: [^\]]+\]$/);
@@ -205,7 +208,7 @@ describe('Managed Workspace file snapshots', () => {
     'skips a FIFO at an instruction name instead of blocking on it',
     async () => {
       const fifo = path.join(root, 'AGENTS.md');
-      await fs.writeFile(path.join(root, 'QWEN.md'), 'q');
+      await fs.writeFile(path.join(root, '10ROUTER.md'), 'q');
       execFileSync('mkfifo', [fifo]);
       // Raced so that a regression fails the case instead of hanging the
       // suite; a stuck reader is released before the assertion throws.
@@ -221,7 +224,7 @@ describe('Managed Workspace file snapshots', () => {
       }
       expect(outcome).toEqual({
         protocolVersion: 1,
-        files: [{ name: 'QWEN.md', text: 'q' }],
+        files: [{ name: '10ROUTER.md', text: 'q' }],
       });
     },
   );

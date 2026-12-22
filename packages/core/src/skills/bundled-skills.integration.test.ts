@@ -33,7 +33,7 @@ const bundledDir = path.join(
   'bundled',
 );
 
-const projectDir = path.resolve(bundledDir, '../../../../../.qwen/skills');
+const projectDir = path.resolve(bundledDir, '../../../../../.10router/skills');
 
 const skillNames = fs
   .readdirSync(bundledDir, { withFileTypes: true })
@@ -90,15 +90,15 @@ describe('bundled SKILL.md files', () => {
       );
       const userSettings = path.join(
         qwenHome === undefined
-          ? path.join(os.homedir(), '.qwen')
+          ? path.join(os.homedir(), '.10router')
           : path.resolve(qwenHome),
         'settings.json',
       );
 
       expect(content).toContain(JSON.stringify(userSettings));
       expect(content).not.toContain('{{userSettingsPath}}');
-      expect(content).not.toContain('~/.qwen/settings.json');
-      expect(content).toContain('`.qwen/settings.json`');
+      expect(content).not.toContain('~/.10router/settings.json');
+      expect(content).toContain('`.10router/settings.json`');
     } finally {
       vi.unstubAllEnvs();
     }

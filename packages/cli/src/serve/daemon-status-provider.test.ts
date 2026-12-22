@@ -51,7 +51,7 @@ function makeWorkspaceServiceWithProvider(
   return createDaemonWorkspaceService({
     boundWorkspace: WS_A,
     isWorkspaceTrusted: () => true,
-    contextFilename: 'QWEN.md',
+    contextFilename: '10ROUTER.md',
     statusProvider,
     isChannelLive: opts.isChannelLive ?? (() => false),
     persistDisabledTools: async () => {},

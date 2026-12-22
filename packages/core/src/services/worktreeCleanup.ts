@@ -134,7 +134,7 @@ async function measureWorktreeBytesNoFollow(
 }
 
 /**
- * Removes stale ephemeral worktrees under `<projectRoot>/.qwen/worktrees/`
+ * Removes stale ephemeral worktrees under `<projectRoot>/.10router/worktrees/`
  * and returns both count and (when `measureBytes: true`) reclaimed bytes.
  *
  * Safety guarantees (fail-closed):
@@ -310,7 +310,7 @@ export async function cleanupStaleAgentWorktreesWithStats(
       // A deliberately preserved entry needs its own breadcrumb. The caller
       // logs "nothing to remove" at debug when the sweep returns 0, so
       // without this line an operator chasing growth under
-      // `.qwen/worktrees/` cannot tell "the sweep never saw it" from "the
+      // `.10router/worktrees/` cannot tell "the sweep never saw it" from "the
       // sweep saw it and refused" — and now that any untracked file
       // preserves an entry, refusing is a common outcome. Stays at `debug`
       // for the reason recorded at the call site in config.ts: `info` on
@@ -377,7 +377,7 @@ export async function cleanupStaleAgentWorktreesWithStats(
 }
 
 /**
- * Removes stale ephemeral worktrees under `<projectRoot>/.qwen/worktrees/`.
+ * Removes stale ephemeral worktrees under `<projectRoot>/.10router/worktrees/`.
  * Returns the number of worktrees removed — or, with `options.dryRun: true`,
  * the number that would be removed (nothing is deleted).
  */

@@ -127,7 +127,7 @@ function formatRun(result: AutoSkillCuratorRunResult): string {
     lines.push(
       ...result.skippedCollisions.map(
         (name) =>
-          `  ${name} — remove or rename .qwen/archived-skills/${name} to re-archive`,
+          `  ${name} — remove or rename .10router/archived-skills/${name} to re-archive`,
       ),
     );
   }

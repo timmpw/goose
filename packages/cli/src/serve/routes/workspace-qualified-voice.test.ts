@@ -140,11 +140,11 @@ async function createApp(
 }
 
 async function enableSecondaryVoice(runtime: WorkspaceRuntime): Promise<void> {
-  await fsp.mkdir(path.join(runtime.workspaceCwd, '.qwen'), {
+  await fsp.mkdir(path.join(runtime.workspaceCwd, '.10router'), {
     recursive: true,
   });
   await fsp.writeFile(
-    path.join(runtime.workspaceCwd, '.qwen', 'settings.json'),
+    path.join(runtime.workspaceCwd, '.10router', 'settings.json'),
     JSON.stringify({
       voiceModel: 'secondary-asr',
       general: { voice: { enabled: true } },
@@ -356,19 +356,19 @@ describe('workspace-qualified Voice routes', () => {
   it('isolates voice status caches between primary and secondary workspaces and discards cache on runtime removal', async () => {
     const { app, secondary, registry } = await createApp();
     const primary = registry.primaryEntry.current!.runtime;
-    await fsp.mkdir(path.join(primary.workspaceCwd, '.qwen'), {
+    await fsp.mkdir(path.join(primary.workspaceCwd, '.10router'), {
       recursive: true,
     });
     await fsp.writeFile(
-      path.join(primary.workspaceCwd, '.qwen', 'settings.json'),
+      path.join(primary.workspaceCwd, '.10router', 'settings.json'),
       JSON.stringify({ general: { voice: { enabled: true, mode: 'tap' } } }),
       'utf8',
     );
-    await fsp.mkdir(path.join(secondary.workspaceCwd, '.qwen'), {
+    await fsp.mkdir(path.join(secondary.workspaceCwd, '.10router'), {
       recursive: true,
     });
     await fsp.writeFile(
-      path.join(secondary.workspaceCwd, '.qwen', 'settings.json'),
+      path.join(secondary.workspaceCwd, '.10router', 'settings.json'),
       JSON.stringify({ general: { voice: { enabled: false, mode: 'hold' } } }),
       'utf8',
     );

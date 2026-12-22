@@ -58,7 +58,7 @@ describe('a Mod reading the session in headless runs', () => {
     scratch = mkdtempSync(join(tmpdir(), 'qwen-mods-messages-'));
     workspace = join(scratch, 'workspace');
     const home = join(scratch, 'home');
-    const qwenHome = join(home, '.qwen');
+    const qwenHome = join(home, '.10router');
     const plugin = join(scratch, 'messages-mod');
     for (const directory of [
       workspace,

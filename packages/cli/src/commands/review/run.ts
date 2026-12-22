@@ -95,7 +95,7 @@ export interface RunReviewResult {
   waivedFixes: string[];
   composedPath: string | null;
   /**
-   * The exact `.qwen/tmp` filename this run's target class pins — named in
+   * The exact `.10router/tmp` filename this run's target class pins — named in
    * the result so a completed-but-uncaptured review (a naming drift between
    * this pin and the skill's template) is diagnosable after Step 9 has
    * swept the directory that would show the near-miss.
@@ -192,13 +192,13 @@ const escapeRe = (s: string): string =>
 
 /**
  * The one composed-verdict filename this run's target class produces, per
- * the skill's literal `--out .qwen/tmp/qwen-review-{target}-composed.json`
+ * the skill's literal `--out .10router/tmp/qwen-review-{target}-composed.json`
  * template: `pr-<n>` for a PR, the file's basename for a file review, the
  * fixed token `local` for a bare run. Exact names, not shape heuristics —
  * a name-shape pin (`(?!pr-\d+-)…`) rejected a file run's OWN artifact
  * whenever the reviewed file was named `pr-<digits>-…`, and conversely let
  * a PR pin claim that file run's artifact. Two concurrent `review run`s
- * share `.qwen/tmp`, and the pre-pin newest-composed scan captured the
+ * share `.10router/tmp`, and the pre-pin newest-composed scan captured the
  * OTHER run's verdict the moment it appeared (measured: two of three
  * parallel PR reviews republished a neighbour's `composedPath`).
  *
@@ -310,7 +310,7 @@ export function composedPatternFor(cls: RunTargetClass): RegExp {
 }
 
 /**
- * The saved report under `.qwen/reviews/`, pinned as far as its naming
+ * The saved report under `.10router/reviews/`, pinned as far as its naming
  * allows. PR reports reliably end `-pr-<n>.md`, and file reports carry the
  * target token in the same slot (`<date>-<time>-<target>.md`, the `.md` not
  * doubled) — so a file target named `pr-1234.md` claims its OWN report
@@ -694,7 +694,7 @@ async function runReview(args: RunReviewArgs): Promise<void> {
   }
 
   // The composed verdict is transient: the child's Step 9 `cleanup` sweeps
-  // every `.qwen/tmp/qwen-review-<target>-*` file — including it — before the
+  // every `.10router/tmp/qwen-review-<target>-*` file — including it — before the
   // child exits. Reading it only AFTER `close` therefore sees nothing and
   // reports a review that completed as one that failed. Snapshot it the moment
   // compose-review writes it, and keep re-reading while the child runs: a
@@ -891,7 +891,7 @@ async function runReview(args: RunReviewArgs): Promise<void> {
     } else {
       // Name the expectation: the pin is an exact-filename contract with the
       // skill's naming template, and by the time anyone investigates, Step 9
-      // has swept `.qwen/tmp` — the near-miss name is gone. A no-verdict
+      // has swept `.10router/tmp` — the near-miss name is gone. A no-verdict
       // report that does not say which file it was waiting for cannot be
       // diagnosed as a naming drift.
       const detail =

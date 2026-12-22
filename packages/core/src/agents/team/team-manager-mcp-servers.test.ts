@@ -121,7 +121,7 @@ describe('TeamManager per-agent mcpServers (#18795)', () => {
     name: string,
     yamlBody: string,
   ): Promise<void> {
-    const dir = path.join(projectDir, '.qwen', 'agents');
+    const dir = path.join(projectDir, '.10router', 'agents');
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(
       path.join(dir, `${name}.md`),

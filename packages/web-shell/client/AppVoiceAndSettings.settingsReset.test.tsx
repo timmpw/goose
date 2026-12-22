@@ -156,7 +156,7 @@ describe('App settings reset routing', () => {
 
     const reset = testState.latestSettingsOnSettingReset;
     await act(async () => {
-      reset!('ui.theme', 'user', 'Qwen Light');
+      reset!('ui.theme', 'user', '10Router Light');
       await Promise.resolve();
     });
     expect(onThemeChange).toHaveBeenCalledWith('light');
@@ -164,7 +164,7 @@ describe('App settings reset routing', () => {
     onThemeChange.mockClear();
     onThemeResolved.mockClear();
     await act(async () => {
-      reset!('ui.theme', 'workspace', 'Qwen Light');
+      reset!('ui.theme', 'workspace', '10Router Light');
       await Promise.resolve();
     });
     expect(onThemeResolved).toHaveBeenCalledWith('light');
@@ -218,7 +218,7 @@ describe('App settings reset routing', () => {
     mockSessionActions.refreshCommands.mockClear();
     await act(async () => {
       reset!('general.language', 'workspace', 'zh');
-      reset!('ui.theme', 'workspace', 'Qwen Light');
+      reset!('ui.theme', 'workspace', '10Router Light');
       await Promise.resolve();
     });
     await flush();
@@ -231,10 +231,10 @@ describe('App settings reset routing', () => {
     settingsReload.mockClear();
     settingsReload.mockResolvedValue({
       v: 1,
-      settings: [{ key: 'ui.theme', values: { effective: 'Qwen Light' } }],
+      settings: [{ key: 'ui.theme', values: { effective: '10Router Light' } }],
     });
     await act(async () => {
-      reset!('ui.theme', 'user', 'Qwen Dark');
+      reset!('ui.theme', 'user', '10Router Dark');
       await Promise.resolve();
       await Promise.resolve();
     });
@@ -266,7 +266,7 @@ describe('App settings reset routing', () => {
     settingsReload.mockRejectedValueOnce(new Error('reload failed'));
     onThemeChange.mockClear();
     await act(async () => {
-      reset!('ui.theme', 'user', 'Qwen Light');
+      reset!('ui.theme', 'user', '10Router Light');
       await Promise.resolve();
       await Promise.resolve();
     });
@@ -356,13 +356,13 @@ describe('App settings reset routing', () => {
           label: 'Theme',
           category: 'UI',
           requiresRestart: false,
-          default: 'Qwen Dark',
-          values: { effective: 'Qwen Light', workspace: 'Qwen Light' },
+          default: '10Router Dark',
+          values: { effective: '10Router Light', workspace: '10Router Light' },
         },
       ],
     });
     await act(async () => {
-      reset!('ui.theme', 'user', 'Qwen Light');
+      reset!('ui.theme', 'user', '10Router Light');
       await Promise.resolve();
       await Promise.resolve();
     });
@@ -417,7 +417,7 @@ describe('App settings reset routing', () => {
     const reset = testState.latestSettingsOnSettingReset;
     await act(async () => {
       reset!('general.language', 'workspace', 'zh');
-      reset!('ui.theme', 'workspace', 'Qwen Light');
+      reset!('ui.theme', 'workspace', '10Router Light');
       await Promise.resolve();
     });
     await flush();

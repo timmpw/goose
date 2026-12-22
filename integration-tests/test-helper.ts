@@ -267,7 +267,7 @@ export class TestRig {
     mkdirSync(this.testDir, { recursive: true });
 
     // Create a settings file to point the CLI to the local collector
-    const qwenDir = join(this.testDir, '.qwen');
+    const qwenDir = join(this.testDir, '.10router');
     mkdirSync(qwenDir, { recursive: true });
     // In sandbox mode, use an absolute path for telemetry inside the container
     // The container mounts the test directory at the same path as the host
@@ -1110,7 +1110,7 @@ export async function runForcedToolCallScenario(options: {
   vi.stubEnv('no_proxy', noProxy);
 
   try {
-    // Explicit CLI flags outrank a developer's ~/.qwen/settings.json
+    // Explicit CLI flags outrank a developer's ~/.10router/settings.json
     // (settings.model.name beats the OPENAI_MODEL env var and can silently
     // route the run to a real model endpoint instead of the fake server).
     await rig.run(

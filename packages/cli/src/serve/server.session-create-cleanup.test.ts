@@ -48,7 +48,7 @@ describe('createServeApp', () => {
       async ({ rejects, expectedError }) => {
         const removed: string[] = [];
         const daemonLog = fakeDaemonLog();
-        const canonicalPath = `${WS_BOUND}/.qwen/worktrees/idfail-wt`;
+        const canonicalPath = `${WS_BOUND}/.10router/worktrees/idfail-wt`;
         const bridge = fakeBridge({
           // Orphan delete succeeds, so the removal branch actually runs.
           killImpl: async () => true,
@@ -131,7 +131,7 @@ describe('createServeApp', () => {
     it('logs a warning naming slug/path/branch when preserving a worktree after inconclusive session_id_not_honored cleanup', async () => {
       const removed: string[] = [];
       const daemonLog = fakeDaemonLog();
-      const canonicalPath = `${WS_BOUND}/.qwen/worktrees/mismatch-wt`;
+      const canonicalPath = `${WS_BOUND}/.10router/worktrees/mismatch-wt`;
       const bridge = fakeBridge({
         killImpl: async () => false,
         summaryImpl: (sessionId) => {
@@ -205,7 +205,7 @@ describe('createServeApp', () => {
 
     it('passes both workspace and distinct repo top-level worktree roots in initialCwd.allowedRoots (R2-3)', async () => {
       const repoTop = '/monorepo-root';
-      const canonicalPath = `${repoTop}/.qwen/worktrees/subdir-wt`;
+      const canonicalPath = `${repoTop}/.10router/worktrees/subdir-wt`;
       const bridge = fakeBridge();
       const origSpawn = bridge.spawnOrAttach.bind(bridge);
       const spawnSpy = vi
@@ -243,8 +243,8 @@ describe('createServeApp', () => {
             initialCwd: {
               path: canonicalPath,
               allowedRoots: [
-                `${WS_BOUND}/.qwen/worktrees`,
-                `${repoTop}/.qwen/worktrees`,
+                `${WS_BOUND}/.10router/worktrees`,
+                `${repoTop}/.10router/worktrees`,
               ],
             },
           }),
@@ -257,7 +257,7 @@ describe('createServeApp', () => {
 
     it('returns 403 directory_not_trusted with path and still rolls back the checkout when initialCwd fails folder trust (R2-5)', async () => {
       const removed: string[] = [];
-      const untrustedPath = `${WS_BOUND}/.qwen/worktrees/untrusted-wt`;
+      const untrustedPath = `${WS_BOUND}/.10router/worktrees/untrusted-wt`;
       const bridge = fakeBridge();
       vi.spyOn(bridge, 'spawnOrAttach').mockRejectedValueOnce(
         Object.assign(new Error(`Directory not trusted: ${untrustedPath}`), {
@@ -326,7 +326,7 @@ describe('createServeApp', () => {
           Promise.resolve({
             success: true,
             worktree: {
-              path: `${WS_BOUND}/.qwen/worktrees/my-task`,
+              path: `${WS_BOUND}/.10router/worktrees/my-task`,
               branch: 'worktree-my-task',
             },
           }),
@@ -361,7 +361,7 @@ describe('createServeApp', () => {
           return {
             sessionId,
             previousCwd: WS_BOUND,
-            newCwd: `${WS_BOUND}/.qwen/worktrees/my-task`,
+            newCwd: `${WS_BOUND}/.10router/worktrees/my-task`,
             warnings: [],
           };
         },
@@ -369,7 +369,7 @@ describe('createServeApp', () => {
       const origSpawn = bridge.spawnOrAttach.bind(bridge);
       vi.spyOn(bridge, 'spawnOrAttach').mockImplementation(async (req) => ({
         ...(await origSpawn(req)),
-        currentCwd: `${WS_BOUND}/.qwen/worktrees/wrong-dir`,
+        currentCwd: `${WS_BOUND}/.10router/worktrees/wrong-dir`,
       }));
       const app = createServeApp(
         { ...baseOpts, workspace: WS_BOUND },
@@ -384,7 +384,7 @@ describe('createServeApp', () => {
           Promise.resolve({
             success: true,
             worktree: {
-              path: `${WS_BOUND}/.qwen/worktrees/my-task`,
+              path: `${WS_BOUND}/.10router/worktrees/my-task`,
               branch: 'worktree-my-task',
             },
           }),
@@ -418,7 +418,7 @@ describe('createServeApp', () => {
       'keeps worktree intact on post-spawn generation close when entered during spawn and session cleanup returns $removedSession',
       async ({ removedSession, expectedRemoved }) => {
         const removed: string[] = [];
-        const canonicalPath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+        const canonicalPath = `${WS_BOUND}/.10router/worktrees/my-task`;
         const generationGuard = createWorkspaceGenerationGuard();
         const bridge = fakeBridge({
           killImpl: async () => removedSession,
@@ -515,7 +515,7 @@ describe('createServeApp', () => {
           undefined,
           { bridge, daemonLog },
         );
-        const wtPath = `${WS_BOUND}/.qwen/worktrees/persist-wt`;
+        const wtPath = `${WS_BOUND}/.10router/worktrees/persist-wt`;
         mockWt.impl = () => ({
           isGitRepository: () => Promise.resolve(true),
           getCurrentBranch: () => Promise.resolve('main'),
@@ -587,7 +587,7 @@ describe('createServeApp', () => {
             hasActivePrompt: false,
           }),
         });
-        const canonicalPath = `${WS_BOUND}/.qwen/worktrees/genclosed-wt`;
+        const canonicalPath = `${WS_BOUND}/.10router/worktrees/genclosed-wt`;
         const generationGuard = createWorkspaceGenerationGuard();
         const origSpawn = bridge.spawnOrAttach.bind(bridge);
         vi.spyOn(bridge, 'spawnOrAttach').mockImplementation(async (req) => {
@@ -677,7 +677,7 @@ describe('createServeApp', () => {
             hasActivePrompt: false,
           }),
         });
-        const wtPath = `${WS_BOUND}/.qwen/worktrees/earlyret-wt`;
+        const wtPath = `${WS_BOUND}/.10router/worktrees/earlyret-wt`;
         let spawnStarted!: () => void;
         const started = new Promise<void>((r) => {
           spawnStarted = r;
@@ -952,7 +952,7 @@ describe('createServeApp', () => {
             hasActivePrompt: false,
           }),
         });
-        const wtPath = `${WS_BOUND}/.qwen/worktrees/kept-wt`;
+        const wtPath = `${WS_BOUND}/.10router/worktrees/kept-wt`;
         let spawnStarted!: () => void;
         const started = new Promise<void>((r) => {
           spawnStarted = r;
@@ -1074,7 +1074,7 @@ describe('createServeApp', () => {
         await fsp.mkdtemp(path.join(os.tmpdir(), 'qwen-kept-reg-runtime-')),
       );
       const slug = 'kept-reg';
-      const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
       const daemonLog = fakeDaemonLog();
       let spawnStarted!: () => void;
       const started = new Promise<void>((r) => {
@@ -1283,7 +1283,7 @@ describe('createServeApp', () => {
       // checkout it was supposed to preserve).
       const daemonLog = fakeDaemonLog();
       const removeUserWorktree = vi.fn(async () => ({ success: true }));
-      const wtPath = `${WS_BOUND}/.qwen/worktrees/kept-reloc-fail`;
+      const wtPath = `${WS_BOUND}/.10router/worktrees/kept-reloc-fail`;
       const bridge = fakeBridge({
         killImpl: async () => false,
         summaryImpl: (sessionId) => ({
@@ -1642,7 +1642,7 @@ describe('createServeApp', () => {
             Promise.resolve({
               success: true,
               worktree: {
-                path: `${WS_BOUND}/.qwen/worktrees/my-task`,
+                path: `${WS_BOUND}/.10router/worktrees/my-task`,
                 branch: 'worktree-my-task',
               },
             }),
@@ -1709,7 +1709,7 @@ describe('createServeApp', () => {
           Promise.resolve({
             success: true,
             worktree: {
-              path: '/work/a/.qwen/worktrees/my-task',
+              path: '/work/a/.10router/worktrees/my-task',
               branch: 'worktree-my-task',
             },
           }),
@@ -1769,7 +1769,7 @@ describe('createServeApp', () => {
           Promise.resolve({
             success: true,
             worktree: {
-              path: '/work/a/.qwen/worktrees/my-task',
+              path: '/work/a/.10router/worktrees/my-task',
               branch: 'worktree-my-task',
             },
           }),

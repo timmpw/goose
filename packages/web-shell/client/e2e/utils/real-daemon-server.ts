@@ -116,8 +116,8 @@ export function buildDaemonEnv(
   env.HOME = home;
   // Storage.getGlobalQwenDir prefers QWEN_HOME over os.homedir(); pin both
   // config homes inside the temp root so the stub settings are the ones read.
-  env.QWEN_HOME = join(home, '.qwen');
-  env.QWEN_RUNTIME_DIR = join(home, '.qwen');
+  env.QWEN_HOME = join(home, '.10router');
+  env.QWEN_RUNTIME_DIR = join(home, '.10router');
   // The daemon must reach the loopback wire stub directly, never via a
   // developer-shell corporate proxy.
   env.NO_PROXY = '127.0.0.1,localhost';
@@ -187,10 +187,10 @@ export async function startRealDaemon({
   try {
     const home = join(root, 'home');
     const workspace = join(root, 'ws');
-    mkdirSync(join(home, '.qwen'), { recursive: true });
+    mkdirSync(join(home, '.10router'), { recursive: true });
     mkdirSync(workspace, { recursive: true });
     writeFileSync(
-      join(home, '.qwen', 'settings.json'),
+      join(home, '.10router', 'settings.json'),
       JSON.stringify(
         {
           modelProviders: {

@@ -77,7 +77,7 @@ it('lets cleanup complete membership while nested registration waits for ownersh
     workspaceRegistry: registry,
     workspaceRegistrationStore: new WorkspaceRegistrationStore(
       managing.repo,
-      path.join(managing.home, '.qwen'),
+      path.join(managing.home, '.10router'),
     ),
     createWorkspaceRuntime: async () => runtime,
   });

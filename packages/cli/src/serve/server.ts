@@ -1760,7 +1760,7 @@ export function createServeApp(
     createDaemonWorkspaceService({
       boundWorkspace,
       isWorkspaceTrusted: isPrimaryWorkspaceTrusted,
-      contextFilename: deps.contextFilename ?? 'QWEN.md',
+      contextFilename: deps.contextFilename ?? '10ROUTER.md',
       statusProvider,
       workspaceProvidersStatusProvider: createWorkspaceProvidersStatusProvider({
         ...(primaryEffectiveEnv ? { env: primaryEffectiveEnv } : {}),

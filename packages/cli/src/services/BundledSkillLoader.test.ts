@@ -97,7 +97,7 @@ describe('BundledSkillLoader', () => {
         messageType: 'error',
         content: expect.stringContaining('not yet supported'),
       });
-      expect(existsSync(join(dir, '.qwen'))).toBe(false);
+      expect(existsSync(join(dir, '.10router'))).toBe(false);
       writeSkillArgs('review', 'prior authority');
       await invoke('');
       expect(readFileSync(skillArgsPath('review'), 'utf8')).toBe(
@@ -555,7 +555,7 @@ describe('BundledSkillLoader', () => {
     );
 
     // An argument-bearing invoke writes the args file; keep it in a throwaway
-    // cwd so the suite does not leave `.qwen/tmp/qwen-skill-args-review.txt` in
+    // cwd so the suite does not leave `.10router/tmp/qwen-skill-args-review.txt` in
     // the real repository.
     const argDir = mkdtempSync(join(tmpdir(), 'bundled-model-args-'));
     const argCwd = process.cwd();

@@ -71,9 +71,9 @@ describe('ChatRecordingService - list title sidecar', () => {
       getDebugMode: () => false,
       getResumedSessionData: () => undefined,
       storage: {
-        getRuntimeBaseDir: () => path.join(root, '.qwen'),
+        getRuntimeBaseDir: () => path.join(root, '.10router'),
         getProjectDir: () => projectDir,
-        getProjectTempDir: () => path.join(root, '.qwen', 'tmp'),
+        getProjectTempDir: () => path.join(root, '.10router', 'tmp'),
       },
       ...overrides,
     } as unknown as Config;
@@ -111,7 +111,7 @@ describe('ChatRecordingService - list title sidecar', () => {
 
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), 'qwen-recording-title-'));
-    const runtimeBaseDir = path.join(root, '.qwen');
+    const runtimeBaseDir = path.join(root, '.10router');
     projectDir = new Storage(root, runtimeBaseDir).getProjectDir();
     sessionService = new SessionService(root, { runtimeBaseDir });
     mkdirSync(path.join(projectDir, 'chats'), { recursive: true });

@@ -165,10 +165,10 @@ describe('NotebookEditTool', () => {
     expect(c['outputs']).toEqual([]);
   };
   const teamMemoryPath = () => {
-    fs.mkdirSync(path.join(tempDir, '.qwen', 'team-memory'), {
+    fs.mkdirSync(path.join(tempDir, '.10router', 'team-memory'), {
       recursive: true,
     });
-    return path.join('.qwen', 'team-memory', 'analysis.ipynb');
+    return path.join('.10router', 'team-memory', 'analysis.ipynb');
   };
 
   it('replaces a code cell by real ID and clears stale outputs', async () => {

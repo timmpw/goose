@@ -1033,7 +1033,7 @@ describe('MemoryPressureMonitor', () => {
       for (let i = 0; i < 7; i++) {
         const filePath =
           i === 0
-            ? '/mock/project/.qwen/team-memory/feedback/testing.md'
+            ? '/mock/project/.10router/team-memory/feedback/testing.md'
             : `/f${i}.ts`;
         toolHistory.push(
           content(

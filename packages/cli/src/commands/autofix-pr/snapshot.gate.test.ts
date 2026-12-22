@@ -1487,7 +1487,7 @@ describe('fetchPrData', () => {
     expect(JSON.parse(readFileSync(cachePath, 'utf8'))).toEqual({ A: null });
 
     // The gate stops asking once its time is spent, and keeps answers
-    // where no `.qwen/tmp` was made yet.
+    // where no `.10router/tmp` was made yet.
     rmSync(cacheDir, { recursive: true, force: true });
     const now = vi.spyOn(Date, 'now');
     let clock = 1_000_000;

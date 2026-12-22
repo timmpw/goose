@@ -36,7 +36,7 @@ const USER_SETTINGS = [
   '  // Comments, layout, key order and unknown keys belong to the user.',
   '  "$version": 4,',
   '  "ui": {',
-  '      "theme": "Qwen Light",   // 主题',
+  '      "theme": "10Router Light",   // 主题',
   '    "hideTips": true',
   '  },',
   '  "model": { "name": "qwen3-coder-plus" },',
@@ -99,10 +99,10 @@ describe('existing settings files', () => {
     );
     workspace = path.join(root, 'workspace');
     const home = path.join(root, 'qwen-home');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.mkdirSync(home, { recursive: true });
     userFile = path.join(home, 'settings.json');
-    workspaceFile = path.join(workspace, '.qwen', 'settings.json');
+    workspaceFile = path.join(workspace, '.10router', 'settings.json');
     vi.stubEnv('QWEN_HOME', home);
     vi.stubEnv(
       'QWEN_CODE_SYSTEM_SETTINGS_PATH',
@@ -134,7 +134,7 @@ describe('existing settings files', () => {
 
     const settings = load();
 
-    expect(settings.merged.ui?.theme).toBe('Qwen Light');
+    expect(settings.merged.ui?.theme).toBe('10Router Light');
     expect(settings.merged.context?.fileName).toBe('AGENTS.md');
     expect(readTree()).toEqual(before);
   });
@@ -153,7 +153,7 @@ describe('existing settings files', () => {
     const before = readTree();
     const settings = load();
 
-    settings.setValue(SettingScope.User, 'ui.theme', 'Qwen Light');
+    settings.setValue(SettingScope.User, 'ui.theme', '10Router Light');
     settings.setValue(SettingScope.Workspace, 'context.fileName', 'AGENTS.md');
 
     expect(readTree()).toEqual(before);
@@ -574,7 +574,7 @@ const RECORDED_DEFAULTS: Record<string, unknown> = {
   'ui.sidebar.showPrWatches': true,
   'ui.sidebar.showResourceStrip': false,
   'ui.statusLine': undefined,
-  'ui.theme': 'Qwen Dark',
+  'ui.theme': '10Router Dark',
   'ui.useTerminalBuffer': true,
   verifyPr: {},
   'verifyPr.assetsBranch': undefined,
@@ -585,6 +585,6 @@ const RECORDED_DEFAULTS: Record<string, unknown> = {
   worktree: {},
   'worktree.defaultForNewSessions': true,
   'worktree.maxRetained': 15,
-  'worktree.root': '.qwen/worktrees',
+  'worktree.root': '.10router/worktrees',
   'worktree.symlinkDirectories': undefined,
 };

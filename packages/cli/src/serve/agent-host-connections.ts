@@ -9,7 +9,7 @@
  *
  * The credential of a joined Host already survives a restart; this record is
  * what says "reconnect on boot". It sits next to the credentials in
- * `~/.qwen/agent-hosts/connections.json` (0600), and holds no secret.
+ * `~/.10router/agent-hosts/connections.json` (0600), and holds no secret.
  * Several daemons on one machine share it, so writes are locked.
  */
 

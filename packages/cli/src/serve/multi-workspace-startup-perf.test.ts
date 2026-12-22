@@ -159,9 +159,9 @@ describe('multi-workspace daemon startup scalability (P1-5)', () => {
     const trustedFolders: Record<string, string> = {};
     for (let i = 0; i < 6; i++) {
       const ws = path.join(tmpRoot, `ws-${i}`);
-      fs.mkdirSync(path.join(ws, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(ws, '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(ws, '.qwen', 'settings.json'),
+        path.join(ws, '.10router', 'settings.json'),
         JSON.stringify({
           [SETTINGS_VERSION_KEY]: SETTINGS_VERSION,
           context: { fileName: `WS_${i}.md` },
@@ -262,7 +262,7 @@ describe('multi-workspace daemon startup scalability (P1-5)', () => {
       idleActiveCount = (reaperCtor.instances[0] as { activeCount: number })
         .activeCount;
       workspaceReadCounts = workspaces.map((ws) =>
-        countReadsOf(path.join(ws, '.qwen', 'settings.json')),
+        countReadsOf(path.join(ws, '.10router', 'settings.json')),
       );
     } finally {
       await h6.close();
@@ -613,9 +613,9 @@ describe('multi-workspace daemon startup scalability (P1-5)', () => {
     // walks every registered runtime, which is what the read-count claim covers.
     const mkWs = (name: string, ownsChannel: boolean) => {
       const ws = path.join(tmpRoot, name);
-      fs.mkdirSync(path.join(ws, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(ws, '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(ws, '.qwen', 'settings.json'),
+        path.join(ws, '.10router', 'settings.json'),
         JSON.stringify({
           [SETTINGS_VERSION_KEY]: SETTINGS_VERSION,
           context: { fileName: `${name}.md` },
@@ -760,9 +760,9 @@ describe('multi-workspace daemon startup scalability (P1-5)', () => {
     const workspaces = ['cap-ws-0', 'cap-ws-1', 'cap-ws-2', 'cap-ws-3'].map(
       (name, idx) => {
         const dir = path.join(tmpRoot, name);
-        fs.mkdirSync(path.join(dir, '.qwen'), { recursive: true });
+        fs.mkdirSync(path.join(dir, '.10router'), { recursive: true });
         fs.writeFileSync(
-          path.join(dir, '.qwen', 'settings.json'),
+          path.join(dir, '.10router', 'settings.json'),
           JSON.stringify({
             [SETTINGS_VERSION_KEY]: SETTINGS_VERSION,
             ...(idx === 3

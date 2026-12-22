@@ -556,8 +556,8 @@ export interface DaemonMcpChildRefusedBatchData {
 
 /**
  * A `POST /workspace/memory` write completed successfully. `scope`
- * records which file was touched (workspace QWEN.md vs global
- * ~/.qwen/QWEN.md), `mode` is the requested write mode, and
+ * records which file was touched (workspace 10ROUTER.md vs global
+ * ~/.10router/10ROUTER.md), `mode` is the requested write mode, and
  * `bytesWritten` is the size of the file post-write.
  */
 export interface DaemonFileMemoryChangedData {
@@ -1505,7 +1505,7 @@ export interface DaemonSessionViewState {
   /**
    * Workspace-scoped -- every session bus receives
    * `workspace_initialized` events. `lastWorkspaceInit` records the
-   * most recent envelope so adapters can render a "QWEN.md was just
+   * most recent envelope so adapters can render a "10ROUTER.md was just
    * scaffolded by another client" notice without polling.
    */
   workspaceInitCount: number;
@@ -2370,7 +2370,7 @@ export function reduceDaemonSessionEvent(
       return base;
     case 'workspace_initialized':
       // Workspace-scoped fan-out. Non-terminal — just records that a
-      // QWEN.md scaffold was performed.
+      // 10ROUTER.md scaffold was performed.
       return {
         ...base,
         workspaceInitCount: base.workspaceInitCount + 1,

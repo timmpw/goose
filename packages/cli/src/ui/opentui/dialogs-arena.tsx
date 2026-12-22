@@ -71,7 +71,7 @@ export interface OpenTuiArenaDialogProps {
 }
 
 const MODEL_PROVIDERS_SETTINGS_HINT =
-  'To add more models, list them under modelProviders in ~/.qwen/settings.json or .qwen/settings.json.';
+  'To add more models, list them under modelProviders in ~/.10router/settings.json or .10router/settings.json.';
 const ARENA_NO_MODELS = 'No models available. Please configure models first.';
 const ARENA_OAUTH_NOTE = 'Note: qwen-oauth models are not supported in Arena.';
 const ARENA_NEED_MORE = 'Arena requires at least 2 models. To add more:';

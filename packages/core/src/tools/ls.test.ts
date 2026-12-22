@@ -47,7 +47,7 @@ describe('LSTool', () => {
       tempSecondaryDir,
     ]);
 
-    const userSkillsBase = path.join(os.homedir(), '.qwen', 'skills');
+    const userSkillsBase = path.join(os.homedir(), '.10router', 'skills');
 
     mockConfig = {
       getTargetDir: () => tempRootDir,

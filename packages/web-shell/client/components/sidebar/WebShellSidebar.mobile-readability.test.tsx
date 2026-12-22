@@ -706,7 +706,7 @@ describe('WebShellSidebar mobile readability and narrow layout', () => {
         worktree: {
           slug: 'wt-1',
           branch: 'feat/mobile-fix',
-          path: '/tmp/project/.qwen/worktrees/wt-1',
+          path: '/tmp/project/.10router/worktrees/wt-1',
         },
       }),
       makeSession('plain-idle', {

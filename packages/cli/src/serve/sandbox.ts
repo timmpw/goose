@@ -516,7 +516,7 @@ export async function start_sandbox(
   // mount current directory as working directory in sandbox (set via --workdir)
   args.push('--volume', `${workdir}:${containerWorkdir}`);
 
-  // Mount user settings at /home/node/.qwen and at the canonical host path
+  // Mount user settings at /home/node/.10router and at the canonical host path
   // used by QWEN_HOME, unless that host path is already covered by a broader
   // runtime-dir mount below.
   const userSettingsDirOnHost = getUserSettingsDir();
@@ -559,7 +559,7 @@ export async function start_sandbox(
   }
 
   // Pass QWEN_HOME so the sandboxed CLI resolves the global qwen dir to the
-  // same path the host did, instead of relying on the /home/node/.qwen mount
+  // same path the host did, instead of relying on the /home/node/.10router mount
   // being the default fallback.
   args.push('--env', `QWEN_HOME=${userSettingsDirContainerPath}`);
 
@@ -824,13 +824,13 @@ export async function start_sandbox(
 
   // Check if we should use current user's UID/GID in sandbox
   // In integration test mode, we still respect SANDBOX_SET_UID_GID to allow
-  // tests that need to access host's ~/.qwen (e.g., --resume functionality)
+  // tests that need to access host's ~/.10router (e.g., --resume functionality)
   const useCurrentUser = await shouldUseCurrentUserInSandbox();
 
   if (useCurrentUser) {
     // SANDBOX_SET_UID_GID is enabled: create user with host's UID/GID
     // This includes integration test mode with SANDBOX_SET_UID_GID=true,
-    // allowing tests that need to access host's ~/.qwen (e.g., --resume) to work.
+    // allowing tests that need to access host's ~/.10router (e.g., --resume) to work.
     // For the user-creation logic to work, the container must start as root.
     // The entrypoint script then handles dropping privileges to the correct user.
     args.push('--user', 'root');

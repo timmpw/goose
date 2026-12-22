@@ -39,7 +39,7 @@ vi.mock(
     return {
       ...actual,
       // Default: no ledger coverage, so records drive every field. Without this
-      // the real loader would read the developer's own ~/.qwen/usage.
+      // the real loader would read the developer's own ~/.10router/usage.
       loadLedgerOrEmpty: vi.fn(async () => new Map()),
     };
   },

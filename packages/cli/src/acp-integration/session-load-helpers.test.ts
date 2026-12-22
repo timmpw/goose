@@ -49,7 +49,7 @@ describe('session-load-helpers', () => {
   describe('loadSessionSettingsForRestore', () => {
     it('reuses cached settings for the same workspace and invalidates immediately when settings.json changes', () => {
       const workspace = makeTempDir('qwen-s6-settings-');
-      const qwenDir = path.join(workspace, '.qwen');
+      const qwenDir = path.join(workspace, '.10router');
       const settingsPath = path.join(qwenDir, 'settings.json');
       fs.mkdirSync(qwenDir, { recursive: true });
       fs.writeFileSync(
@@ -104,9 +104,9 @@ describe('session-load-helpers', () => {
       const daemonRoot = makeTempDir('qwen-s6-symlink-root-');
       const linkParent = makeTempDir('qwen-s6-symlink-parent-');
       const linkPath = path.join(linkParent, 'ws-link');
-      fs.mkdirSync(path.join(daemonRoot, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(daemonRoot, '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(daemonRoot, '.qwen', 'settings.json'),
+        path.join(daemonRoot, '.10router', 'settings.json'),
         JSON.stringify({ $version: 4, model: { name: 'symlink-model' } }),
         'utf8',
       );
@@ -118,9 +118,9 @@ describe('session-load-helpers', () => {
 
     it('skips realpathSync.native on the same-path fast path while symlinked loadDir still delegates', () => {
       const workspace = makeTempDir('qwen-s6-fast-path-');
-      fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(workspace, '.qwen', 'settings.json'),
+        path.join(workspace, '.10router', 'settings.json'),
         JSON.stringify({ $version: 4, model: { name: 'fast-path-model' } }),
         'utf8',
       );

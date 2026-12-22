@@ -68,12 +68,12 @@ function makeFixture(worktreeSettings?: Record<string, unknown>) {
   git(repoRoot, 'commit', '-q', '-m', 'init', '--no-verify');
 
   if (worktreeSettings !== undefined) {
-    mkdirSync(path.join(repoRoot, '.qwen'), { recursive: true });
+    mkdirSync(path.join(repoRoot, '.10router'), { recursive: true });
     writeFileSync(
-      path.join(repoRoot, '.qwen', 'settings.json'),
+      path.join(repoRoot, '.10router', 'settings.json'),
       JSON.stringify({ worktree: worktreeSettings }),
     );
-    git(repoRoot, 'add', '.qwen/settings.json');
+    git(repoRoot, 'add', '.10router/settings.json');
     git(repoRoot, 'commit', '-q', '-m', 'configure worktree', '--no-verify');
   }
 
@@ -180,7 +180,7 @@ function makeFixture(worktreeSettings?: Record<string, unknown>) {
         PATH: process.env['PATH'],
         HOME: home,
         USERPROFILE: home,
-        QWEN_HOME: path.join(home, '.qwen'),
+        QWEN_HOME: path.join(home, '.10router'),
         QWEN_CODE_SYSTEM_SETTINGS_PATH: path.join(
           dir,
           'missing-system-settings.json',
@@ -237,7 +237,9 @@ describe('HTTP routes with custom worktree.root', () => {
     expect(created.body.worktree.path).toBe(expectedPath);
     expect(existsSync(expectedPath)).toBe(true);
     expect(
-      existsSync(path.join(fixture.repoRoot, '.qwen', 'worktrees', 'p7-http')),
+      existsSync(
+        path.join(fixture.repoRoot, '.10router', 'worktrees', 'p7-http'),
+      ),
     ).toBe(false);
     expect(fixture.cdCalls[0]?.allowedRoots).toContain(
       path.join(fixture.repoRoot, '.worktrees'),
@@ -345,7 +347,7 @@ describe('HTTP routes with custom worktree.root', () => {
 
     // Hand-edit workspace settings to an invalid worktree.root after creation.
     writeFileSync(
-      path.join(fixture.repoRoot, '.qwen', 'settings.json'),
+      path.join(fixture.repoRoot, '.10router', 'settings.json'),
       JSON.stringify({ worktree: { root: '../escape' } }),
     );
 

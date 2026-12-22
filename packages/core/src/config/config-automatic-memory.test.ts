@@ -40,7 +40,7 @@ beforeEach(async () => {
   configs = [];
 
   await writeFile(
-    path.join(projectDir, 'QWEN.md'),
+    path.join(projectDir, '10ROUTER.md'),
     `# Project Instructions\nAlways follow ${PROJECT_INSTRUCTION_TOKEN}.\n`,
     'utf8',
   );
@@ -109,7 +109,7 @@ async function readTranscriptRecords(config: Config): Promise<ChatRecord[]> {
 }
 
 describe('Config per-session automatic memory opt-out', () => {
-  it('allows ordinary sessions to read user and project memory while opted-out sessions exclude both and keep QWEN.md', async () => {
+  it('allows ordinary sessions to read user and project memory while opted-out sessions exclude both and keep 10ROUTER.md', async () => {
     const ordinary = createConfig();
     await ordinary.initialize({ skipLlmInitialization: true });
 

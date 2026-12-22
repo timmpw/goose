@@ -329,11 +329,11 @@ describe('extractClaims', () => {
     });
   });
 
-  it('excludes a cd base under .qwen/ or build output from path claims', () => {
+  it('excludes a cd base under .10router/ or build output from path claims', () => {
     // The cd base is a directory the Test Plan tells the reader to CREATE
-    // (.qwen/) or gitignored build output (dist/) — absent at the reviewed
+    // (.10router/) or gitignored build output (dist/) — absent at the reviewed
     // commit by construction, the same exclusion isPathClaim applies to tokens.
-    const qwen = extractClaims('`cd .qwen/tmp/review-pr-9 && npm test`');
+    const qwen = extractClaims('`cd .10router/tmp/review-pr-9 && npm test`');
     expect(qwen.filter((c) => c.kind === 'path')).toEqual([]);
 
     const dist = extractClaims('`cd dist/foo && npm test`');
@@ -737,18 +737,18 @@ describe('runTestPlan', () => {
 
     it('claims a slash token as a path only with EVIDENCE it is one', () => {
       // This PR's own Test Plan produced two false `contradicted` notes before
-      // this bar: `QwenLM/qwen-code` (a --repo slug) and `.qwen/tmp/review-…`
+      // this bar: `QwenLM/qwen-code` (a --repo slug) and `.10router/tmp/review-…`
       // (a path the reader is told to CREATE). A bare two-segment token with
       // no extension is a slug or a ref far more often than a directory.
       const r = run(
         '## Test Plan\n\nRun `gh pr view 1 --repo QwenLM/qwen-code`, ' +
-          'check `origin/main`, create `.qwen/tmp/review-pr-1/x.json`, ' +
+          'check `origin/main`, create `.10router/tmp/review-pr-1/x.json`, ' +
           'then read `packages/cli/` and `./run.sh`',
       );
       const texts = r.claims.map((c) => c.text);
       expect(texts).not.toContain('QwenLM/qwen-code'); // flag value AND slug
       expect(texts).not.toContain('origin/main'); // ref, no extension
-      expect(texts.some((t) => t.startsWith('.qwen/'))).toBe(false); // temp root
+      expect(texts.some((t) => t.startsWith('.10router/'))).toBe(false); // temp root
       expect(texts).not.toContain('packages/cli/'); // bare dir, no evidence
       expect(texts).toContain('./run.sh'); // explicit ./ prefix qualifies
     });

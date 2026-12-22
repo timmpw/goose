@@ -296,7 +296,7 @@ describe('App PR console workspace session scope', () => {
   });
 
   it('keeps the connected worktree checkout for Changes while PR console requests stay workspace-scoped', async () => {
-    const worktreePath = '/workspace-a/.qwen/worktrees/feat-a';
+    const worktreePath = '/workspace-a/.10router/worktrees/feat-a';
     mockWorkspace.client.sessionStatus.mockResolvedValue({
       workspaceCwd: '/workspace-a',
       worktree: { slug: 'feat-a', path: worktreePath, branch: 'feat-a' },
@@ -369,7 +369,7 @@ describe('App PR console workspace session scope', () => {
   });
 
   it('does not carry a connected worktree gitCwd into a pending workspace selection', async () => {
-    const worktreePath = '/workspace-a/.qwen/worktrees/feat-a';
+    const worktreePath = '/workspace-a/.10router/worktrees/feat-a';
     mockWorkspace.client.sessionStatus.mockResolvedValue({
       workspaceCwd: '/workspace-a',
       worktree: { slug: 'feat-a', path: worktreePath, branch: 'feat-a' },

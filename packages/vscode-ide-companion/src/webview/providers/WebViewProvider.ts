@@ -1039,7 +1039,7 @@ export class WebViewProvider {
 
   /**
    * Handle auth interactive — interactive auth flow result.
-   * Writes provider config to ~/.qwen/settings.json and reconnects.
+   * Writes provider config to ~/.10router/settings.json and reconnects.
    * Mirrors the CLI's `qwen auth coding-plan` / `qwen auth` flow.
    */
   private async handleAuthInteractive(

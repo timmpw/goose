@@ -16,7 +16,7 @@ import {
 import type { UsageSummaryRecord } from './usageHistoryService.js';
 
 /**
- * Walks outward through `.qwen/worktrees/<slug>` segments of `project` to
+ * Walks outward through `.10router/worktrees/<slug>` segments of `project` to
  * return candidate parent repository roots in innermost-first order.
  * Returns an empty array for non-worktree paths. Only the default worktree
  * layout is recognized; sessions under a configured `worktree.root` keep their
@@ -37,7 +37,7 @@ export function worktreeAncestorProjects(project: string): string[] {
 
 /**
  * Resolves a transcript's canonical storage project root when its header `cwd`
- * points to a `.qwen/worktrees/<slug>` checkout whose transcript is anchored
+ * points to a `.10router/worktrees/<slug>` checkout whose transcript is anchored
  * under an ancestor repository's project directory (`<root>/projects/<dir>/chats/<sid>.jsonl`).
  * Standalone sessions whose transcript actually lives in the worktree's own
  * project directory keep `cwd` unchanged.
@@ -170,7 +170,7 @@ export async function resolvePersistedWorktreeProject(
  * under an ancestor repository directory in `qwenHomeDir` (or whose sibling
  * persisted records for the same session belong to that ancestor after
  * transcript deletion). Prevents splitting one session across `<repo>` and
- * `<repo>/.qwen/worktrees/<slug>` during replay scoping, deduplication, and
+ * `<repo>/.10router/worktrees/<slug>` during replay scoping, deduplication, and
  * ledger coverage checks.
  */
 export async function canonicalizeWorktreePersistedRecords(
@@ -340,7 +340,7 @@ export async function indexArchivedTranscriptPaths(
 
 /**
  * Checks whether `sessionId` has an active or archived transcript under
- * `project` or any of its `.qwen/worktrees/<slug>` ancestor repositories
+ * `project` or any of its `.10router/worktrees/<slug>` ancestor repositories
  * inside `root`.
  */
 export async function hasProjectOrWorktreeTranscriptInRoot(

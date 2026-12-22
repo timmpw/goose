@@ -29,7 +29,7 @@ describe('App background status and task-cancel wiring', () => {
       id: 'bg_watch',
       label: 'gh-pr-watch',
       description: 'Watch PR #20454 CI',
-      command: 'node ~/.qwen/scripts/gh-pr-watch.mjs 20454',
+      command: 'node ~/.10router/scripts/gh-pr-watch.mjs 20454',
       cwd: '/tmp/repo',
       status: 'running',
       startTime: 10_000,

@@ -17,7 +17,7 @@ describe('readSessionRestoreTranscript byte budgets', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-restore-exact-'));
     const from = vi.spyOn(Readable, 'from');
     try {
-      await mkdir(join(root, '.qwen'), { recursive: true });
+      await mkdir(join(root, '.10router'), { recursive: true });
       const filePath = join(root, 'exact.jsonl');
       const maxBytes = 4096;
       const base = JSON.stringify({ type: 'user', padding: '' }) + '\n';
@@ -27,7 +27,7 @@ describe('readSessionRestoreTranscript byte budgets', () => {
         JSON.stringify({ type: 'user', padding }) + '\n',
       );
       const result = await Storage.runWithRuntimeBaseDir(
-        join(root, '.qwen'),
+        join(root, '.10router'),
         root,
         () => readSessionRestoreTranscript(filePath, { maxBytes }),
       );
@@ -44,7 +44,7 @@ describe('readSessionRestoreTranscript byte budgets', () => {
     const root = await mkdtemp(join(tmpdir(), 'session-restore-large-'));
     const from = vi.spyOn(Readable, 'from');
     try {
-      await mkdir(join(root, '.qwen'), { recursive: true });
+      await mkdir(join(root, '.10router'), { recursive: true });
       const filePath = join(root, 'oversize.jsonl');
       const maxBytes = 4096;
       const records = [
@@ -53,7 +53,7 @@ describe('readSessionRestoreTranscript byte budgets', () => {
       ];
       await writeFile(filePath, `${records.join('\n')}\n`);
       await expect(
-        Storage.runWithRuntimeBaseDir(join(root, '.qwen'), root, () =>
+        Storage.runWithRuntimeBaseDir(join(root, '.10router'), root, () =>
           readSessionRestoreTranscript(filePath, {
             maxBytes,
             throwOnNonEnoentError: false,

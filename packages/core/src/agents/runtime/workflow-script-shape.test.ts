@@ -330,7 +330,7 @@ describe('scanWorkflowScriptShape — nested workflow calls', () => {
     const shape = scanWorkflowScriptShape(
       script(
         "await workflow('audit')",
-        "await workflow({ scriptPath: '.qwen/workflows/x.js' })",
+        "await workflow({ scriptPath: '.10router/workflows/x.js' })",
         'const noun = workflow',
       ),
     );

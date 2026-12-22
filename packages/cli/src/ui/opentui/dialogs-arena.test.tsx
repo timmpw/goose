@@ -703,7 +703,7 @@ describe('OpenTuiArenaDialog select pane charging', () => {
     );
     expect(
       screen.getByText(
-        'To add more models, list them under modelProviders in ~/.qwen/settings.json or .qwen/settings.json.',
+        'To add more models, list them under modelProviders in ~/.10router/settings.json or .10router/settings.json.',
       ),
     ).toBeTruthy();
     expect(screen.getByText(/\[openai\] model-1/)).toBeTruthy();

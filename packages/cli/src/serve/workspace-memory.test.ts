@@ -130,7 +130,7 @@ describe('workspace memory routes', () => {
   });
 
   describe('GET /workspace/memory', () => {
-    it('returns idle status when no QWEN.md or AGENTS.md exists anywhere', async () => {
+    it('returns idle status when no 10ROUTER.md or AGENTS.md exists anywhere', async () => {
       const bridge = buildBridgeStub();
       const app = buildApp({ bridge, boundWorkspace: workspace });
       const res = await request(app).get('/workspace/memory');
@@ -146,13 +146,13 @@ describe('workspace memory routes', () => {
       });
     });
 
-    it('reports workspace and global QWEN.md files with byte counts', async () => {
-      const wsFile = path.join(workspace, 'QWEN.md');
+    it('reports workspace and global 10ROUTER.md files with byte counts', async () => {
+      const wsFile = path.join(workspace, '10ROUTER.md');
       const wsContent = 'workspace memory\n';
       await fs.writeFile(wsFile, wsContent, 'utf8');
 
       await fs.mkdir(globalDir, { recursive: true });
-      const globalFile = path.join(globalDir, 'QWEN.md');
+      const globalFile = path.join(globalDir, '10ROUTER.md');
       const globalContent = 'global memory\n';
       await fs.writeFile(globalFile, globalContent, 'utf8');
 
@@ -178,7 +178,7 @@ describe('workspace memory routes', () => {
 
     it('returns the global file text with content=true', async () => {
       await fs.mkdir(globalDir, { recursive: true });
-      const globalFile = path.join(globalDir, 'QWEN.md');
+      const globalFile = path.join(globalDir, '10ROUTER.md');
       await fs.writeFile(globalFile, 'global memory\n', 'utf8');
 
       const bridge = buildBridgeStub();
@@ -198,7 +198,7 @@ describe('workspace memory routes', () => {
     });
 
     it('marks content truncated past the 1 MB cap', async () => {
-      const wsFile = path.join(workspace, 'QWEN.md');
+      const wsFile = path.join(workspace, '10ROUTER.md');
       await fs.writeFile(wsFile, 'x'.repeat(1024 * 1024 + 5), 'utf8');
 
       const bridge = buildBridgeStub();
@@ -215,7 +215,7 @@ describe('workspace memory routes', () => {
     });
 
     it('returns complete BOM-free UTF-8 content at the 1 MB cap', async () => {
-      const wsFile = path.join(workspace, 'QWEN.md');
+      const wsFile = path.join(workspace, '10ROUTER.md');
       const content = 'a'.repeat(1024 * 1024);
       await fs.writeFile(wsFile, content);
       const app = buildApp({
@@ -244,7 +244,7 @@ describe('workspace memory routes', () => {
         await fs.mkdir(root, { recursive: true });
         const outside = path.join(tmp, 'outside.md');
         await fs.writeFile(outside, 'outside memory\n');
-        const memoryFile = path.join(root, 'QWEN.md');
+        const memoryFile = path.join(root, '10ROUTER.md');
         await fs.symlink(outside, memoryFile);
 
         const app = buildApp({
@@ -275,7 +275,7 @@ describe('workspace memory routes', () => {
         await fs.mkdir(root, { recursive: true });
         const target = path.join(root, 'notes.md');
         await fs.writeFile(target, 'linked memory\n');
-        const memoryFile = path.join(root, 'QWEN.md');
+        const memoryFile = path.join(root, '10ROUTER.md');
         await fs.symlink(target, memoryFile);
 
         const app = buildApp({
@@ -300,7 +300,7 @@ describe('workspace memory routes', () => {
 
     it('bounds large-file reads and completes short descriptor reads', async () => {
       const cap = 1024 * 1024;
-      const wsFile = path.join(workspace, 'QWEN.md');
+      const wsFile = path.join(workspace, '10ROUTER.md');
       await fs.writeFile(wsFile, 'x'.repeat(8 * cap));
       const handle = await fs.open(wsFile, 'r');
       const read = handle.read.bind(handle);
@@ -351,7 +351,7 @@ describe('workspace memory routes', () => {
 
     it('returns a complete UTF-8 prefix when the cap splits a character', async () => {
       const prefix = 'x'.repeat(1024 * 1024 - 1);
-      const wsFile = path.join(workspace, 'QWEN.md');
+      const wsFile = path.join(workspace, '10ROUTER.md');
       await fs.writeFile(wsFile, `${prefix}中\n`);
       const app = buildApp({
         bridge: buildBridgeStub(),
@@ -368,7 +368,7 @@ describe('workspace memory routes', () => {
 
     it('omits content for a memory file that is not valid UTF-8', async () => {
       await fs.mkdir(globalDir, { recursive: true });
-      const globalFile = path.join(globalDir, 'QWEN.md');
+      const globalFile = path.join(globalDir, '10ROUTER.md');
       // What PowerShell `>` redirection writes. Serving it as lossy text
       // would still look complete to the panel, whose `mode=replace` save
       // then rewrites the real bytes with no backup.
@@ -402,7 +402,7 @@ describe('workspace memory routes', () => {
     )(
       'marks withheld $encoding workspace content read-only at $bytes bytes',
       async ({ prefix, bytes }) => {
-        const wsFile = path.join(workspace, 'QWEN.md');
+        const wsFile = path.join(workspace, '10ROUTER.md');
         const original = Buffer.alloc(bytes, 0x61);
         original.set(prefix);
         await fs.writeFile(wsFile, original);
@@ -431,7 +431,7 @@ describe('workspace memory routes', () => {
       // Memory writes are truncate-then-write; a read landing inside that
       // window captures a prefix. The entry must not report that prefix
       // as the file's full text.
-      const wsFile = path.join(workspace, 'QWEN.md');
+      const wsFile = path.join(workspace, '10ROUTER.md');
       await fs.writeFile(wsFile, 'x'.repeat(100), 'utf8');
       const resolved = await fs.realpath(wsFile);
       const realOpen = fs.open;
@@ -460,7 +460,7 @@ describe('workspace memory routes', () => {
     });
 
     it('does not certify a same-size rewrite during the read as complete', async () => {
-      const wsFile = path.join(workspace, 'QWEN.md');
+      const wsFile = path.join(workspace, '10ROUTER.md');
       await fs.writeFile(wsFile, 'x'.repeat(100));
       const handle = await fs.open(wsFile, 'r');
       const read = handle.read.bind(handle);
@@ -492,7 +492,7 @@ describe('workspace memory routes', () => {
   });
 
   describe('POST /workspace/memory', () => {
-    it('appends to workspace QWEN.md and emits memory_changed', async () => {
+    it('appends to workspace 10ROUTER.md and emits memory_changed', async () => {
       const bridge = buildBridgeStub();
       const app = buildApp({ bridge, boundWorkspace: workspace });
       const res = await request(app)
@@ -502,10 +502,10 @@ describe('workspace memory routes', () => {
       expect(res.status).toBe(200);
       expect(res.body.ok).toBe(true);
       expect(res.body.mode).toBe('append');
-      expect(res.body.filePath).toBe(path.join(workspace, 'QWEN.md'));
+      expect(res.body.filePath).toBe(path.join(workspace, '10ROUTER.md'));
 
       const written = await fs.readFile(
-        path.join(workspace, 'QWEN.md'),
+        path.join(workspace, '10ROUTER.md'),
         'utf8',
       );
       expect(written).toContain('- entry one');
@@ -516,13 +516,13 @@ describe('workspace memory routes', () => {
       const data = events[0]?.data as Record<string, unknown>;
       expect(data['scope']).toBe('workspace');
       expect(data['mode']).toBe('append');
-      expect(data['filePath']).toBe(path.join(workspace, 'QWEN.md'));
+      expect(data['filePath']).toBe(path.join(workspace, '10ROUTER.md'));
     });
 
-    it('replaces workspace QWEN.md when mode=replace', async () => {
+    it('replaces workspace 10ROUTER.md when mode=replace', async () => {
       const bridge = buildBridgeStub();
       const app = buildApp({ bridge, boundWorkspace: workspace });
-      const filePath = path.join(workspace, 'QWEN.md');
+      const filePath = path.join(workspace, '10ROUTER.md');
       await fs.writeFile(filePath, 'old\n', 'utf8');
 
       const res = await request(app)
@@ -534,7 +534,7 @@ describe('workspace memory routes', () => {
       expect(written).toBe('new\n');
     });
 
-    it('writes to the global ~/.qwen directory when scope=global', async () => {
+    it('writes to the global ~/.10router directory when scope=global', async () => {
       const bridge = buildBridgeStub();
       const app = buildApp({ bridge, boundWorkspace: workspace });
       const res = await request(app)
@@ -542,9 +542,9 @@ describe('workspace memory routes', () => {
         .send({ scope: 'global', mode: 'append', content: '- global note' });
 
       expect(res.status).toBe(200);
-      expect(res.body.filePath).toBe(path.join(globalDir, 'QWEN.md'));
+      expect(res.body.filePath).toBe(path.join(globalDir, '10ROUTER.md'));
       const written = await fs.readFile(
-        path.join(globalDir, 'QWEN.md'),
+        path.join(globalDir, '10ROUTER.md'),
         'utf8',
       );
       expect(written).toContain('- global note');
@@ -628,11 +628,11 @@ describe('workspace memory routes', () => {
       expect(events).toHaveLength(0);
     });
 
-    it('returns 413 memory_file_too_large when existing QWEN.md exceeds the 16 MB cap', async () => {
-      // Write a 17 MB existing QWEN.md, then attempt append. The
+    it('returns 413 memory_file_too_large when existing 10ROUTER.md exceeds the 16 MB cap', async () => {
+      // Write a 17 MB existing 10ROUTER.md, then attempt append. The
       // helper's pre-read `fs.stat` must refuse with the typed
       // error → the route maps it to 413.
-      const filePath = path.join(workspace, 'QWEN.md');
+      const filePath = path.join(workspace, '10ROUTER.md');
       // 17 MB of `x` characters. Bypass the helper's mutex / cap by
       // writing directly via fs (simulating an externally-grown file
       // outside the daemon's control).
@@ -670,7 +670,7 @@ describe('workspace memory routes', () => {
         const bridge = buildBridgeStub();
         const app = buildApp({ bridge, boundWorkspace: workspace });
 
-        // Force a 500 by making the workspace QWEN.md unwritable. We
+        // Force a 500 by making the workspace 10ROUTER.md unwritable. We
         // chmod the WORKSPACE directory (not the file) so `mkdir` and
         // `writeFile` will fail with EACCES.
         const before = await fs.stat(workspace);

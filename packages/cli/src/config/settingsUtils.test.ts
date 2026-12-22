@@ -425,7 +425,7 @@ describe('SettingsUtils', () => {
     describe('getDialogSettingKeys', () => {
       // R4-2: Workspace scope strips these before the merge, so listing them
       // there lets a user toggle a setting that silently never takes effect
-      // and writes a dead entry into the repo's .qwen/settings.json.
+      // and writes a dead entry into the repo's .10router/settings.json.
       describe('workspace-restricted filtering', () => {
         const restrictedKey = WORKSPACE_RESTRICTED_SETTING_KEYS[0]!;
         const [section, leaf] = restrictedKey.split('.') as [string, string];

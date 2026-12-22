@@ -268,7 +268,7 @@ export function registerSessionWorktreeHandoffRoutes(
                 await acquireWorktreeOwnershipOp(localCwd);
               const localService = new GitWorktreeService(localCwd);
               // An upgraded checkout may still hold the old daemon-written
-              // .qwen/.gitignore; migrate it before the clean gate so the
+              // .10router/.gitignore; migrate it before the clean gate so the
               // daemon's own residue does not refuse the handoff.
               await localService.migrateLegacyWorktreeGitignore();
               if (await localService.hasWorktreeChanges(localCwd)) {

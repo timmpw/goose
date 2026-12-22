@@ -234,7 +234,7 @@ export function measureProcessTreeRss(daemonPid: number): ProcessTreeRss {
 export async function measureCliStartupWithProfiler(opts?: {
   cwd?: string;
 }): Promise<StartupPhasesResult> {
-  const perfDir = path.join(os.homedir(), '.qwen', 'startup-perf');
+  const perfDir = path.join(os.homedir(), '.10router', 'startup-perf');
   const beforeFiles = new Set<string>();
   try {
     for (const f of fs.readdirSync(perfDir)) beforeFiles.add(f);

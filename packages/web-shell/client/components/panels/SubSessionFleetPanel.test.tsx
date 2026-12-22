@@ -65,7 +65,7 @@ describe('SubSessionFleetPanel', () => {
           sessionId: 'sess-run-1',
           workspaceCwd: '/work/qwen-code',
           worktree: {
-            path: '/work/qwen-code/.qwen/worktrees/s1',
+            path: '/work/qwen-code/.10router/worktrees/s1',
             branch: 'feat/slice-1',
             slug: 's1',
           },

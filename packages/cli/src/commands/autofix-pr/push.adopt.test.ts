@@ -189,7 +189,7 @@ describe.skipIf(process.platform === 'win32')(
     }
 
     function writePlan(plan: object) {
-      const path = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const path = join(clone, '.10router', 'tmp', 'autofix-pr-7-plan.json');
       writeFileSync(path, JSON.stringify(plan));
       return path;
     }

@@ -58,7 +58,7 @@ describe('useProjectHooksApproval', () => {
       merged: {},
       getProjectHooks: () => projectHooks,
       workspace: {
-        path: path.join(dir, '.qwen', 'settings.json'),
+        path: path.join(dir, '.10router', 'settings.json'),
         originalSettings: { hooks: projectHooks },
       },
     }) as unknown as LoadedSettings;
@@ -252,7 +252,7 @@ describe('useProjectHooksApproval', () => {
       merged: {},
       getProjectHooks: () => current.hooks,
       workspace: {
-        path: path.join(dir, '.qwen', 'settings.json'),
+        path: path.join(dir, '.10router', 'settings.json'),
         get originalSettings() {
           return { hooks: current.hooks };
         },

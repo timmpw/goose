@@ -124,7 +124,7 @@ function setupAcpTest(
 
   // Isolate this agent's GLOBAL (User-scope) qwen config dir via QWEN_HOME.
   // `globalSetup` does not sandbox HOME, so every integration test shares the
-  // real `$HOME/.qwen`, and `vitest.config.ts` runs test files with
+  // real `$HOME/.10router`, and `vitest.config.ts` runs test files with
   // `fileParallelism: true` (up to 4 at once). The ACP `authenticate` /
   // `setModel` handlers persist `security.auth.selectedType` (and `model.name`)
   // to User scope, so a concurrent test (e.g. `system-control`'s
@@ -830,7 +830,7 @@ function setupAcpTest(
       expect(initCommand?.description).toBeTruthy();
 
       // Note: We don't test /init execution here because it triggers a complex
-      // multi-step process (listing files, reading up to 10 files, generating QWEN.md)
+      // multi-step process (listing files, reading up to 10 files, generating 10ROUTER.md)
       // that can take 30-60+ seconds, exceeding the request timeout.
       // The slash command execution path is tested via simpler prompts in other tests.
     } catch (e) {

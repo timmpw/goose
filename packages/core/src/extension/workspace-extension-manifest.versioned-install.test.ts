@@ -188,7 +188,7 @@ describe('ExtensionManager workspace manifest versioned install and lease scopin
 
   async function setupHarness() {
     const root = await makeTempDir('qwen-ws-decl-mgr-');
-    const qwenHome = path.join(root, '.qwen');
+    const qwenHome = path.join(root, '.10router');
     const extensionsDir = path.join(qwenHome, 'extensions');
     const versionsDir = path.join(qwenHome, 'extension-versions');
     const storeDir = path.join(qwenHome, 'extension-store');

@@ -211,7 +211,7 @@ describe('sub-session queryOutgoing across workspaces, follow-ups, and linked da
   }
 
   const launchInfo = (completion: 'sent' | 'first-turn') => ({
-    prompt: 'read QWEN.md',
+    prompt: 'read 10ROUTER.md',
     completion,
     workspace: WS_B,
     workspaceGeneration: 'generation-b',
@@ -266,7 +266,7 @@ describe('sub-session queryOutgoing across workspaces, follow-ups, and linked da
     const { launcherA } = twoWorkspaces();
     const binding = await launcherA.resolveDestination('caller', WS_B);
     await launcherA.launch({
-      prompt: 'read QWEN.md',
+      prompt: 'read 10ROUTER.md',
       completion: 'first-turn',
       workspace: WS_B,
       workspaceGeneration: binding.workspaceGeneration,
@@ -609,7 +609,7 @@ describe('sub-session queryOutgoing across workspaces, follow-ups, and linked da
       const { launcherA, launcherB, setTrusted } = twoWorkspaces();
       const binding = await launcherA.resolveDestination('caller', WS_B);
       await launcherA.launch({
-        prompt: 'read QWEN.md',
+        prompt: 'read 10ROUTER.md',
         completion: 'first-turn',
         workspace: WS_B,
         workspaceGeneration: binding.workspaceGeneration,

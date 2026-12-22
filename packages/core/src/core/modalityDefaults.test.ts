@@ -67,7 +67,7 @@ beforeAll(() => {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'modality-defaults-'));
   previousHome = process.env['QWEN_HOME'];
   previousSwitch = process.env['QWEN_CODE_MODELS_DEV'];
-  process.env['QWEN_HOME'] = path.join(tempDir, '.qwen');
+  process.env['QWEN_HOME'] = path.join(tempDir, '.10router');
   delete process.env['QWEN_CODE_MODELS_DEV'];
   invalidateModelCatalog();
 });

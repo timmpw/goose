@@ -151,7 +151,7 @@ async function collectWorkspaceAutofixRoots(
     const parsedRoot = tryReadRuntimeWorktreeRoot(runtime);
     const worktreesDir = path.join(
       runtime.workspaceCwd,
-      ...(parsedRoot?.segments ?? ['.qwen', 'worktrees']),
+      ...(parsedRoot?.segments ?? ['.10router', 'worktrees']),
     );
     const entries = await readdir(worktreesDir, { withFileTypes: true });
     for (const entry of entries) {

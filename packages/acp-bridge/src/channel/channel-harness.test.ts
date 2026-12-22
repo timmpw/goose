@@ -302,8 +302,8 @@ describe('channel harness ownership', () => {
 
     try {
       const baseRequest = { cwd: WS_A, mcpServers: [] };
-      const wtPath = `${WS_A}/.qwen/worktrees/task-1`;
-      const wtRoot = `${WS_A}/.qwen/worktrees`;
+      const wtPath = `${WS_A}/.10router/worktrees/task-1`;
+      const wtRoot = `${WS_A}/.10router/worktrees`;
 
       expect(harness.withWorktreeInitialization(baseRequest, false)).toBe(
         baseRequest,

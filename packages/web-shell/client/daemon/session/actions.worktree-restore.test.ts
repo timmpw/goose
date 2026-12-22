@@ -23,10 +23,10 @@ describe('createDaemonSessionActions — worktree restore integrity notices', ()
       409,
       {
         error:
-          'The worktree checkout for session session-b is missing or inaccessible (.qwen/worktrees/task). Archive or delete the session, or recreate the worktree and try again.',
+          'The worktree checkout for session session-b is missing or inaccessible (.10router/worktrees/task). Archive or delete the session, or recreate the worktree and try again.',
         code: 'worktree_checkout_missing',
         sessionId: 'session-b',
-        path: '.qwen/worktrees/task',
+        path: '.10router/worktrees/task',
       },
       'worktree checkout missing',
     );

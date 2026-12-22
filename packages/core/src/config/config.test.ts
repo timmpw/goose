@@ -400,15 +400,15 @@ vi.mock('../tools/read-many-files', () => ({
 }));
 vi.mock('../utils/memory-constants.js', () => ({
   setMemoryFilename: vi.fn(),
-  getCurrentMemoryFilename: vi.fn(() => 'QWEN.md'), // Mock the original filename
-  getAllMemoryFilenames: vi.fn(() => ['QWEN.md', 'AGENTS.md']),
-  DEFAULT_CONTEXT_FILENAME: 'QWEN.md',
+  getCurrentMemoryFilename: vi.fn(() => '10ROUTER.md'), // Mock the original filename
+  getAllMemoryFilenames: vi.fn(() => ['10ROUTER.md', 'AGENTS.md']),
+  DEFAULT_CONTEXT_FILENAME: '10ROUTER.md',
 }));
 vi.mock('../tools/memory-config', () => ({
   setMemoryFilename: vi.fn(),
-  getCurrentMemoryFilename: vi.fn(() => 'QWEN.md'),
-  getAllMemoryFilenames: vi.fn(() => ['QWEN.md', 'AGENTS.md']),
-  DEFAULT_CONTEXT_FILENAME: 'QWEN.md',
+  getCurrentMemoryFilename: vi.fn(() => '10ROUTER.md'),
+  getAllMemoryFilenames: vi.fn(() => ['10ROUTER.md', 'AGENTS.md']),
+  DEFAULT_CONTEXT_FILENAME: '10ROUTER.md',
   AGENT_CONTEXT_FILENAME: 'AGENTS.md',
   MEMORY_SECTION_HEADER: '## Qwen Added Memories',
 }));
@@ -522,7 +522,7 @@ vi.mock('../core/toolHookTriggers.js', () => ({
 }));
 
 type MemoryLoad = Awaited<ReturnType<typeof loadServerHierarchicalMemory>>;
-const PROJECT_RULES = '--- Context from: QWEN.md ---\nProject rules';
+const PROJECT_RULES = '--- Context from: 10ROUTER.md ---\nProject rules';
 /** A loadServerHierarchicalMemory result that loaded nothing unless overridden. */
 const memoryLoad = (overrides: Partial<MemoryLoad> = {}): MemoryLoad => ({
   memoryContent: '',
@@ -9026,7 +9026,7 @@ describe('Server Config (config.ts)', () => {
         memoryLoad({ memoryContent: PROJECT_RULES, fileCount: 1 }),
       );
   const ALWAYS_ON_CONTEXT =
-    'Loaded always-on context (QWEN.md context files + auto-memory)';
+    'Loaded always-on context (10ROUTER.md context files + auto-memory)';
   const expectWarning = (config: Config, text: string) =>
     expect(config.getWarnings()).toContainEqual(expect.stringContaining(text));
 
@@ -9330,7 +9330,7 @@ describe('Server Config (config.ts)', () => {
       // class that blocks sync (see indexer.ts).
       vi.mocked(rebuildTeamAutoMemoryIndex).mockRejectedValueOnce(
         new TeamMemoryRootSecurityError(
-          'Refusing to write team memory index: /tmp/.qwen/team-memory is a ' +
+          'Refusing to write team memory index: /tmp/.10router/team-memory is a ' +
             'symlink, which could redirect the committed index outside the repository.',
         ),
       );
@@ -9379,7 +9379,7 @@ describe('Server Config (config.ts)', () => {
     vi.spyOn(config, 'isTrustedFolder').mockReturnValue(true);
     loadProjectRules();
     vi.mocked(getTeamMemoryShareabilityWarning).mockReturnValue(
-      'Team memory is enabled, but /tmp/.qwen/team-memory is git-ignored',
+      'Team memory is enabled, but /tmp/.10router/team-memory is git-ignored',
     );
 
     await config.refreshHierarchicalMemory();
@@ -9458,12 +9458,12 @@ describe('Server Config (config.ts)', () => {
       memoryLoad({
         memoryContent: PROJECT_RULES,
         fileCount: 1,
-        contextFilePaths: ['QWEN.md'],
+        contextFilePaths: ['10ROUTER.md'],
       }),
     );
 
     await config.refreshHierarchicalMemory();
-    expect(config.getContextFilePaths()).toEqual(['QWEN.md']);
+    expect(config.getContextFilePaths()).toEqual(['10ROUTER.md']);
 
     vi.mocked(loadServerHierarchicalMemory).mockResolvedValue(memoryLoad());
 
@@ -9921,7 +9921,12 @@ describe('Server Config (config.ts)', () => {
 
   it('anchors storage, plansDir, savePlan, CronScheduler, stale-worktree sweep, and ExtensionManager to storageTargetDir when starting directly in a worktree cwd', async () => {
     const workspaceRoot = path.resolve('/test/dir');
-    const worktreeRoot = path.join(workspaceRoot, '.qwen', 'worktrees', 'wt-1');
+    const worktreeRoot = path.join(
+      workspaceRoot,
+      '.10router',
+      'worktrees',
+      'wt-1',
+    );
     const absPlansDir = path.join(workspaceRoot, 'plans');
     const config = makeConfig({
       targetDir: worktreeRoot,
@@ -9959,11 +9964,13 @@ describe('Server Config (config.ts)', () => {
     await config.initialize({ skipMcpDiscovery: true });
     await vi.waitFor(() => {
       expect(debugSpy).toHaveBeenCalledWith(
-        `Stale worktree sweep skipped: ${path.join(workspaceRoot, '.qwen', 'worktrees')} does not exist`,
+        `Stale worktree sweep skipped: ${path.join(workspaceRoot, '.10router', 'worktrees')} does not exist`,
       );
     });
     expect(debugSpy).not.toHaveBeenCalledWith(
-      expect.stringContaining(path.join(worktreeRoot, '.qwen', 'worktrees')),
+      expect.stringContaining(
+        path.join(worktreeRoot, '.10router', 'worktrees'),
+      ),
     );
     debugSpy.mockRestore();
 
@@ -10802,14 +10809,14 @@ describe('Server Config (config.ts)', () => {
       parentFilePath: '/tmp/project/AGENTS.md',
     };
     await options?.onInstructionsLoaded?.({
-      filePath: '/tmp/project/QWEN.md',
+      filePath: '/tmp/project/10ROUTER.md',
       memoryType: 'project',
       loadReason: 'include',
       ...related,
     });
 
     expect(fireInstructionsLoadedEvent).toHaveBeenCalledWith(
-      '/tmp/project/QWEN.md',
+      '/tmp/project/10ROUTER.md',
       'project',
       'include',
       related,
@@ -13950,19 +13957,19 @@ describe('Model Switching and Config Updates', () => {
         eventName: 'InstructionsLoaded',
         method: 'fireInstructionsLoadedEvent',
         input: {
-          file_path: '/repo/QWEN.md',
+          file_path: '/repo/10ROUTER.md',
           memory_type: 'project',
           load_reason: 'session_start',
           trigger_file_path: '/repo/src/a.ts',
-          parent_file_path: '/repo/QWEN.md',
+          parent_file_path: '/repo/10ROUTER.md',
         },
         args: [
-          '/repo/QWEN.md',
+          '/repo/10ROUTER.md',
           'project',
           'session_start',
           {
             triggerFilePath: '/repo/src/a.ts',
-            parentFilePath: '/repo/QWEN.md',
+            parentFilePath: '/repo/10ROUTER.md',
           },
         ],
       },
@@ -14663,7 +14670,7 @@ describe('applyWorkspaceAgentPersona', () => {
         check(ToolNames.READ_FILE, {
           file_path: path.join(
             os.homedir(),
-            '.qwen',
+            '.10router',
             'agent-hosts',
             'host.json',
           ),

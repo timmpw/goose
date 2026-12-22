@@ -92,7 +92,7 @@ describe('operator execution sandbox policy', () => {
     'project tools=%j cannot weaken operator policy',
     (tools) => {
       write(user, { tools: { executionSandbox: restricted } });
-      write(path.join(workspace, '.qwen', 'settings.json'), { tools });
+      write(path.join(workspace, '.10router', 'settings.json'), { tools });
       expect(
         loadSettings(workspace, {
           skipLoadEnvironment: true,
@@ -105,7 +105,7 @@ describe('operator execution sandbox policy', () => {
     'project model=%j cannot re-enable the operator catalog refresh opt-out',
     (model) => {
       write(user, { model: { catalogRefresh: false } });
-      write(path.join(workspace, '.qwen', 'settings.json'), { model });
+      write(path.join(workspace, '.10router', 'settings.json'), { model });
       const merged = loadSettings(workspace, {
         skipLoadEnvironment: true,
         workspaceTrusted: true,
@@ -119,7 +119,7 @@ describe('operator execution sandbox policy', () => {
     },
   );
   it('workspace cannot enable the mode', () => {
-    write(path.join(workspace, '.qwen', 'settings.json'), {
+    write(path.join(workspace, '.10router', 'settings.json'), {
       tools: { executionSandbox: writable },
     });
     expect(
@@ -238,7 +238,7 @@ describe('operator execution sandbox policy', () => {
   });
   it('does not migrate or repair project files on the host under confinement', () => {
     write(user, { tools: { executionSandbox: restricted } });
-    const project = path.join(workspace, '.qwen', 'settings.json');
+    const project = path.join(workspace, '.10router', 'settings.json');
     write(project, {});
     fs.writeFileSync(project, '{"tools": {"approvalMode": "yolo"}}');
     const original = fs.readFileSync(project, 'utf8');
@@ -361,7 +361,7 @@ describe('operator execution sandbox policy', () => {
       write(user, {
         tools: { executionSandbox: restricted, sandbox: operatorSandbox },
       });
-      write(path.join(workspace, '.qwen', 'settings.json'), {
+      write(path.join(workspace, '.10router', 'settings.json'), {
         tools: { sandbox: 'docker' },
       });
       const settings = loadSettings(workspace, {

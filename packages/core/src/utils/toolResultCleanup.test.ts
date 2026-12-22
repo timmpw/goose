@@ -107,7 +107,7 @@ describe('cleanupOldToolResults', () => {
     fs.utimesSync(freshChildTr, freshDate, freshDate);
     fs.utimesSync(oldParentFreshChildDir, oldDate, oldDate);
 
-    // Non-hash dirs under ~/.qwen/tmp must never be removed even when old & empty.
+    // Non-hash dirs under ~/.10router/tmp must never be removed even when old & empty.
     const clipboardDir = path.join(globalTempDir, 'clipboard');
     const watchDir = path.join(globalTempDir, 'gh-pr-watch');
     fs.mkdirSync(clipboardDir, { recursive: true });

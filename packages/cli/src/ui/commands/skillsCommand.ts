@@ -72,7 +72,7 @@ export const skillsCommand: SlashCommand = {
           : userInvocableSkills.length === 0
             ? t('No skills are currently available.')
             : t(
-                'All available skills are disabled. Edit ~/.qwen/settings.json or .qwen/settings.json (skills.disabled) to re-enable.',
+                'All available skills are disabled. Edit ~/.10router/settings.json or .10router/settings.json (skills.disabled) to re-enable.',
               );
       return {
         type: 'message' as const,

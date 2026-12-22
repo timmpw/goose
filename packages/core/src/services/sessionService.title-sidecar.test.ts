@@ -69,7 +69,7 @@ describe('SessionService - title sidecar fallback', () => {
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), 'qwen-title-fallback-'));
     service = new SessionService(root, {
-      runtimeBaseDir: path.join(root, '.qwen'),
+      runtimeBaseDir: path.join(root, '.10router'),
     });
     transcriptPath = service.getSessionTranscriptPath(SESSION_ID);
     mkdirSync(path.dirname(transcriptPath), { recursive: true });
@@ -326,9 +326,9 @@ describe('SessionService - title sidecar fallback', () => {
         getDebugMode: () => false,
         getResumedSessionData: () => undefined,
         storage: {
-          getRuntimeBaseDir: () => path.join(root, '.qwen'),
+          getRuntimeBaseDir: () => path.join(root, '.10router'),
           getProjectDir: () => projectDir,
-          getProjectTempDir: () => path.join(root, '.qwen', 'tmp'),
+          getProjectTempDir: () => path.join(root, '.10router', 'tmp'),
         },
       } as unknown as Config,
       undefined,

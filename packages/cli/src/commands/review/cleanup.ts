@@ -6,9 +6,9 @@
 
 // Post-review cleanup for /review Step 9.
 //   - Audit the PR for writes that bypassed `qwen review submit` (PR targets).
-//   - Remove the temporary worktree at .qwen/tmp/review-pr-<n>.
+//   - Remove the temporary worktree at .10router/tmp/review-pr-<n>.
 //   - Delete the local branch ref qwen-review/pr-<n>.
-//   - Remove any .qwen/tmp/qwen-review-<target>-* side files.
+//   - Remove any .10router/tmp/qwen-review-<target>-* side files.
 //
 // The command is idempotent — missing files / branches are silent OK.
 
@@ -785,7 +785,7 @@ function scratchWorktreesOf(
     }
     return { paths: [], failed: false };
   }
-  // The LEAF checks below cannot see an ancestor: a symlink at `.qwen/tmp`
+  // The LEAF checks below cannot see an ancestor: a symlink at `.10router/tmp`
   // resolves for every path built under it, so the whole sweep — the `existsSync`
   // probes, `git worktree remove`, `releaseWorktree`'s recursive `rmSync` —
   // would run inside wherever that link points. Refusing the whole family is the
@@ -1177,7 +1177,7 @@ export function runCleanup(target: string): void {
     }
   }
 
-  // --- Per-target side files (under .qwen/tmp/) -------------------------
+  // --- Per-target side files (under .10router/tmp/) -------------------------
   const prefix = tmpPrefix(target);
   let tmpEntries: string[] = [];
   try {

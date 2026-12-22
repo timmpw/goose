@@ -443,7 +443,7 @@ function isNetworkPseudoDevice(target: string): boolean {
  * leaving it out here kept the opposite hole open. `"|" >file` (spaced) was
  * seen while `"|">file` was not, so bash wrote the file and no rule saw a
  * write at all — `echo '{}' "|">.qwen/settings.json` overwrites the settings
- * file under a `Write(.qwen/settings.json)` deny, measured on base as well as
+ * file under a `Write(.10router/settings.json)` deny, measured on base as well as
  * here. `&`, `>` and `<` never had the gap.
  */
 function operatorAfterMaskedOperator(
@@ -519,8 +519,8 @@ function extractRedirects(
               // `|` belongs here: `>"|"file` and `>\|file` are plain writes to
               // a file whose name starts with `|`, not shell pipes. Leaving it
               // un-masked made the quoted form read as the `>|` clobber, and the
-              // reported target lost its leading `|` — `>"|/../".qwen/settings.json`
-              // normalised to `.qwen/settings.json`, which bypassed the deny.
+              // reported target lost its leading `|` — `>"|/../".10router/settings.json`
+              // normalised to `.10router/settings.json`, which bypassed the deny.
               // Masking keeps the pipe visible to bash but out of the syntax
               // match, so the quoted forms fall back to the existing `>` branch
               // and the target is sliced from the original token, as on base.
@@ -2458,8 +2458,8 @@ const MAX_SHELL_UNWRAP_DEPTH = 4;
  *
  * Used by {@link extractShellOperationsAcrossCommand} to track the effective
  * cwd left-to-right across compound segments, so a segment like
- * `cd .qwen && echo > settings.json` correctly attributes the write to
- * `<cwd>/.qwen/settings.json`.
+ * `cd .10router && echo > settings.json` correctly attributes the write to
+ * `<cwd>/.10router/settings.json`.
  */
 type CdResolution =
   | { kind: 'not-cd' }
@@ -2585,10 +2585,10 @@ function toRedirectOperations({
  *
  * @example
  *   extractShellOperationsAcrossCommand(
- *     "cd .qwen && bash -lc 'echo {} > settings.json'",
+ *     "cd .10router && bash -lc 'echo {} > settings.json'",
  *     '/repo',
  *   )
- *   // → [{ virtualTool: 'write_file', filePath: '/repo/.qwen/settings.json' }]
+ *   // → [{ virtualTool: 'write_file', filePath: '/repo/.10router/settings.json' }]
  */
 export function extractShellOperationsAcrossCommand(
   command: string,

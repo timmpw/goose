@@ -115,9 +115,9 @@ const fromSubagent = (messages: JsonObject[]) =>
 
 /** A project subagent that may read files, with an optional turn limit. */
 function createSubagent(rig: TestRig, maxTurns?: number) {
-  rig.mkdir('.qwen/agents');
+  rig.mkdir('.10router/agents');
   rig.createFile(
-    '.qwen/agents/parity-reader.md',
+    '.10router/agents/parity-reader.md',
     `---
 name: parity-reader
 description: Reads files for the agent loop parity suite

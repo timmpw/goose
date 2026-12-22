@@ -813,7 +813,7 @@ describe('auto-memory topic scanning', () => {
   });
 
   it('follows a symlinked memory root when scanning (dotfiles layout)', async () => {
-    // A symlinked ROOT is the user's own layout choice (e.g. ~/.qwen/memories
+    // A symlinked ROOT is the user's own layout choice (e.g. ~/.10router/memories
     // linked into a synced dotfiles dir) — the pre-trust scans followed it, so
     // read paths do too. Within-root entries stay symlink-screened (see the
     // test above), and migration/write paths keep the strict rejection.
@@ -854,7 +854,7 @@ describe('auto-memory topic scanning', () => {
 
   it('refuses a symlinked in-repo project memory root instead of scanning its target', async () => {
     // With QWEN_CODE_MEMORY_LOCAL=1 (the test setup default) the project root
-    // is the repo-tracked `<projectRoot>/.qwen/memory`: a committed symlink
+    // is the repo-tracked `<projectRoot>/.10router/memory`: a committed symlink
     // there must not redirect the scan outside the repository. The write side
     // already rejects this shape (TeamMemoryRootSecurityError); the read side
     // matches it. Only the user-owned root keeps the dotfiles exemption.
@@ -970,7 +970,7 @@ describe('auto-memory topic scanning', () => {
     try {
       const localPath = path.join(
         projectRoot,
-        '.qwen',
+        '.10router',
         'memory',
         'feedback',
         'local.md',
@@ -1013,7 +1013,7 @@ describe('auto-memory topic scanning', () => {
       );
       const localFile = path.join(
         projectRoot,
-        '.qwen',
+        '.10router',
         'memory',
         'project',
         'collision.md',
@@ -1087,12 +1087,12 @@ describe('auto-memory topic scanning', () => {
         '---\ntype: project\nname: Runtime\ndescription: runtime copy\n---\nbody',
         'utf-8',
       );
-      // A cloned repo can ship .qwen/memory as a symlink (the shape
+      // A cloned repo can ship .10router/memory as a symlink (the shape
       // listMarkdownFiles calls an attack vector): that one repo-controlled
       // root must not take the healthy runtime root down with it.
       const outside = path.join(tempDir, 'outside');
       await fs.mkdir(outside, { recursive: true });
-      const localRoot = path.join(projectRoot, '.qwen', 'memory');
+      const localRoot = path.join(projectRoot, '.10router', 'memory');
       await fs.rm(localRoot, { recursive: true, force: true });
       await fs.symlink(
         outside,
@@ -1156,7 +1156,7 @@ describe('auto-memory topic scanning', () => {
       );
       const localFile = path.join(
         projectRoot,
-        '.qwen',
+        '.10router',
         'memory',
         'feedback',
         'local.md',
@@ -1168,7 +1168,7 @@ describe('auto-memory topic scanning', () => {
       );
       const collidingLocal = path.join(
         projectRoot,
-        '.qwen',
+        '.10router',
         'memory',
         'project',
         'collision.md',
@@ -1230,7 +1230,7 @@ describe('auto-memory topic scanning', () => {
     clearAutoMemoryRootCache();
     try {
       const runtimeRoot = getAutoMemoryRoot(projectRoot);
-      const localRoot = path.join(projectRoot, '.qwen', 'memory');
+      const localRoot = path.join(projectRoot, '.10router', 'memory');
       const writeDocs = async (
         root: string,
         prefix: string,

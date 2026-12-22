@@ -21,7 +21,7 @@ describe('SDKTestHelper settings file', () => {
     const dir = await helper.setup('sdk managed memory default off');
 
     const written = JSON.parse(
-      await readFile(join(dir, '.qwen', 'settings.json'), 'utf-8'),
+      await readFile(join(dir, '.10router', 'settings.json'), 'utf-8'),
     ) as { memory?: Record<string, unknown> };
     expect(written.memory).toEqual({
       enableManagedAutoMemory: false,
@@ -36,7 +36,7 @@ describe('SDKTestHelper settings file', () => {
     });
 
     const written = JSON.parse(
-      await readFile(join(dir, '.qwen', 'settings.json'), 'utf-8'),
+      await readFile(join(dir, '.10router', 'settings.json'), 'utf-8'),
     ) as { memory?: Record<string, unknown> };
     expect(written.memory).toEqual({
       enableManagedAutoMemory: true,

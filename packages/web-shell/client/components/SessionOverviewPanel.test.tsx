@@ -5840,7 +5840,7 @@ describe('worktree snapshot restore in the session overview', () => {
           workspaceCwd: cwd,
           worktree: {
             slug: 'reclaimed',
-            path: `${cwd}/.qwen/worktrees/reclaimed`,
+            path: `${cwd}/.10router/worktrees/reclaimed`,
             branch: '',
             worktreeRemoved: {
               archiveKey: 'removed-session.1.1.worktree-snapshot.tar.gz',
@@ -6122,7 +6122,7 @@ describe('worktree snapshot restore in the session overview', () => {
           workspaceCwd: cwd,
           worktree: {
             slug: 'healthy',
-            path: `${cwd}/.qwen/worktrees/healthy`,
+            path: `${cwd}/.10router/worktrees/healthy`,
             branch: '',
           },
         }),

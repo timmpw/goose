@@ -402,7 +402,7 @@ describe('buildHooksListing', () => {
         HookEventName.PreToolUse,
         'Bash',
         { type: HookType.Command, command: './skill-check.sh' },
-        { skillRoot: '/project/.qwen/skills/check', trustGated },
+        { skillRoot: '/project/.10router/skills/check', trustGated },
       );
       return rows({ session, trusted, explicitlyTrusted })[0];
     }

@@ -43,7 +43,7 @@ describe('Managed extension contribution resource closure', () => {
       skills: [],
       commands: [],
       agents: [],
-      context: [{ path: 'QWEN.md', body: '文'.repeat(60_000) }],
+      context: [{ path: '10ROUTER.md', body: '文'.repeat(60_000) }],
       mcpServers: {},
       hooks: {},
       settings: [],

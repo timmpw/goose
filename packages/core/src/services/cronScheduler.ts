@@ -1,7 +1,7 @@
 /**
  * Cron scheduler with optional durable (file-backed) task support.
  * In-memory jobs live and die with the process. Durable jobs persist
- * under the user runtime dir (~/.qwen/tmp/<project-hash>/) and survive
+ * under the user runtime dir (~/.10router/tmp/<project-hash>/) and survive
  * restarts.
  */
 
@@ -108,7 +108,7 @@ export interface CronJob {
   fireAtMs?: number;
   lastFiredAt?: number;
   jitterMs: number;
-  /** Persisted under ~/.qwen (per-project) — survives restarts. */
+  /** Persisted under ~/.10router (per-project) — survives restarts. */
   durable?: boolean;
   /**
    * Id of the session this durable task is bound to. When set, the task fires
@@ -315,7 +315,7 @@ export class CronScheduler {
   private timer: ReturnType<typeof setInterval> | null = null;
   private onFire: ((job: CronJob) => void) | null = null;
   // Guard a consumer installs when it cannot execute certain durable jobs. A
-  // headless run can't expand a `.qwen/loop.md` sentinel, so it marks such
+  // headless run can't expand a `.10router/loop.md` sentinel, so it marks such
   // durable jobs skippable here: they are then neither fired NOR have their
   // persisted fired-state advanced (lastFiredAt stamp / one-shot removal),
   // leaving the tick for the owning interactive session instead of silently
@@ -632,7 +632,7 @@ export class CronScheduler {
 
   /**
    * Creates a durable cron job: registered like any other job, and
-   * persisted under ~/.qwen (per-project) so it survives restarts.
+   * persisted under ~/.10router (per-project) so it survives restarts.
    * Throws if the job can't be persisted.
    */
   async createDurable(

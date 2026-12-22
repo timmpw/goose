@@ -64,7 +64,7 @@ it(`frames a collapsed clipboard source exactly through ${runtime}+${renderer}`,
   const runtimeDir = join(scratch, 'runtime');
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/tui-clipboard-source');
+    join(root, '.10router/e2e-tests/tui-clipboard-source');
   for (const directory of [home, workspace, runtimeDir, output])
     mkdirSync(directory, { recursive: true });
   const evidence = mkdtempSync(join(output, `paste-${runtime}-${renderer}-`));

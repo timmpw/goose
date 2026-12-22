@@ -38,7 +38,7 @@ it('arms a real watcher after initially missing parent directories are created',
   await fs.mkdir(home);
   vi.stubEnv('QWEN_HOME', home);
   const provider = createWorkspaceSkillsStatusProvider({ autoDiscover: true });
-  const directory = path.join(workspace, '.qwen', 'skills');
+  const directory = path.join(workspace, '.10router', 'skills');
   const subscriptions = () =>
     vi
       .mocked(watch)
@@ -135,7 +135,7 @@ it('discovers externally created Skills through both config routes without a chi
     }
     const skillDir = path.join(
       workspace,
-      '.qwen',
+      '.10router',
       'skills',
       'external-project',
     );

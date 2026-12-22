@@ -100,7 +100,7 @@ describe('in-process watch security boundaries (inspectConfirmedWatch)', () => {
   it('fails closed on a symlinked state file', async () => {
     const statePath = path.join(
       fx.dir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-state.json',
     );
@@ -113,8 +113,8 @@ describe('in-process watch security boundaries (inspectConfirmedWatch)', () => {
     ).toBe(false);
   });
 
-  it('fails closed when .qwen/tmp is redirected through a symlink', async () => {
-    const tmpDir = path.join(fx.dir, '.qwen', 'tmp');
+  it('fails closed when .10router/tmp is redirected through a symlink', async () => {
+    const tmpDir = path.join(fx.dir, '.10router', 'tmp');
     const realTmp = path.join(fx.tmpRoot, 'real-tmp');
     fs.renameSync(tmpDir, realTmp);
     fs.symlinkSync(realTmp, tmpDir, 'dir');
@@ -123,7 +123,7 @@ describe('in-process watch security boundaries (inspectConfirmedWatch)', () => {
     ).toBe(false);
 
     // Also pin in-place mode where `worktreePath` is the checkout root itself
-    // (outside `.qwen/tmp`), so `redirectedAncestor(statePath, root)` is the
+    // (outside `.10router/tmp`), so `redirectedAncestor(statePath, root)` is the
     // sole guard preventing reading a symlink-redirected state file.
     fs.writeFileSync(
       path.join(realTmp, 'autofix-pr-12-state.json'),
@@ -206,7 +206,7 @@ describe('in-process watch security boundaries (inspectConfirmedWatch)', () => {
   });
 
   it('accepts a symlinked anchor-store root, which the CLI reads through too', async () => {
-    // A dotfiles-managed `~/.qwen` or a store moved to another volume: the
+    // A dotfiles-managed `~/.10router` or a store moved to another volume: the
     // root is the user's own layout. Refusing it would be permanent, because
     // `prepare` writes the anchor back through the same link.
     const realStore = path.join(fx.tmpRoot, 'anchors-real');
@@ -256,7 +256,7 @@ describe('in-process watch security boundaries (inspectConfirmedWatch)', () => {
   it('fails closed on malformed or version-mismatched state JSON', async () => {
     const statePath = path.join(
       fx.dir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-state.json',
     );
@@ -435,7 +435,7 @@ describe('the watch-state scan both readers share', () => {
   it('keeps each reader its own policy on a state path that is no plain file', async () => {
     const statePath = path.join(
       fx.dir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-12-state.json',
     );

@@ -350,7 +350,7 @@ describe('BranchPickerPopover actions', () => {
     root = createRoot(container);
     workspaceGitBranches.mockResolvedValue({
       v: 1,
-      workspaceCwd: '/repo/.qwen/worktrees/test',
+      workspaceCwd: '/repo/.10router/worktrees/test',
       available: true,
       current: null,
       local: [],
@@ -360,21 +360,21 @@ describe('BranchPickerPopover actions', () => {
     });
     workspaceGit.mockResolvedValue({
       v: 2,
-      workspaceCwd: '/repo/.qwen/worktrees/test',
+      workspaceCwd: '/repo/.10router/worktrees/test',
       branch: 'worktree-test',
     });
     mount({
-      gitCwd: '/repo/.qwen/worktrees/test',
+      gitCwd: '/repo/.10router/worktrees/test',
       gitSessionId: 'session-1',
     });
     await flush();
 
     expect(workspaceGitBranches).toHaveBeenCalledWith(
-      '/repo/.qwen/worktrees/test',
+      '/repo/.10router/worktrees/test',
       'session-1',
     );
     expect(workspaceGit).toHaveBeenCalledWith({
-      cwd: '/repo/.qwen/worktrees/test',
+      cwd: '/repo/.10router/worktrees/test',
       sessionId: 'session-1',
     });
   });
@@ -385,7 +385,7 @@ describe('BranchPickerPopover actions', () => {
     root = createRoot(container);
     workspaceGitBranches.mockResolvedValue({
       v: 1,
-      workspaceCwd: '/repo/.qwen/worktrees/test',
+      workspaceCwd: '/repo/.10router/worktrees/test',
       available: true,
       local: [{ name: 'main', isHead: false }],
       remote: [],
@@ -395,7 +395,7 @@ describe('BranchPickerPopover actions', () => {
       detached: false,
     });
     mount({
-      gitCwd: '/repo/.qwen/worktrees/test',
+      gitCwd: '/repo/.10router/worktrees/test',
       gitSessionId: 'session-1',
     });
     await flush();
@@ -405,7 +405,7 @@ describe('BranchPickerPopover actions', () => {
 
     expect(workspaceGitCheckout).toHaveBeenCalledWith(
       'main',
-      '/repo/.qwen/worktrees/test',
+      '/repo/.10router/worktrees/test',
       'session-1',
       undefined,
       600_000,
@@ -413,7 +413,7 @@ describe('BranchPickerPopover actions', () => {
   });
 
   it('binds worktree pull mutations and their timeout to the owning session', async () => {
-    const gitCwd = '/repo/.qwen/worktrees/test';
+    const gitCwd = '/repo/.10router/worktrees/test';
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -557,7 +557,7 @@ describe('BranchPickerPopover actions', () => {
     mountWithBranches(
       { ...BRANCHES, detached: true, head: 'abc123' },
       {
-        gitCwd: '/repo/.qwen/worktrees/task',
+        gitCwd: '/repo/.10router/worktrees/task',
         gitSessionId: 'sess-1',
         onCreateWorktreeBranch,
         onOpenChange,
@@ -593,7 +593,7 @@ describe('BranchPickerPopover actions', () => {
     const onCreateWorktreeBranch = vi.fn().mockResolvedValue(undefined);
     // Attached (not detached) worktree session: no offer.
     mountWithBranches(BRANCHES, {
-      gitCwd: '/repo/.qwen/worktrees/task',
+      gitCwd: '/repo/.10router/worktrees/task',
       gitSessionId: 'sess-1',
       onCreateWorktreeBranch,
     });
@@ -625,7 +625,7 @@ describe('BranchPickerPopover actions', () => {
     mountWithBranches(
       { ...BRANCHES, detached: true, head: 'abc123' },
       {
-        gitCwd: '/repo/.qwen/worktrees/task',
+        gitCwd: '/repo/.10router/worktrees/task',
         gitSessionId: 'sess-1',
         onCreateWorktreeBranch,
       },
@@ -663,7 +663,7 @@ describe('BranchPickerPopover actions', () => {
     mountWithBranches(
       { ...BRANCHES, detached: true, head: 'abc123' },
       {
-        gitCwd: '/repo/.qwen/worktrees/task',
+        gitCwd: '/repo/.10router/worktrees/task',
         gitSessionId: 'sess-1',
         onHandoff,
         onOpenChange,
@@ -1507,7 +1507,7 @@ describe('BranchPickerPopover checkout resolution panel', () => {
       detached: false,
     });
     mountWithBranches(CHECKOUT_BRANCHES, {
-      gitCwd: '/repo/.qwen/worktrees/test',
+      gitCwd: '/repo/.10router/worktrees/test',
       gitSessionId: 'session-1',
     });
     await flush();
@@ -1519,7 +1519,7 @@ describe('BranchPickerPopover checkout resolution panel', () => {
 
     expect(workspaceGitCheckout).toHaveBeenLastCalledWith(
       'dev',
-      '/repo/.qwen/worktrees/test',
+      '/repo/.10router/worktrees/test',
       'session-1',
       { stash: true },
       600_000,
@@ -2531,7 +2531,7 @@ describe('BranchPickerPopover action hints', () => {
             open
             onOpenChange={vi.fn()}
             workspaceCwd="/repo"
-            gitCwd="/repo/.qwen/worktrees/wt"
+            gitCwd="/repo/.10router/worktrees/wt"
           >
             <button type="button">trigger</button>
           </BranchPickerPopover>
@@ -2540,7 +2540,7 @@ describe('BranchPickerPopover action hints', () => {
     });
     await flush();
     expect(workspaceGit).toHaveBeenCalledWith({
-      cwd: '/repo/.qwen/worktrees/wt',
+      cwd: '/repo/.10router/worktrees/wt',
     });
   });
 

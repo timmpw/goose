@@ -14,11 +14,11 @@
  * Usage:
  *   node scripts/export-omni-trajectory.js \
  *     --transcript <path/to/session.jsonl> \
- *     --omni-root <project>/.qwen/omni \
+ *     --omni-root <project>/.10router/omni \
  *     --out <path/to/trajectory.jsonl>
  *
  * The transcript is a chat-record JSONL (found under
- * `~/.qwen/tmp/<project_id>/chats/`); --omni-root holds memory.json.
+ * `~/.10router/tmp/<project_id>/chats/`); --omni-root holds memory.json.
  */
 
 import path from 'node:path';

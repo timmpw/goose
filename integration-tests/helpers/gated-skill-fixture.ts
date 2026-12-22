@@ -85,7 +85,7 @@ export function installGatedSkill(testDir: string): {
   skillDir: string;
   hitsLog: string;
 } {
-  const skillDir = join(testDir, '.qwen', 'skills', SKILL_NAME);
+  const skillDir = join(testDir, '.10router', 'skills', SKILL_NAME);
   mkdirSync(join(skillDir, 'scripts'), { recursive: true });
 
   // The description is emitted as a quoted YAML flow scalar, not a bare plain

@@ -171,13 +171,13 @@ describe('createExtensionsController', () => {
     const workspaceDir = await mkdtemp(join(tmpdir(), 'qwen-ext-status-env-'));
     const emptyHome = await mkdtemp(join(tmpdir(), 'qwen-ext-home-'));
     vi.stubEnv('QWEN_HOME', emptyHome);
-    await mkdir(join(workspaceDir, '.qwen'), { recursive: true });
+    await mkdir(join(workspaceDir, '.10router'), { recursive: true });
     // The status route is trust-free and answers a single GET, so any repo can
     // ship these values. Loading them without `skipLoadEnvironment` writes
     // them into the process.env every other hosted workspace resolves against,
     // for the process lifetime — nothing restores them.
     await writeFile(
-      join(workspaceDir, '.qwen', '.env'),
+      join(workspaceDir, '.10router', '.env'),
       'HTTPS_PROXY=http://workspace-env:8080\nQWEN_USAGE_STATISTICS_ENABLED=1\n',
     );
     vi.spyOn(ExtensionManager.prototype, 'refreshCache').mockResolvedValue(
@@ -211,9 +211,9 @@ describe('createExtensionsController', () => {
     const workspaceDir = await mkdtemp(join(tmpdir(), 'qwen-ext-locale-'));
     const emptyHome = await mkdtemp(join(tmpdir(), 'qwen-ext-home-'));
     vi.stubEnv('QWEN_HOME', emptyHome);
-    await mkdir(join(workspaceDir, '.qwen'), { recursive: true });
+    await mkdir(join(workspaceDir, '.10router'), { recursive: true });
     await writeFile(
-      join(workspaceDir, '.qwen', 'settings.json'),
+      join(workspaceDir, '.10router', 'settings.json'),
       JSON.stringify({ general: { language: 'zh-CN' } }),
     );
     vi.spyOn(ExtensionManager.prototype, 'refreshCache').mockResolvedValue(
@@ -259,8 +259,8 @@ describe('createExtensionsController', () => {
     const emptyHome = await mkdtemp(join(tmpdir(), 'qwen-ext-home-'));
     vi.stubEnv('QWEN_HOME', emptyHome);
     await writeFile(join(emptyHome, 'settings.json'), '{}');
-    await mkdir(join(workspaceDir, '.qwen'), { recursive: true });
-    const settingsPath = join(workspaceDir, '.qwen', 'settings.json');
+    await mkdir(join(workspaceDir, '.10router'), { recursive: true });
+    const settingsPath = join(workspaceDir, '.10router', 'settings.json');
     // Truncated JSON. Parsing it runs the corruption-recovery path, which
     // resets the file to `{}` and writes a `.corrupted` sibling beside it — a
     // recovery designed to run at startup with a dialog, here inside a daemon
@@ -292,7 +292,7 @@ describe('createExtensionsController', () => {
       // The untrusted workspace's own file is byte-identical, with no
       // `.corrupted` sibling written next to it.
       expect(await readFile(settingsPath, 'utf8')).toBe('{');
-      expect((await readdir(join(workspaceDir, '.qwen'))).sort()).toEqual([
+      expect((await readdir(join(workspaceDir, '.10router'))).sort()).toEqual([
         'settings.json',
       ]);
       // Two loads, not three: the status builder's own gated load plus the one
@@ -317,9 +317,9 @@ describe('createExtensionsController', () => {
     // `getUserSettingsPath()` resolves through it at call time.
     await writeFile(join(emptyHome, 'settings.json'), '{}');
     const marker = `${getUserSettingsPath()}${CORRUPTED_SUFFIX}`;
-    await mkdir(join(workspaceDir, '.qwen'), { recursive: true });
+    await mkdir(join(workspaceDir, '.10router'), { recursive: true });
     await writeFile(
-      join(workspaceDir, '.qwen', '.env'),
+      join(workspaceDir, '.10router', '.env'),
       'HTTPS_PROXY=http://workspace-env:8080\n',
     );
     const saved = [ENV_CORRUPTED_PATH, ENV_WAS_RECOVERED].map(
@@ -865,9 +865,9 @@ describe('createExtensionsController', () => {
     );
 
     try {
-      await mkdir(join(extensionDir, '.qwen'));
+      await mkdir(join(extensionDir, '.10router'));
       await writeFile(
-        join(extensionDir, '.qwen', 'settings.json'),
+        join(extensionDir, '.10router', 'settings.json'),
         JSON.stringify({ general: { language: 'zh_TW' } }),
       );
       await writeFile(

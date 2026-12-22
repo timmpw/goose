@@ -1002,7 +1002,7 @@ describe('Session', () => {
         const second = path.join(root, 'second');
         await Promise.all(
           [first, second].map((workspace) =>
-            fs.mkdir(path.join(workspace, '.qwen'), { recursive: true }),
+            fs.mkdir(path.join(workspace, '.10router'), { recursive: true }),
           ),
         );
         await fs.writeFile(
@@ -1010,11 +1010,11 @@ describe('Session', () => {
           JSON.stringify({ ui: { disableWorkflowKeywordTrigger: true } }),
         );
         await fs.writeFile(
-          path.join(first, '.qwen/settings.json'),
+          path.join(first, '.10router/settings.json'),
           JSON.stringify({ ui: { disableWorkflowKeywordTrigger: false } }),
         );
         await fs.writeFile(
-          path.join(second, '.qwen/settings.json'),
+          path.join(second, '.10router/settings.json'),
           JSON.stringify({ ui: { disableWorkflowKeywordTrigger: true } }),
         );
         vi.mocked(mockConfig.getProjectRoot).mockReturnValue(second);

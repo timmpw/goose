@@ -22,7 +22,7 @@ export enum ProjectHooksApprovalChoice {
 
 // English-only, like the MCP server approval dialog.
 export const PROJECT_HOOKS_DIALOG_TITLE =
-  'Untrusted hooks in .qwen/settings.json';
+  'Untrusted hooks in .10router/settings.json';
 export const PROJECT_HOOKS_DIALOG_DESCRIPTION =
   "This workspace declares hooks: commands 10Router runs on events such as session start or before a tool call. Approving lets them run with your privileges. Approval is bound to this exact configuration and the workspace's .env files — if either changes, you will be asked again.";
 

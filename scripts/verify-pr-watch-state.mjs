@@ -8,7 +8,7 @@
 
 /**
  * Owns the shared head-dedup state of `/verify-pr` rounds,
- * `.qwen/tmp/verify-pr-watch-<n>.json`, so no round hand-writes it.
+ * `.10router/tmp/verify-pr-watch-<n>.json`, so no round hand-writes it.
  *
  * The skill used to instruct rounds to read and write this JSON themselves.
  * Two consecutive rounds on PR #16866 skipped the completion write, leaving
@@ -117,7 +117,12 @@ const OID = /^[0-9a-f]{7,40}$/;
 const SCRIPT_CLONE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function statePath(stateRoot, prNumber) {
-  return join(stateRoot, '.qwen', 'tmp', `verify-pr-watch-${prNumber}.json`);
+  return join(
+    stateRoot,
+    '.10router',
+    'tmp',
+    `verify-pr-watch-${prNumber}.json`,
+  );
 }
 
 /**
@@ -370,7 +375,7 @@ function deriveView(state) {
  */
 function writeState(stateRoot, prNumber, state) {
   const path = statePath(stateRoot, prNumber);
-  mkdirSync(join(stateRoot, '.qwen', 'tmp'), { recursive: true });
+  mkdirSync(join(stateRoot, '.10router', 'tmp'), { recursive: true });
   const tmp = `${path}.${process.pid}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(state, null, 2)}\n`);
   renameSync(tmp, path);
@@ -388,7 +393,7 @@ function writeState(stateRoot, prNumber, state) {
  */
 export function withStateLock(stateRoot, prNumber, fn) {
   const lock = `${statePath(stateRoot, prNumber)}.lock`;
-  mkdirSync(join(stateRoot, '.qwen', 'tmp'), { recursive: true });
+  mkdirSync(join(stateRoot, '.10router', 'tmp'), { recursive: true });
   const sleeper = new Int32Array(new SharedArrayBuffer(4));
   // The token identifies this holder: if the lock was removed (manual
   // recovery of a dead holder) and re-created by someone else, releasing
@@ -1164,7 +1169,7 @@ const HELP = `Usage:
   node verify-pr-watch-state.mjs <pr> --release --head <oid> [--round <n>] [--registration-nonce <nonce>] [--repo <owner>/<repo>] [--state-root <dir>]
   node verify-pr-watch-state.mjs <pr> --restart --head <oid> [--from-round <n>] --round <n> [--registration-nonce <nonce>] [--artifact-dir <dir>] [--repo <owner>/<repo>] [--state-root <dir>]
 
-Owns .qwen/tmp/verify-pr-watch-<pr>.json so rounds never hand-write it.
+Owns .10router/tmp/verify-pr-watch-<pr>.json so rounds never hand-write it.
 Register with --start AHEAD of prepare (R17-2): --artifact-dir is optional on
 --start because prepare has not printed the directory yet; a round killed in
 the prepare window then leaves a recoverable in-flight marker, not a silently

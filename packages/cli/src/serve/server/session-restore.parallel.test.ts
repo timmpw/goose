@@ -275,7 +275,7 @@ describe('restoreSessionCore parallel read-only checks', () => {
       session: {
         workspaceCwd: WORKSPACE_CWD,
         originalCwd: WORKSPACE_CWD,
-        worktreePath: `${WORKSPACE_CWD}/.qwen/worktrees/task`,
+        worktreePath: `${WORKSPACE_CWD}/.10router/worktrees/task`,
         worktreeBranch: 'worktree-task',
         slug: 'task',
       },

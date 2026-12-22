@@ -651,7 +651,7 @@ describe('handleSessionTitleSuggest', () => {
   it('rejects a transcript appended after the outer stat before loading', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 'title-cap-race-'));
     const workspace = path.join(root, 'workspace');
-    const qwenHome = path.join(root, '.qwen');
+    const qwenHome = path.join(root, '.10router');
     const { config: workspaceConfig, generateJson } = makeConfig();
     vi.spyOn(workspaceConfig, 'getTargetDir').mockReturnValue(workspace);
     try {

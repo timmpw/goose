@@ -59,7 +59,7 @@ async function createHibernationHarness(
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acp-hibernate-test-'));
   const projectDir = path.join(dir, 'project');
   fs.mkdirSync(projectDir, { recursive: true });
-  Storage.setRuntimeBaseDir(path.join(dir, '.qwen'));
+  Storage.setRuntimeBaseDir(path.join(dir, '.10router'));
   const storage = new Storage(projectDir);
   const sessionService = new SessionService(projectDir);
   const sessionId = '33333333-3333-4333-8333-333333333333';

@@ -26,7 +26,7 @@ describe('daemon-status-export disk freshness', () => {
     const mount = {
       deviceKey: 'dev:1',
       probePath: '/home/dev',
-      paths: ['/home/dev/.qwen'],
+      paths: ['/home/dev/.10router'],
       roles: ['qwen_home'],
       level: 'warning' as const,
       reason: 'bytes' as const,
@@ -104,7 +104,7 @@ describe('daemon-status-export disk freshness', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen'],
+          paths: ['/home/dev/.10router'],
           roles: ['qwen_home'],
           level: 'warning' as const,
           reason: 'bytes' as const,
@@ -146,7 +146,7 @@ describe('daemon-status-export disk freshness', () => {
     const mount = {
       deviceKey: 'dev:1',
       probePath: '/home/dev',
-      paths: ['/home/dev/.qwen'],
+      paths: ['/home/dev/.10router'],
       roles: ['qwen_home'],
       level: 'warning' as const,
       reason: 'bytes' as const,
@@ -396,7 +396,7 @@ describe('daemon-status-export disk freshness', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen'],
+          paths: ['/home/dev/.10router'],
           roles: ['qwen_home'],
           level: 'warning' as const,
           reason: 'bytes' as const,
@@ -449,7 +449,7 @@ describe('daemon-status-export disk freshness', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen'],
+          paths: ['/home/dev/.10router'],
           roles: ['qwen_home'],
           level: 'warning' as const,
           reason: 'bytes' as const,
@@ -499,7 +499,7 @@ describe('daemon-status-export disk freshness', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen'],
+          paths: ['/home/dev/.10router'],
           roles: ['qwen_home'],
           level: 'warning' as const,
           reason: 'bytes' as const,

@@ -3055,7 +3055,7 @@ describe('StandaloneSessionService', () => {
       { conversationKind: 'standalone-top-level' },
       {
         runtimeBaseDir: '/runtime',
-        worktreeRoot: '.qwen/worktrees',
+        worktreeRoot: '.10router/worktrees',
         onLiveSessionsObserved: expect.any(Function),
         onCatalogVersionsObserved: expect.any(Function),
       },

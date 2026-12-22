@@ -3902,7 +3902,7 @@ describe('createAcpSessionBridge', () => {
   });
 
   it('reports the live execution cwd and worktree ownership snapshot', async () => {
-    const target = path.join(WS_A, '.qwen', 'worktrees', 'branch-test');
+    const target = path.join(WS_A, '.10router', 'worktrees', 'branch-test');
     const handle = makeChannel({
       extMethodImpl: async (method) =>
         method === SERVE_CONTROL_EXT_METHODS.sessionCd
@@ -3914,7 +3914,7 @@ describe('createAcpSessionBridge', () => {
 
     await bridge.changeSessionCwd(session.sessionId, {
       path: target,
-      allowedRoots: [path.join(WS_A, '.qwen', 'worktrees')],
+      allowedRoots: [path.join(WS_A, '.10router', 'worktrees')],
     });
     bridge.setSessionWorktree(session.sessionId, {
       slug: 'branch-test',
@@ -4821,7 +4821,7 @@ describe('createAcpSessionBridge', () => {
   });
 
   it('passes initialCwd during session/new and records effectiveCwd when agent acknowledges it', async () => {
-    const wtRoot = `${WS_A}/.qwen/worktrees`;
+    const wtRoot = `${WS_A}/.10router/worktrees`;
     const wtPath = `${wtRoot}/one-step`;
     const handle = makeChannel({
       newSessionImpl: async () => ({
@@ -4856,7 +4856,7 @@ describe('createAcpSessionBridge', () => {
   });
 
   it('leaves currentCwd unset when an older agent ignores initialCwd metadata', async () => {
-    const wtRoot = `${WS_A}/.qwen/worktrees`;
+    const wtRoot = `${WS_A}/.10router/worktrees`;
     const wtPath = `${wtRoot}/legacy-fallback`;
     const handle = makeChannel();
     const bridge = makeBridge({
@@ -4880,7 +4880,7 @@ describe('createAcpSessionBridge', () => {
   });
 
   it('notifies onFailedSpawnTeardown on shared-channel newSession timeout and settles true only after abandoned close', async () => {
-    const wtRoot = `${WS_A}/.qwen/worktrees`;
+    const wtRoot = `${WS_A}/.10router/worktrees`;
     const wtPath = `${wtRoot}/timed-out-wt`;
     let resolveLateNewSession!: (resp: { sessionId: string }) => void;
     let callCount = 0;
@@ -4945,7 +4945,7 @@ describe('createAcpSessionBridge', () => {
   });
 
   it('resolves onFailedSpawnTeardown to false when empty-channel teardown kill rejects (R2-1)', async () => {
-    const wtRoot = `${WS_A}/.qwen/worktrees`;
+    const wtRoot = `${WS_A}/.10router/worktrees`;
     const wtPath = `${wtRoot}/kill-failed-wt`;
     const handle = makeChannel({
       newSessionImpl: async () => {
@@ -4986,7 +4986,7 @@ describe('createAcpSessionBridge', () => {
   });
 
   it('resolves onFailedSpawnTeardown to false when a timed-out session id is reclaimed by a live session (R2-3)', async () => {
-    const wtRoot = `${WS_A}/.qwen/worktrees`;
+    const wtRoot = `${WS_A}/.10router/worktrees`;
     const wtPath = `${wtRoot}/reclaimed-wt`;
     const reclaimedId = 'sess-reclaimed';
     let resolveTimedOut!: (resp: { sessionId: string }) => void;
@@ -34740,7 +34740,7 @@ describe('createAcpSessionBridge', () => {
         type: 'memory_changed',
         data: {
           scope: 'workspace',
-          filePath: '/work/QWEN.md',
+          filePath: '/work/10ROUTER.md',
           mode: 'append',
           bytesWritten: 5,
         },

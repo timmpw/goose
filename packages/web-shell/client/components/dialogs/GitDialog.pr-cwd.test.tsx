@@ -143,7 +143,7 @@ describe('GitDialog PR worktree cwd isolation', () => {
           <PrLinkOpenerContext.Provider value={openPrLink}>
             <GitDialog
               workspaceCwd="/repo"
-              gitCwd="/repo/.qwen/worktrees/bold-pine-e7c34d"
+              gitCwd="/repo/.10router/worktrees/bold-pine-e7c34d"
               sessionId="sess-live"
               initialView="prs"
               initialPrNumber={21553}
@@ -196,7 +196,7 @@ describe('GitDialog PR worktree cwd isolation', () => {
     });
     await flush();
     expect(workspaceGitDiff).toHaveBeenCalledWith(
-      '/repo/.qwen/worktrees/bold-pine-e7c34d',
+      '/repo/.10router/worktrees/bold-pine-e7c34d',
       'sess-live',
     );
   });

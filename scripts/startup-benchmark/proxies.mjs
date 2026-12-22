@@ -15,7 +15,7 @@
 //     [--credentials shell|settings|dotenv]
 //
 // `--credentials settings|dotenv` moves the model key and URL from the shell
-// into the settings file or `~/.qwen/.env`. Linux only: it needs strace. See
+// into the settings file or `~/.10router/.env`. Linux only: it needs strace. See
 // docs/design/2026-09-25-startup-benchmark-harness.md.
 
 import { execFileSync } from 'node:child_process';

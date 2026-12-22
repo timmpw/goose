@@ -2853,7 +2853,7 @@ async function resolveQwenMemoryPaths(params: {
   cwd: string;
   autoMemoryDir: string;
 }): Promise<QwenMemoryPaths> {
-  const fallbackFilename = getAllMemoryFilenames()[0] ?? 'QWEN.md';
+  const fallbackFilename = getAllMemoryFilenames()[0] ?? '10ROUTER.md';
   const userMemoryFile = await resolvePreferredMemoryFile(
     Storage.getGlobalQwenDir(),
     fallbackFilename,
@@ -8183,11 +8183,11 @@ class QwenAgent implements Agent {
       }
       // Resolve the session's stable workspace root, not its live cwd:
       // `session/cd` relocates `config.targetDir` into a subdirectory that
-      // carries no `.qwen/settings.json`, while `storage` stays bound to the
+      // carries no `.10router/settings.json`, while `storage` stays bound to the
       // admission workspace (`relocateWorkingDirectory` runs with
       // `skipArtifactMigration: true`, so it never replaces `storage`). The
       // live cwd would make all twelve handlers read/write a stray
-      // `<subdir>/.qwen/settings.json` after a single cd.
+      // `<subdir>/.10router/settings.json` after a single cd.
       return sessionWorkspaceRoot(session.getConfig());
     }
     return this.config.getTargetDir();
@@ -13816,7 +13816,7 @@ class QwenAgent implements Agent {
             // another workspace's value in a multi-workspace daemon — the bug
             // this fixes), and deliberately NOT a live re-read keyed on the
             // current cwd: a cd moves `targetDir` into a subdirectory that
-            // carries no `.qwen/settings.json`, so a cwd-keyed read resolves
+            // carries no `.10router/settings.json`, so a cwd-keyed read resolves
             // disabled after the first cd and disarms the gate for the rest of
             // the session. `security.folderTrust.enabled` is `requiresRestart`,
             // so binding it at admission matches its declared semantics.
@@ -17021,7 +17021,7 @@ class QwenAgent implements Agent {
         }
         // `workspaceSettingsActive` is false for two unrelated states: an
         // untrusted workspace, and a trusted workspace rooted at `$HOME`
-        // (whose `~/.qwen/settings.json` must not be read twice). Only the
+        // (whose `~/.10router/settings.json` must not be read twice). Only the
         // first is a trust failure; telling a home-rooted workspace it is
         // untrusted points at a grant that cannot fix it.
         if (!this.config.isTrustedFolder()) {

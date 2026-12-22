@@ -107,7 +107,7 @@ export function unsavedWork(
     // changes inside it.
     // No optional locks: `status` asks while a round's agent may commit
     // there, and a refreshed index would take its index.lock.
-    // An in-place checkout holds the watch's own files under .qwen/tmp:
+    // An in-place checkout holds the watch's own files under .10router/tmp:
     // checkoutHoldsWork does not count them as the user's work.
     const holds = inPlace
       ? checkoutHoldsWork(paths.worktreePath)

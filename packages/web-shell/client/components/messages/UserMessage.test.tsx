@@ -1682,7 +1682,7 @@ describe('UserMessage', () => {
           referenceAnnotation(content, '@.qwen/', {
             id: 'file:@.qwen/',
             kind: 'file',
-            value: '.qwen/',
+            value: '.10router/',
             serialized: '@.qwen/',
           }),
         ]}
@@ -1691,8 +1691,8 @@ describe('UserMessage', () => {
     const chip = container.querySelector('[title="@.qwen/"]');
 
     expect(chip).not.toBeNull();
-    expect(chip?.textContent).toBe('.qwen/');
-    expect(container.textContent).toContain('list .qwen/ files');
+    expect(chip?.textContent).toBe('.10router/');
+    expect(container.textContent).toContain('list .10router/ files');
   });
 
   it('keeps a file reference LTR and lets a host tag inherit text direction', () => {
@@ -1704,7 +1704,7 @@ describe('UserMessage', () => {
           referenceAnnotation(content, '@.qwen/', {
             id: 'file:@.qwen/',
             kind: 'file',
-            value: '.qwen/',
+            value: '.10router/',
           }),
           referenceAnnotation(content, '@context', {
             id: 'host:context',
@@ -1717,7 +1717,7 @@ describe('UserMessage', () => {
     const [file, host] = Array.from(
       container.querySelectorAll('[class*="messageTagValue"]'),
     );
-    expect(file?.textContent).toBe('.qwen/');
+    expect(file?.textContent).toBe('.10router/');
     expect(file?.getAttribute('dir')).toBe('ltr');
     expect(host?.textContent).toBe('سياق المشروع');
     expect(host?.getAttribute('dir')).toBeNull();
@@ -1737,7 +1737,7 @@ describe('UserMessage', () => {
             referenceAnnotation(content, '@.qwen/', {
               id: 'file:@.qwen/',
               kind: 'file',
-              value: '.qwen/',
+              value: '.10router/',
               serialized: '@.qwen/',
             }),
           ]}

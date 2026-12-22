@@ -565,7 +565,7 @@ describe('workspace snapshot registration intents', () => {
     );
     const registrationStore = new WorkspaceRegistrationStore(
       target.repo,
-      path.join(target.home, '.qwen'),
+      path.join(target.home, '.10router'),
     );
     expect(
       (await registrationStore.readSnapshotConsumerHistory()).directories.some(

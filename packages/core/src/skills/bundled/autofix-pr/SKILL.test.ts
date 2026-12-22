@@ -148,29 +148,29 @@ describe('bundled autofix-pr skill', () => {
     const pm = grantedManager();
     const write = (file: string) =>
       decide(pm, 'write_file', { file_path: `${PROJECT}/${file}` });
-    await expect(write('.qwen/tmp/autofix-pr-7-plan.json')).resolves.toBe(
+    await expect(write('.10router/tmp/autofix-pr-7-plan.json')).resolves.toBe(
       'allow',
     );
-    await expect(write('.qwen/tmp/autofix-pr-7-brief.md')).resolves.toBe(
+    await expect(write('.10router/tmp/autofix-pr-7-brief.md')).resolves.toBe(
       'allow',
     );
     await expect(
-      write('.qwen/tmp/autofix-pr-7-instructions.txt'),
+      write('.10router/tmp/autofix-pr-7-instructions.txt'),
     ).resolves.toBe('allow');
     // The helpers' own files decide where a push goes and what was handled.
     for (const file of [
-      '.qwen/tmp/autofix-pr-7-state.json',
-      '.qwen/tmp/autofix-pr-7-gate.json',
-      '.qwen/tmp/autofix-pr-7/src/a.ts',
-      '.qwen/tmp/autofix-pr-7/src/x-instructions.txt',
-      '.qwen/tmp/autofix-pr-7/../../settings.json',
+      '.10router/tmp/autofix-pr-7-state.json',
+      '.10router/tmp/autofix-pr-7-gate.json',
+      '.10router/tmp/autofix-pr-7/src/a.ts',
+      '.10router/tmp/autofix-pr-7/src/x-instructions.txt',
+      '.10router/tmp/autofix-pr-7/../../settings.json',
       'src/a.ts',
     ]) {
       await expect(write(file)).resolves.toBe('ask');
     }
     await expect(
       decide(pm, 'read_file', {
-        file_path: `${PROJECT}/.qwen/tmp/autofix-pr-7-state.json`,
+        file_path: `${PROJECT}/.10router/tmp/autofix-pr-7-state.json`,
       }),
     ).resolves.toBe('allow');
 
@@ -545,11 +545,11 @@ describe('bundled autofix-pr skill', () => {
       'session-a',
       12,
       'o/r',
-      '/work/repo/.qwen/tmp/autofix-pr-12',
+      '/work/repo/.10router/tmp/autofix-pr-12',
       { task: 'feedc0ffee12', reply: false, instructions: 'keep the API' },
       {
         pr: 12,
-        worktree: '/work/repo/.qwen/tmp/autofix-pr-12',
+        worktree: '/work/repo/.10router/tmp/autofix-pr-12',
         check: async () => true,
         open: async () => ({ task: 'feedc0ffee12' }),
         close: async () => {},

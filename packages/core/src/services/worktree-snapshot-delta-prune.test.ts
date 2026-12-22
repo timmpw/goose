@@ -318,22 +318,22 @@ describe('worktree v3 delta snapshots, disposable subpaths, bounds, and pruning'
     ).toBe(true);
   });
 
-  it('waives and excludes ignored .qwen/worktrees, .qwen/tmp, .qwen/cache under both per-child and collapsed .qwen/ ignores while preserving sibling config', async () => {
-    // Case A: collapsed whole-directory `.qwen/` ignore with only disposable subtrees.
-    await fs.writeFile(path.join(repo, '.gitignore'), '.qwen/\ntarget/\n');
+  it('waives and excludes ignored .10router/worktrees, .10router/tmp, .10router/cache under both per-child and collapsed .10router/ ignores while preserving sibling config', async () => {
+    // Case A: collapsed whole-directory `.10router/` ignore with only disposable subtrees.
+    await fs.writeFile(path.join(repo, '.gitignore'), '.10router/\ntarget/\n');
     git(repo, 'add', '.gitignore');
     git(repo, 'commit', '-qm', 'ignore qwen and target', '--no-verify');
 
-    await fs.mkdir(path.join(repo, '.qwen', 'worktrees', 'nested'), {
+    await fs.mkdir(path.join(repo, '.10router', 'worktrees', 'nested'), {
       recursive: true,
     });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'worktrees', 'nested', 'huge.txt'),
+      path.join(repo, '.10router', 'worktrees', 'nested', 'huge.txt'),
       'nested-worktree-data\n',
     );
-    await fs.mkdir(path.join(repo, '.qwen', 'tmp'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router', 'tmp'), { recursive: true });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'tmp', 'scratch.log'),
+      path.join(repo, '.10router', 'tmp', 'scratch.log'),
       'scratch\n',
     );
     await fs.mkdir(path.join(repo, 'target', 'debug'), { recursive: true });
@@ -359,15 +359,17 @@ describe('worktree v3 delta snapshots, disposable subpaths, bounds, and pruning'
     expect(await listArchiveMembers(cleanSnap.snapshotPath)).toEqual(['./']);
 
     // Case B: sibling non-disposable config and agent artifacts inside collapsed
-    // `.qwen/` fail closed (count as work) and are archived while `.qwen/worktrees`
-    // and `.qwen/tmp` remain excluded.
+    // `.10router/` fail closed (count as work) and are archived while `.10router/worktrees`
+    // and `.10router/tmp` remain excluded.
     await fs.writeFile(
-      path.join(repo, '.qwen', 'settings.local.json'),
+      path.join(repo, '.10router', 'settings.local.json'),
       '{"keep":true}\n',
     );
-    await fs.mkdir(path.join(repo, '.qwen', 'pr-drafts'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router', 'pr-drafts'), {
+      recursive: true,
+    });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'pr-drafts', 'draft.md'),
+      path.join(repo, '.10router', 'pr-drafts', 'draft.md'),
       '# draft\n',
     );
     expect(await worktreeHasWork(repo)).toBe(true);
@@ -383,10 +385,10 @@ describe('worktree v3 delta snapshots, disposable subpaths, bounds, and pruning'
     });
     expect(dirtySnap.checkoutMatchesCapture).toBe(true);
     const members = await listArchiveMembers(dirtySnap.snapshotPath);
-    expect(members).toContain('.qwen/settings.local.json');
-    expect(members).toContain('.qwen/pr-drafts/draft.md');
+    expect(members).toContain('.10router/settings.local.json');
+    expect(members).toContain('.10router/pr-drafts/draft.md');
     expect(members.some((m) => m.includes('worktrees'))).toBe(false);
-    expect(members.some((m) => m.includes('.qwen/tmp'))).toBe(false);
+    expect(members.some((m) => m.includes('.10router/tmp'))).toBe(false);
     expect(members.some((m) => m.includes('target/debug'))).toBe(false);
 
     const readMeta = await readWorktreeSnapshotMeta(dirtySnap.metaPath);
@@ -395,40 +397,40 @@ describe('worktree v3 delta snapshots, disposable subpaths, bounds, and pruning'
     await restoreWorktreeSnapshot(dirtySnap.snapshotPath, restored, readMeta);
     expect(
       await fs.readFile(
-        path.join(restored, '.qwen', 'settings.local.json'),
+        path.join(restored, '.10router', 'settings.local.json'),
         'utf8',
       ),
     ).toBe('{"keep":true}\n');
     expect(
       await fs.readFile(
-        path.join(restored, '.qwen', 'pr-drafts', 'draft.md'),
+        path.join(restored, '.10router', 'pr-drafts', 'draft.md'),
         'utf8',
       ),
     ).toBe('# draft\n');
     await expect(
-      fs.access(path.join(restored, '.qwen', 'worktrees')),
+      fs.access(path.join(restored, '.10router', 'worktrees')),
     ).rejects.toThrow();
 
-    // Case C: an empty collapsed `.qwen/` directory fails closed as work.
-    await fs.rm(path.join(repo, '.qwen'), { recursive: true, force: true });
+    // Case C: an empty collapsed `.10router/` directory fails closed as work.
+    await fs.rm(path.join(repo, '.10router'), { recursive: true, force: true });
     await fs.rm(path.join(repo, 'target'), { recursive: true, force: true });
-    await fs.mkdir(path.join(repo, '.qwen'));
+    await fs.mkdir(path.join(repo, '.10router'));
     expect(await worktreeHasWork(repo)).toBe(true);
   });
 
   it('produces a strict root-only archive without spurious empty ancestor dirs when disposable subpaths use per-file /** globs', async () => {
     await fs.writeFile(
       path.join(repo, '.gitignore'),
-      '.qwen/tmp/**\ntarget/debug/**\n',
+      '.10router/tmp/**\ntarget/debug/**\n',
     );
     git(repo, 'add', '.gitignore');
     git(repo, 'commit', '-qm', 'per-file disposable globs', '--no-verify');
 
-    await fs.mkdir(path.join(repo, '.qwen', 'tmp', 'deep'), {
+    await fs.mkdir(path.join(repo, '.10router', 'tmp', 'deep'), {
       recursive: true,
     });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'tmp', 'deep', 'scratch.bin'),
+      path.join(repo, '.10router', 'tmp', 'deep', 'scratch.bin'),
       'scratch-bytes\n',
     );
     await fs.mkdir(path.join(repo, 'target', 'debug', 'deps'), {
@@ -757,12 +759,12 @@ describe('worktree v3 delta snapshots, disposable subpaths, bounds, and pruning'
   });
 
   it('tolerates disposable empty shells from a legacy v3 snapshot in the surviving original checkout', async () => {
-    await fs.writeFile(path.join(repo, '.gitignore'), '.qwen/tmp/**\n');
+    await fs.writeFile(path.join(repo, '.gitignore'), '.10router/tmp/**\n');
     git(repo, 'add', '.gitignore');
     git(repo, 'commit', '-qm', 'per-file disposable glob', '--no-verify');
-    await fs.mkdir(path.join(repo, '.qwen', 'tmp'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router', 'tmp'), { recursive: true });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'tmp', 'scratch.bin'),
+      path.join(repo, '.10router', 'tmp', 'scratch.bin'),
       'disposable\n',
     );
     const head = git(repo, 'rev-parse', 'HEAD');
@@ -777,7 +779,7 @@ describe('worktree v3 delta snapshots, disposable subpaths, bounds, and pruning'
         noMtime: true,
         noDirRecurse: true,
       },
-      ['.qwen', '.qwen/tmp'],
+      ['.10router', '.10router/tmp'],
     );
     expect(
       await verifyRestoredWorktreeSnapshot({

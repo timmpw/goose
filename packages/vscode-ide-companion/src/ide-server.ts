@@ -43,7 +43,7 @@ const IDE_WORKSPACE_PATH_ENV_VAR = 'QWEN_CODE_IDE_WORKSPACE_PATH';
 const IDE_DIR = 'ide';
 
 // mkdir's mode applies only to directories it creates, so a pre-existing
-// ~/.qwen/ide keeps whatever mode it was first given. Normalize it
+// ~/.10router/ide keeps whatever mode it was first given. Normalize it
 // best-effort so the lock directory is owner-only on every activation.
 async function ensurePrivateDir(dir: string): Promise<void> {
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });

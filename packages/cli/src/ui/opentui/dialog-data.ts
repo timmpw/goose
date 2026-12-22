@@ -225,7 +225,7 @@ export function resolveModelPersistScope(
 
 /**
  * Parity of `shareableAuxSelector` in ModelDialog.tsx: workspace settings are
- * shareable (`<project>/.qwen/settings.json` gets committed), so only a
+ * shareable (`<project>/.10router/settings.json` gets committed), so only a
  * provably public endpoint may be persisted there; otherwise drop just the
  * `\0baseUrl` disambiguator, matching the policy in
  * serve/routes/workspace-models.ts. `publicProviderBaseUrl` is the fail-closed

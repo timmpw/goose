@@ -1934,11 +1934,11 @@ describe('extension management v2 REST', () => {
       const before = await auth(request(h.app).get(base));
       expect(before.body.appliedManifestRevision).toBeNull();
 
-      await fsp.mkdir(path.join(h.secondary.workspaceCwd, '.qwen'), {
+      await fsp.mkdir(path.join(h.secondary.workspaceCwd, '.10router'), {
         recursive: true,
       });
       await fsp.writeFile(
-        path.join(h.secondary.workspaceCwd, '.qwen', 'extensions.json'),
+        path.join(h.secondary.workspaceCwd, '.10router', 'extensions.json'),
         JSON.stringify({ version: 1, extensions: {} }),
       );
 
@@ -2030,7 +2030,7 @@ describe('extension management v2 REST', () => {
     const base = `/workspaces/${encodeURIComponent(h.secondary.workspaceId)}/extensions`;
     const manifestPath = path.join(
       h.secondary.workspaceCwd,
-      '.qwen',
+      '.10router',
       'extensions.json',
     );
     await fsp.mkdir(path.dirname(manifestPath), { recursive: true });
@@ -3490,11 +3490,11 @@ describe('extension management v2 REST', () => {
       expect(beforeEdit.status).toBe(200);
       expect(beforeEdit.body.appliedManifestRevision).toBeNull();
 
-      await fsp.mkdir(path.join(h.secondary.workspaceCwd, '.qwen'), {
+      await fsp.mkdir(path.join(h.secondary.workspaceCwd, '.10router'), {
         recursive: true,
       });
       await fsp.writeFile(
-        path.join(h.secondary.workspaceCwd, '.qwen', 'extensions.json'),
+        path.join(h.secondary.workspaceCwd, '.10router', 'extensions.json'),
         JSON.stringify({
           version: 1,
           extensions: {

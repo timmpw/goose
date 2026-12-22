@@ -57,7 +57,7 @@ function state(): AutofixPrState {
     headRefName: 'feat',
     baseRefName: 'main',
     branch: 'qwen-autofix/pr-7',
-    worktreePath: join(mocks.root, '.qwen', 'tmp', 'autofix-pr-7'),
+    worktreePath: join(mocks.root, '.10router', 'tmp', 'autofix-pr-7'),
     viewer: 'me',
     prAuthor: 'me',
     lastKnownHeadSha: HEAD,
@@ -129,7 +129,7 @@ const read = (deadlineMs?: number) =>
 describe('the reply check under a composite deadline', () => {
   beforeEach(() => {
     mocks.root = mkdtempSync(join(tmpdir(), 'autofix-reply-deadline-'));
-    mkdirSync(join(mocks.root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(mocks.root, '.10router', 'tmp'), { recursive: true });
     mocks.gh.mockReset();
   });
 

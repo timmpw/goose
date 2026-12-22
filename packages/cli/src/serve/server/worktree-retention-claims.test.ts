@@ -87,7 +87,7 @@ function makeRuntime(
         effectiveEnv: {
           PATH: process.env['PATH'],
           HOME: home,
-          QWEN_HOME: path.join(home, '.qwen'),
+          QWEN_HOME: path.join(home, '.10router'),
           QWEN_RUNTIME_DIR: runtimeBaseDir,
           LC_ALL: 'C.UTF-8',
         },
@@ -112,7 +112,7 @@ function makeRuntime(
 }
 
 function configureRetention(target: RetentionTestRuntime, root?: string): void {
-  const directory = path.join(target.repo, '.qwen');
+  const directory = path.join(target.repo, '.10router');
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(
     path.join(directory, 'settings.json'),
@@ -688,7 +688,7 @@ describe('removed workspace retention claims', () => {
         ) {
           disabled = true;
           fs.writeFileSync(
-            path.join(base.repo, '.qwen', 'settings.json'),
+            path.join(base.repo, '.10router', 'settings.json'),
             JSON.stringify({ $version: 4, worktree: { maxRetained: 0 } }),
           );
         }
@@ -767,7 +767,7 @@ describe('removed workspace retention claims', () => {
         ) {
           disabled = true;
           fs.writeFileSync(
-            path.join(base.repo, '.qwen', 'settings.json'),
+            path.join(base.repo, '.10router', 'settings.json'),
             JSON.stringify({ $version: 4, worktree: { maxRetained: 0 } }),
           );
         }

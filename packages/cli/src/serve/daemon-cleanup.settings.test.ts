@@ -138,7 +138,11 @@ describe('resolveDaemonCleanupSettings', () => {
 
   it('ignores workspace settings so an untrusted checkout cannot set policy', () => {
     fs.writeFileSync(settingsPath, JSON.stringify({}));
-    const workspaceSettings = path.join(workspace, '.qwen', 'settings.json');
+    const workspaceSettings = path.join(
+      workspace,
+      '.10router',
+      'settings.json',
+    );
     fs.mkdirSync(path.dirname(workspaceSettings), { recursive: true });
     fs.writeFileSync(
       workspaceSettings,
@@ -167,7 +171,11 @@ describe('resolveDaemonCleanupSettings', () => {
     // kept in merged settings and no warning tells the operator it is ignored.
     expect(WORKSPACE_RESTRICTED_SETTING_KEYS).toContain('serve.cleanup');
     fs.writeFileSync(settingsPath, JSON.stringify({}));
-    const workspaceSettings = path.join(workspace, '.qwen', 'settings.json');
+    const workspaceSettings = path.join(
+      workspace,
+      '.10router',
+      'settings.json',
+    );
     fs.mkdirSync(path.dirname(workspaceSettings), { recursive: true });
     fs.writeFileSync(
       workspaceSettings,

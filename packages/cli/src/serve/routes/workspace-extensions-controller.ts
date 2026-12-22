@@ -1203,7 +1203,7 @@ export function createExtensionsController(
       // The probe stays ungated only where it is actually read. An
       // authoritative `false` from `isWorkspaceTrusted` short-circuits
       // `trusted`, so probing there would parse an untrusted workspace's own
-      // `.qwen/settings.json` and then throw the result away — and parsing
+      // `.10router/settings.json` and then throw the result away — and parsing
       // runs the migration / corruption-recovery path, which REWRITES that
       // file (injecting `$version`, or resetting invalid JSON to `{}` beside
       // a `.corrupted` sibling). A trust-free, read-only-by-contract status

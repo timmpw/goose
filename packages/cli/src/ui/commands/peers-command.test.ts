@@ -431,7 +431,7 @@ describe('/peers', () => {
       isTrusted: true,
       workspaceSettingsActive: true,
     });
-    expect(result.content).toContain('.qwen/settings.json');
+    expect(result.content).toContain('.10router/settings.json');
     expect(result.content).toContain('cannot turn it back on here');
     expect(result.content).not.toContain('Set it to true');
   });

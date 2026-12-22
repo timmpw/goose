@@ -127,7 +127,7 @@ vi.mock('@qwen-code/settings/config/settings.js', async (importOriginal) => {
     // The production call carries `{ skipWorkspaceSettings: true }` — these
     // policy keys resolve from operator scopes only. A caller that forgets
     // the flag reads the workspace-polluted view below instead, and the
-    // wiring assertions redden: a repository's `.qwen/settings.json` must
+    // wiring assertions redden: a repository's `.10router/settings.json` must
     // not control them.
     loadSettings: vi.fn((...callArgs: unknown[]) => {
       const opts = callArgs[1] as
@@ -2563,15 +2563,15 @@ describe('--resume', () => {
 });
 
 describe('parse-args — the scratch directory guard', () => {
-  it('guards a --out under .qwen/tmp, and only there', () => {
-    // Step 0's write is the round's first into `.qwen/tmp`: the shared
+  it('guards a --out under .10router/tmp, and only there', () => {
+    // Step 0's write is the round's first into `.10router/tmp`: the shared
     // entry guard refuses a workspace-planted link before it lands. A
     // `--out` elsewhere is the caller's directory, not the scratch one.
-    const out = join('.qwen', 'tmp', 'qwen-review-parse-args.json');
+    const out = join('.10router', 'tmp', 'qwen-review-parse-args.json');
     ensureReviewTmpDirMock.mockClear();
     fsState.written.delete(out);
     ensureReviewTmpDirMock.mockImplementationOnce(() => {
-      throw new Error('parse-args: .qwen/tmp is a symbolic link');
+      throw new Error('parse-args: .10router/tmp is a symbolic link');
     });
     expect(() =>
       (parseArgsCommand.handler as (a: unknown) => void)({
@@ -2603,7 +2603,7 @@ describe('parse-args — the scratch directory guard', () => {
     ensureReviewTmpDirMock.mockClear();
     (parseArgsCommand.handler as (a: unknown) => void)({
       raw: '',
-      out: join('.qwen', 'tmp'),
+      out: join('.10router', 'tmp'),
       _: ['review', 'parse-args'],
     });
     expect(ensureReviewTmpDirMock).toHaveBeenCalledWith('parse-args');

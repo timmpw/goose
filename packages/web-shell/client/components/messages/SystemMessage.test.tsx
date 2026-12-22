@@ -1432,7 +1432,7 @@ describe('SystemMessage — context usage instruction files', () => {
     return {
       v: 1,
       sessionId: 's-1',
-      workspaceCwd: '/repo/.qwen/worktrees/task',
+      workspaceCwd: '/repo/.10router/worktrees/task',
       workspaceRoot: '/repo',
       formattedText: '',
       usage: {
@@ -1456,7 +1456,7 @@ describe('SystemMessage — context usage instruction files', () => {
           {
             path: 'AGENTS.md',
             tokens: 5,
-            absolutePath: '/repo/.qwen/worktrees/task/AGENTS.md',
+            absolutePath: '/repo/.10router/worktrees/task/AGENTS.md',
           },
         ],
         memoryFiles: [],

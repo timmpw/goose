@@ -338,7 +338,7 @@ describe('writeServiceInfoOrExit error mapping', () => {
     // Mirrors pidfile-lock.ts: `code: 'ELOCKED'` plus a message that already
     // states the automatic stale-lock recovery window.
     const reason =
-      'Channel pidfile lock /home/u/.qwen/channels/service.pid.lock is held; an abandoned lock recovers automatically after 30 seconds.';
+      'Channel pidfile lock /home/u/.10router/channels/service.pid.lock is held; an abandoned lock recovers automatically after 30 seconds.';
     const failure = Object.assign(new Error(reason), { code: 'ELOCKED' });
 
     expectSingleOperatorLine(await startWithPidfileFailure(failure), reason);
@@ -384,7 +384,7 @@ describe('writeServiceInfoOrExit error mapping', () => {
 
   it('keeps the unverifiable-pidfile mapping unchanged', async () => {
     const reason =
-      'Channel service pidfile /home/u/.qwen/channels/service.pid holds a record this machine cannot verify.';
+      'Channel service pidfile /home/u/.10router/channels/service.pid holds a record this machine cannot verify.';
     const failure = Object.assign(new Error(reason), {
       code: 'channel_service_conflict',
     });

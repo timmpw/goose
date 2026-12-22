@@ -98,7 +98,7 @@ const MAIN = {
   isWorkspace: true,
 };
 const FEATURE = {
-  path: '/repo/.qwen/worktrees/swift-fox',
+  path: '/repo/.10router/worktrees/swift-fox',
   head: 'b'.repeat(40),
   branch: 'qwen/swift-fox',
   detached: false,

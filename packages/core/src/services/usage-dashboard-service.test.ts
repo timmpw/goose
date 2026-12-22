@@ -204,7 +204,7 @@ describe('loadUsageDashboard', () => {
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-dashboard-'));
     originalQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(tmpHome, '.qwen');
+    process.env['QWEN_HOME'] = path.join(tmpHome, '.10router');
     fs.mkdirSync(process.env['QWEN_HOME'], { recursive: true });
   });
 

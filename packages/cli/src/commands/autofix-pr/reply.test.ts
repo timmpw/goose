@@ -198,9 +198,9 @@ describe('runReply', () => {
       handledCommentIds: [],
       postedCommentIds: [],
     };
-    execFileSync('mkdir', ['-p', join(repo, '.qwen', 'tmp')]);
+    execFileSync('mkdir', ['-p', join(repo, '.10router', 'tmp')]);
     writeState(paths.statePath, initial);
-    planPath = join(repo, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+    planPath = join(repo, '.10router', 'tmp', 'autofix-pr-7-plan.json');
     nextId = 1;
     mocks.gh.mockReset();
     mocks.ghWithInput.mockReset();
@@ -1287,9 +1287,9 @@ describe('runReply', () => {
     expect(mocks.ghWithInput).toHaveBeenCalledTimes(1);
     expect(state().handledCommentIds).toEqual(['PRRC_101']);
     // Released afterwards.
-    expect(existsSync(join(repo, '.qwen', 'tmp', 'autofix-pr-7.lock'))).toBe(
-      false,
-    );
+    expect(
+      existsSync(join(repo, '.10router', 'tmp', 'autofix-pr-7.lock')),
+    ).toBe(false);
   });
 
   it('refuses to post on a PR that is no longer open', () => {
@@ -1410,7 +1410,7 @@ describe('runReply', () => {
     const BG_ROUND = 'round-bg';
     liveComments.splice(1);
     writeFileSync(
-      join(repo, '.qwen', 'tmp', 'autofix-pr-7-fix-snapshot.json'),
+      join(repo, '.10router', 'tmp', 'autofix-pr-7-fix-snapshot.json'),
       JSON.stringify({ headSha: PREV_HEAD, roundId: BG_ROUND, events: [] }),
     );
     writeState(paths.statePath, {

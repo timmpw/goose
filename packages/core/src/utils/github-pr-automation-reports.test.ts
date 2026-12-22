@@ -1032,7 +1032,7 @@ describe('loadPrAutomationReportRulesFromWorkspace', () => {
   });
 
   function writeConfig(content: string): string {
-    const dir = path.join(tmpDir, '.qwen');
+    const dir = path.join(tmpDir, '.10router');
     fs.mkdirSync(dir, { recursive: true });
     const filePath = path.join(dir, 'pr-automation-reports.json');
     fs.writeFileSync(filePath, content, 'utf8');
@@ -1221,7 +1221,7 @@ describe('loadPrAutomationReportRulesFromWorkspace', () => {
     const target = writeConfig(JSON.stringify([REVIEW_RULE]));
     const linkPath = path.join(
       tmpDir,
-      '.qwen',
+      '.10router',
       'pr-automation-reports-link.json',
     );
     fs.symlinkSync(target, linkPath);
@@ -1233,7 +1233,7 @@ describe('loadPrAutomationReportRulesFromWorkspace', () => {
       expect.stringContaining('refusing to follow a symlink'),
     ]);
 
-    const configDir = path.join(tmpDir, '.qwen');
+    const configDir = path.join(tmpDir, '.10router');
     fs.rmSync(configDir, { recursive: true, force: true });
     const outsideDir = path.join(tmpDir, 'outside');
     fs.mkdirSync(outsideDir, { recursive: true });
@@ -1442,7 +1442,7 @@ describe('fetchGitHubPrAutomationReports', () => {
   });
 
   it('loads workspace rules by default and reports validation warnings', async () => {
-    const dir = path.join(tmpDir, '.qwen');
+    const dir = path.join(tmpDir, '.10router');
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(
       path.join(dir, 'pr-automation-reports.json'),

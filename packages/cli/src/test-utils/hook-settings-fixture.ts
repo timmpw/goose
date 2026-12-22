@@ -12,7 +12,7 @@ import { vi } from 'vitest';
 /**
  * A throwaway settings tree for hook management tests: a user scope under
  * QWEN_HOME, a workspace scope under a repo directory, and empty system files.
- * Nothing here reads or writes the real `~/.qwen`.
+ * Nothing here reads or writes the real `~/.10router`.
  */
 export interface HookSettingsFixture {
   root: string;
@@ -49,7 +49,7 @@ export function createHookSettingsFixture(
   const workspace = path.join(root, 'repo');
   fs.mkdirSync(workspace, { recursive: true });
   const userPath = path.join(root, 'user', 'settings.json');
-  const workspacePath = path.join(workspace, '.qwen', 'settings.json');
+  const workspacePath = path.join(workspace, '.10router', 'settings.json');
   writeSettings(userPath, {});
   writeSettings(workspacePath, {});
   fs.writeFileSync(path.join(root, 'system.json'), '{}');

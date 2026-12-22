@@ -758,13 +758,13 @@ describe('artifact workspacePath contract (write_file ⇄ GET /file)', () => {
   it('round-trips an artifact written inside a worktree session', async () => {
     const h = await makeHarness();
     try {
-      // A worktree session's cwd is <workspace>/.qwen/worktrees/<slug>, but the
+      // A worktree session's cwd is <workspace>/.10router/worktrees/<slug>, but the
       // route only ever resolves against <workspace>. A path relative to the
       // session cwd ("report.html") would resolve to <workspace>/report.html —
       // a different file, or none at all.
       const sessionCwd = path.join(
         h.workspace,
-        '.qwen',
+        '.10router',
         'worktrees',
         'my-feature',
       );
@@ -773,7 +773,7 @@ describe('artifact workspacePath contract (write_file ⇄ GET /file)', () => {
       await fsp.writeFile(filePath, ARTIFACT);
 
       const workspacePath = emittedWorkspacePath(sessionCwd, filePath);
-      expect(workspacePath).toBe('.qwen/worktrees/my-feature/report.html');
+      expect(workspacePath).toBe('.10router/worktrees/my-feature/report.html');
 
       const res = await request(h.app)
         .get('/file')
@@ -798,7 +798,7 @@ describe('artifact workspacePath contract (write_file ⇄ GET /file)', () => {
       );
       const sessionCwd = path.join(
         h.workspace,
-        '.qwen',
+        '.10router',
         'worktrees',
         'my-feature',
       );
@@ -872,7 +872,7 @@ describe('artifact workspacePath contract (record_artifact ⇄ GET /file)', () =
     try {
       const sessionCwd = path.join(
         h.workspace,
-        '.qwen',
+        '.10router',
         'worktrees',
         'my-feature',
       );
@@ -883,7 +883,7 @@ describe('artifact workspacePath contract (record_artifact ⇄ GET /file)', () =
         sessionCwd,
         'report.csv',
       );
-      expect(workspacePath).toBe('.qwen/worktrees/my-feature/report.csv');
+      expect(workspacePath).toBe('.10router/worktrees/my-feature/report.csv');
 
       const res = await request(h.app)
         .get('/file')
@@ -904,7 +904,7 @@ describe('artifact workspacePath contract (record_artifact ⇄ GET /file)', () =
       await fsp.writeFile(abs, ARTIFACT);
       const sessionCwd = path.join(
         h.workspace,
-        '.qwen',
+        '.10router',
         'worktrees',
         'my-feature',
       );
@@ -933,7 +933,7 @@ describe('artifact workspacePath contract (record_artifact ⇄ GET /file)', () =
       );
       const sessionCwd = path.join(
         h.workspace,
-        '.qwen',
+        '.10router',
         'worktrees',
         'my-feature',
       );

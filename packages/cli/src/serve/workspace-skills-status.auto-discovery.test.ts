@@ -88,7 +88,7 @@ describe('configuration catalog automatic discovery', () => {
   }
 
   async function writeSkill(name: string, description = name, cwd = workspace) {
-    const directory = path.join(cwd, '.qwen', 'skills', name);
+    const directory = path.join(cwd, '.10router', 'skills', name);
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(
       path.join(directory, 'SKILL.md'),
@@ -116,7 +116,7 @@ describe('configuration catalog automatic discovery', () => {
         return result;
       },
     );
-    const watcher = watchers.get(path.join(workspace, '.qwen', 'skills'))!;
+    const watcher = watchers.get(path.join(workspace, '.10router', 'skills'))!;
     await writeSkill('first');
     watcher.emit('all', 'add', 'first/SKILL.md');
     await scanned.promise;
@@ -159,7 +159,7 @@ describe('configuration catalog automatic discovery', () => {
     );
     expect(scans).toBe(2);
     await fs.writeFile(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ skills: { disabled: ['external'] } }),
     );
     expect(
@@ -198,7 +198,7 @@ describe('configuration catalog automatic discovery', () => {
       'one',
     );
     const shared = watchers.get(userDirectory)!;
-    const own = watchers.get(path.join(workspace, '.qwen', 'skills'))!;
+    const own = watchers.get(path.join(workspace, '.10router', 'skills'))!;
     provider.invalidate?.(workspace);
     expect(own.close).toHaveBeenCalledOnce();
     expect(shared.close).not.toHaveBeenCalled();
@@ -210,7 +210,7 @@ describe('configuration catalog automatic discovery', () => {
   it('keeps safe and inert untrusted catalogs inside their trust policy across cycles', async () => {
     await writeSkill('project');
     await fs.writeFile(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ skills: { disabled: ['project'] } }),
     );
     const provider = create({
@@ -367,7 +367,7 @@ describe('configuration catalog automatic discovery', () => {
       // The timer is already running on real time; switching timers would lose it.
       await new Promise((resolve) => setTimeout(resolve, 5100));
       if (scenario !== 'late-success') {
-        await fs.rm(path.join(workspace, '.qwen', 'skills', 'slow'), {
+        await fs.rm(path.join(workspace, '.10router', 'skills', 'slow'), {
           recursive: true,
         });
         await writeSkill('newer');
@@ -402,7 +402,7 @@ describe('configuration catalog automatic discovery', () => {
     await provider(workspace);
     const original = fs.readdir;
     const failing = vi.spyOn(fs, 'readdir').mockImplementation((...args) => {
-      if (String(args[0]) === path.join(workspace, '.qwen', 'skills')) {
+      if (String(args[0]) === path.join(workspace, '.10router', 'skills')) {
         return Promise.reject(
           Object.assign(new Error('unreadable'), { code: 'EACCES' }),
         );
@@ -457,13 +457,13 @@ describe('configuration catalog automatic discovery', () => {
     await writeSkill('initial');
     const provider = create();
     await provider(workspace);
-    const watcher = watchers.get(path.join(workspace, '.qwen', 'skills'))!;
+    const watcher = watchers.get(path.join(workspace, '.10router', 'skills'))!;
     watcher.emit('error', new Error('watch unavailable'));
     expect(watcher.close).toHaveBeenCalledOnce();
     for (let read = 0; read < 3; read++) await provider(workspace);
     const projectWatches = () =>
       watch.mock.calls.filter(
-        ([dir]) => dir === path.join(workspace, '.qwen', 'skills'),
+        ([dir]) => dir === path.join(workspace, '.10router', 'skills'),
       ).length;
     expect(projectWatches()).toBe(1);
     expect(stderr).toHaveBeenCalledTimes(1);

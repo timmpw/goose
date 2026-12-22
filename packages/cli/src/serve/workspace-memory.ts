@@ -39,8 +39,8 @@ import { resolveWithinWorkspace } from './fs/paths.js';
  * Issue #4175 PR 16: workspace memory CRUD routes.
  *
  * `GET /workspace/memory` returns the daemon's snapshot of explicit
- * `QWEN.md` / `AGENTS.md` files reachable from the bound workspace
- * plus the user's `~/.qwen/` global. Read-only; returns
+ * `10ROUTER.md` / `AGENTS.md` files reachable from the bound workspace
+ * plus the user's `~/.10router/` global. Read-only; returns
  * `initialized: false` and an empty `files` list when no files exist
  * (no synthetic 500s, mirroring PR 12's read-only routes).
  * `?content=true` also returns each file's text, which is how a client
@@ -55,11 +55,11 @@ import { resolveWithinWorkspace } from './fs/paths.js';
  * Both routes are filesystem-only — neither spawns the ACP child.
  *
  * **Absolute filePath disclosure note**: success / 413 / GET-list
- * responses include absolute on-disk paths (`/work/<x>/QWEN.md`,
- * `/Users/<x>/.qwen/QWEN.md`). This is by design for a daemon
+ * responses include absolute on-disk paths (`/work/<x>/10ROUTER.md`,
+ * `/Users/<x>/.10router/10ROUTER.md`). This is by design for a daemon
  * contract: clients pre-flight `caps.workspaceCwd` to learn the
  * bound workspace root and can compute relative paths if they
- * prefer; the global scope (`~/.qwen/QWEN.md`) is NOT under the
+ * prefer; the global scope (`~/.10router/10ROUTER.md`) is NOT under the
  * workspace root, so rewriting to a workspace-relative form would
  * lose information. Configured bearer auth or the daemon's trusted-loopback
  * binding already defines who can see these paths. If a
@@ -512,9 +512,9 @@ export interface CollectWorkspaceMemoryStatusOptions {
 }
 
 /**
- * Filesystem-only discovery of explicit `QWEN.md` / `AGENTS.md`
+ * Filesystem-only discovery of explicit `10ROUTER.md` / `AGENTS.md`
  * files reachable from the daemon's bound workspace plus the user's
- * `~/.qwen/` global directory.
+ * `~/.10router/` global directory.
  *
  * Discovers the bound-workspace-root file(s) (no parent-directory
  * walk in this version) plus the global dir. `walkWorkspaceForMemory`
@@ -523,7 +523,7 @@ export interface CollectWorkspaceMemoryStatusOptions {
  * surface as "workspace root + global". Auto-memory (the `MEMORY.md`
  * index + per-type files) is intentionally NOT included; that's PR
  * 16.5's responsibility per scope decision in issue #4175. Path-
- * based rules (`.qwen/rules/`) are also out of scope for v1.
+ * based rules (`.10router/rules/`) are also out of scope for v1.
  */
 export async function collectWorkspaceMemoryStatus(
   boundWorkspace: string,
@@ -615,7 +615,7 @@ export async function collectWorkspaceMemoryStatus(
 }
 
 /**
- * Stat each known memory filename (`QWEN.md`, `AGENTS.md`) at the
+ * Stat each known memory filename (`10ROUTER.md`, `AGENTS.md`) at the
  * bound workspace root and return the matches. v1 does not walk
  * parent directories — that's reserved for PR 16.5's hierarchical
  * mode, which will replace this helper with a real upward walk

@@ -49,7 +49,7 @@ function snapshot(count = 80, diagnostic = 'Failure evidence'): ReportSnapshot {
     schemaVersion: 1,
     reportId: `r1_${'a'.repeat(64)}`,
     source: {
-      relativePath: '.qwen/test-reports/report.json',
+      relativePath: '.10router/test-reports/report.json',
       sha256: 'b'.repeat(64),
       bytes: 100,
     },

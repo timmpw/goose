@@ -65,15 +65,15 @@ describe('LoopTickResolver', () => {
   let homeDir: string;
   let resolver: LoopTickResolver;
 
-  const projectFile = () => path.join(projectRoot, '.qwen', 'loop.md');
-  const homeFile = () => path.join(homeDir, '.qwen', 'loop.md');
+  const projectFile = () => path.join(projectRoot, '.10router', 'loop.md');
+  const homeFile = () => path.join(homeDir, '.10router', 'loop.md');
   const writeProject = (content: string) =>
     fs
-      .mkdir(path.join(projectRoot, '.qwen'), { recursive: true })
+      .mkdir(path.join(projectRoot, '.10router'), { recursive: true })
       .then(() => fs.writeFile(projectFile(), content));
   const writeHome = (content: string) =>
     fs
-      .mkdir(path.join(homeDir, '.qwen'), { recursive: true })
+      .mkdir(path.join(homeDir, '.10router'), { recursive: true })
       .then(() => fs.writeFile(homeFile(), content));
   /** A resolver over this test's dirs; project file allowed by default. */
   const makeResolver = (deps: Partial<LoopTickResolverDeps> = {}) =>
@@ -449,8 +449,8 @@ describe('LoopTickResolver', () => {
     expect(absent.modelText).toContain('loop.md is not currently present');
   });
 
-  it('names the real home loop.md in the absent reminder (QWEN_HOME-aware, not a hardcoded ~/.qwen)', async () => {
-    // Regression: the absent body hardcoded `~/.qwen/loop.md (home)`, wrong
+  it('names the real home loop.md in the absent reminder (QWEN_HOME-aware, not a hardcoded ~/.10router)', async () => {
+    // Regression: the absent body hardcoded `~/.10router/loop.md (home)`, wrong
     // under a relocated QWEN_HOME. The label is MODEL-FACING, so a $QWEN_HOME
     // outside $HOME (tildeifyPath no-op there) must read as the literal
     // `$QWEN_HOME/loop.md`, never the raw absolute path.
@@ -468,8 +468,8 @@ describe('LoopTickResolver', () => {
     );
     expect(relocatedTick.modelText).toContain('$QWEN_HOME/loop.md (home)');
     // The old hardcoded home location is gone; the project label stays relative.
-    expect(relocatedTick.modelText).not.toContain('~/.qwen/loop.md');
-    expect(relocatedTick.modelText).toContain('.qwen/loop.md (project)');
+    expect(relocatedTick.modelText).not.toContain('~/.10router/loop.md');
+    expect(relocatedTick.modelText).toContain('.10router/loop.md (project)');
     // Privacy: the raw absolute global dir never reaches the model text.
     expect(relocatedTick.modelText).not.toContain(relocated);
     vi.unstubAllEnvs();

@@ -61,7 +61,7 @@ describe('evaluateManagedCompatibility', () => {
     );
     workspace = path.join(root, 'workspace');
     qwenHome = path.join(root, 'qwen-home');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.mkdirSync(qwenHome, { recursive: true });
     fs.mkdirSync(path.join(root, 'system'), { recursive: true });
     requestCwd = workspace;
@@ -100,7 +100,7 @@ describe('evaluateManagedCompatibility', () => {
   };
   const userSettings = () => path.join(qwenHome, 'settings.json');
   const workspaceSettings = () =>
-    path.join(workspace, '.qwen', 'settings.json');
+    path.join(workspace, '.10router', 'settings.json');
   const systemSettings = () => path.join(root, 'system', 'settings.json');
   const systemDefaults = () =>
     path.join(root, 'system', 'system-defaults.json');
@@ -702,7 +702,7 @@ describe('evaluateManagedCompatibility', () => {
           ? environment
           : { ...environment, QWEN_HOME: value },
     };
-    fs.mkdirSync(path.join(root, '.qwen', 'extensions', 'demo'), {
+    fs.mkdirSync(path.join(root, '.10router', 'extensions', 'demo'), {
       recursive: true,
     });
 
@@ -894,7 +894,7 @@ describe('evaluateManagedCompatibility', () => {
   });
 
   it('reads a value that is not a string as the string a session host receives', async () => {
-    // Read as unset, QWEN_HOME would give the home directory's .qwen instead.
+    // Read as unset, QWEN_HOME would give the home directory's .10router instead.
     vi.stubEnv('HOME', root);
     vi.stubEnv('USERPROFILE', root);
     runtime = {

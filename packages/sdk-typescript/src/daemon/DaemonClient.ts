@@ -794,7 +794,7 @@ export interface CreateSessionRequest {
   titleSource?: 'manual' | 'auto';
   /**
    * Create the session in an isolated git worktree. The daemon creates
-   * a worktree under `<repoRoot>/.qwen/worktrees/<slug>` and relocates
+   * a worktree under `<repoRoot>/.10router/worktrees/<slug>` and relocates
    * the session's working directory into it. Pass `{}` for an
    * auto-generated slug, or `{ slug: 'my-task' }` for a named one.
    * Requires the workspace to be a git repository. Worktree sessions
@@ -3176,14 +3176,14 @@ export class DaemonClient {
   // -- Workspace memory (workspace memory/agents) ------------------------------
 
   /**
-   * Fetch the daemon's `QWEN.md` / `AGENTS.md` snapshot. Read-only;
+   * Fetch the daemon's `10ROUTER.md` / `AGENTS.md` snapshot. Read-only;
    * pre-flight `caps.features.workspace_memory` before calling
    * against an unknown daemon. Returns `initialized: false` and an
    * empty `files` array when no memory files exist at the bound
-   * workspace root or `~/.qwen`.
+   * workspace root or `~/.10router`.
    *
    * v1 discovers files at the bound workspace ROOT only, plus the
-   * user's global `~/.qwen` directory — it does NOT walk parent
+   * user's global `~/.10router` directory — it does NOT walk parent
    * directories or recurse into the workspace tree. The route's
    * companion helper `walkWorkspaceForMemory` keeps a guarded
    * upward-walk loop body for a future hierarchical mode but breaks
@@ -3211,7 +3211,7 @@ export class DaemonClient {
   }
 
   /**
-   * Append to or replace `QWEN.md` at workspace or global scope.
+   * Append to or replace `10ROUTER.md` at workspace or global scope.
    * The strict mutation gate accepts trusted-loopback callers without a token;
    * older daemons and non-trusted embeds can still return `token_required`.
    * When the daemon advertises `workspace_memory`, expect 200 with
@@ -7618,7 +7618,7 @@ export class DaemonClient {
   }
 
   /**
-   * Scaffold a `QWEN.md` at the daemon's bound
+   * Scaffold a `10ROUTER.md` at the daemon's bound
    * workspace root. Mechanical only — does NOT invoke the LLM. The
    * daemon writes an empty file; clients that want AI-driven content
    * fill should follow up with `POST /session/:id/prompt`.

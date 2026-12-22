@@ -515,7 +515,7 @@ const SETTINGS_SCHEMA = {
     requiresRestart: true,
     default: undefined as string | undefined,
     description:
-      'Custom directory for approved Plan Mode files. Relative paths are resolved from the project root, and the resolved path must stay within the project root. Defaults to ~/.qwen/plans.',
+      'Custom directory for approved Plan Mode files. Relative paths are resolved from the project root, and the resolved path must stay within the project root. Defaults to ~/.10router/plans.',
     showInDialog: false,
   },
 
@@ -570,7 +570,7 @@ const SETTINGS_SCHEMA = {
         requiresRestart: true,
         default: undefined as string | undefined,
         description:
-          'Name of the output style that shapes how responses are written: a built-in such as "Concise" or "Explanatory", or a custom style\'s name — its frontmatter `name`, defaulting to the file name without ".md" — from ~/.qwen/output-styles or .qwen/output-styles. Leave unset for the default style. Change it with /output-style. Only the built-ins are available in --bare and --safe-mode.',
+          'Name of the output style that shapes how responses are written: a built-in such as "Concise" or "Explanatory", or a custom style\'s name — its frontmatter `name`, defaulting to the file name without ".md" — from ~/.10router/output-styles or .10router/output-styles. Leave unset for the default style. Change it with /output-style. Only the built-ins are available in --bare and --safe-mode.',
         // The style list includes user/project-defined entries; the dedicated
         // /output-style picker owns selection rather than a static enum here.
         showInDialog: false,
@@ -633,7 +633,7 @@ const SETTINGS_SCHEMA = {
             requiresRestart: false,
             default: '',
             description:
-              'Path to a custom keyterms file (one term per line, "#" for comments) that biases voice transcription toward domain-specific terms. Relative paths resolve from the workspace root; defaults to ".qwen/voice-keyterms.txt" when present. The file contents are sent to the ASR provider and it is read only in trusted workspaces. Only applies to Qwen ASR models (qwen3-asr-*).',
+              'Path to a custom keyterms file (one term per line, "#" for comments) that biases voice transcription toward domain-specific terms. Relative paths resolve from the workspace root; defaults to ".10router/voice-keyterms.txt" when present. The file contents are sent to the ASR provider and it is read only in trusted workspaces. Only applies to Qwen ASR models (qwen3-asr-*).',
             showInDialog: false,
           },
           refineTranscript: {
@@ -694,7 +694,7 @@ const SETTINGS_SCHEMA = {
         default: 30,
         minimum: 0,
         description:
-          'Number of days to retain ~/.qwen/file-history/ session backups used by /rewind, background subagent transcripts under <projectDir>/subagents/, and session debug logs under the runtime debug/ directory. Data older than this is removed by a background housekeeping pass that runs at most once per day. Set to 0 for minimum retention (~1 hour) — protects sessions touched in the last hour, plus the currently active session.',
+          'Number of days to retain ~/.10router/file-history/ session backups used by /rewind, background subagent transcripts under <projectDir>/subagents/, and session debug logs under the runtime debug/ directory. Data older than this is removed by a background housekeeping pass that runs at most once per day. Set to 0 for minimum retention (~1 hour) — protects sessions touched in the last hour, plus the currently active session.',
         showInDialog: true,
       },
       gitCoAuthor: {
@@ -758,7 +758,7 @@ const SETTINGS_SCHEMA = {
         description:
           'The language for the user interface. Use "auto" to detect from system settings. ' +
           'You can also use custom language codes (e.g., "it", "nl") by placing JS language files ' +
-          'in ~/.qwen/locales/ (e.g., ~/.qwen/locales/it.js).',
+          'in ~/.10router/locales/ (e.g., ~/.10router/locales/it.js).',
         showInDialog: true,
         options: [] as readonly SettingEnumOption[],
       },
@@ -1111,7 +1111,7 @@ const SETTINGS_SCHEMA = {
         label: 'Theme',
         category: 'UI',
         requiresRestart: false,
-        default: 'Qwen Dark' as string,
+        default: '10Router Dark' as string,
         description: 'The color theme for the UI.',
         showInDialog: true,
       },
@@ -2773,7 +2773,7 @@ const SETTINGS_SCHEMA = {
         requiresRestart: false,
         default: false,
         description:
-          'Enable a project memory tier shared with collaborators via the git-tracked `.qwen/team-memory/` directory. Off by default; writes to it are secret-scanned and reviewable in the git diff.',
+          'Enable a project memory tier shared with collaborators via the git-tracked `.10router/team-memory/` directory. Off by default; writes to it are secret-scanned and reviewable in the git diff.',
         showInDialog: false,
       },
       enableTeamMemorySync: {
@@ -2783,7 +2783,7 @@ const SETTINGS_SCHEMA = {
         requiresRestart: false,
         default: false,
         description:
-          'When team memory is enabled, automatically commit, fast-forward-pull, and push the `.qwen/team-memory/` directory at session start so collaborators stay in sync. Off by default; requires a configured git upstream.',
+          'When team memory is enabled, automatically commit, fast-forward-pull, and push the `.10router/team-memory/` directory at session start so collaborators stay in sync. Off by default; requires a configured git upstream.',
         showInDialog: false,
       },
       enableStructuredRecall: {
@@ -3908,7 +3908,7 @@ const SETTINGS_SCHEMA = {
         default: undefined as string | undefined,
         description:
           'Custom directory for runtime output (temp files, debug logs, session data, todos, etc.). ' +
-          'Config files remain at ~/.qwen (or QWEN_HOME if set). Env var QWEN_RUNTIME_DIR takes priority.',
+          'Config files remain at ~/.10router (or QWEN_HOME if set). Env var QWEN_RUNTIME_DIR takes priority.',
         showInDialog: false,
       },
     },
@@ -4111,7 +4111,7 @@ const SETTINGS_SCHEMA = {
             requiresRestart: true,
             default: undefined as string | undefined,
             description:
-              'Custom base directory for Arena worktrees. Defaults to ~/.qwen/arena.',
+              'Custom base directory for Arena worktrees. Defaults to ~/.10router/arena.',
             showInDialog: false,
           },
           preserveArtifacts: {
@@ -4463,7 +4463,7 @@ const SETTINGS_SCHEMA = {
         requiresRestart: false,
         default: [],
         description:
-          'Hooks that execute when an instruction file such as QWEN.md is loaded into context.',
+          'Hooks that execute when an instruction file such as 10ROUTER.md is loaded into context.',
         showInDialog: false,
         mergeStrategy: MergeStrategy.CONCAT,
         items: HOOK_DEFINITION_ITEMS,
@@ -4833,8 +4833,8 @@ const SETTINGS_SCHEMA = {
         description:
           'Repository-relative directory where general-purpose CLI worktrees ' +
           'and Web Shell session worktrees are created (default: ' +
-          '`.qwen/worktrees`). Must stay inside the repository: absolute ' +
-          'paths, `..` traversal, `.git`, and `.qwen` directly are rejected. ' +
+          '`.10router/worktrees`). Must stay inside the repository: absolute ' +
+          'paths, `..` traversal, `.git`, and `.10router` directly are rejected. ' +
           'Does NOT affect Agent Arena worktrees (`agents.arena.worktreeBaseDir`).',
         showInDialog: true,
       },
@@ -4850,7 +4850,7 @@ const SETTINGS_SCHEMA = {
           'large opt-in dirs like `node_modules` so the model can run ' +
           'tests / builds inside the worktree without a fresh install. ' +
           'Paths must be relative to the repo root; absolute paths, ' +
-          'anything containing `..`, any path inside `.git` or `.qwen`, ' +
+          'anything containing `..`, any path inside `.git` or `.10router`, ' +
           'and any path overlapping the configured `worktree.root` are ' +
           'rejected. Missing source dirs and existing destination paths ' +
           'are silently skipped (no overwrite, no failure).',
@@ -5215,7 +5215,7 @@ const SETTINGS_SCHEMA = {
         category: 'Experimental',
         requiresRestart: true,
         default: {},
-        description: 'Managed storage settings under .qwen/omni/.',
+        description: 'Managed storage settings under .10router/omni/.',
         showInDialog: false,
         properties: {
           retentionDays: {
@@ -5225,7 +5225,7 @@ const SETTINGS_SCHEMA = {
             requiresRestart: true,
             default: 14,
             description:
-              'Days an object in .qwen/omni/objects/ that no memory ' +
+              'Days an object in .10router/omni/objects/ that no memory ' +
               'record references survives before garbage collection may ' +
               'remove it. Referenced objects are never removed. Must be ' +
               'at least 1; non-positive values fall back to the default.',
@@ -5239,7 +5239,7 @@ const SETTINGS_SCHEMA = {
             requiresRestart: true,
             default: 21474836480,
             description:
-              'Soft byte budget for .qwen/omni/objects/. Over budget, ' +
+              'Soft byte budget for .10router/omni/objects/. Over budget, ' +
               'garbage collection removes the oldest unreferenced ' +
               'objects regardless of age; if only referenced objects ' +
               'remain it warns and suspends new policy derivations ' +
@@ -5259,7 +5259,7 @@ const SETTINGS_SCHEMA = {
             default: {},
             description:
               'Retention for failed policy invocations moved to ' +
-              '.qwen/omni/quarantine/ for diagnosis. Quarantined content ' +
+              '.10router/omni/quarantine/ for diagnosis. Quarantined content ' +
               'is never recalled into recognition or delivery.',
             showInDialog: false,
             properties: {

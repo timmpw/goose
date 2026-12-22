@@ -185,7 +185,7 @@ async function runModModelToolCase({
     runtime = join(scratch, 'runtime');
   const evidence = join(
     repo,
-    '.qwen/e2e-tests/mods-p02b/author',
+    '.10router/e2e-tests/mods-p02b/author',
     `${renderer}-${headless ? 'headless-' : ''}${mode}-${nonce}`,
   );
   for (const directory of [workspace, qwenHome, runtime, evidence])

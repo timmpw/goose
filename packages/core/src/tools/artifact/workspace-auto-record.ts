@@ -50,7 +50,7 @@ export type WorkspaceToolArtifact = ToolArtifact & {
 };
 
 export const WRITE_FILE_ARTIFACT_DESCRIPTION =
-  'By default, HTML, PDF, images, notebooks, office documents, CSV, Markdown, JSON, SQL, and Python files are automatically registered as session artifacts only inside the current workspace. Files under .qwen/tmp/ are not registered. Delete intermediates when done.';
+  'By default, HTML, PDF, images, notebooks, office documents, CSV, Markdown, JSON, SQL, and Python files are automatically registered as session artifacts only inside the current workspace. Files under .10router/tmp/ are not registered. Delete intermediates when done.';
 
 export const ARTIFACT_REGISTRATION_UNAVAILABLE =
   'Automatic session artifact registration is unavailable in this session. Omit record_as_artifact.';

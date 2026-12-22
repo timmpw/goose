@@ -149,13 +149,13 @@ export function MemoryDialog({ onClose }: MemoryDialogProps) {
     () =>
       path.join(
         Storage.getGlobalQwenDir(),
-        getAllMemoryFilenames()[0] ?? 'QWEN.md',
+        getAllMemoryFilenames()[0] ?? '10ROUTER.md',
       ),
     [],
   );
   const projectMemoryPath = path.join(
     config.getWorkingDir(),
-    getAllMemoryFilenames()[0] ?? 'QWEN.md',
+    getAllMemoryFilenames()[0] ?? '10ROUTER.md',
   );
   const managedMemoryPath = config.getProjectAutoMemoryRoot();
   const managedUserMemoryPath = useMemo(() => getUserAutoMemoryRoot(), []);
@@ -262,12 +262,12 @@ export function MemoryDialog({ onClose }: MemoryDialogProps) {
         case 'project':
           return resolvePreferredMemoryFile(
             config.getWorkingDir(),
-            getAllMemoryFilenames()[0] ?? 'QWEN.md',
+            getAllMemoryFilenames()[0] ?? '10ROUTER.md',
           );
         case 'global':
           return resolvePreferredMemoryFile(
             Storage.getGlobalQwenDir(),
-            getAllMemoryFilenames()[0] ?? 'QWEN.md',
+            getAllMemoryFilenames()[0] ?? '10ROUTER.md',
           );
         default: {
           const _exhaustive: never = item.value;

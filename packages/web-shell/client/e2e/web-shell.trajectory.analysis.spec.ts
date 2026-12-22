@@ -164,11 +164,11 @@ test('shows recorded trends and reveals insight rows @smoke', async ({
     'data-row-key',
     'req:rec-2-timing',
   );
-  mkdirSync(resolve(process.cwd(), '../../.qwen/e2e-tests'), {
+  mkdirSync(resolve(process.cwd(), '../../.10router/e2e-tests'), {
     recursive: true,
   });
   await panel.screenshot({
-    path: resolve(process.cwd(), '../../.qwen/e2e-tests/trajectory-p4.png'),
+    path: resolve(process.cwd(), '../../.10router/e2e-tests/trajectory-p4.png'),
   });
   await toggle.click();
   await button('Duration').click();

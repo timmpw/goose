@@ -237,7 +237,7 @@ export interface NormalizedPolicyOutput {
 // ─── Store snapshot shape (v1 JSON backend) ─────────────────────────────
 
 /** Whole-store snapshot persisted as one JSON document. v1 keeps the
- * entire graph in one file (`.qwen/omni/memory.json`) — swapping the
+ * entire graph in one file (`.10router/omni/memory.json`) — swapping the
  * backend later changes only the store internals (S4 precedent D2). */
 export interface MediaMemorySnapshot {
   schemaVersion: 1;

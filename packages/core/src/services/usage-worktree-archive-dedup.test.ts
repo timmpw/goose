@@ -242,8 +242,18 @@ describe('usage worktree and archived-transcript deduplication', () => {
 
   it('canonicalizes worktree transcript cwd only when the transcript lives in the parent repo project directory', () => {
     const repo = path.join(tmpHome, 'repo');
-    const worktree = path.join(repo, '.qwen', 'worktrees', 'keen-owl-111111');
-    const nested = path.join(worktree, '.qwen', 'worktrees', 'child-222222');
+    const worktree = path.join(
+      repo,
+      '.10router',
+      'worktrees',
+      'keen-owl-111111',
+    );
+    const nested = path.join(
+      worktree,
+      '.10router',
+      'worktrees',
+      'child-222222',
+    );
 
     const repoTranscript = new SessionService(repo, {
       runtimeBaseDir: tmpHome,
@@ -294,7 +304,12 @@ describe('usage worktree and archived-transcript deduplication', () => {
 
   it('salvages an archived worktree-anchored session under its owning repo', async () => {
     const repo = path.join(tmpHome, 'git', 'qwen-code');
-    const worktree = path.join(repo, '.qwen', 'worktrees', 'archived-owl-1');
+    const worktree = path.join(
+      repo,
+      '.10router',
+      'worktrees',
+      'archived-owl-1',
+    );
     const sid = 'sess-archived-worktree-salvage';
     const archivePath = path.join(
       new SessionService(repo, {
@@ -324,7 +339,7 @@ describe('usage worktree and archived-transcript deduplication', () => {
   it('propagates canonicalProject override in buildTranscriptSummaryFromRustData', () => {
     const data: RustUsageTranscriptData = {
       sessionId: 'sess-rust-wt',
-      cwd: '/repo/.qwen/worktrees/bold-fox-abc123',
+      cwd: '/repo/.10router/worktrees/bold-fox-abc123',
       headerTimestamp: '2026-12-17T10:00:00.000Z',
       endTimestamp: '2026-12-17T10:05:00.000Z',
       lastTsFallback: '2026-12-17T10:05:00.000Z',
@@ -382,7 +397,12 @@ describe('usage worktree and archived-transcript deduplication', () => {
 
   it('deduplicates a split worktree runScoped record with its main-repo transcript rebuild even past the 10k ledger evidence cap', async () => {
     const repo = path.join(tmpHome, 'git', 'qwen-code');
-    const worktree = path.join(repo, '.qwen', 'worktrees', 'quick-elm-4c35b0');
+    const worktree = path.join(
+      repo,
+      '.10router',
+      'worktrees',
+      'quick-elm-4c35b0',
+    );
     const now = Date.now();
     const tsIso = new Date(now - 5_000).toISOString();
     const fillerIso = new Date(now - 2 * 86_400_000).toISOString();
@@ -498,7 +518,7 @@ describe('usage worktree and archived-transcript deduplication', () => {
     const repo = path.join(tmpHome, 'git', 'qwen-code');
     const worktree = path.join(
       repo,
-      '.qwen',
+      '.10router',
       'worktrees',
       'deleted-transcript-123456',
     );
@@ -584,7 +604,12 @@ describe('usage worktree and archived-transcript deduplication', () => {
 
   it('does not double-count archived sessions (normal or worktree) or transient active+archive overlap past the 10k cap', async () => {
     const repo = path.join(tmpHome, 'git', 'qwen-code');
-    const worktree = path.join(repo, '.qwen', 'worktrees', 'swift-elm-999999');
+    const worktree = path.join(
+      repo,
+      '.10router',
+      'worktrees',
+      'swift-elm-999999',
+    );
     const now = Date.now();
     const tsIso = new Date(now - 5_000).toISOString();
     const fillerIso = new Date(now - 2 * 86_400_000).toISOString();
@@ -819,7 +844,12 @@ describe('usage worktree and archived-transcript deduplication', () => {
     fs.mkdirSync(rootB, { recursive: true });
 
     const repo = path.join(tmpHome, 'git', 'multi-root-repo');
-    const worktree = path.join(repo, '.qwen', 'worktrees', 'calm-leaf-777777');
+    const worktree = path.join(
+      repo,
+      '.10router',
+      'worktrees',
+      'calm-leaf-777777',
+    );
     const now = Date.now();
     const tsIso = new Date(now - 5_000).toISOString();
     const fillerIso = new Date(now - 2 * 86_400_000).toISOString();

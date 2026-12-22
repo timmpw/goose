@@ -113,17 +113,17 @@ describe('substituteHookVariables', () => {
 
     const result = substituteHookVariables(
       hooks,
-      '/home/user/.qwen/extensions/my-extension',
+      '/home/user/.10router/extensions/my-extension',
     );
 
     expect(result).toBeDefined();
     expect(result!['PreToolUse']).toHaveLength(1);
     expect(commandAt(result, 'PreToolUse')).toBe(
-      '/home/user/.qwen/extensions/my-extension/scripts/pre-start.sh',
+      '/home/user/.10router/extensions/my-extension/scripts/pre-start.sh',
     );
     expect(result!['UserPromptSubmit']).toHaveLength(1);
     expect(commandAt(result, 'UserPromptSubmit')).toBe(
-      '/home/user/.qwen/extensions/my-extension/setup/install.py',
+      '/home/user/.10router/extensions/my-extension/setup/install.py',
     );
   });
 
@@ -372,7 +372,7 @@ describe('performVariableReplacement', () => {
     expect(result).not.toContain('```!');
   });
 
-  it('should replace .claude with .qwen in markdown files', () => {
+  it('should replace .claude with .10router in markdown files', () => {
     const mdContent = [
       '---',
       'description: "Cancel active loop"',
@@ -388,10 +388,10 @@ describe('performVariableReplacement', () => {
     const { read } = replaceIn({ 'cancel.md': mdContent });
 
     const result = read('cancel.md');
-    expect(result).toContain('.qwen/loop.local.md');
-    expect(result).toContain('rm .qwen/loop.local.md');
-    expect(result).toContain('$HOME/.qwen/cache');
-    expect(result).toContain('./.qwen/local');
+    expect(result).toContain('.10router/loop.local.md');
+    expect(result).toContain('rm .10router/loop.local.md');
+    expect(result).toContain('$HOME/.10router/cache');
+    expect(result).toContain('./.10router/local');
     expect(result).not.toContain('.claude/');
   });
 
@@ -423,7 +423,7 @@ describe('performVariableReplacement', () => {
     expect(result).not.toContain('.message.content');
   });
 
-  it('should replace .claude with .qwen in shell scripts', () => {
+  it('should replace .claude with .10router in shell scripts', () => {
     const shContent = [
       '#!/bin/bash',
       'HOME_CLAUDE="$HOME/.claude"',
@@ -436,11 +436,11 @@ describe('performVariableReplacement', () => {
 
     const result = read('setup.sh');
     expect(result).toContain('$HOME/.claude');
-    expect(result).toContain('~/.qwen/cache');
-    expect(result).toContain('./.qwen/local');
-    expect(result).toContain('.qwen/config');
+    expect(result).toContain('~/.10router/cache');
+    expect(result).toContain('./.10router/local');
+    expect(result).toContain('.10router/config');
     // Note: URLs are also being replaced in current implementation
-    expect(result).toContain('https://example.com/.qwen/page');
+    expect(result).toContain('https://example.com/.10router/page');
   });
 
   it('should handle multiple markdown files', () => {

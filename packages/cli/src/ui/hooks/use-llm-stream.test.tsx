@@ -549,7 +549,7 @@ describe('useLlmStream', () => {
   const mockLoadedSettings: LoadedSettings = {
     merged: { preferredEditor: 'vscode' },
     user: { path: '/user/settings.json', settings: {} },
-    workspace: { path: '/workspace/.qwen/settings.json', settings: {} },
+    workspace: { path: '/workspace/.10router/settings.json', settings: {} },
     errors: [],
     forScope: vi.fn(),
     setValue: vi.fn(),
@@ -19487,7 +19487,7 @@ describe('useLlmStream', () => {
         request: {
           callId: 'write-memory-call-1',
           name: 'write_file',
-          args: { file_path: '/workspace/.qwen/memory/project.md' },
+          args: { file_path: '/workspace/.10router/memory/project.md' },
           isClientInitiated: false,
           prompt_id: 'prompt-id-memory-write',
         },
@@ -19550,7 +19550,7 @@ describe('useLlmStream', () => {
         [
           {
             toolName: 'write_file',
-            args: { file_path: '/workspace/.qwen/memory/project.md' },
+            args: { file_path: '/workspace/.10router/memory/project.md' },
             status: 'success',
           },
         ],
@@ -19684,7 +19684,9 @@ describe('useLlmStream', () => {
       promptId?: string,
       extra?: { goal?: QueuedGoalTurn },
     ) {
-      const write = createCompletedFileWrite({ filePath: '/test/dir/QWEN.md' });
+      const write = createCompletedFileWrite({
+        filePath: '/test/dir/10ROUTER.md',
+      });
       const turn = await startWriteTurn(
         () => result.current.submitQuery(text, submitType, promptId, extra),
         write,
@@ -19699,9 +19701,9 @@ describe('useLlmStream', () => {
       });
     }
 
-    it('refreshes context-file instructions after bare remember writes QWEN.md', async () => {
+    it('refreshes context-file instructions after bare remember writes 10ROUTER.md', async () => {
       await submitSlashCommandAndCompleteTool(
-        createCompletedFileWrite({ filePath: '/test/dir/QWEN.md' }),
+        createCompletedFileWrite({ filePath: '/test/dir/10ROUTER.md' }),
         true,
       );
 
@@ -19713,11 +19715,11 @@ describe('useLlmStream', () => {
     it('keeps refreshing context-file instructions for later writes in a marked turn', async () => {
       const first = createCompletedFileWrite({
         callId: 'write-context-call-1',
-        filePath: '/test/dir/QWEN.md',
+        filePath: '/test/dir/10ROUTER.md',
       });
       const second = createCompletedFileWrite({
         callId: 'write-context-call-2',
-        filePath: '/test/dir/QWEN.md',
+        filePath: '/test/dir/10ROUTER.md',
       });
       mockRememberCommand();
       const { result } = renderTestHook();
@@ -19738,11 +19740,11 @@ describe('useLlmStream', () => {
       expect(mockRefreshMemoryInstruction).toHaveBeenCalledTimes(2);
     });
 
-    it('refreshes context-file instructions after bare remember edits QWEN.md', async () => {
+    it('refreshes context-file instructions after bare remember edits 10ROUTER.md', async () => {
       await submitSlashCommandAndCompleteTool(
         createCompletedFileWrite({
           toolName: 'edit',
-          filePath: '/test/dir/QWEN.md',
+          filePath: '/test/dir/10ROUTER.md',
         }),
         true,
       );
@@ -19752,10 +19754,10 @@ describe('useLlmStream', () => {
       });
     });
 
-    it('does not refresh context-file instructions for failed QWEN.md writes', async () => {
+    it('does not refresh context-file instructions for failed 10ROUTER.md writes', async () => {
       await submitSlashCommandAndCompleteTool(
         createCompletedFileWrite({
-          filePath: '/test/dir/QWEN.md',
+          filePath: '/test/dir/10ROUTER.md',
           status: 'error',
         }),
         true,
@@ -19773,9 +19775,9 @@ describe('useLlmStream', () => {
       expect(mockRefreshMemoryInstruction).not.toHaveBeenCalled();
     });
 
-    it('does not refresh context-file instructions for ordinary QWEN.md writes', async () => {
+    it('does not refresh context-file instructions for ordinary 10ROUTER.md writes', async () => {
       await submitSlashCommandAndCompleteTool(
-        createCompletedFileWrite({ filePath: '/test/dir/QWEN.md' }),
+        createCompletedFileWrite({ filePath: '/test/dir/10ROUTER.md' }),
         false,
       );
 
@@ -19799,7 +19801,7 @@ describe('useLlmStream', () => {
       mockHandleSlashCommand.mockResolvedValue(false);
       const contextWrite = createCompletedFileWrite({
         callId: 'ordinary-write-context-call',
-        filePath: '/test/dir/QWEN.md',
+        filePath: '/test/dir/10ROUTER.md',
       });
       await completeToolWrite(
         await startWriteTurn(
@@ -19882,7 +19884,7 @@ describe('useLlmStream', () => {
         request: {
           callId: 'write-memory-call-1',
           name: 'write_file',
-          args: { file_path: '/workspace/.qwen/memory/project.md' },
+          args: { file_path: '/workspace/.10router/memory/project.md' },
           isClientInitiated: false,
           prompt_id: 'prompt-id-memory-write',
         },
@@ -19954,7 +19956,7 @@ describe('useLlmStream', () => {
           },
           {
             toolName: 'write_file',
-            args: { file_path: '/workspace/.qwen/memory/project.md' },
+            args: { file_path: '/workspace/.10router/memory/project.md' },
             status: 'success',
           },
         ],

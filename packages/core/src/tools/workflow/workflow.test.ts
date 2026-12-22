@@ -320,7 +320,7 @@ describe('WorkflowTool', () => {
         // #8690: speak this project's vocabulary. Without a location the
         // model cannot reach a saved workflow: `workflow('<name>')` is a
         // blind guess and `scriptPath` wants a path it cannot construct.
-        '.qwen/workflows',
+        '.10router/workflows',
         // The result surface: without these the model expects no script
         // path back, and resumes by re-sending the whole source.
         /Every run hands back its runId/,
@@ -624,7 +624,7 @@ await agent('scan package.json')
     // path rule would approve whatever the file later holds.
     it('offers no grant for a scriptPath that cannot be loaded', async () => {
       const details = await detailsFor(
-        { scriptPath: '/home/u/.qwen/workflows/audit.js' },
+        { scriptPath: '/home/u/.10router/workflows/audit.js' },
         configWithStorage().config,
       );
       expect(details.hideAlwaysAllow).toBe(true);
@@ -2508,7 +2508,7 @@ await agent('scan package.json')
       ).join('\n');
 
       expect(text).toContain(
-        "this reads an extension's workflow file; copy it into .qwen/workflows",
+        "this reads an extension's workflow file; copy it into .10router/workflows",
       );
       expect(text).not.toContain('this reads the saved workflow');
     });
@@ -2919,7 +2919,7 @@ describe('WorkflowTool — extension workflow labels', () => {
 
   it("keeps the saved-workflow label for the user's own script while an extension is active", async () => {
     const scriptPath = await extensionScript();
-    const ownScript = path.join(dir, 'project/.qwen/workflows/deploy.js');
+    const ownScript = path.join(dir, 'project/.10router/workflows/deploy.js');
     await fs.mkdir(path.dirname(ownScript), { recursive: true });
     await fs.writeFile(ownScript, 'return 1;\n', 'utf8');
     await expectLabel(
@@ -2956,7 +2956,7 @@ describe('WorkflowTool — name-only sessions', () => {
 
   it.each([
     [{ script: 'return 1' }, 'script'],
-    [{ scriptPath: '/proj/.qwen/workflows/audit.js' }, 'scriptPath'],
+    [{ scriptPath: '/proj/.10router/workflows/audit.js' }, 'scriptPath'],
     [{ script: 'return 1', resumeFromRunId: 'wf_0123' }, 'script'],
     [{ name: 'audit', scriptPath: '/w/a.js' }, 'scriptPath'],
   ])('refuses %j, naming %s', (params, field) => {

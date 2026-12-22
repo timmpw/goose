@@ -3364,7 +3364,7 @@ describe('Settings Loading and Merging', () => {
       delete process.env['HOME_ENV_TOKEN'];
     });
 
-    it('should prefer ~/.qwen/.env over ~/.env for the same key (first-write-wins) (#4466)', () => {
+    it('should prefer ~/.10router/.env over ~/.env for the same key (first-write-wins) (#4466)', () => {
       const qwenEnvPath = path.join(path.dirname(USER_SETTINGS_PATH), '.env');
       const homeEnvPath = path.join(
         path.dirname(path.dirname(USER_SETTINGS_PATH)),
@@ -6201,7 +6201,7 @@ describe('Settings Loading and Merging', () => {
       },
     );
 
-    it('uses user .qwen/.env as fallback when the project .env lacks an API key', () => {
+    it('uses user .10router/.env as fallback when the project .env lacks an API key', () => {
       delete process.env['OPENCODE_GO_API_KEY'];
       delete process.env['PROJECT_ONLY_VAR'];
       const cwdSpy = vi
@@ -6237,7 +6237,7 @@ describe('Settings Loading and Merging', () => {
       cwdSpy.mockRestore();
     });
 
-    it('lets the project .env win over user .qwen/.env when both define the API key', () => {
+    it('lets the project .env win over user .10router/.env when both define the API key', () => {
       delete process.env['OPENCODE_GO_API_KEY'];
       const cwdSpy = vi
         .spyOn(process, 'cwd')
@@ -6272,7 +6272,7 @@ describe('Settings Loading and Merging', () => {
       cwdSpy.mockRestore();
     });
 
-    it('still loads user .qwen/.env fallback when the workspace is untrusted', () => {
+    it('still loads user .10router/.env fallback when the workspace is untrusted', () => {
       delete process.env['OPENCODE_GO_API_KEY'];
       delete process.env['PROJECT_ENV_VAR'];
       const cwdSpy = vi
@@ -6772,7 +6772,7 @@ describe('Settings Loading and Merging', () => {
         delete process.env['QWEN_HOME_TEST_VAR'];
       });
 
-      it('does not exclude DEBUG/DEBUG_MODE from .env in a QWEN_HOME dir not named .qwen', () => {
+      it('does not exclude DEBUG/DEBUG_MODE from .env in a QWEN_HOME dir not named .10router', () => {
         const customHome = '/tmp/qwen-home-custom';
         process.env['QWEN_HOME'] = customHome;
         const customGlobalEnvPath = path.join(customHome, '.env');
@@ -6886,7 +6886,7 @@ describe('Settings Loading and Merging', () => {
         );
       });
 
-      it('still honors QWEN_HOME from a user-level .env (~/.qwen/.env)', () => {
+      it('still honors QWEN_HOME from a user-level .env (~/.10router/.env)', () => {
         delete process.env['QWEN_HOME'];
 
         const cwdSpy = vi
@@ -6949,7 +6949,7 @@ describe('Settings Loading and Merging', () => {
         cwdSpy.mockRestore();
       });
 
-      it('does not exclude DEBUG/DEBUG_MODE from a workspace .qwen/.env', () => {
+      it('does not exclude DEBUG/DEBUG_MODE from a workspace .10router/.env', () => {
         const cwdSpy = vi
           .spyOn(process, 'cwd')
           .mockReturnValue(MOCK_WORKSPACE_DIR);
@@ -6977,7 +6977,7 @@ describe('Settings Loading and Merging', () => {
 
         loadEnvironment(loadSettings(MOCK_WORKSPACE_DIR).merged);
 
-        // Per docs, `.qwen/.env` files are never filtered by excludedEnvVars,
+        // Per docs, `.10router/.env` files are never filtered by excludedEnvVars,
         // even when nested inside a workspace.
         expect(process.env['DEBUG']).toEqual('true');
         expect(process.env['DEBUG_MODE']).toEqual('1');
@@ -6985,7 +6985,7 @@ describe('Settings Loading and Merging', () => {
         cwdSpy.mockRestore();
       });
 
-      it('still blocks QWEN_HOME from a workspace .qwen/.env', () => {
+      it('still blocks QWEN_HOME from a workspace .10router/.env', () => {
         delete process.env['QWEN_HOME'];
         delete process.env['QWEN_RUNTIME_DIR'];
 
@@ -7020,7 +7020,7 @@ describe('Settings Loading and Merging', () => {
 
         loadEnvironment(loadSettings(MOCK_WORKSPACE_DIR).merged);
 
-        // A workspace `.qwen/.env` is exempt from `excludedEnvVars` but must
+        // A workspace `.10router/.env` is exempt from `excludedEnvVars` but must
         // still be blocked from redirecting global state.
         expect(process.env['QWEN_HOME']).toBeUndefined();
         expect(process.env['QWEN_RUNTIME_DIR']).toBeUndefined();
@@ -7030,7 +7030,7 @@ describe('Settings Loading and Merging', () => {
         cwdSpy.mockRestore();
       });
 
-      it('redirects user settings path when QWEN_HOME is set in ~/.qwen/.env', () => {
+      it('redirects user settings path when QWEN_HOME is set in ~/.10router/.env', () => {
         delete process.env['QWEN_HOME'];
 
         const cwdSpy = vi
@@ -7059,7 +7059,7 @@ describe('Settings Loading and Merging', () => {
 
         const loaded = loadSettings(MOCK_WORKSPACE_DIR);
 
-        // The pre-pass propagates QWEN_HOME from ~/.qwen/.env into
+        // The pre-pass propagates QWEN_HOME from ~/.10router/.env into
         // process.env so subsequent path getters (which now read it lazily)
         // route to /tmp/from-user-env consistently.
         expect(process.env['QWEN_HOME']).toEqual('/tmp/from-user-env');
@@ -7067,7 +7067,7 @@ describe('Settings Loading and Merging', () => {
         cwdSpy.mockRestore();
       });
 
-      it('warns when QWEN_HOME redirects but the legacy ~/.qwen still has settings', () => {
+      it('warns when QWEN_HOME redirects but the legacy ~/.10router still has settings', () => {
         const customHome = '/tmp/qwen-home-fresh';
         process.env['QWEN_HOME'] = customHome;
         const legacySettings = path.join(
@@ -7075,7 +7075,7 @@ describe('Settings Loading and Merging', () => {
           QWEN_DIR,
           'settings.json',
         );
-        // Active QWEN_HOME has nothing yet; legacy ~/.qwen has settings.json.
+        // Active QWEN_HOME has nothing yet; legacy ~/.10router has settings.json.
         const customSettingsPath = path.join(customHome, 'settings.json');
 
         vi.mocked(isWorkspaceTrusted).mockReturnValue({
@@ -7123,7 +7123,7 @@ describe('Settings Loading and Merging', () => {
         expect(warningMatch).toBeUndefined();
       });
 
-      it('does not warn when QWEN_HOME is unset (default ~/.qwen)', () => {
+      it('does not warn when QWEN_HOME is unset (default ~/.10router)', () => {
         delete process.env['QWEN_HOME'];
         const legacySettings = path.join(
           '/mock/home/user',
@@ -7181,8 +7181,8 @@ describe('Settings Loading and Merging', () => {
         expect(process.env['QWEN_HOME_TEST_VAR']).toEqual('fromQwenHome');
       });
 
-      it('falls back to legacy ~/.qwen/.env for non-routing keys when <QWEN_HOME>/.env is absent', () => {
-        // User keeps OPENAI_API_KEY in ~/.qwen/.env and adds QWEN_HOME to the
+      it('falls back to legacy ~/.10router/.env for non-routing keys when <QWEN_HOME>/.env is absent', () => {
+        // User keeps OPENAI_API_KEY in ~/.10router/.env and adds QWEN_HOME to the
         // same file. Adding the redirect must not silently drop credentials
         // sitting in that file when the new dir hasn't been populated yet.
         delete process.env['QWEN_HOME'];
@@ -7199,7 +7199,7 @@ describe('Settings Loading and Merging', () => {
           isTrusted: true,
           source: 'file',
         });
-        // Only the legacy ~/.qwen/.env exists; <QWEN_HOME>/.env, the active
+        // Only the legacy ~/.10router/.env exists; <QWEN_HOME>/.env, the active
         // settings.json under <QWEN_HOME>, and ~/.env all do not.
         (mockFsExistsSync as Mock).mockImplementation((p: fs.PathLike) =>
           [USER_SETTINGS_PATH, customSettingsPath, userQwenEnvPath].includes(
@@ -7235,7 +7235,7 @@ describe('Settings Loading and Merging', () => {
       p: fs.PathLike | fs.PathOrFileDescriptor,
     ): string => path.normalize(p.toString());
 
-    it('uses user .qwen/.env as fallback when the project .env lacks an API key', () => {
+    it('uses user .10router/.env as fallback when the project .env lacks an API key', () => {
       delete process.env['OPENCODE_GO_API_KEY'];
       delete process.env['PROJECT_ONLY_VAR'];
       const projectEnvPath = path.resolve(MOCK_WORKSPACE_DIR, '.env');
@@ -7273,7 +7273,7 @@ describe('Settings Loading and Merging', () => {
       expect(result.removedKeys).toEqual([]);
     });
 
-    it('keeps the project .env value during reload when user .qwen/.env also defines it', () => {
+    it('keeps the project .env value during reload when user .10router/.env also defines it', () => {
       delete process.env['OPENCODE_GO_API_KEY'];
       const projectEnvPath = path.resolve(MOCK_WORKSPACE_DIR, '.env');
       const userQwenEnvPath = path.normalize(

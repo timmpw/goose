@@ -329,7 +329,7 @@ function emptyHadolintConfig(): string | undefined {
     try {
       const d = mkdtempSync(join(tmpdir(), 'qwen-review-hadolint-'));
       // Register cleanup RIGHT AFTER mkdtemp, before the write: `cleanup.ts` only
-      // sweeps `.qwen/tmp`, so we remove `d` ourselves at exit — and registering it
+      // sweeps `.10router/tmp`, so we remove `d` ourselves at exit — and registering it
       // first means a `writeFileSync` that throws still leaves `d` swept, not leaked.
       process.on('exit', () => {
         try {

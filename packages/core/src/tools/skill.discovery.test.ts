@@ -18,8 +18,8 @@ it('withholds disabled hints for names from an unreadable skill source', async (
   const root = await mkdtemp(join(tmpdir(), 'qwen-skill-discovery-'));
   const workspace = join(root, 'workspace');
   const home = join(root, 'home');
-  const qwenHome = join(home, '.qwen');
-  const projectSkills = join(workspace, '.qwen', 'skills');
+  const qwenHome = join(home, '.10router');
+  const projectSkills = join(workspace, '.10router', 'skills');
   vi.stubEnv('HOME', home);
   vi.stubEnv('USERPROFILE', home);
   vi.stubEnv('QWEN_HOME', qwenHome);

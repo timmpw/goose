@@ -101,7 +101,7 @@ function writePersistedTranscript(
   records: ChatRecord[],
   state: 'active' | 'archived' = 'active',
 ): string {
-  const qwenHome = path.join(homeDir, '.qwen');
+  const qwenHome = path.join(homeDir, '.10router');
   const projectDir = Storage.runWithRuntimeBaseDir(qwenHome, REPO_ROOT, () =>
     new Storage(REPO_ROOT).getProjectDir(),
   );
@@ -146,9 +146,9 @@ function chatRecord(
 
 beforeAll(async () => {
   homeDir = mkdtempSync(path.join(tmpdir(), 'qwen-serve-routes-home-'));
-  mkdirSync(path.join(homeDir, '.qwen'));
+  mkdirSync(path.join(homeDir, '.10router'));
   writeFileSync(
-    path.join(homeDir, '.qwen', 'settings.json'),
+    path.join(homeDir, '.10router', 'settings.json'),
     JSON.stringify({
       model: { reasoningEffort: 'none' },
       modelProviders: {
@@ -225,7 +225,7 @@ beforeAll(async () => {
           ),
         ),
         HOME: homeDir,
-        QWEN_HOME: path.join(homeDir, '.qwen'),
+        QWEN_HOME: path.join(homeDir, '.10router'),
         OPENAI_API_KEY: 'fake-key',
         OPENAI_BASE_URL: 'http://127.0.0.1:9/v1',
         OPENAI_MODEL: 'fake-model',
@@ -726,7 +726,7 @@ describe('qwen serve — local Extension install', () => {
     expect(installed?.path).not.toBe(source);
     expect(
       installed?.path.startsWith(
-        `${path.join(homeDir, '.qwen', 'extensions')}${path.sep}`,
+        `${path.join(homeDir, '.10router', 'extensions')}${path.sep}`,
       ),
     ).toBe(true);
   });
@@ -921,7 +921,7 @@ describe('qwen serve — transcript paging route', () => {
     // `chats/` dir. Remove them so later suites (e.g. PATCH metadata's
     // listWorkspaceSessions readback) start from a clean session list: extra
     // persisted sessions widen a pre-existing listing race and flake them.
-    const qwenHome = path.join(homeDir, '.qwen');
+    const qwenHome = path.join(homeDir, '.10router');
     const projectDir = Storage.runWithRuntimeBaseDir(qwenHome, REPO_ROOT, () =>
       new Storage(REPO_ROOT).getProjectDir(),
     );
@@ -1201,7 +1201,7 @@ describe('qwen serve — POST /session validation + concurrent coalescing', () =
   ] as const)(
     'keeps reasoning effort scoped with default $saved and $first first',
     async ({ saved, first }) => {
-      const settingsPath = path.join(homeDir, '.qwen', 'settings.json');
+      const settingsPath = path.join(homeDir, '.10router', 'settings.json');
       const original = readFileSync(settingsPath, 'utf-8');
       writeFileSync(
         settingsPath,

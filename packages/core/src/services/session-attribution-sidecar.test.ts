@@ -104,7 +104,7 @@ describe('session-attribution-sidecar', () => {
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-attr-sidecar-'));
-    runtimeBaseDir = path.join(root, '.qwen');
+    runtimeBaseDir = path.join(root, '.10router');
     chatsDir = path.join(
       new Storage(root, runtimeBaseDir).getProjectDir(),
       'chats',

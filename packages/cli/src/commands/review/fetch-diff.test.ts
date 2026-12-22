@@ -301,20 +301,20 @@ describe('fetchDiffCommand handler', () => {
 });
 
 describe('fetch-diff — the scratch directory guard', () => {
-  it('guards an --out under .qwen/tmp, and only there', () => {
-    // Lightweight mode's first writer into `.qwen/tmp`: the shared entry
+  it('guards an --out under .10router/tmp, and only there', () => {
+    // Lightweight mode's first writer into `.10router/tmp`: the shared entry
     // guard refuses a workspace-planted link before the diff lands.
     ghRawMock.mockReturnValue('d');
     ensureReviewTmpDirMock.mockClear();
     writeFileSyncMock.mockClear();
     ensureReviewTmpDirMock.mockImplementationOnce(() => {
-      throw new Error('fetch-diff: .qwen/tmp is a symbolic link');
+      throw new Error('fetch-diff: .10router/tmp is a symbolic link');
     });
     expect(() =>
       runFetchDiff({
         prNumber: 1,
         repo: 'QwenLM/qwen-code',
-        out: join('.qwen', 'tmp', 'qwen-review-pr-1-diff.txt'),
+        out: join('.10router', 'tmp', 'qwen-review-pr-1-diff.txt'),
       }),
     ).toThrow(/symbolic link/);
     expect(ensureReviewTmpDirMock).toHaveBeenCalledWith('fetch-diff');
@@ -328,7 +328,7 @@ describe('fetch-diff — the scratch directory guard', () => {
     runFetchDiff({
       prNumber: 1,
       repo: 'QwenLM/qwen-code',
-      out: join('.qwen', 'tmp'),
+      out: join('.10router', 'tmp'),
     });
     expect(ensureReviewTmpDirMock).toHaveBeenCalledWith('fetch-diff');
     ensureReviewTmpDirMock.mockClear();

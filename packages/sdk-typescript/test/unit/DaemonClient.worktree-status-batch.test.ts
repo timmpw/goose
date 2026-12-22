@@ -29,8 +29,11 @@ describe('DaemonClient worktree status batch contract', () => {
           ahead: 4,
           behind: 5,
         },
-        { path: '/repo/.qwen/worktrees/gone', available: false },
-        { path: '/repo/.qwen/worktrees/broken', error: 'status_unavailable' },
+        { path: '/repo/.10router/worktrees/gone', available: false },
+        {
+          path: '/repo/.10router/worktrees/broken',
+          error: 'status_unavailable',
+        },
       ],
     };
     let seenUrl = '';
@@ -52,8 +55,8 @@ describe('DaemonClient worktree status batch contract', () => {
     const request: DaemonGitWorktreeStatusBatchRequest = {
       paths: [
         '/repo',
-        '/repo/.qwen/worktrees/gone',
-        '/repo/.qwen/worktrees/broken',
+        '/repo/.10router/worktrees/gone',
+        '/repo/.10router/worktrees/broken',
       ],
     };
     const result = await client

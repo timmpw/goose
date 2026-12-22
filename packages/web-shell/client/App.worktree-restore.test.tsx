@@ -62,7 +62,7 @@ describe('App — worktree restore integrity toast surfacing', () => {
           error: 'The worktree checkout is missing or inaccessible',
           code: 'worktree_checkout_missing',
           sessionId: 'session-1',
-          path: '.qwen/worktrees/task',
+          path: '.10router/worktrees/task',
         },
         'worktree checkout missing',
       ),

@@ -15,7 +15,7 @@ const output =
   process.argv[2] ??
   path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
-    '../../.qwen/e2e-tests/runtime-shell-sandbox',
+    '../../.10router/e2e-tests/runtime-shell-sandbox',
   );
 await fs.mkdir(output, { recursive: true });
 const root = await fs.mkdtemp(

@@ -737,7 +737,7 @@ export function getCoreSystemPrompt(
     interactionMode,
   );
   // if QWEN_SYSTEM_MD is set (and not 0|false), override system prompt from file
-  // default path is .qwen/system.md (project-level), can be overridden via QWEN_SYSTEM_MD
+  // default path is .10router/system.md (project-level), can be overridden via QWEN_SYSTEM_MD
   const promptSource = source ?? loadCoreSystemPromptSource();
   const systemMdEnabled = promptSource.systemPrompt !== undefined;
   const systemMdPath = promptSource.systemMdPath;
@@ -834,7 +834,7 @@ export interface SystemPromptLayers {
    */
   mediaGuidance?: string | null;
   /**
-   * Context layer: concatenated context files (QWEN.md hierarchy, baseline
+   * Context layer: concatenated context files (10ROUTER.md hierarchy, baseline
    * rules, extension files). Reloaded only on explicit refresh.
    */
   contextFiles?: string;
@@ -1589,7 +1589,7 @@ Find something genuinely interesting or amusing from the session summaries.`,
    - Example: "To connect to GitHub, run \`qwen mcp add --header "Authorization: Bearer your_github_mcp_pat" --transport http github https://api.githubcopilot.com/mcp/\` and set the AUTHORIZATION header with your PAT. Then you can ask Qwen to query issues, PRs, or repos."
 
 2. **Custom Skills**: Reusable prompts you define as markdown files that run with a single /command.
-   - How to use: Create \`.qwen/skills/wrapup/SKILL.md\` with instructions. Then type \`/wrapup\` to run it.
+   - How to use: Create \`.10router/skills/wrapup/SKILL.md\` with instructions. Then type \`/wrapup\` to run it.
    - Good for: repetitive workflows - /wrapup, /review, /test, /deploy, /pr, or complex multi-step workflows
    - SKILL.md format:
     \`\`\`
@@ -1623,7 +1623,7 @@ Find something genuinely interesting or amusing from the session summaries.`,
 Call respond_in_schema function with A VALID JSON OBJECT as argument:
 {
   "Qwen_md_additions": [
-    {"addition": "A specific line or block to add to QWEN.md based on workflow patterns. E.g., 'Always run tests after modifying auth-related files'", "why": "1 sentence explaining why this would help based on actual sessions", "prompt_scaffold": "Instructions for where to add this in QWEN.md. E.g., 'Add under ## Testing section'"}
+    {"addition": "A specific line or block to add to 10ROUTER.md based on workflow patterns. E.g., 'Always run tests after modifying auth-related files'", "why": "1 sentence explaining why this would help based on actual sessions", "prompt_scaffold": "Instructions for where to add this in 10ROUTER.md. E.g., 'Add under ## Testing section'"}
   ],
   "features_to_try": [
     {"feature": "Feature name from QC FEATURES REFERENCE above", "one_liner": "What it does", "why_for_you": "Why this would help YOU based on your sessions", "example_code": "Actual command or config to copy"}

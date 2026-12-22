@@ -96,7 +96,7 @@ const passthroughMutate = (opts?: { strict?: boolean }) => {
 const ROOT = fs.realpathSync(
   fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-wt-routes-mocked-')),
 );
-const LINKED_PATH = path.join(ROOT, '.qwen', 'worktrees', 'swift-fox');
+const LINKED_PATH = path.join(ROOT, '.10router', 'worktrees', 'swift-fox');
 
 afterAll(() => {
   fs.rmSync(ROOT, { recursive: true, force: true });
@@ -296,7 +296,7 @@ describe('workspace git worktree routes', () => {
     // prefix test on the relative path reads it as the parent and drops it.
     const dotted = {
       ...LINKED,
-      path: path.join(ROOT, '.qwen', 'worktrees', '..data'),
+      path: path.join(ROOT, '.10router', 'worktrees', '..data'),
     };
     listMock.mockResolvedValue([MAIN, dotted]);
     const app = mount([runtime('primary', ROOT, true)]);

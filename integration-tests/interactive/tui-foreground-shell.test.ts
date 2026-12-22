@@ -95,7 +95,7 @@ async function withForegroundShell(
   const childDir = join(temp, 'fixture');
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/tui-foreground-shell');
+    join(root, '.10router/e2e-tests/tui-foreground-shell');
   for (const dir of [workspace, home, runtimeDir, temp, childDir, output])
     mkdirSync(dir, { recursive: true });
   const evidence = mkdtempSync(

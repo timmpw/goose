@@ -31,15 +31,15 @@ export const DISPOSABLE_IGNORED_ROOTS: ReadonlySet<string> = new Set([
 
 /**
  * Multi-segment ignored subpaths that are always regenerable or tool-managed
- * scratch/nested worktrees (e.g. `.qwen/worktrees/`, `.qwen/tmp/`,
- * `.qwen/cache/`, `target/debug/`, `target/release/`). Using multi-segment
- * subpaths preserves sibling user/agent files such as `.qwen/settings.local.json`
- * or `.qwen/pr-drafts/`.
+ * scratch/nested worktrees (e.g. `.10router/worktrees/`, `.10router/tmp/`,
+ * `.10router/cache/`, `target/debug/`, `target/release/`). Using multi-segment
+ * subpaths preserves sibling user/agent files such as `.10router/settings.local.json`
+ * or `.10router/pr-drafts/`.
  */
 export const DISPOSABLE_IGNORED_SUBPATHS: readonly string[] = [
-  '.qwen/worktrees',
-  '.qwen/tmp',
-  '.qwen/cache',
+  '.10router/worktrees',
+  '.10router/tmp',
+  '.10router/cache',
   'target/debug',
   'target/release',
 ];
@@ -97,11 +97,11 @@ export function isDisposableIgnoredEntry(
 }
 
 /**
- * When `.gitignore` ignores an entire directory (e.g. `.qwen/` or `target/`),
+ * When `.gitignore` ignores an entire directory (e.g. `.10router/` or `target/`),
  * `git status --ignored=matching` collapses it to a single `!! <dir>/` row.
  * Returns any disposable subpaths nested strictly inside that directory so
  * both snapshot exclusion and has-work checks can waive those subtrees while
- * preserving real sibling files (like `.qwen/settings.local.json`).
+ * preserving real sibling files (like `.10router/settings.local.json`).
  */
 export function disposableSubpathsUnderIgnoredDir(
   ignoredDir: string,
@@ -129,7 +129,7 @@ export function disposableSubpathsUnderIgnoredDir(
 }
 
 /**
- * Checks whether a collapsed ignored ancestor directory (such as `!! .qwen/`)
+ * Checks whether a collapsed ignored ancestor directory (such as `!! .10router/`)
  * contains at least one entry and every entry inside it is either a disposable
  * subpath/root or a symlink. Fails closed (`false`) on empty dirs, read errors,
  * or any unrecognized sibling file/directory.

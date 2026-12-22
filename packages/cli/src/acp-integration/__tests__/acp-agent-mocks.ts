@@ -315,7 +315,7 @@ vi.mock('@qwen-code/qwen-code-core', async (importOriginal) => ({
       ideContextStore: core.ideContextStore,
     }),
   )),
-  QWEN_DIR: '.qwen',
+  QWEN_DIR: '.10router',
   BTW_MAX_INPUT_LENGTH: (
     await importOriginal<typeof import('@qwen-code/qwen-code-core')>()
   ).BTW_MAX_INPUT_LENGTH,
@@ -781,9 +781,9 @@ vi.mock('@qwen-code/qwen-code-core', async (importOriginal) => ({
     },
   ),
   clearCachedCredentialFile: vi.fn(),
-  getAllMemoryFilenames: vi.fn(() => ['QWEN.md', 'AGENTS.md']),
+  getAllMemoryFilenames: vi.fn(() => ['10ROUTER.md', 'AGENTS.md']),
   getAutoMemoryRoot: vi.fn(
-    (projectRoot: string) => `${projectRoot}/.qwen/memory`,
+    (projectRoot: string) => `${projectRoot}/.10router/memory`,
   ),
   getUserAutoMemoryRoot: vi.fn(() => '/tmp/user-memory'),
   QwenOAuth2Event: {},
@@ -880,7 +880,7 @@ vi.mock('@qwen-code/qwen-code-core', async (importOriginal) => ({
       getGlobalQwenDir: vi.fn(() => '/tmp/qwen-global-test'),
       getGlobalTempDir: vi.fn(() => '/tmp/qwen-global-temp'),
       getUserExtensionsDir: vi.fn(() => '/tmp/qwen-extensions'),
-      getUserWorkflowsDir: vi.fn(() => '/home/test/.qwen/workflows'),
+      getUserWorkflowsDir: vi.fn(() => '/home/test/.10router/workflows'),
       getRuntimeBaseDir: vi.fn(() => '/tmp/qwen-runtime-test'),
       runWithResolvedRuntimeBaseDir: vi.fn(
         (_runtimeBaseDir: string, operation: () => unknown) => operation(),
@@ -1093,7 +1093,7 @@ vi.mock('@qwen-code/settings/config/settings.js', () => {
     reloadEnvironment: vi.fn(() => ({ updatedKeys: [], removedKeys: [] })),
   };
 });
-const userSettingsPath = '/home/test/.qwen/settings.json';
+const userSettingsPath = '/home/test/.10router/settings.json';
 
 // Passthrough: the real cache would serve the first mockReturnValue to every
 // later same-cwd call, breaking tests that re-point loadSettings per call.
@@ -1182,7 +1182,7 @@ vi.mock('../../ui/commands/contextCommand.js', () => ({
     loadedSkillBodiesTokens: 0,
     memoryFilesTokens: 50,
     breakdown: { instructionFiles: 30, memoryFiles: 20 },
-    instructionFiles: [{ path: 'QWEN.md', tokens: 30 }],
+    instructionFiles: [{ path: '10ROUTER.md', tokens: 30 }],
     categories: [],
     builtinTools: [],
     mcpTools: [],
@@ -1222,13 +1222,13 @@ vi.mock('@qwen-code/serve/support/i18n/languageUtils.js', () => ({
     ) => {
       const p = config?.getOutputLanguageFilePath();
       if (!p) {
-        config?.setOutputLanguageFilePath('/mock/.qwen/output-language.md');
+        config?.setOutputLanguageFilePath('/mock/.10router/output-language.md');
       }
     },
   ),
   getOutputLanguageFilePath: vi
     .fn()
-    .mockReturnValue('/mock/.qwen/output-language.md'),
+    .mockReturnValue('/mock/.10router/output-language.md'),
   resolveOutputLanguage: vi.fn((v: string | null | undefined) => v ?? 'auto'),
   resolveOutputLanguageOrPreserveAuto: vi.fn(
     (v: string | null | undefined) => v ?? 'auto',

@@ -288,11 +288,11 @@ export function runStatus(args: {
    * `gitTrusted` false, unchecked. The daemon's listing runs on its own
    * thread, where a git command that hangs would hold every request. */
   git?: boolean;
-  /** Scan only this worktree's `.qwen/tmp`, not the whole clone. By default
+  /** Scan only this worktree's `.10router/tmp`, not the whole clone. By default
    * every worktree of the clone is scanned, so a watch is found whichever of
    * them holds it. */
   root?: string;
-  /** Scan exactly these worktrees' `.qwen/tmp`, running no git command to
+  /** Scan exactly these worktrees' `.10router/tmp`, running no git command to
    * find them: the daemon enumerates the clone's worktrees itself, on its
    * own short timeout, and passes them here. Takes precedence over `root`. */
   roots?: string[];
@@ -308,17 +308,17 @@ export function runStatus(args: {
     args.roots ??
     (args.root !== undefined ? [args.root] : cloneWorktreeRoots());
   // Only genuine, non-nested worktrees of this clone are read: a watch
-  // worktree's own `.qwen/tmp` or a foreign repository at a stale entry must
+  // worktree's own `.10router/tmp` or a foreign repository at a stale entry must
   // not forge a watch.
   const scanRoots =
     args.preVouched && args.roots ? roots : vouchedScanRoots(roots);
   const primary = scanRoots[0];
-  // The worktree whose `.qwen/tmp` holds each PR's state. Git forbids one
+  // The worktree whose `.10router/tmp` holds each PR's state. Git forbids one
   // branch in two worktrees, so a PR's watch lives in at most one; a stale
   // state file left in another loses to the one with a live worktree.
   const rootByPr = new Map<number, string>();
   for (const root of scanRoots) {
-    const tmp = join(root, '.qwen', 'tmp');
+    const tmp = join(root, '.10router', 'tmp');
     let found: number[];
     try {
       found = (existsSync(tmp) ? readdirSync(tmp) : [])
@@ -329,7 +329,7 @@ export function runStatus(args: {
         .filter((n) => args.pr === undefined || n === args.pr);
     } catch (err) {
       // The primary root's read failure is a real diagnostic, not an empty
-      // listing — surface it. A sibling worktree's `.qwen/tmp` may be a
+      // listing — surface it. A sibling worktree's `.10router/tmp` may be a
       // regular file or inaccessible (ENOTDIR/EACCES); that root holds no
       // readable watch, and one bad sibling must not abort the listing of
       // every other worktree's watches (a 500 for the whole clone via daemon).
@@ -455,7 +455,7 @@ export function runStatus(args: {
 
 /**
  * Non-blocking async equivalent of `runStatus({ git: false })` for the daemon
- * HTTP listing path. Reads `.qwen/tmp` directories and watch state/gate/fix
+ * HTTP listing path. Reads `.10router/tmp` directories and watch state/gate/fix
  * files asynchronously without blocking the Node.js event loop, and returns
  * pre-read file signatures plus time inputs so the daemon can safely cache
  * unchanged listings.
@@ -499,7 +499,7 @@ export async function runStatusAsync(args: {
 
   const rootByPr = new Map<number, string>();
   for (const root of scanRoots) {
-    const tmp = join(root, '.qwen', 'tmp');
+    const tmp = join(root, '.10router', 'tmp');
     let names: string[] = [];
     try {
       names = await readdirAsync(tmp);

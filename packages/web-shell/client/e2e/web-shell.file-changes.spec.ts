@@ -21,9 +21,9 @@ for (const onlyNoise of [false, true]) {
     const paths = [
       ...visible.map((file) => `${cwd}/${file}`),
       `${cwd}/ignored.log`,
-      `${cwd}/.qwen/tmp/helper.py`,
+      `${cwd}/.10router/tmp/helper.py`,
       `${cwd}-other/outside.ts`,
-      '/Users/example/.qwen/memory/feedback.md',
+      '/Users/example/.10router/memory/feedback.md',
     ];
     const controlEvents = onlyNoise
       ? [
@@ -85,7 +85,7 @@ for (const onlyNoise of [false, true]) {
           releases.push(resolve);
         });
       await route.fulfill({
-        json: { ignoredPaths: ['ignored.log', '.qwen/tmp/helper.py'] },
+        json: { ignoredPaths: ['ignored.log', '.10router/tmp/helper.py'] },
       });
     });
     await page.goto(`/session/${scenario.sessionId}?lang=en`);
@@ -101,7 +101,7 @@ for (const onlyNoise of [false, true]) {
         [
           ...visible,
           'ignored.log',
-          '.qwen/tmp/helper.py',
+          '.10router/tmp/helper.py',
           ...(onlyNoise ? ['control.ts'] : []),
         ].sort(),
       );

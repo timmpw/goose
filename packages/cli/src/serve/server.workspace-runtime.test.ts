@@ -68,20 +68,23 @@ describe('createServeApp', () => {
           .send({});
         expect(res.status).toBe(200);
         expect(res.body.action).toBe('created');
-        expect(res.body.path).toContain('QWEN.md');
+        expect(res.body.path).toContain('10ROUTER.md');
       } finally {
         await fsp.rm(wsRoot, { recursive: true, force: true });
       }
     });
 
     it('forwards force:true to the bridge', async () => {
-      // Create a workspace with an existing non-empty QWEN.md to trigger
+      // Create a workspace with an existing non-empty 10ROUTER.md to trigger
       // the conflict → force:true overwrite path.
       const wsRoot = await fsp.mkdtemp(
         path.join(os.tmpdir(), 'qwen-init-force-'),
       );
       try {
-        await fsp.writeFile(path.join(wsRoot, 'QWEN.md'), 'existing content');
+        await fsp.writeFile(
+          path.join(wsRoot, '10ROUTER.md'),
+          'existing content',
+        );
         const bridge = fakeBridge();
         const opts: ServeOptions = {
           ...baseOpts,
@@ -164,7 +167,7 @@ describe('createServeApp', () => {
       );
       try {
         await fsp.writeFile(
-          path.join(wsRoot, 'QWEN.md'),
+          path.join(wsRoot, '10ROUTER.md'),
           'non-empty content here',
         );
         const bridge = fakeBridge();
@@ -182,7 +185,7 @@ describe('createServeApp', () => {
         expect(res.body).toMatchObject({
           code: 'workspace_init_conflict',
         });
-        expect(res.body.path).toContain('QWEN.md');
+        expect(res.body.path).toContain('10ROUTER.md');
       } finally {
         await fsp.rm(wsRoot, { recursive: true, force: true });
       }
@@ -232,7 +235,7 @@ describe('createServeApp', () => {
           await fsp.writeFile(path.join(outsideDir, 'target.md'), 'outside');
           await fsp.symlink(
             path.join(outsideDir, 'target.md'),
-            path.join(wsRoot, 'QWEN.md'),
+            path.join(wsRoot, '10ROUTER.md'),
           );
           const bridge = fakeBridge();
           const opts: ServeOptions = {
@@ -1548,7 +1551,7 @@ describe('createServeApp channel webhooks', () => {
           [primary, 'primary-channel'],
           [secondary, 'secondary-channel'],
         ]) {
-          const qwenDir = path.join(workspace, '.qwen');
+          const qwenDir = path.join(workspace, '.10router');
           await fsp.mkdir(qwenDir);
           await fsp.writeFile(
             path.join(qwenDir, 'settings.json'),
@@ -1674,9 +1677,9 @@ describe('createServeApp channel webhooks', () => {
       );
       try {
         process.env['QWEN_HOME'] = tempHome;
-        await fsp.mkdir(path.join(workspace, '.qwen'));
+        await fsp.mkdir(path.join(workspace, '.10router'));
         await fsp.writeFile(
-          path.join(workspace, '.qwen', 'settings.json'),
+          path.join(workspace, '.10router', 'settings.json'),
           JSON.stringify({
             channels: {
               old: {

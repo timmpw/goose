@@ -761,7 +761,7 @@ function filterToSession(
 // ─── Entry points ─────────────────────────────────────────────────────────
 
 export interface ExportOmniTrajectoryOptions {
-  /** `.qwen/omni` root holding memory.json. */
+  /** `.10router/omni` root holding memory.json. */
   omniRootDir: string;
   /** Path to the session's chat-record JSONL. */
   transcriptPath: string;

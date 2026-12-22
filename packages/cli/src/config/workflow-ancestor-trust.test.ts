@@ -110,7 +110,7 @@ describe('local workflow ancestor trust', () => {
     .each(['ancestor', 'qwen', 'workflows'] as const)(
     'R1-30 rejects a forged Git boundary with world-writable %s',
     async (component) => {
-      const workflowDirectory = path.join(repo, '.qwen', 'workflows');
+      const workflowDirectory = path.join(repo, '.10router', 'workflows');
       mkdirSync(workflowDirectory, { recursive: true });
       writeFileSync(path.join(repo, '.git'), 'gitdir: /attacker/forged');
       writeFileSync(

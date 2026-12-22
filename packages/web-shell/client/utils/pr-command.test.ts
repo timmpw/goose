@@ -378,7 +378,7 @@ describe('executeDirectPrCommand', () => {
     corrupt.sessionStatus.mockResolvedValueOnce({
       sessionId: 'sess-1',
       prsUnreadable: true,
-      worktree: { path: '/work/repo/.qwen/worktrees/wt-corrupt' },
+      worktree: { path: '/work/repo/.10router/worktrees/wt-corrupt' },
     });
     corrupt.workspaceGitHubResolvePullRequest.mockResolvedValueOnce({
       v: 1,
@@ -398,7 +398,7 @@ describe('executeDirectPrCommand', () => {
     });
     expect(corrupt.workspaceGitHubResolvePullRequest).toHaveBeenCalledWith(
       '42',
-      '/work/repo/.qwen/worktrees/wt-corrupt',
+      '/work/repo/.10router/worktrees/wt-corrupt',
       'sess-1',
     );
     expect(corrupt.updateSessionMetadata).toHaveBeenCalledWith(
@@ -504,7 +504,7 @@ describe('executeDirectPrCommand', () => {
   it('resolves bare numbers (including merged PRs), propagates worktree cwd, and binds to the captured sessionId explicitly', async () => {
     const h = createHarness({
       prs: [],
-      worktreePath: '/work/repo/.qwen/worktrees/wt-1',
+      worktreePath: '/work/repo/.10router/worktrees/wt-1',
     });
     h.workspaceGitHubResolvePullRequest.mockResolvedValueOnce({
       v: 1,
@@ -528,7 +528,7 @@ describe('executeDirectPrCommand', () => {
     expect(h.workspaceByCwd).toHaveBeenCalledWith('/work/repo');
     expect(h.workspaceGitHubResolvePullRequest).toHaveBeenCalledWith(
       '16865',
-      '/work/repo/.qwen/worktrees/wt-1',
+      '/work/repo/.10router/worktrees/wt-1',
       'sess-captured',
     );
     expect(h.updateSessionMetadata).toHaveBeenCalledWith(
@@ -568,14 +568,14 @@ describe('executeDirectPrCommand', () => {
       sessionId: 'sess-captured',
       clientId: 'cli-1',
       workspaceCwd: '/work/repo',
-      worktreePath: '/work/repo/.qwen/worktrees/explicit-wt',
+      worktreePath: '/work/repo/.10router/worktrees/explicit-wt',
       client: h.client,
       capabilities: h.capabilities,
       t,
     });
     expect(h.workspaceGitHubResolvePullRequest).toHaveBeenLastCalledWith(
       '16865',
-      '/work/repo/.qwen/worktrees/explicit-wt',
+      '/work/repo/.10router/worktrees/explicit-wt',
       'sess-captured',
     );
   });

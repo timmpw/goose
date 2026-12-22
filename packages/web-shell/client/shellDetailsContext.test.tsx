@@ -29,7 +29,7 @@ function makeShellTask(
     id,
     label: 'gh-pr-watch',
     description: 'Watch PR CI',
-    command: 'node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+    command: 'node ~/.10router/scripts/gh-pr-watch.mjs 20346',
     cwd: '/tmp/repo',
     status: 'running',
     startTime: 1_000,

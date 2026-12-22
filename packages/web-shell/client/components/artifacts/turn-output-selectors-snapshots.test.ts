@@ -50,7 +50,7 @@ function savedSnapshot(
 describe('getArtifactsByTurn same-turn web_preview_snapshot deduplication', () => {
   it('collapses same-turn republish drafts for the same publishedUrl to the latest snapshot while keeping workspace artifacts', () => {
     const publishedUrl =
-      'file:///home/user/.qwen/artifacts/166873ab91b6c8e1/index.html';
+      'file:///home/user/.10router/artifacts/166873ab91b6c8e1/index.html';
     const messages = [
       userMessage('u1', '生成中文 HTML 介绍 PR 21104', 'turn-1'),
       toolGroup('tg1', [

@@ -148,7 +148,7 @@ function runResolveAnchors(args: ResolveAnchorsArgs): void {
   };
 
   // The directory of the path the CALLER chose, which is not necessarily
-  // `.qwen/tmp` — `--out reports/anchors.json` is a legal request, and creating
+  // `.10router/tmp` — `--out reports/anchors.json` is a legal request, and creating
   // the temp dir instead answered it with ENOENT.
   mkdirSync(dirname(resolve(args.out)), { recursive: true });
   writeFileSync(args.out, JSON.stringify(report, null, 2), 'utf8');

@@ -102,11 +102,11 @@ describe('vouchedScanRoots', () => {
     expect(vouched).toEqual([missing]);
   });
 
-  it('drops roots nested in another root .qwen/tmp and keeps sync/async in parity', async () => {
-    const nestedExact = join(wt, '.qwen', 'tmp');
-    const nestedChild = join(wt, '.qwen', 'tmp', 'autofix-pr-7');
-    const nestedDeep = join(wt, '.qwen', 'tmp', 'a', 'b');
-    const siblingPrefix = join(wt, '.qwen', 'tmp2');
+  it('drops roots nested in another root .10router/tmp and keeps sync/async in parity', async () => {
+    const nestedExact = join(wt, '.10router', 'tmp');
+    const nestedChild = join(wt, '.10router', 'tmp', 'autofix-pr-7');
+    const nestedDeep = join(wt, '.10router', 'tmp', 'a', 'b');
+    const siblingPrefix = join(wt, '.10router', 'tmp2');
     git(bare, 'worktree', 'add', '-q', '--detach', nestedChild);
     git(bare, 'worktree', 'add', '-q', '--detach', siblingPrefix);
     const roots = [
@@ -168,7 +168,7 @@ describe('vouchedScanRoots', () => {
       join(badTargetWt, '.git'),
       `gitdir: ${join(foreign, '.git')}\n`,
     );
-    const plantedTmp = join(badTargetWt, '.qwen', 'tmp');
+    const plantedTmp = join(badTargetWt, '.10router', 'tmp');
     mkdirSync(plantedTmp, { recursive: true });
     writeFileSync(
       join(plantedTmp, 'autofix-pr-7-state.json'),
@@ -191,7 +191,7 @@ describe('vouchedScanRoots', () => {
     const makeRoots = (n: number) => [
       bare,
       wt,
-      join(wt, '.qwen', 'tmp', 'autofix-pr-99'),
+      join(wt, '.10router', 'tmp', 'autofix-pr-99'),
       ...Array.from({ length: n }, (_, i) => join(dir, `wt-${i}`)),
     ];
     const smallRoots = makeRoots(100);

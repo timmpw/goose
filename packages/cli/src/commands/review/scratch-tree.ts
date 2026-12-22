@@ -405,9 +405,9 @@ function resetScratchTree(
       );
     if (commonOf(tree) !== commonOf(worktree)) return false;
     // EVERY ancestor, not just the parent. The first cut lstat'd `dirname(tree)`
-    // on the stated premise that `.qwen/tmp` is the one component above the leaf
+    // on the stated premise that `.10router/tmp` is the one component above the leaf
     // anything here can replace — which is false one hop higher: a link at
-    // `.qwen` redirects the whole path, and then every check in this gate agrees
+    // `.10router` redirects the whole path, and then every check in this gate agrees
     // with every other because they all resolve THROUGH it (measured: toplevel
     // self-equality, common-dir equality, gitdir ≠ commondir and even the
     // backpointer round-trip all pass, because the entry's own lexical path

@@ -110,7 +110,7 @@ describeWithBinary('usage-scanner recovered rows and chunk boundaries', () => {
 
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-chunks-'));
-    qwenDir = path.join(tmpHome, '.qwen');
+    qwenDir = path.join(tmpHome, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     globalDirSpy = vi
       .spyOn(Storage, 'getGlobalQwenDir')

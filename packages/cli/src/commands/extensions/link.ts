@@ -112,7 +112,7 @@ export const linkCommand: CommandModule = {
       })
       .option('local-only', {
         describe: t(
-          'Keep a workspace-scoped link host-local in state.json instead of writing .qwen/extensions.json.',
+          'Keep a workspace-scoped link host-local in state.json instead of writing .10router/extensions.json.',
         ),
         type: 'boolean',
         default: false,

@@ -235,9 +235,9 @@ describe('Mid-turn submit', () => {
 
   it('holds a slash command back mid-turn and runs it once the stream ends', async () => {
     await rigSetup('mid-turn-deferred-command');
-    rig.mkdir('.qwen/commands');
+    rig.mkdir('.10router/commands');
     rig.createFile(
-      '.qwen/commands/defer-probe.md',
+      '.10router/commands/defer-probe.md',
       `---\ndescription: Deferred command probe\n---\n${DEFERRED_CANARY} {{args}}\n`,
     );
     const held = heldFirstTurn();

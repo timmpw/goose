@@ -267,7 +267,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       const daemonSettings = cache();
 
       // A subdirectory is the same workspace for `.env` purposes, but its
-      // LoadedSettings is scoped to <subdir>/.qwen/settings.json — adopting it
+      // LoadedSettings is scoped to <subdir>/.10router/settings.json — adopting it
       // would repoint every daemon-global reader at that file.
       await agent.extMethod('qwen/settings/getMemory', {
         cwd: '/tmp/packages/api',
@@ -430,7 +430,11 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     );
     const invalidWorkspace = path.join(root, 'invalid');
     const healthyWorkspace = path.join(root, 'healthy');
-    const invalidFile = path.join(invalidWorkspace, '.qwen', 'settings.json');
+    const invalidFile = path.join(
+      invalidWorkspace,
+      '.10router',
+      'settings.json',
+    );
     const backupFile = `${invalidFile}.corrupted`;
     const previousBackup = '{"previous": true}';
     const invalid = Object.assign(await setupSessionMocks('invalid-session'), {

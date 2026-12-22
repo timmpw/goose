@@ -36,7 +36,7 @@ function isTeamFileGitIgnored(gitRoot: string, filePath: string): boolean {
  * Team memory only actually reaches collaborators when its directory is
  * git-tracked. Two silent-inert cases defeat that: there is no git root (saved
  * memories land in an untracked local dir), or the directory is git-ignored —
- * e.g. a `.qwen/` directory-form ignore, which git never descends into, so a
+ * e.g. a `.10router/` directory-form ignore, which git never descends into, so a
  * `!`-reinclude below it is a no-op. Both leave the tier looking enabled while
  * sharing nothing.
  *
@@ -58,7 +58,7 @@ export function getTeamMemoryShareabilityWarning(
   }
   // Probe BOTH the index and a representative topic file. Judging only by the
   // index lets a config that re-includes MEMORY.md but ignores the memory files
-  // (e.g. `.qwen/team-memory/*.md` + `!.qwen/team-memory/MEMORY.md`) pass while
+  // (e.g. `.10router/team-memory/*.md` + `!.qwen/team-memory/MEMORY.md`) pass while
   // sharing nothing: the committed index would point at files no collaborator
   // can see. 'feedback.md' is a representative topic name; check-ignore matches
   // the pathname against the ignore rules whether or not the file exists.
@@ -76,9 +76,9 @@ export function getTeamMemoryShareabilityWarning(
     );
     return (
       `Team memory is enabled, but ${teamRoot} is git-ignored, so saved ` +
-      `memories are not shared. If your .gitignore excludes '.qwen/' ` +
-      `(directory form), change it to '.qwen/*' and re-include ` +
-      `'.qwen/team-memory/' (and its contents, e.g. '!.qwen/team-memory/**').`
+      `memories are not shared. If your .gitignore excludes '.10router/' ` +
+      `(directory form), change it to '.10router/*' and re-include ` +
+      `'.10router/team-memory/' (and its contents, e.g. '!.qwen/team-memory/**').`
     );
   }
   return null;

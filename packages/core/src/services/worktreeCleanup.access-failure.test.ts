@@ -33,7 +33,7 @@ describe('cleanupStaleAgentWorktreesWithStats pre-enumeration access', () => {
     repoRoot = path.join(parent, 'repo');
     await fs.mkdir(repoRoot);
     execFileSync('git', ['init', '-q'], { cwd: repoRoot });
-    worktreesDir = path.join(repoRoot, '.qwen', 'worktrees');
+    worktreesDir = path.join(repoRoot, '.10router', 'worktrees');
   });
 
   afterEach(async () => {

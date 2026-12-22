@@ -7,7 +7,7 @@
 /**
  * Verifies the OpenTUI auto-theme adaptation keeps the ink parity chain in
  * order — COLORFGBG → OSC 10/11 (renderer probe) → macOS appearance → dark
- * — plus Qwen Light/Dark pair selection and live `theme_mode` subscription.
+ * — plus 10Router Light/Dark pair selection and live `theme_mode` subscription.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';

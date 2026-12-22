@@ -116,7 +116,7 @@ describe('MemoryDialog', () => {
     vi.clearAllMocks();
     vi.spyOn(os, 'homedir').mockReturnValue(path.resolve('/home/qwen'));
     vi.stubEnv('DISPLAY', ':99');
-    vi.stubEnv('QWEN_HOME', path.join(os.homedir(), '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(os.homedir(), '.10router'));
     vi.stubEnv(
       'QWEN_CODE_MEMORY_BASE_DIR',
       path.join(os.homedir(), '.qwen-memory-test'),
@@ -160,7 +160,7 @@ describe('MemoryDialog', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders managed memory folders without advertising QWEN.md', () => {
+  it('renders managed memory folders without advertising 10ROUTER.md', () => {
     const { lastFrame } = render(<MemoryDialog onClose={vi.fn()} />);
 
     expect(lastFrame()).toContain('› 1. User memory');
@@ -171,7 +171,7 @@ describe('MemoryDialog', () => {
       'Memories are advisory context, not enforced rules.',
     );
     expect(lastFrame()).toContain('/permissions');
-    expect(lastFrame()).not.toContain('QWEN.md');
+    expect(lastFrame()).not.toContain('10ROUTER.md');
     expect(lastFrame()).not.toContain('Open auto-memory folder');
   });
 
@@ -525,7 +525,7 @@ describe('MemoryDialog', () => {
     expect(lastFrame()).toContain('› Confirm auto-skills before saving: off');
   });
 
-  it('keeps QWEN.md editor entries when managed memory is unavailable', async () => {
+  it('keeps 10ROUTER.md editor entries when managed memory is unavailable', async () => {
     const launchEditor = vi.fn();
     mockedUseLaunchEditor.mockReturnValue(launchEditor);
     mockedUseConfig.mockReturnValue({
@@ -544,10 +544,10 @@ describe('MemoryDialog', () => {
 
     expect(lastFrame()).toContain('› 1. User memory');
     expect(lastFrame()).toContain(
-      `Saved in ~${path.sep}.qwen${path.sep}QWEN.md`,
+      `Saved in ~${path.sep}.qwen${path.sep}10ROUTER.md`,
     );
     expect(lastFrame()).toContain('2. Project memory');
-    expect(lastFrame()).toContain('Saved in QWEN.md');
+    expect(lastFrame()).toContain('Saved in 10ROUTER.md');
 
     const keypressHandler = mockedUseKeypress.mock.calls[0][0];
     await act(async () => {
@@ -562,7 +562,7 @@ describe('MemoryDialog', () => {
     expect(mockedSpawn).not.toHaveBeenCalled();
   });
 
-  it('opens the project QWEN.md editor entry when managed memory is unavailable', async () => {
+  it('opens the project 10ROUTER.md editor entry when managed memory is unavailable', async () => {
     const launchEditor = vi.fn();
     mockedUseLaunchEditor.mockReturnValue(launchEditor);
     mockedUseConfig.mockReturnValue({
@@ -587,7 +587,7 @@ describe('MemoryDialog', () => {
     });
 
     expect(launchEditor).toHaveBeenCalledWith(
-      path.join('/tmp/project', 'QWEN.md'),
+      path.join('/tmp/project', '10ROUTER.md'),
     );
     expect(mockedSpawn).not.toHaveBeenCalled();
   });

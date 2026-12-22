@@ -92,9 +92,9 @@ describe('memory-bootstrap-cache', () => {
 
   it('caches immutable hierarchical memory snapshots, replays InstructionsLoaded callbacks, and invalidates on file/dir edits', async () => {
     const { root, qwenHome, projectA } = createWorkspaceFixture();
-    const globalFile = path.join(qwenHome, 'QWEN.md');
+    const globalFile = path.join(qwenHome, '10ROUTER.md');
     const importedFile = path.join(projectA, 'imported.md');
-    const projectFile = path.join(projectA, 'QWEN.md');
+    const projectFile = path.join(projectA, '10ROUTER.md');
     fs.writeFileSync(globalFile, 'Global instructions\n', 'utf8');
     fs.writeFileSync(importedFile, 'Imported rule v1\n', 'utf8');
     fs.writeFileSync(
@@ -170,10 +170,10 @@ describe('memory-bootstrap-cache', () => {
     );
     expect(afterImportEdit.memoryContent).toContain('Imported rule v2');
 
-    // Adding a new .qwen/rules file invalidates the snapshot immediately.
+    // Adding a new .10router/rules file invalidates the snapshot immediately.
     await ageTreeBackAndSettle(root);
     await loadServerHierarchicalMemory(projectA, [], fileService, [], true);
-    const rulesDir = path.join(projectA, '.qwen', 'rules');
+    const rulesDir = path.join(projectA, '.10router', 'rules');
     fs.mkdirSync(rulesDir, { recursive: true });
     fs.writeFileSync(
       path.join(rulesDir, 'baseline.md'),
@@ -193,14 +193,18 @@ describe('memory-bootstrap-cache', () => {
 
   it('strictly isolates folderTrust, explicitOnly (bareMode), and worktree cwd boundaries', async () => {
     const { root, qwenHome, projectA, projectB } = createWorkspaceFixture();
-    fs.writeFileSync(path.join(qwenHome, 'QWEN.md'), 'Global shared\n', 'utf8');
     fs.writeFileSync(
-      path.join(projectA, 'QWEN.md'),
+      path.join(qwenHome, '10ROUTER.md'),
+      'Global shared\n',
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(projectA, '10ROUTER.md'),
       'Secret workspace A instructions\n',
       'utf8',
     );
     fs.writeFileSync(
-      path.join(projectB, 'QWEN.md'),
+      path.join(projectB, '10ROUTER.md'),
       'Workspace B instructions\n',
       'utf8',
     );
@@ -255,18 +259,22 @@ describe('memory-bootstrap-cache', () => {
 
   it('shares repository context across linked worktrees while isolating repos, trust, and edits', async () => {
     const { root, qwenHome } = createWorkspaceFixture();
-    fs.writeFileSync(path.join(qwenHome, 'QWEN.md'), 'Global shared\n', 'utf8');
+    fs.writeFileSync(
+      path.join(qwenHome, '10ROUTER.md'),
+      'Global shared\n',
+      'utf8',
+    );
     const repoA = path.join(root, 'repo-a-real');
     const repoB = path.join(root, 'repo-b-real');
     const initRepo = (dir: string, instructions: string): void => {
-      fs.mkdirSync(path.join(dir, '.qwen', 'rules'), { recursive: true });
+      fs.mkdirSync(path.join(dir, '.10router', 'rules'), { recursive: true });
       execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: dir });
       execFileSync('git', ['config', 'user.email', 't@e.com'], { cwd: dir });
       execFileSync('git', ['config', 'user.name', 't'], { cwd: dir });
       execFileSync('git', ['config', 'commit.gpgsign', 'false'], { cwd: dir });
-      fs.writeFileSync(path.join(dir, 'QWEN.md'), instructions, 'utf8');
+      fs.writeFileSync(path.join(dir, '10ROUTER.md'), instructions, 'utf8');
       fs.writeFileSync(
-        path.join(dir, '.qwen', 'rules', 'conditional.md'),
+        path.join(dir, '.10router', 'rules', 'conditional.md'),
         '---\npaths: ["src/**/*.ts"]\n---\nConditional rule body\n',
         'utf8',
       );
@@ -330,7 +338,7 @@ describe('memory-bootstrap-cache', () => {
     // Editing a linked worktree's context file invalidates the shared snapshot
     // and reloads the edited content.
     fs.writeFileSync(
-      path.join(wt1, 'QWEN.md'),
+      path.join(wt1, '10ROUTER.md'),
       'REPO_A_INSTRUCTIONS_EDITED\n',
       'utf8',
     );
@@ -346,7 +354,7 @@ describe('memory-bootstrap-cache', () => {
     // Adding a rules file in another worktree also invalidates the shared
     // entry through the rules directory signature.
     fs.writeFileSync(
-      path.join(wt1, '.qwen', 'rules', 'added.md'),
+      path.join(wt1, '.10router', 'rules', 'added.md'),
       'ADDED_RULE_BODY\n',
       'utf8',
     );
@@ -356,7 +364,7 @@ describe('memory-bootstrap-cache', () => {
 
   it('protects against same-tick same-length racy edits (MIN_RACY_FILE_AGE_MS)', async () => {
     const { projectA } = createWorkspaceFixture();
-    const projectFile = path.join(projectA, 'QWEN.md');
+    const projectFile = path.join(projectA, '10ROUTER.md');
     fs.writeFileSync(projectFile, 'TOKEN_AAAA\n', 'utf8');
     const fileService = new FileDiscoveryService(projectA);
 
@@ -395,7 +403,7 @@ describe('memory-bootstrap-cache', () => {
 
   it('rejects watched fingerprints within the clock-skew window of load start', async () => {
     const { root, projectA } = createWorkspaceFixture();
-    const projectFile = path.join(projectA, 'QWEN.md');
+    const projectFile = path.join(projectA, '10ROUTER.md');
     fs.writeFileSync(projectFile, 'SKEW instructions\n', 'utf8');
     ageTreeBack(root);
     const stat = fs.statSync(projectFile, { bigint: true });
@@ -404,7 +412,7 @@ describe('memory-bootstrap-cache', () => {
     const payload = {
       memoryContent: 'SKEW instructions\n',
       fileCount: 1,
-      contextFilePaths: ['QWEN.md'],
+      contextFilePaths: ['10ROUTER.md'],
       ruleCount: 0,
       conditionalRules: [],
       projectRoot: projectA,
@@ -440,7 +448,7 @@ describe('memory-bootstrap-cache', () => {
 
   it('rejects whole-second-quantized fingerprints within their coarse quantum of load start', async () => {
     const { projectA } = createWorkspaceFixture();
-    const projectFile = path.join(projectA, 'QWEN.md');
+    const projectFile = path.join(projectA, '10ROUTER.md');
     fs.writeFileSync(projectFile, 'COARSE instructions\n', 'utf8');
     const wholeSecondTarget = Math.floor((Date.now() + 1_000) / 1_000) * 1_000;
     fs.utimesSync(
@@ -455,7 +463,7 @@ describe('memory-bootstrap-cache', () => {
     const payload = {
       memoryContent: 'COARSE instructions\n',
       fileCount: 1,
-      contextFilePaths: ['QWEN.md'],
+      contextFilePaths: ['10ROUTER.md'],
       ruleCount: 0,
       conditionalRules: [],
       projectRoot: projectA,
@@ -506,7 +514,7 @@ describe('memory-bootstrap-cache', () => {
 
   it('rejects subsecond-quantized fingerprints within their alignment quantum of load start', async () => {
     const { projectA } = createWorkspaceFixture();
-    const projectFile = path.join(projectA, 'QWEN.md');
+    const projectFile = path.join(projectA, '10ROUTER.md');
     fs.writeFileSync(projectFile, 'SUBSECOND instructions\n', 'utf8');
     const halfSecondTarget =
       Math.floor((Date.now() + 1_000) / 1_000) * 1_000 + 500;
@@ -522,7 +530,7 @@ describe('memory-bootstrap-cache', () => {
     const payload = {
       memoryContent: 'SUBSECOND instructions\n',
       fileCount: 1,
-      contextFilePaths: ['QWEN.md'],
+      contextFilePaths: ['10ROUTER.md'],
       ruleCount: 0,
       conditionalRules: [],
       projectRoot: projectA,
@@ -657,7 +665,7 @@ describe('memory-bootstrap-cache', () => {
     const importedFile = path.join(subDir, 'imported.md');
     fs.writeFileSync(importedFile, 'IMPORTED_BODY instructions\n', 'utf8');
     fs.writeFileSync(
-      path.join(projectA, 'QWEN.md'),
+      path.join(projectA, '10ROUTER.md'),
       'ROOT instructions\n@./docs/nested/imported.md\n',
       'utf8',
     );
@@ -700,7 +708,7 @@ describe('memory-bootstrap-cache', () => {
     const docsDir = path.join(projectA, 'docs');
     fs.mkdirSync(docsDir, { recursive: true });
     fs.writeFileSync(
-      path.join(projectA, 'QWEN.md'),
+      path.join(projectA, '10ROUTER.md'),
       'ROOT\n@./docs/later.md\n',
       'utf8',
     );
@@ -734,7 +742,7 @@ describe('memory-bootstrap-cache', () => {
 
   it('invalidates when a dangling context symlink target is created', async () => {
     const { root, projectA } = createWorkspaceFixture();
-    const linkPath = path.join(projectA, 'QWEN.md');
+    const linkPath = path.join(projectA, '10ROUTER.md');
     const targetPath = path.join(projectA, 'real-instructions.md');
     fs.symlinkSync(targetPath, linkPath);
     await ageTreeBackAndSettle(root);
@@ -762,7 +770,7 @@ describe('memory-bootstrap-cache', () => {
 
   it('never caches a snapshot whose watched file changed after its content was read', async () => {
     const { root, projectA } = createWorkspaceFixture();
-    const projectFile = path.join(projectA, 'QWEN.md');
+    const projectFile = path.join(projectA, '10ROUTER.md');
     fs.writeFileSync(projectFile, 'VERSION_ONE instructions\n', 'utf8');
     await ageTreeBackAndSettle(root);
     const fileService = new FileDiscoveryService(projectA);
@@ -805,12 +813,12 @@ describe('memory-bootstrap-cache', () => {
   it('remaps external global context relative paths in memoryContent across checkouts at different depths', async () => {
     const { root, qwenHome, projectA } = createWorkspaceFixture();
     fs.writeFileSync(
-      path.join(qwenHome, 'QWEN.md'),
+      path.join(qwenHome, '10ROUTER.md'),
       'GLOBAL_SHARED instructions\n',
       'utf8',
     );
     fs.writeFileSync(
-      path.join(projectA, 'QWEN.md'),
+      path.join(projectA, '10ROUTER.md'),
       'REPO_SHARED instructions\n',
       'utf8',
     );
@@ -823,12 +831,20 @@ describe('memory-bootstrap-cache', () => {
       cwd: projectA,
       stdio: 'ignore',
     });
-    execFileSync('git', ['add', 'QWEN.md'], { cwd: projectA, stdio: 'ignore' });
+    execFileSync('git', ['add', '10ROUTER.md'], {
+      cwd: projectA,
+      stdio: 'ignore',
+    });
     execFileSync('git', ['commit', '-m', 'init'], {
       cwd: projectA,
       stdio: 'ignore',
     });
-    const deepWorktree = path.join(projectA, '.qwen', 'worktrees', 'wt-deep');
+    const deepWorktree = path.join(
+      projectA,
+      '.10router',
+      'worktrees',
+      'wt-deep',
+    );
     fs.mkdirSync(path.dirname(deepWorktree), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', deepWorktree], {
       cwd: projectA,
@@ -853,11 +869,11 @@ describe('memory-bootstrap-cache', () => {
 
     const expectedMainRel = path.relative(
       projectA,
-      path.join(qwenHome, 'QWEN.md'),
+      path.join(qwenHome, '10ROUTER.md'),
     );
     const expectedDeepRel = path.relative(
       deepWorktree,
-      path.join(qwenHome, 'QWEN.md'),
+      path.join(qwenHome, '10ROUTER.md'),
     );
     expect(expectedDeepRel).not.toBe(expectedMainRel);
     expect(first.memoryContent).toContain(
@@ -886,7 +902,7 @@ describe('memory-bootstrap-cache', () => {
     const ext2 = path.join(root, 'COLLIDE.md');
     fs.writeFileSync(ext1, 'EXT_1_CONTENT\n', 'utf8');
     fs.writeFileSync(ext2, 'EXT_2_CONTENT\n', 'utf8');
-    fs.writeFileSync(path.join(repoDir, 'QWEN.md'), 'REPO_ROOT\n', 'utf8');
+    fs.writeFileSync(path.join(repoDir, '10ROUTER.md'), 'REPO_ROOT\n', 'utf8');
     execFileSync('git', ['init'], { cwd: repoDir, stdio: 'ignore' });
     execFileSync('git', ['config', 'user.email', 'test@example.com'], {
       cwd: repoDir,
@@ -896,12 +912,20 @@ describe('memory-bootstrap-cache', () => {
       cwd: repoDir,
       stdio: 'ignore',
     });
-    execFileSync('git', ['add', 'QWEN.md'], { cwd: repoDir, stdio: 'ignore' });
+    execFileSync('git', ['add', '10ROUTER.md'], {
+      cwd: repoDir,
+      stdio: 'ignore',
+    });
     execFileSync('git', ['commit', '-m', 'init'], {
       cwd: repoDir,
       stdio: 'ignore',
     });
-    const deepWorktree = path.join(repoDir, '.qwen', 'worktrees', 'wt-multi');
+    const deepWorktree = path.join(
+      repoDir,
+      '.10router',
+      'worktrees',
+      'wt-multi',
+    );
     fs.mkdirSync(path.dirname(deepWorktree), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', deepWorktree], {
       cwd: repoDir,

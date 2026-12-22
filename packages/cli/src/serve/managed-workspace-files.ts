@@ -173,7 +173,7 @@ export async function workspaceFileDirectories(
   };
 }
 
-const INSTRUCTION_FILES = ['QWEN.md', 'AGENTS.md'];
+const INSTRUCTION_FILES = ['10ROUTER.md', 'AGENTS.md'];
 const INSTRUCTION_FILE_BYTES = 64 * 1024;
 // Both files and the reply envelope must fit the 64 KiB worker output.
 const INSTRUCTION_RESULT_BYTES = 56 * 1024;
@@ -182,7 +182,7 @@ const INSTRUCTIONS_TRUNCATED =
 
 /**
  * One instruction file at the Workspace root. A symlink may name another file
- * inside the root (`AGENTS.md -> QWEN.md`) but never a host file, one physical
+ * inside the root (`AGENTS.md -> 10ROUTER.md`) but never a host file, one physical
  * file is read once, and anything missing or unreadable is simply absent.
  */
 async function readInstructionFile(

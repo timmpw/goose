@@ -394,7 +394,7 @@ export function prepareWorkspaceSnapshotRegistrationStore(
   const qwenHome =
     configuredHome === ''
       ? getGlobalQwenDirLite(env)
-      : (configuredHome ?? (home ? path.join(home, '.qwen') : undefined));
+      : (configuredHome ?? (home ? path.join(home, '.10router') : undefined));
   if (qwenHome === undefined) {
     if (runtime.env.mode !== 'parent-process') return undefined;
     const store = new WorkspaceRegistrationStore(runtime.workspaceCwd);

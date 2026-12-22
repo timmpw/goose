@@ -8,7 +8,7 @@ empty extension.
 ```
 starter/
 ├── qwen-extension.json        # Manifest: name, version, context file, MCP servers
-├── QWEN.md                    # Context: persistent instructions for the model
+├── 10ROUTER.md                    # Context: persistent instructions for the model
 ├── agents/
 │   └── diary.md               # Subagent: a focused diary-writing assistant
 ├── commands/
@@ -26,7 +26,7 @@ starter/
 
 | Capability | Where               | How it shows up                                          |
 | ---------- | ------------------- | -------------------------------------------------------- |
-| Context    | `QWEN.md`           | Persistent instructions injected into every session.     |
+| Context    | `10ROUTER.md`       | Persistent instructions injected into every session.     |
 | Subagent   | `agents/diary.md`   | Available via `/agents manage`.                          |
 | Command    | `commands/writing/` | Invoked as `/writing:polish <text>`.                     |
 | Skill      | `skills/synonyms/`  | Auto-activated via `/skills` when relevant.              |

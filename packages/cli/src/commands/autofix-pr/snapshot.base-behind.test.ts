@@ -58,7 +58,7 @@ function state(overrides: Partial<AutofixPrState> = {}): AutofixPrState {
     headRefName: 'feat',
     baseRefName: 'main',
     branch: 'qwen-autofix/pr-7',
-    worktreePath: '/repo/.qwen/tmp/autofix-pr-7',
+    worktreePath: '/repo/.10router/tmp/autofix-pr-7',
     viewer: 'me',
     prAuthor: 'me',
     lastKnownHeadSha: HEAD,

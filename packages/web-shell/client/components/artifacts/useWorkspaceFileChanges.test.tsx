@@ -130,7 +130,7 @@ describe('useWorkspaceFileChanges', () => {
 
   it('resolves worktree containment without the ignore capability', async () => {
     mock.features = [];
-    const cwd = '/repo/.qwen/worktrees/one';
+    const cwd = '/repo/.10router/worktrees/one';
     mock.sessionStatus.mockResolvedValue({ worktree: { path: cwd } });
     await act(async () =>
       root.render(
@@ -164,9 +164,9 @@ describe('useWorkspaceFileChanges', () => {
   });
 
   it('matches worktree artifacts against the base workspace', async () => {
-    const cwd = '/project/.qwen/worktrees/one';
+    const cwd = '/project/.10router/worktrees/one';
     artifacts.set('turn', [
-      { workspacePath: '.qwen/worktrees/one/reports/data.csv' },
+      { workspacePath: '.10router/worktrees/one/reports/data.csv' },
     ]);
     await act(async () =>
       root.render(
@@ -185,7 +185,7 @@ describe('useWorkspaceFileChanges', () => {
   it('uses the real parent for both metadata and Git when given a virtual session', async () => {
     const parent = '11111111-1111-4111-8111-111111111111';
     const virtual = `subagent.${btoa(parent).replace(/=+$/, '')}.YWdlbnQ`;
-    const cwd = '/project/.qwen/worktrees/a';
+    const cwd = '/project/.10router/worktrees/a';
     mock.sessionStatus.mockResolvedValue({ worktree: { path: cwd } });
     mock.ignored.mockImplementation(async (_paths, _cwd, sessionId) => {
       if (sessionId !== parent) throw new Error('invalid_cwd');
@@ -416,17 +416,17 @@ describe('useWorkspaceFileChanges', () => {
       root.render(
         <Host
           input={messages(
-            '/project/.qwen/worktrees/a/ignored.log',
+            '/project/.10router/worktrees/a/ignored.log',
             '/project/source.ts',
           )}
-          gitCwd="/project/.qwen/worktrees/a"
+          gitCwd="/project/.10router/worktrees/a"
         />,
       ),
     );
     expect(mock.workspaceByCwd).toHaveBeenCalledWith('/project');
     expect(mock.ignored).toHaveBeenCalledWith(
       ['ignored.log'],
-      '/project/.qwen/worktrees/a',
+      '/project/.10router/worktrees/a',
       'session-1',
     );
     expect(output.size).toBe(0);

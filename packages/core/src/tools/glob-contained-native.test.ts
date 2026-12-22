@@ -247,10 +247,10 @@ describe.skipIf(!binary)('searchGlobDirectoryContainedNative', () => {
       [
         'node_modules',
         'dist/',
-        '.qwen/*',
+        '.10router/*',
         '!.qwen/skills/',
         '!.qwen/skills/**',
-        '.qwen/skills/auto-skill-*/',
+        '.10router/skills/auto-skill-*/',
         '**/.gemini/',
         '!/.gemini/',
         'build/',
@@ -267,9 +267,9 @@ describe.skipIf(!binary)('searchGlobDirectoryContainedNative', () => {
     await put(sessionDir, 'dist/app.js', 'dist');
     await put(sessionDir, 'qwen_secret/token.txt', 'qs');
     await put(sessionDir, 'custom_secret/key.txt', 'cs');
-    await put(sessionDir, '.qwen/tmp/scratch.txt', 'tmp');
-    await put(sessionDir, '.qwen/skills/good/SKILL.md', 'good');
-    await put(sessionDir, '.qwen/skills/auto-skill-1/SKILL.md', 'auto');
+    await put(sessionDir, '.10router/tmp/scratch.txt', 'tmp');
+    await put(sessionDir, '.10router/skills/good/SKILL.md', 'good');
+    await put(sessionDir, '.10router/skills/auto-skill-1/SKILL.md', 'auto');
     await put(sessionDir, '.gemini/config.yaml', 'root-gemini');
     await put(sessionDir, 'sub/.gemini/nested.yaml', 'nested-gemini');
     await put(sessionDir, 'build/root.ts', 'root-build');
@@ -288,7 +288,7 @@ describe.skipIf(!binary)('searchGlobDirectoryContainedNative', () => {
     const fds = new FileDiscoveryService(sessionDir, ['.customignore']);
     const signal = new AbortController().signal;
 
-    for (const pattern of ['**/*', '**/*.ts', '*.log', '.qwen/**/*']) {
+    for (const pattern of ['**/*', '**/*.ts', '*.log', '.10router/**/*']) {
       const search = makeSearch({ pattern, fileFilteringOptions: filtering });
       const nativeRes = await searchGlobDirectoryContainedNative(
         search,

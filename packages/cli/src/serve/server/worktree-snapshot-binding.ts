@@ -28,7 +28,7 @@ import { WorktreeRestoreUnavailableError } from './worktree-restore-errors.js';
  * Resolves a managed worktree path consistently before and after checkout
  * removal: resolves existing paths via `fs.realpathSync`, and when the leaf is
  * absent (`ENOENT`) resolves the nearest existing ancestor so a symlinked
- * `.qwen/worktrees` parent yields the same coordinate before and after removal.
+ * `.10router/worktrees` parent yields the same coordinate before and after removal.
  * Used for coordinate/owner matching and pre-locking, never to replace the
  * raw-fallback ownership lock key the reset route depends on.
  */

@@ -59,16 +59,16 @@ function readUserSettings(): Record<string, unknown> {
 }
 
 function writeSettings(dir: string, settings: Record<string, unknown>): void {
-  fs.mkdirSync(path.join(dir, '.qwen'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.10router'), { recursive: true });
   fs.writeFileSync(
-    path.join(dir, '.qwen', 'settings.json'),
+    path.join(dir, '.10router', 'settings.json'),
     JSON.stringify({ $version: SETTINGS_VERSION, ...settings }, null, 2),
   );
 }
 
 function readSettings(dir: string): Record<string, unknown> {
   return JSON.parse(
-    fs.readFileSync(path.join(dir, '.qwen', 'settings.json'), 'utf8'),
+    fs.readFileSync(path.join(dir, '.10router', 'settings.json'), 'utf8'),
   );
 }
 

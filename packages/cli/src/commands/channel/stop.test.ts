@@ -8,7 +8,7 @@ const mockIsSameProcess = vi.hoisted(() => vi.fn());
 const mockWriteStdoutLine = vi.hoisted(() => vi.fn());
 const mockWriteStderrLine = vi.hoisted(() => vi.fn());
 const mockPidFilePath = vi.hoisted(() =>
-  vi.fn(() => '/tmp/qwen-stop-test/.qwen/channels/service.pid'),
+  vi.fn(() => '/tmp/qwen-stop-test/.10router/channels/service.pid'),
 );
 const mockStopChannelWorker = vi.hoisted(() => vi.fn());
 const mockDaemonClient = vi.hoisted(() =>

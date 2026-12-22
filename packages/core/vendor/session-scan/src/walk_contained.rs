@@ -1435,9 +1435,9 @@ mod tests {
             concat!(
                 "node_modules\n",
                 "dist/\n",
-                ".qwen/*\n",
+                ".10router/*\n",
                 "!.qwen/skills/\n",
-                ".qwen/skills/auto-skill-*/\n",
+                ".10router/skills/auto-skill-*/\n",
                 "**/.gemini/\n",
                 "!/.gemini/\n",
                 "build/\n",
@@ -1451,9 +1451,9 @@ mod tests {
         write_file(&dir.join("node_modules/pkg/index.js"), "nm");
         write_file(&dir.join("dist/bundle.js"), "dist");
         write_file(&dir.join("secret_dir/key.txt"), "qwenignored");
-        write_file(&dir.join(".qwen/tmp/cache.txt"), "tmp");
-        write_file(&dir.join(".qwen/skills/good/SKILL.md"), "good");
-        write_file(&dir.join(".qwen/skills/auto-skill-1/SKILL.md"), "auto");
+        write_file(&dir.join(".10router/tmp/cache.txt"), "tmp");
+        write_file(&dir.join(".10router/skills/good/SKILL.md"), "good");
+        write_file(&dir.join(".10router/skills/auto-skill-1/SKILL.md"), "auto");
         write_file(&dir.join(".gemini/config.yaml"), "root-gemini");
         write_file(&dir.join("sub/.gemini/nested.yaml"), "nested-gemini");
         write_file(&dir.join("build/root.o"), "ignored-build");
@@ -1469,7 +1469,7 @@ mod tests {
         assert!(tail.contains("\"truncated\":false"), "{tail}");
         assert!(entries.contains(&"src/app.ts".to_string()), "{entries:?}");
         assert!(
-            entries.contains(&".qwen/skills/good/SKILL.md".to_string()),
+            entries.contains(&".10router/skills/good/SKILL.md".to_string()),
             "{entries:?}"
         );
         assert!(
@@ -1486,8 +1486,8 @@ mod tests {
             "node_modules/pkg/index.js",
             "dist/bundle.js",
             "secret_dir/key.txt",
-            ".qwen/tmp/cache.txt",
-            ".qwen/skills/auto-skill-1/SKILL.md",
+            ".10router/tmp/cache.txt",
+            ".10router/skills/auto-skill-1/SKILL.md",
             "sub/.gemini/nested.yaml",
             "build/root.o",
         ] {

@@ -158,7 +158,7 @@ describe('host-class characterization of leader delivery and terminal state (#13
     harness = h;
     // Pin the redirect through the real resolver: if the mailbox root ever
     // stops flowing through the mocked static, fail here instead of
-    // reading and draining a real ~/.qwen/teams inbox.
+    // reading and draining a real ~/.10router/teams inbox.
     expect(getInboxesDir(h.teamName).startsWith(h.tmpDir)).toBe(true);
     const manager = h.teamManager;
 

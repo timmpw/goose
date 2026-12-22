@@ -193,7 +193,7 @@ describe('exportCommand', () => {
       mockContext.executionMode = 'acp';
       const worktree = path.join(
         mockProjectRoot,
-        '.qwen/worktrees/export-check',
+        '.10router/worktrees/export-check',
       );
       vi.mocked(mockContext.services.config!.getWorkingDir).mockReturnValue(
         worktree,
@@ -208,7 +208,7 @@ describe('exportCommand', () => {
         artifacts: [
           expect.objectContaining({
             workspacePath:
-              '.qwen/worktrees/export-check/export-2025-01-01T00-00-00-000Z.md',
+              '.10router/worktrees/export-check/export-2025-01-01T00-00-00-000Z.md',
           }),
         ],
       });

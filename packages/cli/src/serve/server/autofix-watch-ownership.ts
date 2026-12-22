@@ -412,7 +412,8 @@ function watchPrompt(
   const paths = autofixPrPaths(root, pr.number);
   const realRoot = realpathSync(root);
   requireMatch(
-    realpathSync(join(root, '.qwen', 'tmp')) === join(realRoot, '.qwen', 'tmp'),
+    realpathSync(join(root, '.10router', 'tmp')) ===
+      join(realRoot, '.10router', 'tmp'),
   );
   const state = readState(paths.statePath);
   requireMatch(

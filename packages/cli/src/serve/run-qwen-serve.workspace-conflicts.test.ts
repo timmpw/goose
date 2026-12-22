@@ -59,7 +59,7 @@ describe('runQwenServe post-canonicalization --workspace conflict guard', () => 
     fs.symlinkSync(nestedChild, nestedAlias, 'junction');
     vi.stubEnv('HOME', scratch);
     vi.stubEnv('USERPROFILE', scratch);
-    vi.stubEnv('QWEN_HOME', path.join(scratch, '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(scratch, '.10router'));
     vi.stubEnv('QWEN_CONVERSATIONS_DIR', undefined);
     resetServeFastPathHomeEnvBootstrapForTesting();
     settingsRuntime.resetHomeEnvBootstrapForTesting();

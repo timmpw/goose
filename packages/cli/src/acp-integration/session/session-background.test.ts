@@ -2382,7 +2382,7 @@ describe('Session', () => {
 
     const releaseClose = session.beginClose();
     await expect(session.waitForActiveTurnsToSettle()).resolves.toBeUndefined();
-    cwd = '/workspace/.qwen/worktrees/restored';
+    cwd = '/workspace/.10router/worktrees/restored';
     releaseClose();
     session.releaseAutomaticWorkAfterCwdRestore();
     session.releaseAutomaticWorkAfterCwdRestore();
@@ -2390,7 +2390,7 @@ describe('Session', () => {
     await vi.waitFor(() =>
       expect(scheduler.enableDurable).toHaveBeenCalledOnce(),
     );
-    expect(starts).toEqual(['/workspace/.qwen/worktrees/restored']);
+    expect(starts).toEqual(['/workspace/.10router/worktrees/restored']);
     await expect(session.assertCanStartTurn()).resolves.toBeUndefined();
     expect(session.collectActiveWorkHolds()).not.toContainEqual({
       category: 'session',

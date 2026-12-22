@@ -133,7 +133,7 @@ describe('SessionDetailsContent PR row console entry', () => {
       ...session,
       sessionId: '0c31e4e8-cace-49f5-824c-bc7c902597fd',
       clientCount: 0,
-      worktree: { path: '/repo/demo/.qwen/worktrees/bold-pine-e7c34d' },
+      worktree: { path: '/repo/demo/.10router/worktrees/bold-pine-e7c34d' },
     } as DaemonSessionSummary;
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -172,7 +172,7 @@ describe('SessionDetailsContent PR row console entry', () => {
       ...session,
       sessionId: '0c31e4e8-cace-49f5-824c-bc7c902597fd',
       clientCount: 0,
-      worktree: { path: '/repo/demo/.qwen/worktrees/bold-pine-e7c34d' },
+      worktree: { path: '/repo/demo/.10router/worktrees/bold-pine-e7c34d' },
     } as DaemonSessionSummary;
     container = document.createElement('div');
     document.body.appendChild(container);

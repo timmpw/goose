@@ -385,7 +385,7 @@ describe('checkCommandPermissions', () => {
         } as unknown as Config;
       };
 
-      const heredoc = "cat <<'ls' > .qwen/settings.json\npwd\nls";
+      const heredoc = "cat <<'ls' > .10router/settings.json\npwd\nls";
 
       // Prefix allow `Bash(cat *)` must NOT auto-approve the multiline heredoc.
       const prefixResult = await checkCommandPermissions(
@@ -409,10 +409,10 @@ describe('checkCommandPermissions', () => {
       // (R5-18: full-command deny must beat a session grant on a cd-tracked
       // target that no single segment denies on its own).
       const crossLineDenyCmd =
-        "cd .qwen && cat <<'EOF' > settings.json\n{}\nEOF";
+        "cd .10router && cat <<'EOF' > settings.json\n{}\nEOF";
       const crossLineDenyCfg = makeConfigWithPm({
         allow: ['Bash(cd *)', 'Bash(cat *)'],
-        deny: ['Write(.qwen/settings.json)'],
+        deny: ['Write(.10router/settings.json)'],
       });
       const denyResult = await checkCommandPermissions(
         crossLineDenyCmd,
@@ -424,7 +424,11 @@ describe('checkCommandPermissions', () => {
       const denyOverSessionResult = await checkCommandPermissions(
         crossLineDenyCmd,
         crossLineDenyCfg,
-        new Set([crossLineDenyCmd, 'cd .qwen', "cat <<'EOF' > settings.json"]),
+        new Set([
+          crossLineDenyCmd,
+          'cd .10router',
+          "cat <<'EOF' > settings.json",
+        ]),
       );
       expect(denyOverSessionResult.allAllowed).toBe(false);
       expect(denyOverSessionResult.isHardDenial).toBe(true);
@@ -493,14 +497,15 @@ describe('checkCommandPermissions', () => {
       // Single-line opener in `sessionAllowlist` cannot bypass explicit
       // cross-line `ask` rules or approve a different heredoc body on
       // partitioned heredocs (Q2-4).
-      const crossLineAskCmd = "cd .qwen && cat <<'ls' > settings.json\npwd\nls";
+      const crossLineAskCmd =
+        "cd .10router && cat <<'ls' > settings.json\npwd\nls";
       const crossLineAskRes = await checkCommandPermissions(
         crossLineAskCmd,
         makeConfigWithPm({
           allow: [],
-          ask: ['Write(.qwen/settings.json)'],
+          ask: ['Write(.10router/settings.json)'],
         }),
-        new Set(['cd .qwen', "cat <<'ls' > settings.json"]),
+        new Set(['cd .10router', "cat <<'ls' > settings.json"]),
       );
       expect(crossLineAskRes.allAllowed).toBe(false);
       expect(crossLineAskRes.disallowedCommands).toEqual([crossLineAskCmd]);
@@ -509,9 +514,9 @@ describe('checkCommandPermissions', () => {
         heredoc,
         makeConfigWithPm({ allow: [] }),
         new Set([
-          "cat <<'ls' > .qwen/settings.json",
+          "cat <<'ls' > .10router/settings.json",
           'hello',
-          "cat <<'ls' > .qwen/settings.json\nhello\nls",
+          "cat <<'ls' > .10router/settings.json\nhello\nls",
         ]),
       );
       expect(newBodyRes.allAllowed).toBe(false);
@@ -751,7 +756,7 @@ describe('getCommandRoots', () => {
   it('should skip leading env var assignments', async () => {
     expect(
       getCommandRoots(
-        'PYTHONPATH=/Users/jinjing/.qwen/skills/scripts python3 -c "print(1)"',
+        'PYTHONPATH=/Users/jinjing/.10router/skills/scripts python3 -c "print(1)"',
       ),
     ).toEqual(['python3']);
   });

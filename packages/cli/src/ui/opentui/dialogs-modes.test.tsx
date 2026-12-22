@@ -104,7 +104,7 @@ vi.mock('./theme.js', () => ({
   C: new Proxy({}, { get: () => '#ffffff' }),
 }));
 // The dialog loads the style catalog from disk; stub just that so the test
-// never depends on the developer's own ~/.qwen/output-styles.
+// never depends on the developer's own ~/.10router/output-styles.
 vi.mock('../commands/output-style-utils.js', async (importOriginal) => ({
   ...(await importOriginal<
     typeof import('../commands/output-style-utils.js')

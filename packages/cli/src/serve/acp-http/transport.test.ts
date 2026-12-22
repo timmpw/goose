@@ -703,7 +703,7 @@ class FakeBridge {
               sessionId,
               name,
               source: 'project' as const,
-              scriptPath: `${TEST_WORKSPACE}/.qwen/workflows/deep-review.js`,
+              scriptPath: `${TEST_WORKSPACE}/.10router/workflows/deep-review.js`,
               script:
                 "export const meta = { name: 'deep-review', description: 'd' }",
               meta: { name: 'deep-review', description: 'd' },
@@ -920,8 +920,8 @@ const fakeWorkspace = {
   async getWorkspacePermissionsStatus() {
     return {
       v: 1,
-      user: { path: '/home/.qwen/settings.json', rules: emptyRules() },
-      workspace: { path: '/ws/.qwen/settings.json', rules: emptyRules() },
+      user: { path: '/home/.10router/settings.json', rules: emptyRules() },
+      workspace: { path: '/ws/.10router/settings.json', rules: emptyRules() },
       merged: emptyRules(),
       isTrusted: true,
     };
@@ -934,9 +934,9 @@ const fakeWorkspace = {
     };
     return {
       v: 1,
-      user: { path: '/home/.qwen/settings.json', rules: emptyRules() },
+      user: { path: '/home/.10router/settings.json', rules: emptyRules() },
       workspace: {
-        path: '/ws/.qwen/settings.json',
+        path: '/ws/.10router/settings.json',
         rules: {
           ...emptyRules(),
           ...(scope === 'workspace' ? { [ruleType]: rules } : {}),
@@ -988,7 +988,7 @@ const fakeWorkspace = {
     return { toolName, enabled };
   },
   async initWorkspace() {
-    return { path: '/ws/QWEN.md', action: 'created' as const };
+    return { path: '/ws/10ROUTER.md', action: 'created' as const };
   },
   async restartMcpServer() {
     return { ok: true };
@@ -9138,7 +9138,7 @@ describe('ACP Streamable HTTP transport (over the wire)', () => {
       result: {
         v: 1,
         isTrusted: true,
-        workspace: { path: '/ws/.qwen/settings.json' },
+        workspace: { path: '/ws/.10router/settings.json' },
       },
     });
   });

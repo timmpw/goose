@@ -1580,7 +1580,7 @@ export function probeCleanupFailureDetail(
  *
  * Same three null cases as `build-test`'s: policy off, no runtime under
  * `auto`, or a tree that is not under a review temp dir (a `/review` of a
- * local checkout, where there is no `.qwen/tmp` layout to mount).
+ * local checkout, where there is no `.10router/tmp` layout to mount).
  */
 type ProbeBoxedSpec =
   | {
@@ -2883,7 +2883,7 @@ async function runTestEfficacy(args: TestEfficacyArgs): Promise<void> {
     // uncommitted in the shared tree is ever touched or discarded.
     //
     // `node_modules` resolves without a per-tree install because the probe tree
-    // is nested under the repo (`.qwen/tmp/…-probe`), so Node walks up to the
+    // is nested under the repo (`.10router/tmp/…-probe`), so Node walks up to the
     // repo-root `node_modules` — exactly how the shared review worktree already
     // runs vitest.
     const headSha = gitOut(worktree, 'rev-parse', 'HEAD');

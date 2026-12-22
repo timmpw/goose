@@ -58,7 +58,7 @@ const statusMock = vi.mocked(getGitWorkingTreeStatus);
 const ROOT = fs.realpathSync(
   fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-wt-force-gate-')),
 );
-const LINKED_PATH = path.join(ROOT, '.qwen', 'worktrees', 'swift-fox');
+const LINKED_PATH = path.join(ROOT, '.10router', 'worktrees', 'swift-fox');
 
 afterAll(() => {
   fs.rmSync(ROOT, { recursive: true, force: true });
@@ -166,7 +166,7 @@ describe('workspace git worktree force gate', () => {
         { sessionId: 's1', worktree: { path: LINKED.path } },
         {
           sessionId: 's2',
-          worktree: { path: '/work/main/.qwen/worktrees/other' },
+          worktree: { path: '/work/main/.10router/worktrees/other' },
         },
         { sessionId: 's3' },
       ]),

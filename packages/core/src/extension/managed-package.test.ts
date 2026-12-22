@@ -133,7 +133,7 @@ describe('Managed raw package compiler', () => {
       'agents/reviewer.md',
       '---\nname: reviewer\ndescription: Reviews changes\ntools: Read, Glob\nmodel: inherit\n---\nReview precisely.',
     );
-    await file('QWEN.md', 'Use the fixed context.');
+    await file('10ROUTER.md', 'Use the fixed context.');
     const before = { cwd: process.cwd(), token: process.env['TOKEN'] };
     const compiled = await compileManagedExtensionPackage(root, {
       target,

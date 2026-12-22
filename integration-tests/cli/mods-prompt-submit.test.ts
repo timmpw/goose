@@ -77,7 +77,7 @@ describe('$.prompt.submit in a headless run', () => {
     scratch = mkdtempSync(join(tmpdir(), 'qwen-mods-prompt-submit-'));
     const workspace = join(scratch, 'workspace');
     const home = join(scratch, 'home');
-    const qwenHome = join(home, '.qwen');
+    const qwenHome = join(home, '.10router');
     const plugin = join(scratch, 'followup-mod');
     for (const directory of [
       workspace,

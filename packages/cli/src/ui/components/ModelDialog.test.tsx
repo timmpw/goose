@@ -2254,7 +2254,7 @@ describe('<ModelDialog />', () => {
 
   // These five mirror the policy already pinned one layer down in
   // ui/opentui/dialog-data.test.ts. Workspace settings land in the committed
-  // <project>/.qwen/settings.json, so `shareableAuxSelector` at the fast and
+  // <project>/.10router/settings.json, so `shareableAuxSelector` at the fast and
   // compaction call sites is what decides whether a credential endpoint
   // reaches disk. Nested here rather than at module scope so this suite's
   // clearAllMocks/cleanup hooks apply — `mockedSelect.mock.calls[0]` is only
@@ -2295,7 +2295,7 @@ describe('<ModelDialog />', () => {
         `${AuthType.USE_OPENAI}::shared-fast\0https://user:tok3n@proxy.corp.example/v1`,
       );
 
-      // The shareable .qwen/settings.json only gets the bare selector.
+      // The shareable .10router/settings.json only gets the bare selector.
       expect(mockSettings.setValue).toHaveBeenCalledWith(
         SettingScope.Workspace,
         'fastModel',

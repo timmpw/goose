@@ -108,7 +108,7 @@ export const goalCommand: SlashCommand = {
     if (operation.kind === 'error') return errorMessage(operation.message);
 
     // Starting or re-driving an autonomous Goal ingests workspace context
-    // (QWEN.md, files) without per-tool confirmation, so it requires a trusted
+    // (10ROUTER.md, files) without per-tool confirmation, so it requires a trusted
     // workspace. `status`, `clear`, and `pause` only read or reduce work, so
     // they stay available.
     const requiresTrustedFolder =

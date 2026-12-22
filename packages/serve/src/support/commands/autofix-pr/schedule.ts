@@ -476,7 +476,7 @@ export const scheduleCommand: CommandModule = {
         type: 'boolean',
         default: false,
         describe:
-          "Take the user's instructions for every round from .qwen/tmp/autofix-pr-<pr>-instructions.txt",
+          "Take the user's instructions for every round from .10router/tmp/autofix-pr-<pr>-instructions.txt",
       })
       .option('again', {
         type: 'boolean',

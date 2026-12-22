@@ -405,7 +405,7 @@ class ReadFileToolInvocation extends BaseToolInvocation<
     }
 
     // `isAnyAutoMemPath` covers only the configured and user roots, so a
-    // trusted repo-local `.qwen/memory` topic needs its own containment check
+    // trusted repo-local `.10router/memory` topic needs its own containment check
     // here. Keep it path-only: the recorder still decides trust and
     // archive/index exclusions, and resolving every candidate root per read
     // would pull git identity work into ordinary markdown reads.

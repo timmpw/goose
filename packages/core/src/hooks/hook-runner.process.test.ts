@@ -100,7 +100,7 @@ describe.skipIf(process.platform === 'win32')(
       async (variable) => {
         const projectDir = await mkdtemp(join(tmpdir(), 'qwen hook project-'));
         try {
-          const hooksDir = join(projectDir, '.qwen', 'hooks');
+          const hooksDir = join(projectDir, '.10router', 'hooks');
           await mkdir(hooksDir, { recursive: true });
           const scriptPath = join(hooksDir, 'check.sh');
           await writeFile(scriptPath, '#!/bin/sh\necho project-dir-hook-ran\n');
@@ -109,7 +109,7 @@ describe.skipIf(process.platform === 'win32')(
           const result = await new HookRunner().executeHook(
             {
               type: HookType.Command,
-              command: `"$${variable}/.qwen/hooks/check.sh"`,
+              command: `"$${variable}/.10router/hooks/check.sh"`,
               source: HooksConfigSource.Project,
             },
             HookEventName.PreToolUse,

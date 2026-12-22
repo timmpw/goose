@@ -1904,7 +1904,7 @@ export const BackgroundTasksDialog: React.FC<BackgroundTasksDialogProps> = ({
     !selectedEntry.resumeBlockedReason;
 
   // P7b-A3: a completed workflow run that still carries its script source can
-  // be saved to `.qwen/workflows/<name>.js` from the detail view.
+  // be saved to `.10router/workflows/<name>.js` from the detail view.
   const workflowSaveTarget =
     config &&
     selectedEntry?.kind === 'workflow' &&

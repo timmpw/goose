@@ -138,7 +138,7 @@ describe('trusted daemon invocation context', () => {
         ...process.env,
         ...approveWorkspaceMcpServers(workspace, mcpServers),
         HOME: home,
-        QWEN_HOME: path.join(home, '.qwen'),
+        QWEN_HOME: path.join(home, '.10router'),
         QWEN_SANDBOX: 'false',
         QWEN_CODE_NO_RELAUNCH: 'true',
         QWEN_CODE_LEGACY_MCP_BLOCKING: '1',

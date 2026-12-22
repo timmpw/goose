@@ -194,7 +194,7 @@ describe('managed Skill mutations', () => {
     const userSkill = await writeSkill(tempHome, '.agents/skills', 'course');
     const projectSkill = await writeSkill(
       tempProject,
-      '.qwen/skills',
+      '.10router/skills',
       'project-course',
     );
     const manager = managerFor('unused');
@@ -250,7 +250,12 @@ describe('managed Skill mutations', () => {
     const tempProject = await fs.mkdtemp(
       path.join(os.tmpdir(), 'qwen-project-cwd-skill-'),
     );
-    const skillDir = path.join(tempProject, '.qwen', 'skills', 'issue-fixer');
+    const skillDir = path.join(
+      tempProject,
+      '.10router',
+      'skills',
+      'issue-fixer',
+    );
     const skillFile = path.join(skillDir, 'SKILL.md');
     await fs.mkdir(skillDir, { recursive: true });
     await fs.writeFile(
@@ -283,7 +288,7 @@ describe('managed Skill mutations', () => {
         installedPath: skillFile,
       });
       expect(loadSkillsFromDir).toHaveBeenCalledWith(
-        path.join(tempProject, '.qwen', 'skills'),
+        path.join(tempProject, '.10router', 'skills'),
         'project',
       );
       expect(listSkills).not.toHaveBeenCalled();

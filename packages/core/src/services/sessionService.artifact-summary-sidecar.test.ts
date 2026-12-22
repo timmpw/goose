@@ -100,7 +100,7 @@ describe('SessionService - artifact summary sidecar', () => {
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), 'qwen-artifact-summary-'));
     service = new SessionService(root, {
-      runtimeBaseDir: path.join(root, '.qwen'),
+      runtimeBaseDir: path.join(root, '.10router'),
     });
     transcriptPath = service.getSessionTranscriptPath(SESSION_ID);
     mkdirSync(path.dirname(transcriptPath), { recursive: true });

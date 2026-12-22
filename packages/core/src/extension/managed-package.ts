@@ -722,12 +722,12 @@ export async function compileManagedExtensionPackage(
   }
   const contextRoots =
     config['contextFileName'] === undefined
-      ? files.includes('QWEN.md')
-        ? ['QWEN.md']
+      ? files.includes('10ROUTER.md')
+        ? ['10ROUTER.md']
         : files.includes('system-prompt.md')
           ? ['system-prompt.md']
           : []
-      : resourceRoots(config, 'contextFileName', 'QWEN.md');
+      : resourceRoots(config, 'contextFileName', '10ROUTER.md');
   for (const file of contextRoots)
     contributions.context.push({
       path: file,

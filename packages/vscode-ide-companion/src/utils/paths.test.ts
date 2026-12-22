@@ -63,9 +63,9 @@ describe('vscode-ide-companion paths – getGlobalQwenDir', () => {
     }
   });
 
-  it('defaults to ~/.qwen when QWEN_HOME is not set', () => {
+  it('defaults to ~/.10router when QWEN_HOME is not set', () => {
     delete process.env['QWEN_HOME'];
-    expect(getGlobalQwenDir()).toBe(path.join(home.tempHome, '.qwen'));
+    expect(getGlobalQwenDir()).toBe(path.join(home.tempHome, '.10router'));
   });
 
   it('uses QWEN_HOME when set to absolute path', () => {
@@ -188,18 +188,18 @@ describe('vscode-ide-companion paths – .env bootstrap', () => {
     }
   });
 
-  it('reads QWEN_HOME from <homedir>/.qwen/.env', () => {
+  it('reads QWEN_HOME from <homedir>/.10router/.env', () => {
     const configDir = path.resolve('/tmp/from-qwen-dotenv');
-    fs.mkdirSync(path.join(home.tempHome, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(home.tempHome, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(home.tempHome, '.qwen', '.env'),
+      path.join(home.tempHome, '.10router', '.env'),
       `QWEN_HOME=${configDir}\n`,
     );
     expect(getGlobalQwenDir()).toBe(configDir);
     expect(process.env['QWEN_HOME']).toBe(configDir);
   });
 
-  it('reads QWEN_HOME from <homedir>/.env when ~/.qwen/.env is absent', () => {
+  it('reads QWEN_HOME from <homedir>/.env when ~/.10router/.env is absent', () => {
     const configDir = path.resolve('/tmp/from-home-dotenv');
     fs.writeFileSync(
       path.join(home.tempHome, '.env'),
@@ -213,9 +213,9 @@ describe('vscode-ide-companion paths – .env bootstrap', () => {
     const envDir = path.resolve('/tmp/from-process-env');
     const dotenvDir = path.resolve('/tmp/from-dotenv');
     process.env['QWEN_HOME'] = envDir;
-    fs.mkdirSync(path.join(home.tempHome, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(home.tempHome, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(home.tempHome, '.qwen', '.env'),
+      path.join(home.tempHome, '.10router', '.env'),
       `QWEN_HOME=${dotenvDir}\n`,
     );
     expect(getGlobalQwenDir()).toBe(envDir);
@@ -244,14 +244,14 @@ describe('vscode-ide-companion paths – .env bootstrap', () => {
     expect(process.env['QWEN_RUNTIME_DIR']).toBeUndefined();
   });
 
-  it('reads QWEN_RUNTIME_DIR from <new QWEN_HOME>/.env after discovery via ~/.qwen/.env', () => {
+  it('reads QWEN_RUNTIME_DIR from <new QWEN_HOME>/.env after discovery via ~/.10router/.env', () => {
     const configDir = fs.realpathSync(
       fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-bootstrap-cfg-')),
     );
     const runtimeDir = path.resolve('/tmp/from-discovered-runtime');
-    fs.mkdirSync(path.join(home.tempHome, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(home.tempHome, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(home.tempHome, '.qwen', '.env'),
+      path.join(home.tempHome, '.10router', '.env'),
       `QWEN_HOME=${configDir}\n`,
     );
     fs.writeFileSync(

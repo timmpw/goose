@@ -64,7 +64,7 @@ describe('test-efficacy runProbeSuite boxed bwrap branch (always-run, R2-6)', ()
 
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), 'eff-boxed-'));
-    const tmpDir = join(root, '.qwen', 'tmp');
+    const tmpDir = join(root, '.10router', 'tmp');
     probeTree = join(tmpDir, 'review-pr-9-probe');
     const vitestDir = join(probeTree, 'node_modules', 'vitest');
     mkdirSync(vitestDir, { recursive: true });

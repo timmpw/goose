@@ -373,7 +373,7 @@ describe('GitDialog Worktrees workspace switcher', () => {
             prunable: false,
           },
           {
-            path: `${cwd}/.qwen/worktrees/feat-a`,
+            path: `${cwd}/.10router/worktrees/feat-a`,
             branch: 'feat/a',
             head: '2222222',
             isMain: false,
@@ -396,7 +396,7 @@ describe('GitDialog Worktrees workspace switcher', () => {
           hasActivePrompt: false,
           worktree: {
             slug: 'feat-a',
-            path: `${cwd}/.qwen/worktrees/feat-a`,
+            path: `${cwd}/.10router/worktrees/feat-a`,
             branch: 'feat/a',
           },
         },
@@ -642,7 +642,7 @@ describe('GitDialog Worktrees workspace switcher', () => {
             ownerWorkspaceCwd: cwd,
           },
           {
-            path: '/work/web/repo/.qwen/worktrees/feat-b',
+            path: '/work/web/repo/.10router/worktrees/feat-b',
             branch: 'feat/b',
             head: '2222222',
             isMain: false,

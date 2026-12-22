@@ -22,7 +22,7 @@ describe('bundled workflow-creator skill', () => {
   it('targets saved Dynamic Workflow scripts instead of Task Flow YAML', () => {
     const { body } = loadSkill();
 
-    expect(body).toContain('`.qwen/workflows/<name>.js`');
+    expect(body).toContain('`.10router/workflows/<name>.js`');
     expect(body).toContain(
       'Do not create or edit `qwen-workflow-design/*.yaml`',
     );

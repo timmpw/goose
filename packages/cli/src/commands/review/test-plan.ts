@@ -342,7 +342,7 @@ export function extractClaims(section: string): Array<{
   // path tokens (via isPathClaim) and cd bases (which legitimately carry no
   // file extension, so the evidence bar below does not apply to them).
   const isExcludedPath = (bare: string): boolean =>
-    bare.startsWith('.qwen/') ||
+    bare.startsWith('.10router/') ||
     /(?:^|\/)(?:dist|build|out|bundle|coverage|node_modules)\//.test(bare);
 
   // A slash token is claimed as a repo path only with EVIDENCE it is one: a
@@ -570,7 +570,7 @@ function rulePath(
   }
   // A gitignored path (a build output the Environment section names — the
   // template's own example is a dist/ entry point) is absent at the reviewed
-  // commit BY CONSTRUCTION, the same reasoning that excludes `.qwen/` paths.
+  // commit BY CONSTRUCTION, the same reasoning that excludes `.10router/` paths.
   if (ignored) {
     return {
       kind: 'path',

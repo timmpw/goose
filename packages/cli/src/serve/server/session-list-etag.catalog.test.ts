@@ -226,7 +226,12 @@ describe('POST /sessions/catalog conditional ETags (real filesystem)', () => {
     async () => {
       const id = 'test.dotted';
       const slug = 'test';
-      const worktreePath = path.join(workspaceA, '.qwen', 'worktrees', slug);
+      const worktreePath = path.join(
+        workspaceA,
+        '.10router',
+        'worktrees',
+        slug,
+      );
       await fs.mkdir(worktreePath, { recursive: true });
       await createWorktreeSessionMarkerExclusive(worktreePath, id);
       await writeTranscript(chatsDirA, workspaceA, id, 'dotted');

@@ -440,7 +440,7 @@ describe('Configuration Options (E2E)', () => {
 
     // Skip - qwen-oauth requires user interaction which is not possible in CI environments
     it.skip('should accept authType: qwen-oauth', async () => {
-      // Note: qwen-oauth requires credentials in ~/.qwen and user interaction
+      // Note: qwen-oauth requires credentials in ~/.10router and user interaction
       // Without credentials, the auth process will timeout waiting for user
       // This test verifies the option is accepted and passed correctly to CLI
 

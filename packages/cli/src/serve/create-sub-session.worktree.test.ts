@@ -438,7 +438,7 @@ it('returns the workspace and clean checkout on a successful sent launch', async
     expect(result).toMatchObject({ workspaceCwd: root });
     expect(result.worktreePath).toBe(fake.relocations[0]?.path);
     expect(path.dirname(result.worktreePath!)).toBe(
-      path.join(root, '.qwen/worktrees'),
+      path.join(root, '.10router/worktrees'),
     );
     expect(result.result).toBeUndefined();
     expect(result.stopReason).toBeUndefined();

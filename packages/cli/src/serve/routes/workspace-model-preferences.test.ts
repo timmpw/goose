@@ -148,9 +148,9 @@ beforeEach(() => {
   workspace = path.join(directory, 'workspace');
   const home = path.join(directory, 'user');
   fs.mkdirSync(home);
-  fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+  fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
   userFile = path.join(home, 'settings.json');
-  workspaceFile = path.join(workspace, '.qwen', 'settings.json');
+  workspaceFile = path.join(workspace, '.10router', 'settings.json');
   env = {
     QWEN_HOME: home,
     QWEN_CODE_SYSTEM_SETTINGS_PATH: path.join(directory, 'system.json'),

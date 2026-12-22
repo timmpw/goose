@@ -537,7 +537,7 @@ describe('autofix-pr watch routes', () => {
 
       // Post-settlement eviction: a subsequent call after settlement starts a
       // fresh scan and observes a newly written watch file on disk.
-      const linkedTmp = join(linked, '.qwen', 'tmp');
+      const linkedTmp = join(linked, '.10router', 'tmp');
       mkdirSync(linkedTmp, { recursive: true });
       writeFileSync(
         join(linkedTmp, 'autofix-pr-19-state.json'),
@@ -1523,7 +1523,7 @@ describe('autofix-pr watch routes', () => {
     expect(parseSpy).toHaveBeenCalledTimes(3);
 
     // 2b. In-place mtime update on already-existing checkedPath (without
-    // modifying parent `.qwen/tmp` directory mtime) must still invalidate.
+    // modifying parent `.10router/tmp` directory mtime) must still invalidate.
     const tChecked2 = new Date('2026-12-09T01:05:00.000Z');
     utimesSync(paths.checkedPath, tChecked2, tChecked2);
     const afterCheckedTouch = await listAutofixPrWatches(root);
@@ -1533,7 +1533,7 @@ describe('autofix-pr watch routes', () => {
     expect(parseSpy).toHaveBeenCalledTimes(4);
 
     // 2c. In-place state file overwrite (without temp+rename) and in-place
-    // snapshot mtime update must also invalidate independently of `.qwen/tmp`.
+    // snapshot mtime update must also invalidate independently of `.10router/tmp`.
     writeFileSync(
       paths.statePath,
       JSON.stringify(watchState({ pushCount: 6 })),
@@ -1578,8 +1578,8 @@ describe('autofix-pr watch routes', () => {
       await listAutofixPrWatches(root);
       expect(parseSpy).toHaveBeenCalledTimes(10);
 
-      // Creating a watch in the new linked worktree invalidates via `.qwen/tmp`.
-      const linkedTmp = join(linked, '.qwen', 'tmp');
+      // Creating a watch in the new linked worktree invalidates via `.10router/tmp`.
+      const linkedTmp = join(linked, '.10router', 'tmp');
       mkdirSync(linkedTmp, { recursive: true });
       writeFileSync(
         join(linkedTmp, 'autofix-pr-42-state.json'),
@@ -1674,7 +1674,7 @@ describe('autofix-pr watch routes', () => {
     expect(second.watches[0]?.fix?.fresh).toBe(false);
   });
 
-  it('captures pre-scan .qwen/tmp watch-state names before reading watches so mid-scan watch creation cannot poison the cache', async () => {
+  it('captures pre-scan .10router/tmp watch-state names before reading watches so mid-scan watch creation cannot poison the cache', async () => {
     const linked = join(dirname(root), `${basename(root)}-mid-scan`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
     const parseSpy = vi.spyOn(autofixPrState, 'parseWorktreePaths');
@@ -1684,7 +1684,7 @@ describe('autofix-pr watch routes', () => {
         const snapshot = await origRunStatusAsync(args);
         // Create a new watch in the sibling worktree after runStatusAsync read
         // disk (so snapshot only contains PR #7) and before the scan resolves.
-        const linkedTmp = join(linked, '.qwen', 'tmp');
+        const linkedTmp = join(linked, '.10router', 'tmp');
         mkdirSync(linkedTmp, { recursive: true });
         writeFileSync(
           join(linkedTmp, 'autofix-pr-19-state.json'),
@@ -1704,7 +1704,7 @@ describe('autofix-pr watch routes', () => {
       expect(first.watches.map((w) => w.pr)).toEqual([7]);
       expect(parseSpy).toHaveBeenCalledTimes(1);
 
-      // Next poll must see linked/.qwen/tmp gained a name against its pre-scan
+      // Next poll must see linked/.10router/tmp gained a name against its pre-scan
       // empty set, bypass the cache, and immediately observe PR #19.
       const second = await listAutofixPrWatches(root);
       expect(second.watches.map((w) => w.pr)).toEqual([7, 19]);
@@ -1726,7 +1726,7 @@ describe('autofix-pr watch routes', () => {
     async () => {
       const linked = join(dirname(root), `${basename(root)}-mid-read`);
       git(root, 'worktree', 'add', '-q', '--detach', linked);
-      const linkedTmp = join(linked, '.qwen', 'tmp');
+      const linkedTmp = join(linked, '.10router', 'tmp');
       mkdirSync(linkedTmp, { recursive: true });
       writeFileSync(
         join(linkedTmp, 'autofix-pr-42-state.json'),
@@ -1777,7 +1777,7 @@ describe('autofix-pr watch routes', () => {
     const linked = join(dirname(root), `${basename(root)}-move-src`);
     const moved = join(dirname(root), `${basename(root)}-move-dst`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     writeFileSync(join(linkedTmp, 'scratch.log'), 'daemon scratch, no watch');
     const parseSpy = vi.spyOn(autofixPrState, 'parseWorktreePaths');
@@ -1787,7 +1787,7 @@ describe('autofix-pr watch routes', () => {
       expect(parseSpy).toHaveBeenCalledTimes(1);
 
       git(root, 'worktree', 'move', linked, moved);
-      const movedTmp = join(moved, '.qwen', 'tmp');
+      const movedTmp = join(moved, '.10router', 'tmp');
       mkdirSync(movedTmp, { recursive: true });
       writeFileSync(
         join(movedTmp, 'autofix-pr-42-state.json'),
@@ -1818,7 +1818,7 @@ describe('autofix-pr watch routes', () => {
   it('refuses to cache a scan whose selected sibling tmp directory vanished mid-read', async () => {
     const linked = join(dirname(root), `${basename(root)}-vanish`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     writeFileSync(
       join(linkedTmp, 'autofix-pr-42-state.json'),
@@ -1864,7 +1864,7 @@ describe('autofix-pr watch routes', () => {
 
   // The primary root is handed to the reader unconditionally, so its own
   // directory vanishing mid-read must be caught too. The routine primary
-  // ENOENT (no `.qwen/tmp` ever existed) stays cacheable; a primary whose
+  // ENOENT (no `.10router/tmp` ever existed) stays cacheable; a primary whose
   // pre-scan names disappeared gets `missing` signatures for them, so the
   // entry is cached but invalidates as soon as the directory is back.
   it('invalidates on the next poll when the primary tmp directory vanished mid-read', async () => {
@@ -1901,7 +1901,7 @@ describe('autofix-pr watch routes', () => {
   it('invalidates on the next poll when a selected state file vanished mid-read', async () => {
     const linked = join(dirname(root), `${basename(root)}-file-vanish`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     const statePath = join(linkedTmp, 'autofix-pr-42-state.json');
     writeFileSync(
@@ -1951,7 +1951,7 @@ describe('autofix-pr watch routes', () => {
   it('invalidates on the next poll when a pre-scan state file is omitted from the read listing while still on disk', async () => {
     const linked = join(dirname(root), `${basename(root)}-readdir-toggle`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     writeFileSync(
       join(linkedTmp, 'autofix-pr-42-state.json'),
@@ -1995,7 +1995,7 @@ describe('autofix-pr watch routes', () => {
   it('invalidates on the next poll when one of two state files in a sibling vanished mid-read', async () => {
     const linked = join(dirname(root), `${basename(root)}-partial-vanish`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     const state42Path = join(linkedTmp, 'autofix-pr-42-state.json');
     for (const pr of [42, 43]) {
@@ -2038,13 +2038,13 @@ describe('autofix-pr watch routes', () => {
     }
   });
 
-  // A `.qwen/tmp` that is a regular file reads as absent, not as unobservable:
+  // A `.10router/tmp` that is a regular file reads as absent, not as unobservable:
   // treating it as unobservable would disable the clone's cache for good.
-  it('keeps caching when a sibling .qwen/tmp is a regular file', async () => {
+  it('keeps caching when a sibling .10router/tmp is a regular file', async () => {
     const linked = join(dirname(root), `${basename(root)}-tmp-is-file`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    mkdirSync(join(linked, '.qwen'), { recursive: true });
-    writeFileSync(join(linked, '.qwen', 'tmp'), 'not a directory');
+    mkdirSync(join(linked, '.10router'), { recursive: true });
+    writeFileSync(join(linked, '.10router', 'tmp'), 'not a directory');
     const parseSpy = vi.spyOn(autofixPrState, 'parseWorktreePaths');
     try {
       const first = await listAutofixPrWatches(root);
@@ -2067,7 +2067,7 @@ describe('autofix-pr watch routes', () => {
   it('keeps caching when a selected sibling holds only a state file the reader filters out', async () => {
     const linked = join(dirname(root), `${basename(root)}-unsafe-pr`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     writeFileSync(
       join(linkedTmp, 'autofix-pr-9007199254740992-state.json'),
@@ -2160,7 +2160,7 @@ describe('autofix-pr watch routes', () => {
     expect(listedOrder.indexOf(lastSibling)).toBeGreaterThanOrEqual(
       scanConcurrency,
     );
-    const midTmp = join(siblings[10]!, '.qwen', 'tmp');
+    const midTmp = join(siblings[10]!, '.10router', 'tmp');
     mkdirSync(midTmp, { recursive: true });
     writeFileSync(join(midTmp, 'scratch.log'), 'noise');
     const parseSpy = vi.spyOn(autofixPrState, 'parseWorktreePaths');
@@ -2174,7 +2174,7 @@ describe('autofix-pr watch routes', () => {
       expect(second.watches.map((w) => w.pr)).toEqual([7]);
       expect(parseSpy).toHaveBeenCalledTimes(1);
 
-      const lastTmp = join(lastSibling, '.qwen', 'tmp');
+      const lastTmp = join(lastSibling, '.10router', 'tmp');
       mkdirSync(lastTmp, { recursive: true });
       writeFileSync(
         join(lastTmp, 'autofix-pr-42-state.json'),
@@ -2198,12 +2198,12 @@ describe('autofix-pr watch routes', () => {
   });
 
   // A shared clone's siblings write unrelated scratch into their own
-  // `.qwen/tmp`. Directory-mtime validation treated every such write as a
+  // `.10router/tmp`. Directory-mtime validation treated every such write as a
   // watch change and rescanned the whole clone; name validation must not.
-  it('ignores unrelated sibling .qwen/tmp churn but invalidates when watch-state membership changes', async () => {
+  it('ignores unrelated sibling .10router/tmp churn but invalidates when watch-state membership changes', async () => {
     const linked = join(dirname(root), `${basename(root)}-tmp-churn`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     const siblingStatePath = join(linkedTmp, 'autofix-pr-42-state.json');
     const parseSpy = vi.spyOn(autofixPrState, 'parseWorktreePaths');
@@ -2363,12 +2363,12 @@ describe('autofix-pr watch routes', () => {
     },
   );
 
-  // A sibling whose `.qwen/tmp` cannot be observed leaves the scan's tmp
+  // A sibling whose `.10router/tmp` cannot be observed leaves the scan's tmp
   // signatures unavailable; the listing still answers, but must not be cached.
   it('refuses to cache a scan whose sibling tmp directory could not be observed', async () => {
     const linked = join(dirname(root), `${basename(root)}-tmp-unobservable`);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
-    const linkedQwen = join(linked, '.qwen');
+    const linkedQwen = join(linked, '.10router');
     mkdirSync(linkedQwen, { recursive: true });
     const linkedTmp = join(linkedQwen, 'tmp');
     // Both readdir and the stat behind it follow the link, so a self-reference
@@ -2391,7 +2391,7 @@ describe('autofix-pr watch routes', () => {
     }
   });
 
-  // A sibling whose `.qwen/tmp` can be stat'ed but not listed (mode 0300, a
+  // A sibling whose `.10router/tmp` can be stat'ed but not listed (mode 0300, a
   // search-only ACL, a network-backed directory) contributes no readable watch
   // either way — `runStatusAsync` skips a non-primary root it cannot list. It
   // must not disable the whole clone's cache: one such sibling on a shared
@@ -2399,11 +2399,11 @@ describe('autofix-pr watch routes', () => {
   // Windows ignores the Unix read bit and root bypasses it, so the fixture
   // only produces an unlistable directory on a non-root POSIX host.
   it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
-    'keeps caching when a sibling .qwen/tmp can be stat ed but not listed',
+    'keeps caching when a sibling .10router/tmp can be stat ed but not listed',
     async () => {
       const linked = join(dirname(root), `${basename(root)}-tmp-unlistable`);
       git(root, 'worktree', 'add', '-q', '--detach', linked);
-      const linkedTmp = join(linked, '.qwen', 'tmp');
+      const linkedTmp = join(linked, '.10router', 'tmp');
       mkdirSync(linkedTmp, { recursive: true });
       writeFileSync(
         join(linkedTmp, 'autofix-pr-42-state.json'),

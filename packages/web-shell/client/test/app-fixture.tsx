@@ -944,7 +944,7 @@ const {
     createWorktreeBranch: vi.fn().mockResolvedValue({
       worktree: {
         slug: 'feat-a',
-        path: '/workspace/.qwen/worktrees/feat-a',
+        path: '/workspace/.10router/worktrees/feat-a',
         branch: 'feat/new',
       },
     }),

@@ -89,13 +89,15 @@ describe('ChatRecordingService - recordCustomTitle', () => {
       getProjectRoot: vi.fn().mockReturnValue('/test/project/root'),
       getCliVersion: vi.fn().mockReturnValue('1.0.0'),
       storage: {
-        getRuntimeBaseDir: () => '/test/project/root/.qwen',
+        getRuntimeBaseDir: () => '/test/project/root/.10router',
         getProjectTempDir: vi
           .fn()
-          .mockReturnValue('/test/project/root/.qwen/tmp/hash'),
+          .mockReturnValue('/test/project/root/.10router/tmp/hash'),
         getProjectDir: vi
           .fn()
-          .mockReturnValue('/test/project/root/.qwen/projects/test-project'),
+          .mockReturnValue(
+            '/test/project/root/.10router/projects/test-project',
+          ),
       },
       getModel: vi.fn().mockReturnValue('qwen-plus'),
       getAuthType: vi.fn().mockReturnValue(undefined),

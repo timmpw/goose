@@ -852,7 +852,7 @@ const DISPLAY_NAME_TO_VERB: Readonly<Record<string, string>> = {
  * Strip the glob suffix (e.g. `/**`) and the leading `//` from an absolute
  * path specifier so it reads cleanly in a UI label.
  *
- * `//Users/mochi/.qwen/**` → `/Users/mochi/.qwen/`
+ * `//Users/mochi/.10router/**` → `/Users/mochi/.10router/`
  * `/src/**`                → `src/`
  */
 function cleanPathSpecifier(specifier: string): string {
@@ -877,7 +877,7 @@ function cleanPathSpecifier(specifier: string): string {
  * description instead of raw rule syntax.
  *
  * Examples:
- *   `["Read(//Users/mochi/.qwen/**)"]`  → `"read files in /Users/mochi/.qwen/"`
+ *   `["Read(//Users/mochi/.10router/**)"]`  → `"read files in /Users/mochi/.10router/"`
  *   `["Bash(git *)"]`                    → `"run 'git *' commands"`
  *   `["WebFetch(github.com)"]`            → `"fetch from github.com"`
  *   `["Read"]`                            → `"read files"`
@@ -1201,7 +1201,7 @@ function findOperatorBoundaries(
         continue;
       }
       // `>|` is the clobber override, not a pipe: bash runs
-      // `echo '{}' >| .qwen/settings.json` as ONE command that writes the
+      // `echo '{}' >| .10router/settings.json` as ONE command that writes the
       // file. Splitting it here handed the permission path two segments and
       // neither carried the write, so a protected-path write went unseen.
       // An escaped `\>` is a literal argument, so the `|` after it still pipes.

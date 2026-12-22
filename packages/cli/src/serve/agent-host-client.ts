@@ -8,7 +8,7 @@
  * @fileoverview Host side of the Agent Host protocol (v2).
  *
  * This daemon joins a coordinator's workspace as a runtime: it enrolls once
- * (credential under `~/.qwen/agent-hosts/`, 0600), heartbeats every 5 s with
+ * (credential under `~/.10router/agent-hosts/`, 0600), heartbeats every 5 s with
  * its program probe and the leases it holds, long-polls for session turns and
  * runs up to {@link MAX_CONCURRENT_HOST_TURNS} at once through the same
  * adapters the coordinator uses locally. Adapter events stream back in

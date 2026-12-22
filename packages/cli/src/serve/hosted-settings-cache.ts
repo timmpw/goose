@@ -114,7 +114,7 @@ function computeHostedSettingsFingerprint(resolvedCwd: string): string | null {
         getSystemSettingsPath(),
         getSystemDefaultsPath(),
         Storage.getGlobalSettingsPath(),
-        path.join(homeDir, '.qwen', 'settings.json'),
+        path.join(homeDir, '.10router', 'settings.json'),
         ...getHomeEnvFallbackPaths(),
         ...getOperatorSettingsPaths(),
       ]),

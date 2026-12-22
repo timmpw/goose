@@ -23,7 +23,7 @@ describe('Session — sub-session query and deferred tool registration', () => {
     const result = {
       sessionId: 'worker',
       taskId: 'prompt-2',
-      worktreePath: '/repo/.qwen/worktrees/task',
+      worktreePath: '/repo/.10router/worktrees/task',
     };
     vi.mocked(mockClient.extMethod).mockResolvedValueOnce(result);
     await expect(spawn?.({ prompt: 'p', completion: 'sent' })).resolves.toEqual(

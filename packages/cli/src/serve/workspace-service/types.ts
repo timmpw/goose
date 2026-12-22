@@ -290,7 +290,7 @@ export interface DaemonWorkspaceService {
     opts?: { refreshRuntime?: boolean },
   ): Promise<WorkspaceSkillMutationResult>;
 
-  /** Scaffold (init) a QWEN.md file in the workspace. */
+  /** Scaffold (init) a 10ROUTER.md file in the workspace. */
   initWorkspace(
     ctx: WorkspaceRequestContext,
     opts: { force?: boolean },
@@ -594,7 +594,7 @@ export interface DaemonWorkspaceServiceDeps {
   /** Rejects work after this runtime generation starts draining. */
   assertGenerationOpen?: () => void;
 
-  /** Context filename (e.g. 'QWEN.md') from workspace settings. */
+  /** Context filename (e.g. '10ROUTER.md') from workspace settings. */
   contextFilename: string;
 
   /**

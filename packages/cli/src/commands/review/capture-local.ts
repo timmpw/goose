@@ -510,7 +510,7 @@ function resolveCachePath(
   } catch {
     // Missing. A `.json` name is the caller's cache FILE before its first
     // round. Anything else is the directory the skill passes
-    // (`.qwen/review-cache`) before any round created it — a fresh clone, a
+    // (`.10router/review-cache`) before any round created it — a fresh clone, a
     // CI checkout. Returning it unchanged published the DIRECTORY as
     // `cachePath`, `cache-commit` refused it as a cross-target promotion,
     // and nothing on the primary path ever created the directory: every
@@ -611,7 +611,7 @@ function runCaptureLocal(args: CaptureLocalArgs): void {
   // bytes (`hash-object` without `-w` — computes, writes nothing) plus the
   // HEAD this diff was based against. Written on every run, incremental or
   // not, full-capture fallback or not: the candidate records what THIS round
-  // reviewed, and Step 8 promotes it to `.qwen/review-cache/` only on a clean
+  // reviewed, and Step 8 promotes it to `.10router/review-cache/` only on a clean
   // high-effort end — the same division of labour as the PR cache.
   const headSha = capture.unbornHead
     ? null
@@ -913,7 +913,7 @@ function runCaptureLocal(args: CaptureLocalArgs): void {
   try {
     // noFollow: a planted symlink at this deterministic path would redirect
     // the candidate write onto its target (see cache-commit's note). The
-    // directory above it is the entry guard's: a redirected `.qwen/tmp`
+    // directory above it is the entry guard's: a redirected `.10router/tmp`
     // refused the round before anything was written. That check is at the
     // capture's entry rather than here, so it answers for the committed
     // link this threat model names, not for a directory swapped mid-round
@@ -1331,7 +1331,7 @@ function runCaptureLocal(args: CaptureLocalArgs): void {
   // `--cache`-resolved ledger (`cachePathEarly` — a file-form `--cache` is
   // returned unchanged, directory form resolves the canonical basename), so
   // the stamp below and the plan's published `cachePath` must name that
-  // same file. Stamping the canonical `.qwen/review-cache/…` path while the
+  // same file. Stamping the canonical `.10router/review-cache/…` path while the
   // decision consulted a caller-named file had the fence faithfully verify
   // a baseline the stop never saw — an ENOENT hash over a nonexistent
   // canonical file, an empty grant baseline, and an exit 0 over the open
@@ -1640,7 +1640,7 @@ export const captureLocalCommand: CommandModule = {
         type: 'string',
         describe:
           "The previous local round's review cache — the file, or the " +
-          'DIRECTORY holding it (`.qwen/review-cache`), in which case this ' +
+          'DIRECTORY holding it (`.10router/review-cache`), in which case this ' +
           "command resolves this target's cache file — the same spelling " +
           'the plan publishes as `cachePath` — from the target IT derives. ' +
           'A path that does not exist yet is read as that directory unless ' +

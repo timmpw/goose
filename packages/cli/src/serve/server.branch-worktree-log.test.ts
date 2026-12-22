@@ -223,7 +223,7 @@ describe('POST /session/:id/branch failure-log payload', () => {
   }
 
   function arm(slug: string) {
-    const worktreePath = path.join(repo, '.qwen', 'worktrees', slug);
+    const worktreePath = path.join(repo, '.10router', 'worktrees', slug);
     mockWt.impl = () => ({
       isGitRepository: async () => true,
       getRepoTopLevel: async () => repo,

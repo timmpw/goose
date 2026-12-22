@@ -278,7 +278,7 @@ describe('createServeApp', () => {
             Promise.resolve({
               success: true,
               worktree: {
-                path: `${WS_BOUND}/.qwen/worktrees/my-task`,
+                path: `${WS_BOUND}/.10router/worktrees/my-task`,
                 branch: 'worktree-my-task',
               },
             }),

@@ -69,7 +69,7 @@ const { MemoryMessage } = await import('./MemoryMessage');
 
 const workspaceFile: DaemonWorkspaceMemoryFile = {
   kind: 'memory_file',
-  path: '/workspace/QWEN.md',
+  path: '/workspace/10ROUTER.md',
   scope: 'workspace',
   bytes: 17,
   content: 'existing memory\n',

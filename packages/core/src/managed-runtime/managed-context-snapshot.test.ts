@@ -78,7 +78,7 @@ describe('committed prepared context snapshot', () => {
       origins: [
         {
           category: 'instructionFiles',
-          name: 'QWEN.md',
+          name: '10ROUTER.md',
           text: 'private workspace',
         },
         { category: 'memoryFiles', name: 'Memory', text: 'private memory' },

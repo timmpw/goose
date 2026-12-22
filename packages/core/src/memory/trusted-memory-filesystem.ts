@@ -27,7 +27,7 @@ function comparable(filePath: string): string {
 export interface TrustedMemoryAccessOptions {
   /**
    * Read/scan paths follow a symlinked memory ROOT: it is the user's own
-   * layout (e.g. `~/.qwen/memories` linked into a synced dotfiles dir), which
+   * layout (e.g. `~/.10router/memories` linked into a synced dotfiles dir), which
    * the pre-trust scans followed. Migration and write-commit callers omit
    * this and keep the strict rejection. Within-root entries stay
    * symlink-screened either way.

@@ -118,7 +118,7 @@ describe('Agent View supervisor process helpers', () => {
   it('computes a Windows named pipe path', () => {
     expect(
       getAgentViewSupervisorSocketPath({
-        globalDir: 'C:\\Users\\test\\.qwen',
+        globalDir: 'C:\\Users\\test\\.10router',
         platform: 'win32',
       }),
     ).toMatch(/^\\\\\.\\pipe\\qwen-agent-view-[a-f0-9]{12}$/);
@@ -578,10 +578,10 @@ describe('Agent View supervisor process helpers', () => {
     await writeAgentViewSessionState(
       {
         ...state,
-        activeCwd: path.join(globalDir, '.qwen', 'worktrees', 'topic'),
+        activeCwd: path.join(globalDir, '.10router', 'worktrees', 'topic'),
         worktree: {
           mode: 'worktree',
-          path: path.join(globalDir, '.qwen', 'worktrees', 'topic'),
+          path: path.join(globalDir, '.10router', 'worktrees', 'topic'),
           owner: 'user',
         },
       },
@@ -4035,7 +4035,7 @@ describe('Agent View supervisor process helpers', () => {
         ...state,
         worktree: {
           mode: 'worktree',
-          path: '/workspace/project/.qwen/worktrees/agent-1234567',
+          path: '/workspace/project/.10router/worktrees/agent-1234567',
           owner: 'agent-view',
         },
       },

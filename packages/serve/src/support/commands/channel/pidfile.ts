@@ -33,7 +33,7 @@ export interface ServiceInfo {
   /** Start-time token guarding against PID reuse; absent in legacy files. */
   procStart?: string | null;
   /**
-   * PID-namespace inode of the writer. One `~/.qwen` can be shared across
+   * PID-namespace inode of the writer. One `~/.10router` can be shared across
    * namespaces and machines, where a PID number resolves to a different
    * process, so a reader needs this to recognise a record that is not its
    * own; absent in legacy files.

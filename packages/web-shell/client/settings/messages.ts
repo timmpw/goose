@@ -32,7 +32,7 @@ export const SETTINGS_MESSAGES_EN: Record<string, SettingsMessage> = {
   'appearance.themeHint': 'Choose a preset, then adjust colors and fonts.',
   'appearance.graphite-light': 'Soft Graphite',
   'appearance.classic-light': 'Classic White',
-  'appearance.qwen-dark': 'Qwen Dark',
+  'appearance.qwen-dark': '10Router Dark',
   'appearance.ink-dark': 'Ink Blue',
   'appearance.accent': 'Accent color',
   'appearance.accentHint': 'Highlight selection and keyboard focus.',
@@ -181,9 +181,9 @@ export const SETTINGS_MESSAGES_EN: Record<string, SettingsMessage> = {
   'settings.scope.daemon': 'Daemon',
   'settings.scope.desktop': 'Desktop',
   'settings.scope.workspaceFileHint':
-    'Saved to this workspace (.qwen/settings.json).',
+    'Saved to this workspace (.10router/settings.json).',
   'settings.scope.userFileHint':
-    'Saved globally for all workspaces (~/.qwen/settings.json).',
+    'Saved globally for all workspaces (~/.10router/settings.json).',
   'settings.scope.noWorkspaceSettingsInCategory':
     'Settings in this category are only configurable in User scope.',
   'settings.scope.noSettingsInCategory':
@@ -499,9 +499,9 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
   'settings.scope.daemon': '守护进程',
   'settings.scope.desktop': '桌面应用',
   'settings.scope.workspaceFileHint':
-    '修改将写入当前工作区的 .qwen/settings.json。',
+    '修改将写入当前工作区的 .10router/settings.json。',
   'settings.scope.userFileHint':
-    '修改将写入全局配置 ~/.qwen/settings.json，对所有工作区生效。',
+    '修改将写入全局配置 ~/.10router/settings.json，对所有工作区生效。',
   'settings.scope.noWorkspaceSettingsInCategory':
     '此分类中的设置仅可在“用户”作用域中配置。',
   'settings.scope.noSettingsInCategory': '此分类下暂无可配置项。',
@@ -706,7 +706,7 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
     '终端失焦多少分钟后，下一次重新聚焦时触发自动回顾。默认与 Claude Code 一致为 5 分钟；如果只是短暂切换窗口，可以调高。',
   'settings.label.general.cleanupPeriodDays': '清理周期（天）',
   'settings.description.general.cleanupPeriodDays':
-    '~/.qwen/file-history/ 中用于 /rewind 的会话备份、以及 runtime debug/ 目录下的会话 debug 日志的保留天数。后台清理最多每天运行一次。设为 0 表示最小保留（约 1 小时），仍会保护最近一小时触碰过的会话和当前活动会话。',
+    '~/.10router/file-history/ 中用于 /rewind 的会话备份、以及 runtime debug/ 目录下的会话 debug 日志的保留天数。后台清理最多每天运行一次。设为 0 表示最小保留（约 1 小时），仍会保护最近一小时触碰过的会话和当前活动会话。',
   'settings.label.general.gitCoAuthor.commit': '归因：commit',
   'settings.description.general.gitCoAuthor.commit':
     '通过 10Router 创建 commit 时，添加 Co-authored-by trailer，并写入逐文件 AI 归因 git note。关闭后两者都会跳过。',
@@ -715,7 +715,7 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
     '运行 gh pr create 时，在 PR 描述中追加 10Router 归因行。',
   'settings.label.general.language': '语言：界面',
   'settings.description.general.language':
-    '用户界面的语言。使用 auto 可根据系统设置自动检测；也可以在 ~/.qwen/locales/ 中放置 JS 语言文件来使用自定义语言代码。',
+    '用户界面的语言。使用 auto 可根据系统设置自动检测；也可以在 ~/.10router/locales/ 中放置 JS 语言文件来使用自定义语言代码。',
   'settings.label.general.outputLanguage': '语言：模型输出',
   'settings.description.general.outputLanguage':
     '模型回复使用的语言。留空表示自动跟随你的输入语言（auto）。修改会重写当前会话读取的 output-language.md，并立即作用于当前会话。',
@@ -977,7 +977,7 @@ export const SETTINGS_MESSAGES_ZH: Record<string, SettingsMessage> = {
     '在受信任的 Git 工作区中，Web Shell 默认在发送首条消息时创建隔离的工作树。关闭后默认使用当前分支。不影响手动选择的模式或守护进程 API。',
   'settings.label.worktree.root': 'Worktree 根目录',
   'settings.description.worktree.root':
-    '创建通用 CLI worktree 与 Web Shell 会话 worktree 的仓库内相对目录（默认 .qwen/worktrees）。必须位于仓库内部，拒绝绝对路径、.. 穿越、.git 以及直接设为 .qwen。不影响 Arena worktree（agents.arena.worktreeBaseDir）。',
+    '创建通用 CLI worktree 与 Web Shell 会话 worktree 的仓库内相对目录（默认 .10router/worktrees）。必须位于仓库内部，拒绝绝对路径、.. 穿越、.git 以及直接设为 .qwen。不影响 Arena worktree（agents.arena.worktreeBaseDir）。',
   'settings.label.worktree.maxRetained': '保留的会话 Worktree 上限',
   'settings.description.worktree.maxRetained':
     '每个归属唯一的管理根保留最近相应数量的合规会话 worktree，默认 15。活跃及置顶会话不占删除候选配额。设为 0 只关闭自动清扫，不禁止显式恢复快照。归属不明、根重叠或配置不可读时保留；不顺带删除孤儿快照。不影响工具/agent worktree。',
@@ -1163,9 +1163,9 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
   'settings.scope.daemon': 'Демон',
   'settings.scope.desktop': 'Приложение',
   'settings.scope.workspaceFileHint':
-    'Сохраняется в эту рабочую область (.qwen/settings.json).',
+    'Сохраняется в эту рабочую область (.10router/settings.json).',
   'settings.scope.userFileHint':
-    'Сохраняется глобально для всех рабочих областей (~/.qwen/settings.json).',
+    'Сохраняется глобально для всех рабочих областей (~/.10router/settings.json).',
   'settings.scope.noWorkspaceSettingsInCategory':
     'Настройки в этой категории доступны только в пользовательской области.',
   'settings.scope.noSettingsInCategory':
@@ -1383,7 +1383,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'Сколько минут терминал должен быть не в фокусе, чтобы при следующем фокусе показать автоматический обзор. По умолчанию 5 минут, как в Claude Code; увеличьте, если часто ненадолго переключаетесь между окнами.',
   'settings.label.general.cleanupPeriodDays': 'Период очистки (дни)',
   'settings.description.general.cleanupPeriodDays':
-    'Сколько дней хранить резервные копии сессий для /rewind в ~/.qwen/file-history/ и debug-логи сессий в runtime debug/. Фоновая очистка выполняется не чаще раза в день. 0 — минимальное хранение (около 1 часа); сессии, которых касались за последний час, и текущая активная сессия всё равно защищены.',
+    'Сколько дней хранить резервные копии сессий для /rewind в ~/.10router/file-history/ и debug-логи сессий в runtime debug/. Фоновая очистка выполняется не чаще раза в день. 0 — минимальное хранение (около 1 часа); сессии, которых касались за последний час, и текущая активная сессия всё равно защищены.',
   'settings.label.general.gitCoAuthor.commit': 'Атрибуция: commit',
   'settings.description.general.gitCoAuthor.commit':
     'При создании commit через 10Router добавлять трейлер Co-authored-by и пофайловую git note с AI-атрибуцией. Если выключить, пропускаются оба.',
@@ -1392,7 +1392,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'При gh pr create добавлять в описание PR строку атрибуции 10Router.',
   'settings.label.general.language': 'Язык: интерфейс',
   'settings.description.general.language':
-    'Язык интерфейса. auto определяет его по системным настройкам; можно положить JS-файлы в ~/.qwen/locales/ и использовать собственный код языка.',
+    'Язык интерфейса. auto определяет его по системным настройкам; можно положить JS-файлы в ~/.10router/locales/ и использовать собственный код языка.',
   'settings.label.general.preventSystemSleep':
     'Не давать системе уснуть во время работы',
   'settings.description.general.preventSystemSleep':
@@ -1657,7 +1657,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'В доверенных рабочих областях Git при отправке первого сообщения Web Shell по умолчанию создаёт отдельное рабочее дерево. Отключите, чтобы по умолчанию использовать текущую ветку. Не влияет на ручной выбор режима и API демона.',
   'settings.label.worktree.root': 'Корневой каталог worktree',
   'settings.description.worktree.root':
-    'Относительный каталог внутри репозитория для общих worktree CLI и сессионных worktree Web Shell (по умолчанию .qwen/worktrees). Должен оставаться внутри репозитория: абсолютные пути, .., .git и напрямую .qwen отклоняются. Не влияет на Arena (agents.arena.worktreeBaseDir).',
+    'Относительный каталог внутри репозитория для общих worktree CLI и сессионных worktree Web Shell (по умолчанию .10router/worktrees). Должен оставаться внутри репозитория: абсолютные пути, .., .git и напрямую .10router отклоняются. Не влияет на Arena (agents.arena.worktreeBaseDir).',
   'settings.label.worktree.maxRetained': 'Лимит сохраняемых worktree',
   'settings.description.worktree.maxRetained':
     'Для каждого управляемого корня с уникальным владельцем сохраняйте до N самых недавних worktree для сеансов (по умолчанию N = 15). Активные и закреплённые сессии не входят в квоту на удаление. Значение 0 отключает только автоматическую очистку, но не явное восстановление снимков. При неясном владельце, перекрывающихся корнях или нечитаемой конфигурации состояние сохраняется. Сиротские снимки не удаляются. Рабочие деревья инструментов и агентов не затрагиваются.',
@@ -1802,9 +1802,9 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
   'settings.scope.daemon': 'الخادم الخفي',
   'settings.scope.desktop': 'تطبيق سطح المكتب',
   'settings.scope.workspaceFileHint':
-    'يُحفظ في مساحة العمل هذه (.qwen/settings.json).',
+    'يُحفظ في مساحة العمل هذه (.10router/settings.json).',
   'settings.scope.userFileHint':
-    'يُحفظ بشكل عام لجميع مساحات العمل (~/.qwen/settings.json).',
+    'يُحفظ بشكل عام لجميع مساحات العمل (~/.10router/settings.json).',
   'settings.scope.noWorkspaceSettingsInCategory':
     'لا تتوفر إعدادات هذه الفئة إلا في نطاق المستخدم.',
   'settings.scope.noSettingsInCategory':
@@ -2019,7 +2019,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'عدد الدقائق بعد فقدان التركيز قبل تشغيل الملخص التلقائي عند العودة. الافتراضي 5 دقائق؛ يمكنك زيادتها إذا كنت تبدّل النوافذ لفترات قصيرة.',
   'settings.label.general.cleanupPeriodDays': 'فترة التنظيف (أيام)',
   'settings.description.general.cleanupPeriodDays':
-    'عدد أيام الاحتفاظ بنسخ الجلسات الاحتياطية في ~/.qwen/file-history/ للأمر /rewind وسجلات التصحيح في مجلد runtime debug/. يعمل التنظيف في الخلفية مرة واحدة يومياً على الأكثر. القيمة 0 تعني أقل مدة احتفاظ (ساعة واحدة تقريباً)، مع حماية الجلسات النشطة.',
+    'عدد أيام الاحتفاظ بنسخ الجلسات الاحتياطية في ~/.10router/file-history/ للأمر /rewind وسجلات التصحيح في مجلد runtime debug/. يعمل التنظيف في الخلفية مرة واحدة يومياً على الأكثر. القيمة 0 تعني أقل مدة احتفاظ (ساعة واحدة تقريباً)، مع حماية الجلسات النشطة.',
   'settings.label.general.gitCoAuthor.commit': 'الإسناد: الإيداعات',
   'settings.description.general.gitCoAuthor.commit':
     'إضافة سطر Co-authored-by وملاحظة git لنسبة الذكاء الاصطناعي لكل ملف عند إنشاء إيداعات Git بواسطة 10Router.',
@@ -2028,7 +2028,7 @@ export const SETTINGS_MESSAGES_AR: Record<string, SettingsMessage> = {
     'إضافة سطر نسبة 10Router إلى وصف طلب السحب عند إنشاء PR عبر gh pr create.',
   'settings.label.general.language': 'اللغة: الواجهة',
   'settings.description.general.language':
-    'لغة واجهة المستخدم. استخدم "auto" للاكتشاف التلقائي من إعدادات النظام، أو ضع ملفات لغة مخصصة في ~/.qwen/locales/.',
+    'لغة واجهة المستخدم. استخدم "auto" للاكتشاف التلقائي من إعدادات النظام، أو ضع ملفات لغة مخصصة في ~/.10router/locales/.',
   'settings.label.general.outputLanguage': 'اللغة: مخرجات النموذج',
   'settings.description.general.outputLanguage':
     'اللغة التي يرد بها النموذج. اتركه فارغاً لاتباع لغة إدخالك (auto). تعيد التغييرات كتابة output-language.md وتنطبق على الجلسة الجارية.',

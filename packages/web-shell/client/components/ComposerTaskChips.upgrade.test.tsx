@@ -52,7 +52,7 @@ function makeShell(
     label: 'gh-pr-watch',
     description: 'Watch PR #20346 CI',
     command:
-      'export PATH="/home/u/opt/node/bin:$PATH" && node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+      'export PATH="/home/u/opt/node/bin:$PATH" && node ~/.10router/scripts/gh-pr-watch.mjs 20346',
     cwd: '/tmp/repo',
     status: 'running',
     startTime: 10_000,
@@ -165,7 +165,7 @@ describe('ComposerTaskChips upgraded single-task & quick-stop surfaces', () => {
           makeShell({
             description: '',
             command:
-              'set -euo pipefail\nexport PATH="/opt/node/bin:$PATH"\nnode ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+              'set -euo pipefail\nexport PATH="/opt/node/bin:$PATH"\nnode ~/.10router/scripts/gh-pr-watch.mjs 20346',
             runtimeMs: 35_000,
           }),
         ]}
@@ -182,7 +182,7 @@ describe('ComposerTaskChips upgraded single-task & quick-stop surfaces', () => {
     )!;
     expect(chip.textContent).toContain('后台');
     expect(chip.textContent).toContain(
-      'node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+      'node ~/.10router/scripts/gh-pr-watch.mjs 20346',
     );
     expect(chip.textContent).not.toContain('export PATH');
     expect(

@@ -41,7 +41,7 @@ import { sessionIdContext } from '@qwen-code/qwen-code-core/utils/sessionIdConte
 const debugLogger = createDebugLogger('SKILL_ARGS_FILE');
 
 /** Where a skill finds the arguments it was invoked with. */
-export const SKILL_ARGS_DIR = join('.qwen', 'tmp');
+export const SKILL_ARGS_DIR = join('.10router', 'tmp');
 
 /** A component safe to put in a filename. */
 function safe(s: string): string {

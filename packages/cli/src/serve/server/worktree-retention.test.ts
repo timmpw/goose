@@ -1266,10 +1266,10 @@ describe('worktree retention with real repositories', () => {
     const target = makeRetentionRepo(root, 'primary');
     const externalWorktrees = path.join(root, 'external-worktrees-store');
     fs.mkdirSync(externalWorktrees, { recursive: true });
-    fs.mkdirSync(path.join(target.repo, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(target.repo, '.10router'), { recursive: true });
     fs.symlinkSync(
       externalWorktrees,
-      path.join(target.repo, '.qwen', 'worktrees'),
+      path.join(target.repo, '.10router', 'worktrees'),
     );
     configureRetention(target, 1);
 
@@ -1289,7 +1289,7 @@ describe('worktree retention with real repositories', () => {
 
     const nestedWorkspaceViaSymlink = path.join(
       target.repo,
-      '.qwen',
+      '.10router',
       'worktrees',
       'hosted-symlink-leaf',
       'packages',
@@ -2994,7 +2994,7 @@ describe('worktree retention with real repositories', () => {
 
     configureRetention(target, 'raw');
     await expect(sweep(target)).rejects.toThrow();
-    const settings = path.join(target.repo, '.qwen', 'settings.json');
+    const settings = path.join(target.repo, '.10router', 'settings.json');
     expect(fs.readFileSync(settings, 'utf8')).toBe('{not-json');
     expect(fs.existsSync(old.worktreePath)).toBe(true);
   });
@@ -3428,7 +3428,7 @@ describe('worktree retention with real repositories', () => {
     'pauses retention instead of falling back to default when worktree settings is %j',
     async (invalidSection) => {
       const target = makeRetentionRepo(root, 'primary');
-      const userSettings = path.join(target.home, '.qwen', 'settings.json');
+      const userSettings = path.join(target.home, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(userSettings), { recursive: true });
       fs.writeFileSync(
         userSettings,
@@ -3436,7 +3436,7 @@ describe('worktree retention with real repositories', () => {
       );
       const workspaceSettings = path.join(
         target.repo,
-        '.qwen',
+        '.10router',
         'settings.json',
       );
       fs.mkdirSync(path.dirname(workspaceSettings), { recursive: true });

@@ -1164,7 +1164,7 @@ describe('startCommand.handler', () => {
     const channels = { telegram: { type: 'telegram' } };
     const err = Object.assign(
       new Error(
-        'Channel service pidfile /home/u/.qwen/channels/service.pid holds a record this machine cannot verify.',
+        'Channel service pidfile /home/u/.10router/channels/service.pid holds a record this machine cannot verify.',
       ),
       { code: 'channel_service_conflict' },
     );

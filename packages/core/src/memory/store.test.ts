@@ -112,24 +112,24 @@ describe('auto-memory storage scaffold', () => {
   const writeIndex = (content: string) =>
     fs.writeFile(getAutoMemoryIndexPath(projectRoot), content, 'utf-8');
 
-  it('builds stable auto-memory paths under project .qwen directory', () => {
+  it('builds stable auto-memory paths under project .10router directory', () => {
     expect(getAutoMemoryRoot(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', 'memory'),
+      path.join(projectRoot, '.10router', 'memory'),
     );
     expect(getAutoMemoryIndexPath(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', 'memory', 'MEMORY.md'),
+      path.join(projectRoot, '.10router', 'memory', 'MEMORY.md'),
     );
     expect(getAutoMemoryMetadataPath(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', 'meta.json'),
+      path.join(projectRoot, '.10router', 'meta.json'),
     );
     expect(getAutoMemoryExtractCursorPath(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', 'extract-cursor.json'),
+      path.join(projectRoot, '.10router', 'extract-cursor.json'),
     );
     expect(getAutoMemoryConsolidationLockPath(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', 'consolidation.lock'),
+      path.join(projectRoot, '.10router', 'consolidation.lock'),
     );
     expect(getAutoMemoryTopicPath(projectRoot, 'feedback')).toBe(
-      path.join(projectRoot, '.qwen', 'memory', 'feedback.md'),
+      path.join(projectRoot, '.10router', 'memory', 'feedback.md'),
     );
   });
 
@@ -174,7 +174,7 @@ describe('auto-memory storage scaffold', () => {
     );
     vi.stubEnv('QWEN_CODE_MEMORY_LOCAL', '1');
     expect(getAutoMemoryRoot(worktree, owner)).toBe(
-      path.join(worktree, '.qwen', 'memory'),
+      path.join(worktree, '.10router', 'memory'),
     );
   });
 
@@ -651,7 +651,7 @@ describe('auto-memory storage scaffold', () => {
 
     await expect(readAutoMemoryIndex(projectRoot, owner)).resolves.toBeNull();
     await expect(
-      fs.access(path.join(projectRoot, '.qwen', 'memory')),
+      fs.access(path.join(projectRoot, '.10router', 'memory')),
     ).rejects.toMatchObject({ code: 'ENOENT' });
   });
 

@@ -38,7 +38,7 @@ vi.mock('@qwen-code/qwen-code-core', async () => {
     constructor(private readonly workspace: string) {}
 
     static getGlobalQwenDir() {
-      return process.env['QWEN_HOME'] ?? '/tmp/.qwen';
+      return process.env['QWEN_HOME'] ?? '/tmp/.10router';
     }
 
     static getGlobalSettingsPath() {
@@ -46,7 +46,7 @@ vi.mock('@qwen-code/qwen-code-core', async () => {
     }
 
     getWorkspaceSettingsPath() {
-      return `${this.workspace}/.qwen/settings.json`;
+      return `${this.workspace}/.10router/settings.json`;
     }
   }
 
@@ -87,7 +87,7 @@ vi.mock('@qwen-code/qwen-code-core', async () => {
     DEFAULT_WEB_SEARCH_MAX_PER_SESSION: 200,
     MAX_WEB_SEARCH_MAX_PER_SESSION: 10_000,
     DEFAULT_QWEN_CUSTOM_IGNORE_FILE_NAMES: ['.agentignore', '.aiignore'],
-    QWEN_DIR: '.qwen',
+    QWEN_DIR: '.10router',
     Storage,
     ModelsConfig,
     atomicWriteFileSync: vi.fn(),
@@ -154,7 +154,7 @@ function makeDeps(
   return {
     boundWorkspace: '/workspace',
     isWorkspaceTrusted: () => true,
-    contextFilename: 'QWEN.md',
+    contextFilename: '10ROUTER.md',
     persistDisabledTools: vi.fn().mockResolvedValue(undefined),
     persistDisabledSkills: vi.fn().mockResolvedValue({
       changed: true,
@@ -299,7 +299,7 @@ describe('createDaemonWorkspaceService', () => {
           rules: { allow: [], ask: [], deny: [] },
         },
         workspace: {
-          path: '/workspace/.qwen/settings.json',
+          path: '/workspace/.10router/settings.json',
           rules: { allow: ['Shell(*)'], ask: [], deny: [] },
         },
         merged: { allow: ['Shell(*)'], ask: [], deny: [] },
@@ -400,7 +400,7 @@ describe('createDaemonWorkspaceService', () => {
       };
 
       async function setupWorkspaceHooks(workspace: string) {
-        await writeJson(path.join(workspace, '.qwen', 'settings.json'), {
+        await writeJson(path.join(workspace, '.10router', 'settings.json'), {
           $version: 4,
           hooks: hooksBlock,
         });
@@ -444,7 +444,11 @@ describe('createDaemonWorkspaceService', () => {
 
       it('leaves a malformed workspace settings file intact on read-only polls', async () => {
         await withIsolatedWorkspace(async ({ workspace }) => {
-          const settingsPath = path.join(workspace, '.qwen', 'settings.json');
+          const settingsPath = path.join(
+            workspace,
+            '.10router',
+            'settings.json',
+          );
           const malformed = '{"hooks": {"PreToolUse": [},';
           await fs.mkdir(path.dirname(settingsPath), { recursive: true });
           await fs.writeFile(settingsPath, malformed, 'utf8');
@@ -509,7 +513,7 @@ describe('createDaemonWorkspaceService', () => {
             }),
           );
           const before = await svc.getWorkspaceHooksStatus(makeCtx());
-          await writeJson(path.join(workspace, '.qwen', 'settings.json'), {
+          await writeJson(path.join(workspace, '.10router', 'settings.json'), {
             $version: 4,
             hooks: {
               SessionStart: [
@@ -679,7 +683,7 @@ describe('createDaemonWorkspaceService', () => {
 
     it('grantWorkspaceTrust ignores workspace settings that try to enable trust', async () => {
       await withIsolatedWorkspace(async ({ home, workspace }) => {
-        await writeJson(path.join(workspace, '.qwen', 'settings.json'), {
+        await writeJson(path.join(workspace, '.10router', 'settings.json'), {
           security: { folderTrust: { enabled: true } },
         });
         const alias = path.join(home, 'ws-alias');
@@ -1572,7 +1576,7 @@ describe('createDaemonWorkspaceService', () => {
             description: 'User Skill',
             level: 'user',
             modelInvocable: true,
-            installedPath: '/tmp/.qwen/skills/review/SKILL.md',
+            installedPath: '/tmp/.10router/skills/review/SKILL.md',
           },
         ],
       });
@@ -4610,7 +4614,7 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
           publishWorkspaceEvent,
         }),
       );
@@ -4621,7 +4625,7 @@ describe('createDaemonWorkspaceService', () => {
       );
 
       expect(result.action).toBe('created');
-      expect(result.path).toBe(path.join(tmpDir, 'QWEN.md'));
+      expect(result.path).toBe(path.join(tmpDir, '10ROUTER.md'));
       const stat = await fs.stat(result.path);
       expect(stat.isFile()).toBe(true);
     });
@@ -4631,7 +4635,7 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
           assertGenerationOpen: () => {
             checks += 1;
             if (checks === 2) throw new Error('generation closed');
@@ -4643,11 +4647,11 @@ describe('createDaemonWorkspaceService', () => {
         svc.initWorkspace(makeCtx({ workspaceCwd: tmpDir }), {}),
       ).rejects.toThrow('generation closed');
       expect(checks).toBe(2);
-      await expect(fs.stat(path.join(tmpDir, 'QWEN.md'))).rejects.toMatchObject(
-        {
-          code: 'ENOENT',
-        },
-      );
+      await expect(
+        fs.stat(path.join(tmpDir, '10ROUTER.md')),
+      ).rejects.toMatchObject({
+        code: 'ENOENT',
+      });
     });
 
     it('publishes workspace_initialized event on create', async () => {
@@ -4655,7 +4659,7 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
           publishWorkspaceEvent,
         }),
       );
@@ -4664,19 +4668,19 @@ describe('createDaemonWorkspaceService', () => {
 
       expect(publishWorkspaceEvent).toHaveBeenCalledWith({
         type: 'workspace_initialized',
-        data: { path: path.join(tmpDir, 'QWEN.md'), action: 'created' },
+        data: { path: path.join(tmpDir, '10ROUTER.md'), action: 'created' },
         originatorClientId: 'c-9',
       });
     });
 
     it('returns noop when file exists but is whitespace-only', async () => {
-      const target = path.join(tmpDir, 'QWEN.md');
+      const target = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(target, '   \n  ', 'utf8');
 
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4686,13 +4690,13 @@ describe('createDaemonWorkspaceService', () => {
     });
 
     it('throws when file has content and force is not set', async () => {
-      const target = path.join(tmpDir, 'QWEN.md');
+      const target = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(target, '# Hello', 'utf8');
 
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4702,13 +4706,13 @@ describe('createDaemonWorkspaceService', () => {
     });
 
     it('overwrites existing file when force=true', async () => {
-      const target = path.join(tmpDir, 'QWEN.md');
+      const target = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(target, '# Existing content', 'utf8');
 
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4734,14 +4738,14 @@ describe('createDaemonWorkspaceService', () => {
 
     it('throws when target is a symlink', async () => {
       const realFile = path.join(tmpDir, 'real.md');
-      const linkFile = path.join(tmpDir, 'QWEN.md');
+      const linkFile = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(realFile, '', 'utf8');
       await fs.symlink(realFile, linkFile);
 
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4749,7 +4753,7 @@ describe('createDaemonWorkspaceService', () => {
     });
 
     it('throws when target is a non-regular file', async () => {
-      const target = path.join(tmpDir, 'QWEN.md');
+      const target = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(target, '', 'utf8');
 
       const origLstat = fs.lstat;
@@ -4768,7 +4772,7 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4785,13 +4789,13 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
       // Create the file between the readFile ENOENT and the open('wx')
       // by pre-creating it — the 'wx' flag throws EEXIST atomically.
-      await fs.writeFile(path.join(tmpDir, 'QWEN.md'), '# content', 'utf8');
+      await fs.writeFile(path.join(tmpDir, '10ROUTER.md'), '# content', 'utf8');
 
       // Since the file has content and force is not set, it throws
       // WorkspaceInitConflictError (not the race). To test the EEXIST
@@ -4806,7 +4810,7 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4816,7 +4820,10 @@ describe('createDaemonWorkspaceService', () => {
           filePath: Parameters<typeof origOpen>[0],
           flags?: Parameters<typeof origOpen>[1],
         ) => {
-          if (String(flags) === 'wx' && String(filePath).endsWith('QWEN.md')) {
+          if (
+            String(flags) === 'wx' &&
+            String(filePath).endsWith('10ROUTER.md')
+          ) {
             const err = new Error('EEXIST') as NodeJS.ErrnoException;
             err.code = 'EEXIST';
             throw err;
@@ -4835,13 +4842,13 @@ describe('createDaemonWorkspaceService', () => {
     });
 
     it('throws WorkspaceInitSymlinkError when overwrite open hits ELOOP', async () => {
-      const target = path.join(tmpDir, 'QWEN.md');
+      const target = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(target, '# existing content', 'utf8');
 
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4853,7 +4860,7 @@ describe('createDaemonWorkspaceService', () => {
         ) => {
           if (
             typeof flags === 'number' &&
-            String(filePath).endsWith('QWEN.md')
+            String(filePath).endsWith('10ROUTER.md')
           ) {
             const err = new Error('ELOOP') as NodeJS.ErrnoException;
             err.code = 'ELOOP';
@@ -4873,13 +4880,13 @@ describe('createDaemonWorkspaceService', () => {
     });
 
     it('throws WorkspaceInitRaceError when overwrite open hits ENOENT', async () => {
-      const target = path.join(tmpDir, 'QWEN.md');
+      const target = path.join(tmpDir, '10ROUTER.md');
       await fs.writeFile(target, '# existing content', 'utf8');
 
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'QWEN.md',
+          contextFilename: '10ROUTER.md',
         }),
       );
 
@@ -4891,7 +4898,7 @@ describe('createDaemonWorkspaceService', () => {
         ) => {
           if (
             typeof flags === 'number' &&
-            String(filePath).endsWith('QWEN.md')
+            String(filePath).endsWith('10ROUTER.md')
           ) {
             const err = new Error('ENOENT') as NodeJS.ErrnoException;
             err.code = 'ENOENT';
@@ -4918,7 +4925,7 @@ describe('createDaemonWorkspaceService', () => {
       const svc = createDaemonWorkspaceService(
         makeDeps({
           boundWorkspace: tmpDir,
-          contextFilename: 'docs/QWEN.md',
+          contextFilename: 'docs/10ROUTER.md',
         }),
       );
 

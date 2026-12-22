@@ -838,7 +838,7 @@ describe('ChatPane', () => {
     'keeps file changes in their execution scope (%s)',
     async (mode) => {
       connectionState.capabilities = { features: [] };
-      const worktree = '/repo/.qwen/worktrees/one';
+      const worktree = '/repo/.10router/worktrees/one';
       connectionState.workspaceCwd =
         mode === 'withheld-cwd' ? undefined : '/repo/packages/web';
       paneWorkspaceClient.sessionStatus.mockResolvedValue({
@@ -5693,7 +5693,7 @@ describe('ChatPane ChatSurface convergence (slice 4)', () => {
       paneWorkspaceClient.sessionStatus.mockResolvedValue({
         sessionId: 'sess-1',
         prs: [],
-        worktree: { path: '/w/.qwen/worktrees/wt-2' },
+        worktree: { path: '/w/.10router/worktrees/wt-2' },
       });
       paneResolvePr.mockResolvedValue({
         v: 1,
@@ -5735,7 +5735,7 @@ describe('ChatPane ChatSurface convergence (slice 4)', () => {
       expect(workspaceByCwd).toHaveBeenCalledWith('/w');
       expect(paneResolvePr).toHaveBeenCalledWith(
         '16865',
-        '/w/.qwen/worktrees/wt-2',
+        '/w/.10router/worktrees/wt-2',
         'sess-1',
       );
       expect(paneUpdateSessionMetadata).toHaveBeenCalledWith(

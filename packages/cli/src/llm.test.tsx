@@ -110,7 +110,7 @@ const sessionRegistryConfigStub = {
 const savedHome = process.env['HOME'];
 const llmTestHome = mkdtempSync(join(tmpdir(), 'qwen-llm-test-home-'));
 const userSettings = {
-  path: join(llmTestHome, '.qwen', 'settings.json'),
+  path: join(llmTestHome, '.10router', 'settings.json'),
   settings: {},
   originalSettings: {},
 };
@@ -2321,7 +2321,7 @@ describe('llm.tsx main function', () => {
         getProjectHooks: () => hooks,
         user: userSettings,
         workspace: {
-          path: join(root, '.qwen', 'settings.json'),
+          path: join(root, '.10router', 'settings.json'),
           originalSettings: { hooks },
           settings: { hooks },
         },
@@ -2423,7 +2423,7 @@ describe('llm.tsx main function', () => {
         );
       } else {
         expect(mockWriteStderrLine).not.toHaveBeenCalledWith(
-          expect.stringContaining('.qwen/settings.json were not loaded'),
+          expect.stringContaining('.10router/settings.json were not loaded'),
         );
       }
       // Warn and continue: the prompt still runs, only the hooks are withheld.

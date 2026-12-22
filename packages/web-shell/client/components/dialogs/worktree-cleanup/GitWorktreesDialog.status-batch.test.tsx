@@ -178,7 +178,7 @@ const MAIN = {
   ownerWorkspaceCwd: '/repo',
 };
 const FEATURE = {
-  path: '/repo/.qwen/worktrees/swift-fox',
+  path: '/repo/.10router/worktrees/swift-fox',
   head: 'b'.repeat(40),
   branch: 'qwen/swift-fox',
   detached: false,
@@ -194,7 +194,7 @@ describe('GitWorktreesDialog batched status probing', () => {
     const thisLinked = Array.from({ length: 69 }, (_, index) => {
       const slug = `this-${String(index).padStart(2, '0')}`;
       return {
-        path: `/repo/.qwen/worktrees/${slug}`,
+        path: `/repo/.10router/worktrees/${slug}`,
         head: 'c'.repeat(40),
         branch: `qwen/${slug}`,
         detached: false,
@@ -208,7 +208,7 @@ describe('GitWorktreesDialog batched status probing', () => {
     const otherLinked = Array.from({ length: 30 }, (_, index) => {
       const slug = `other-${String(index).padStart(2, '0')}`;
       return {
-        path: `/repo-b/.qwen/worktrees/${slug}`,
+        path: `/repo-b/.10router/worktrees/${slug}`,
         head: 'd'.repeat(40),
         branch: `qwen/${slug}`,
         detached: false,
@@ -290,7 +290,7 @@ describe('GitWorktreesDialog batched status probing', () => {
     const linked = Array.from({ length: 69 }, (_, index) => {
       const slug = `wt-${String(index).padStart(2, '0')}`;
       return {
-        path: `/repo/.qwen/worktrees/${slug}`,
+        path: `/repo/.10router/worktrees/${slug}`,
         head: 'c'.repeat(40),
         branch: `qwen/${slug}`,
         detached: false,
@@ -375,7 +375,7 @@ describe('GitWorktreesDialog batched status probing', () => {
   it('keeps existing statuses across a refresh and only probes newly missing paths', async () => {
     const NEW = {
       ...FEATURE,
-      path: '/repo/.qwen/worktrees/new-owl',
+      path: '/repo/.10router/worktrees/new-owl',
       branch: 'qwen/new-owl',
       slug: 'new-owl',
     };
@@ -424,7 +424,7 @@ describe('GitWorktreesDialog batched status probing', () => {
   it('removes batch-cleanup targets locally without refetching list or statuses', async () => {
     const MERGED = {
       ...FEATURE,
-      path: '/repo/.qwen/worktrees/merged-wt',
+      path: '/repo/.10router/worktrees/merged-wt',
       branch: 'qwen/merged-wt',
       slug: 'merged-wt',
     };

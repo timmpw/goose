@@ -97,7 +97,7 @@ const MAIN = {
   isWorkspace: true,
 };
 const SAFE_MERGED = {
-  path: '/repo/.qwen/worktrees/merged-wt',
+  path: '/repo/.10router/worktrees/merged-wt',
   head: 'b'.repeat(40),
   branch: 'qwen/merged-wt',
   detached: false,
@@ -107,7 +107,7 @@ const SAFE_MERGED = {
   slug: 'merged-wt',
 };
 const SAFE_ORPHAN = {
-  path: '/repo/.qwen/worktrees/orphan-wt',
+  path: '/repo/.10router/worktrees/orphan-wt',
   head: 'c'.repeat(40),
   branch: 'qwen/orphan-wt',
   detached: false,
@@ -117,7 +117,7 @@ const SAFE_ORPHAN = {
   slug: 'orphan-wt',
 };
 const DIRTY = {
-  path: '/repo/.qwen/worktrees/dirty-wt',
+  path: '/repo/.10router/worktrees/dirty-wt',
   head: 'd'.repeat(40),
   branch: 'qwen/dirty-wt',
   detached: false,
@@ -127,7 +127,7 @@ const DIRTY = {
   slug: 'dirty-wt',
 };
 const RUNNING = {
-  path: '/repo/.qwen/worktrees/running-wt',
+  path: '/repo/.10router/worktrees/running-wt',
   head: 'e'.repeat(40),
   branch: 'qwen/running-wt',
   detached: false,

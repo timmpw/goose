@@ -110,7 +110,7 @@ vi.mock('@qwen-code/settings/config/settings.js', async (importOriginal) => {
     // The production call carries `{ skipWorkspaceSettings: true }` — these
     // policy keys resolve from operator scopes only. A caller that forgets
     // the flag reads the workspace-polluted view below instead, and the
-    // assertions redden: a repository's `.qwen/settings.json` must not
+    // assertions redden: a repository's `.10router/settings.json` must not
     // control them.
     loadSettings: vi.fn((...callArgs: unknown[]) => {
       const opts = callArgs[1] as
@@ -831,7 +831,7 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
   // saved") — the session-scoped args file is absent there. The fast path
   // must scan the sibling session recordings for the host, or the recorded
   // GHE target posts at github.com's same-named repo (round-11 witness).
-  const siblingDir = join('.qwen', 'tmp', 's-r11-cross-session');
+  const siblingDir = join('.10router', 'tmp', 's-r11-cross-session');
   const siblingFile = join(siblingDir, 'qwen-skill-args-review.txt');
   let savedCwd: string;
   beforeEach(() => {
@@ -1075,8 +1075,8 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // parent directory's. The directory mtimes below are stamped
     // BACKWARDS on purpose: a scan keyed on them would decide the
     // opposite way in both arms.
-    const oldDir = join('.qwen', 'tmp', 's-mtime-old');
-    const newDir = join('.qwen', 'tmp', 's-mtime-new');
+    const oldDir = join('.10router', 'tmp', 's-mtime-old');
+    const newDir = join('.10router', 'tmp', 's-mtime-new');
     const oldFile = join(oldDir, 'qwen-skill-args-review.txt');
     const newFile = join(newDir, 'qwen-skill-args-review.txt');
     mkdirSync(oldDir, { recursive: true });
@@ -1138,8 +1138,8 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // bind the write. Under vitest the session-scoped candidate IS the
     // root file, so this also pins that the publishing session's own
     // recording joins the ordering instead of preceding it.
-    const rootFile = join('.qwen', 'tmp', 'qwen-skill-args-review.txt');
-    const siblingDir = join('.qwen', 'tmp', 's-root-mtime-sibling');
+    const rootFile = join('.10router', 'tmp', 'qwen-skill-args-review.txt');
+    const siblingDir = join('.10router', 'tmp', 's-root-mtime-sibling');
     const siblingFile = join(siblingDir, 'qwen-skill-args-review.txt');
     mkdirSync(siblingDir, { recursive: true });
     try {
@@ -1198,7 +1198,7 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // only ordering that reads the record the way writeSkillArgs
     // writes it (last-writer-wins), or a stale host routes an
     // irreversible write at the wrong host's same-named repo.
-    const rootFile = join('.qwen', 'tmp', 'qwen-skill-args-review.txt');
+    const rootFile = join('.10router', 'tmp', 'qwen-skill-args-review.txt');
     const now = Math.floor(Date.now() / 1000);
     writeFileSync(rootFile, '42 --host github.com --comment\n');
     writeFileSync(
@@ -1324,7 +1324,7 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
   });
 
   it('never reads recordings planted OUTSIDE session dirs (worktree vector)', () => {
-    // `.qwen/tmp/` also holds review worktrees checked out from the PR's
+    // `.10router/tmp/` also holds review worktrees checked out from the PR's
     // own tree — a malicious PR can plant a root-level args file that a
     // review materializes at a scanned path. Only `s-*` session
     // directories are scanned, so the planted host never reaches the
@@ -1332,7 +1332,7 @@ describe('the user-authorized fast path binds the recorded host cross-session', 
     // names #42 — the write gate fails closed (the planted host must not
     // be the evidence that saves it): if the planted file were scanned,
     // its host would bind and the review would post.
-    const plantedDir = join('.qwen', 'tmp', 'review-pr-42');
+    const plantedDir = join('.10router', 'tmp', 'review-pr-42');
     mkdirSync(plantedDir, { recursive: true });
     writeFileSync(
       join(plantedDir, 'qwen-skill-args-review.txt'),
@@ -1408,7 +1408,11 @@ describe('the posting gate', () => {
     // a caller-supplied path is honoured only when there is no session (tests),
     // and ignored otherwise.
     const forged = file('forged.txt', '6771 --comment'); // says yes
-    const realArgs = join('.qwen', 'tmp', 'qwen-skill-args-sess1-review.txt');
+    const realArgs = join(
+      '.10router',
+      'tmp',
+      'qwen-skill-args-sess1-review.txt',
+    );
     const prev = process.env['QWEN_CODE_SESSION_ID'];
     process.env['QWEN_CODE_SESSION_ID'] = 'sess1';
     try {
@@ -1766,7 +1770,7 @@ describe('payload consistency — refuse before GitHub sees it', () => {
     const prevSession = process.env['QWEN_CODE_SESSION_ID'];
     process.env['QWEN_CODE_PROJECT_DIR'] = dir;
     process.env['QWEN_CODE_SESSION_ID'] = 'SUBV';
-    const sessionRecDir = join('.qwen', 'tmp', 's-SUBV');
+    const sessionRecDir = join('.10router', 'tmp', 's-SUBV');
     mkdirSync(sessionRecDir, { recursive: true });
     const sessionRec = join(sessionRecDir, 'qwen-skill-args-review.txt');
     writeFileSync(
@@ -3842,7 +3846,7 @@ describe('the ledger marker on the body that reaches GitHub', () => {
     process.env['QWEN_CODE_MODEL'] = 'the-session-model';
     // Seed the session-scoped recording the write gate binds when a
     // session id is present — the platform evidence.
-    const sessionRecDir = join('.qwen', 'tmp', `s-${SESSION}`);
+    const sessionRecDir = join('.10router', 'tmp', `s-${SESSION}`);
     mkdirSync(sessionRecDir, { recursive: true });
     writeFileSync(
       join(sessionRecDir, 'qwen-skill-args-review.txt'),
@@ -3941,11 +3945,11 @@ describe('what the reviewer caught in this change', () => {
 // bypass. Every other test here leaves ghMock returning '' (so JSON.parse of
 // the response throws and the receipt block hits its catch), which means the
 // happy path where a receipt is actually written was never exercised. These
-// run the command from inside the fixture dir so the relative .qwen/tmp
+// run the command from inside the fixture dir so the relative .10router/tmp
 // receipt lands there.
 describe('submit receipt (producer half of the audit contract)', () => {
   const receiptPath = () =>
-    join(dir, '.qwen', 'tmp', 'qwen-review-pr-6771-submit-receipt.json');
+    join(dir, '.10router', 'tmp', 'qwen-review-pr-6771-submit-receipt.json');
 
   const authorizedPost = (over: Record<string, unknown> = {}) =>
     args({ userAuthorized: true, ...over });
@@ -3967,16 +3971,16 @@ describe('submit receipt (producer half of the audit contract)', () => {
   });
 
   it.skipIf(process.platform === 'win32')(
-    'does not write the receipt through a symlinked .qwen/tmp',
+    'does not write the receipt through a symlinked .10router/tmp',
     () => {
-      // The receipt is a standalone submit's first write into `.qwen/tmp`,
+      // The receipt is a standalone submit's first write into `.10router/tmp`,
       // so the shared entry guard runs here too. Best-effort by contract:
       // the refusal stays inside the receipt's catch, the review is posted,
       // and nothing lands where the link points.
       const victim = realpathSync(mkdtempSync(join(tmpdir(), 'victim-')));
       try {
-        mkdirSync(join(dir, '.qwen'), { recursive: true });
-        symlinkSync(victim, join(dir, '.qwen', 'tmp'));
+        mkdirSync(join(dir, '.10router'), { recursive: true });
+        symlinkSync(victim, join(dir, '.10router', 'tmp'));
         ghMock.mockImplementationOnce(() => JSON.stringify({ id: 42 }));
         runSubmit(authorizedPost());
         expect(readdirSync(victim)).toEqual([]);
@@ -3987,7 +3991,7 @@ describe('submit receipt (producer half of the audit contract)', () => {
           'could not record the receipt',
         );
       } finally {
-        rmSync(join(dir, '.qwen', 'tmp'), { force: true });
+        rmSync(join(dir, '.10router', 'tmp'), { force: true });
         rmSync(victim, { recursive: true, force: true });
       }
     },
@@ -4014,7 +4018,7 @@ describe('submit receipt (producer half of the audit contract)', () => {
   });
 
   it('migrates a legacy single-id receipt on the next submit', () => {
-    mkdirSync(join(dir, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(dir, '.10router', 'tmp'), { recursive: true });
     writeFileSync(
       receiptPath(),
       JSON.stringify({ reviewId: 7, event: 'COMMENT', postedAt: 'x' }),
@@ -4029,7 +4033,7 @@ describe('submit receipt (producer half of the audit contract)', () => {
     ghMock.mockImplementationOnce(() => JSON.stringify({ id: 42 }));
     runSubmit(authorizedPost());
     expect(readFileSync(receiptPath(), 'utf8')).toContain('"reviewIds"');
-    const tmpDir = join(dir, '.qwen', 'tmp');
+    const tmpDir = join(dir, '.10router', 'tmp');
     const leftovers = readdirSync(tmpDir).filter((f) => f.endsWith('.tmp'));
     expect(leftovers).toEqual([]);
   });
@@ -4089,7 +4093,7 @@ describe('submit receipt (producer half of the audit contract)', () => {
   it('a legacy receipt without lastCommitId does not trip the wire', () => {
     // Receipts written before the tripwire carry no commit — the guard is
     // inert for them (it is a retry tripwire, not a migration refusal).
-    mkdirSync(join(dir, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(dir, '.10router', 'tmp'), { recursive: true });
     writeFileSync(
       receiptPath(),
       JSON.stringify({ reviewIds: [7], event: 'COMMENT', postedAt: 'x' }),
@@ -5593,7 +5597,7 @@ describe('the thread lifecycle', () => {
     const prevSession = process.env['QWEN_CODE_SESSION_ID'];
     process.env['QWEN_CODE_PROJECT_DIR'] = dir;
     process.env['QWEN_CODE_SESSION_ID'] = 'SUBG';
-    const sessionRecDir = join('.qwen', 'tmp', 's-SUBG');
+    const sessionRecDir = join('.10router', 'tmp', 's-SUBG');
     mkdirSync(sessionRecDir, { recursive: true });
     writeFileSync(
       join(sessionRecDir, 'qwen-skill-args-review.txt'),

@@ -1237,8 +1237,8 @@ describe('createChannelManagementService', () => {
     const home = await fs.mkdtemp(
       path.join(os.tmpdir(), 'channel-management-home-'),
     );
-    await fs.mkdir(path.join(home, '.qwen'), { recursive: true });
-    const userSettingsPath = path.join(home, '.qwen', 'settings.json');
+    await fs.mkdir(path.join(home, '.10router'), { recursive: true });
+    const userSettingsPath = path.join(home, '.10router', 'settings.json');
     await fs.writeFile(
       userSettingsPath,
       JSON.stringify({

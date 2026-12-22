@@ -18,7 +18,7 @@ import { restoreColdWorktreeFollowUp } from './sub-session-worktree-follow-up.js
 
 const sessionId = '11111111-1111-4111-8111-111111111111';
 const sidecar = {
-  worktreePath: '/repo/.qwen/worktrees/task',
+  worktreePath: '/repo/.10router/worktrees/task',
 } as WorktreeSession;
 
 function followUpWithRestoreError(error: Error): Promise<unknown> {

@@ -62,16 +62,16 @@ export function assertWritableOutPath(out: unknown): asserts out is string {
   }
 }
 
-export const REVIEW_TMP_DIR = join('.qwen', 'tmp');
+export const REVIEW_TMP_DIR = join('.10router', 'tmp');
 
 /**
  * The retired in-workspace lease directory. New code never reads authority
  * from here, but local-diff still excludes residue left by an older build.
  */
-export const RETIRED_REVIEW_LEASE_DIR = join('.qwen', 'review-leases');
+export const RETIRED_REVIEW_LEASE_DIR = join('.10router', 'review-leases');
 export const REVIEW_TRUST_STATE_DIR = 'review-state';
-export const REVIEWS_DIR = join('.qwen', 'reviews');
-export const REVIEW_CACHE_DIR = join('.qwen', 'review-cache');
+export const REVIEWS_DIR = join('.10router', 'reviews');
+export const REVIEW_CACHE_DIR = join('.10router', 'review-cache');
 
 function outermostReviewRepositoryRoot(repositoryRoot: string): string {
   const resolved = resolve(repositoryRoot);
@@ -91,7 +91,7 @@ function canonicalReviewRepositoryRoot(repositoryRoot: string): string {
     // operation report the real filesystem error.
   }
   // A caller may have reached a nested review worktree through a symlink
-  // whose lexical spelling contains no `.qwen/tmp` segment. Re-apply the
+  // whose lexical spelling contains no `.10router/tmp` segment. Re-apply the
   // boundary rule after canonicalization so that spelling still shares the
   // outer review's namespace.
   canonical = outermostReviewRepositoryRoot(canonical);
@@ -115,7 +115,7 @@ export function reviewRepositoryRootForWorktree(worktree: string): string {
   if (at < 0) {
     throw new Error(
       `cannot place the base-tree trust artifact for ${worktree}: the ` +
-        'worktree is not shaped like <root>/.qwen/tmp/<name>, so there is ' +
+        'worktree is not shaped like <root>/.10router/tmp/<name>, so there is ' +
         'no host-side review directory to key it under',
     );
   }
@@ -447,7 +447,7 @@ export function reviewBranch(prNumber: string | number): string {
 /**
  * Per-target side-file path (review JSON, PR context, presubmit report).
  *
- * Files live under `.qwen/tmp/` rather than the OS temp dir so the path is
+ * Files live under `.10router/tmp/` rather than the OS temp dir so the path is
  * stable across platforms (macOS's `os.tmpdir()` returns `/var/folders/...`,
  * not `/tmp` — using the project-local dir avoids that mismatch entirely)
  * and so they're scoped to the project rather than the user's whole machine.
@@ -462,12 +462,12 @@ export function tmpPrefix(target: string): string {
 }
 
 /**
- * Create `.qwen/tmp` for a review round, refusing to run through a link.
+ * Create `.10router/tmp` for a review round, refusing to run through a link.
  *
  * Every side file a round writes lands there under a deterministic name —
  * the plan, the diff, the stop sidecar, the candidate, the worktree — and
- * the directory is in-repo, so a contributor branch can commit `.qwen` or
- * `.qwen/tmp` as a symlink (gitignore does not stop `git add -f`) and have
+ * the directory is in-repo, so a contributor branch can commit `.10router` or
+ * `.10router/tmp` as a symlink (gitignore does not stop `git add -f`) and have
  * all of them land wherever it points, with the plan then read back from
  * there to orchestrate the round. Guarding the writers one at a time
  * re-created that class every round; the directory is where the round's own
@@ -516,7 +516,7 @@ export function ensureReviewTmpDir(command: string): void {
   }
   // `-s` carries the mode; `120000` is a symlink entry. Filtered here rather
   // than by a pathspec: on a case-insensitive filesystem the plain write to
-  // `.qwen/tmp/<name>` resolves through `.QWEN/tmp/<name>`, and a pathspec
+  // `.10router/tmp/<name>` resolves through `.QWEN/tmp/<name>`, and a pathspec
   // spelt the way the review writes would miss the entry the write reaches
   // (pathspec magic that could fold case is switched off by an environment
   // this process does not control). The listing is git's own cwd subtree —
@@ -525,7 +525,7 @@ export function ensureReviewTmpDir(command: string): void {
   // Raw and fail-closed: a listing sized past a buffer, or a git that could
   // not answer, must not read as "tracks nothing" — only a directory outside
   // any repository may pass, and every capture needs git for the diff.
-  // A `160000` gitlink AT the scratch directory — or at `.qwen` — is refused
+  // A `160000` gitlink AT the scratch directory — or at `.10router` — is refused
   // like a link: a committed submodule there is a real directory to `lstat`,
   // and the planted link then lives in the submodule's own tree, which this
   // index never lists, so the gitlink itself is the plant and no recursion
@@ -533,7 +533,7 @@ export function ensureReviewTmpDir(command: string): void {
   //
   // Below it, a gitlink is refused too — EXCEPT at the names the review
   // creates worktrees under, because `git add -A` in a checkout that does
-  // not ignore `.qwen/tmp` records one of those as a gitlink with only a
+  // not ignore `.10router/tmp` records one of those as a gitlink with only a
   // hint. Refusing on that blocked every review in the checkout,
   // `parse-args` included, over the round's own scratch worktree — and
   // removing the worktree leaves the index entry behind, so the obvious
@@ -610,7 +610,7 @@ export function ensureReviewTmpDir(command: string): void {
  * its own remedy for a tracked link used to be "untrack it", and
  * `git rm --cached` removes only the index entry, so following it passed
  * the sweep while the link stayed where every plain `writeFileSync` of the
- * round follows it (R10-3). `.qwen/*` is gitignored, so nothing else ever
+ * round follows it (R10-3). `.10router/*` is gitignored, so nothing else ever
  * shows the surviving link to anyone.
  *
  * Keyed on `isSymbolicLink()`, never on mere existence: the round's side
@@ -858,16 +858,16 @@ export function repoRelativeOf(
  * `noFollow` protects the final path element only, and the threat these
  * commands police — a contributor branch committing a symlink at a
  * deterministic in-repo path — is satisfied one layer up just as well: plant
- * `.qwen/tmp` or `.qwen/review-cache` itself as a link (gitignore does not
+ * `.10router/tmp` or `.10router/review-cache` itself as a link (gitignore does not
  * stop `git add -f`), and `mkdirSync(…, {recursive:true})` succeeds through
  * it while the atomic tmp+rename lands the file in the attacker's directory,
  * over whatever of that name lives there. Comparing the resolved parent
  * against its lexical form catches a link ANYWHERE in the chain, which is
  * what the final-element guard cannot do.
  *
- * Kept for the promoted cache under `.qwen/review-cache`, which no entry
+ * Kept for the promoted cache under `.10router/review-cache`, which no entry
  * guard covers. The captures' side files no longer need it: `ensureReviewTmpDir`
- * refuses a redirected `.qwen/tmp` before the round writes anything, for
+ * refuses a redirected `.10router/tmp` before the round writes anything, for
  * every writer at once.
  */
 export function assertUnredirectedParent(

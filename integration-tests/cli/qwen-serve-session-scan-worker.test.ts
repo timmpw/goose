@@ -140,7 +140,7 @@ function buildFixture(): Fixture {
   const root = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-scan-worker-rig-')),
   );
-  const qwenHome = path.join(root, '.qwen');
+  const qwenHome = path.join(root, '.10router');
   const names = [
     'ws-warm-a',
     'ws-warm-b',

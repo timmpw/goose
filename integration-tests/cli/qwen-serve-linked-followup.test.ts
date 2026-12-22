@@ -86,7 +86,7 @@ async function startLinkedSession({ skip, onTestFinished }: TestContext) {
     });
     const env = {
       HOME: home,
-      QWEN_HOME: join(home, '.qwen'),
+      QWEN_HOME: join(home, '.10router'),
       QWEN_SANDBOX: 'false',
       QWEN_CODE_NO_RELAUNCH: 'true',
       QWEN_CODE_MODELS_DEV_REFRESH: 'off',

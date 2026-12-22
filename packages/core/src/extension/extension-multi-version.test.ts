@@ -93,7 +93,7 @@ function installWorkspaceVersion(
 describe('single-store multi-version extensions', () => {
   async function setupHarness() {
     const root = await makeTempDir('qwen-mv-ext-');
-    const qwenHome = path.join(root, '.qwen');
+    const qwenHome = path.join(root, '.10router');
     vi.stubEnv('QWEN_HOME', qwenHome);
     const extensionsDir = path.join(qwenHome, 'extensions');
     const versionsDir = path.join(qwenHome, 'extension-versions');

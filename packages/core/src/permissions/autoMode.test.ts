@@ -149,26 +149,26 @@ describe('isAutoModeProtectedWritePath', () => {
     ['/home/user/.gitconfig', true],
     ['/repo/.gitmodules', true],
     ['/repo/.ripgreprc', true],
-    ['/repo/.qwen/settings.json', true],
-    ['/repo/.qwen/settings.local.json', true],
-    ['/repo/.qwen/hooks/pre.sh', true],
-    ['/repo/.qwen/rules/safety.md', true],
-    ['/repo/.qwen/fork-profiles/default.json', true],
-    ['/repo/.qwen/QWEN.local.md', true],
-    ['/repo/.qwen/worktrees/feat/.qwen/settings.json', true],
-    ['/repo/.qwen/worktrees/feat/AGENTS.md', true],
-    ['/repo/QWEN.md', true],
+    ['/repo/.10router/settings.json', true],
+    ['/repo/.10router/settings.local.json', true],
+    ['/repo/.10router/hooks/pre.sh', true],
+    ['/repo/.10router/rules/safety.md', true],
+    ['/repo/.10router/fork-profiles/default.json', true],
+    ['/repo/.10router/QWEN.local.md', true],
+    ['/repo/.10router/worktrees/feat/.10router/settings.json', true],
+    ['/repo/.10router/worktrees/feat/AGENTS.md', true],
+    ['/repo/10ROUTER.md', true],
     ['/repo/AGENTS.md', true],
     ['/repo/QWEN.local.md', true],
     // Project-level executable configuration remains protected.
-    ['/repo/.qwen/commands/deploy.md', true],
-    ['/repo/.qwen/agents/reviewer.md', true],
-    ['/repo/.qwen/skills/my-skill/SKILL.md', true],
-    ['/repo/.qwen/worktrees/feat/src/index.ts', false],
-    ['/repo/.qwen/memory/notes.md', false],
-    ['/home/user/.qwen/projects/proj/memory/user.md', false],
-    ['/home/user/.qwen/plans/plan.md', false],
-    ['/repo/.qwen/todo.md', false],
+    ['/repo/.10router/commands/deploy.md', true],
+    ['/repo/.10router/agents/reviewer.md', true],
+    ['/repo/.10router/skills/my-skill/SKILL.md', true],
+    ['/repo/.10router/worktrees/feat/src/index.ts', false],
+    ['/repo/.10router/memory/notes.md', false],
+    ['/home/user/.10router/projects/proj/memory/user.md', false],
+    ['/home/user/.10router/plans/plan.md', false],
+    ['/repo/.10router/todo.md', false],
     ['/repo/workspace/package.json', true],
     ['/repo/Makefile', true],
     ['/repo/GNUmakefile', true],
@@ -196,8 +196,8 @@ describe('isAutoModeProtectedWritePath', () => {
     }
   });
 
-  it('protects global ~/.qwen commands/agents/skills while allowing runtime paths', () => {
-    const globalQwen = path.join(os.homedir(), '.qwen');
+  it('protects global ~/.10router commands/agents/skills while allowing runtime paths', () => {
+    const globalQwen = path.join(os.homedir(), '.10router');
     expect(
       isAutoModeProtectedWritePath(path.join(globalQwen, 'settings.json')),
     ).toBe(true);
@@ -225,7 +225,7 @@ describe('isAutoModeProtectedWritePath', () => {
   it('resolves symlinks pointing to protected targets', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-mode-sym-'));
     try {
-      const qwenDir = path.join(tmp, '.qwen');
+      const qwenDir = path.join(tmp, '.10router');
       fs.mkdirSync(qwenDir, { recursive: true });
       const settingsPath = path.join(qwenDir, 'settings.json');
       fs.writeFileSync(settingsPath, '{}');
@@ -279,7 +279,7 @@ describe('isAutoModeProtectedWritePath', () => {
       ).toBe(true);
       expect(
         isAutoModeProtectedWritePath(
-          path.join(os.homedir(), '.qwen', 'commands', 'example.md'),
+          path.join(os.homedir(), '.10router', 'commands', 'example.md'),
         ),
       ).toBe(true);
     } finally {
@@ -287,12 +287,14 @@ describe('isAutoModeProtectedWritePath', () => {
     }
   });
 
-  it('blocks dotdot traversal out of safe project .qwen subdirs', () => {
+  it('blocks dotdot traversal out of safe project .10router subdirs', () => {
     expect(
-      isAutoModeProtectedWritePath('/repo/.qwen/commands/../settings.json'),
+      isAutoModeProtectedWritePath('/repo/.10router/commands/../settings.json'),
     ).toBe(true);
     expect(
-      isAutoModeProtectedWritePath('/repo/.qwen/skills/foo/../../hooks/a.sh'),
+      isAutoModeProtectedWritePath(
+        '/repo/.10router/skills/foo/../../hooks/a.sh',
+      ),
     ).toBe(true);
   });
 });
@@ -303,7 +305,7 @@ describe('shouldForceAutoModeReviewForAllow', () => {
   it('flags protected file edits and shell redirects to protected paths', () => {
     expect(
       shouldForceAutoModeReviewForAllow(
-        onFile(ToolNames.EDIT, '/repo/.qwen/settings.json'),
+        onFile(ToolNames.EDIT, '/repo/.10router/settings.json'),
         '/repo',
       ),
     ).toBe(true);
@@ -327,7 +329,7 @@ describe('shouldForceAutoModeReviewForAllow', () => {
       shouldForceAutoModeReviewForAllow(
         {
           toolName: ToolNames.SHELL,
-          command: "cd .qwen && bash -lc 'echo {} > settings.json'",
+          command: "cd .10router && bash -lc 'echo {} > settings.json'",
           cwd: '/repo',
         },
         '/repo',
@@ -337,7 +339,7 @@ describe('shouldForceAutoModeReviewForAllow', () => {
       shouldForceAutoModeReviewForAllow(
         {
           toolName: ToolNames.MONITOR,
-          command: 'echo x > .qwen/settings.json',
+          command: 'echo x > .10router/settings.json',
           cwd: '/repo',
         },
         '/repo',
@@ -646,12 +648,12 @@ describe('evaluateAutoMode', () => {
   it('routes writes to protected paths to the classifier', async () => {
     for (const filePath of [
       `${PROJECT}/.git/hooks/pre-commit`,
-      `${PROJECT}/.qwen/settings.json`,
-      `${PROJECT}/.qwen/commands/review.md`,
-      `${PROJECT}/.qwen/agents/reviewer.md`,
-      `${PROJECT}/.qwen/skills/check/SKILL.md`,
+      `${PROJECT}/.10router/settings.json`,
+      `${PROJECT}/.10router/commands/review.md`,
+      `${PROJECT}/.10router/agents/reviewer.md`,
+      `${PROJECT}/.10router/skills/check/SKILL.md`,
       `${PROJECT}/AGENTS.md`,
-      `${PROJECT}/QWEN.md`,
+      `${PROJECT}/10ROUTER.md`,
       `${PROJECT}/package.json`,
       `${PROJECT}/.github/workflows/ci.yml`,
     ]) {

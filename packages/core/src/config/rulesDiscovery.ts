@@ -6,7 +6,7 @@
 
 // Path-based context rule injection.
 //
-// Discovers .qwen/rules/ files (recursively) with optional YAML frontmatter.
+// Discovers .10router/rules/ files (recursively) with optional YAML frontmatter.
 // Rules declare applicable file paths via glob patterns in `paths:`.
 //
 // - Rules WITHOUT `paths:` always load at session start (baseline rules).
@@ -148,7 +148,7 @@ async function collectMdFiles(dir: string): Promise<string[]> {
 }
 
 /**
- * Discover and load rule files from a single `.qwen/rules/` directory.
+ * Discover and load rule files from a single `.10router/rules/` directory.
  * Scans recursively; files are sorted alphabetically for deterministic ordering.
  *
  * @param excludes - Glob patterns to skip (matched against absolute paths).
@@ -198,7 +198,7 @@ async function loadRulesFromDir(
 
 /**
  * Format loaded rules into a single string with source markers,
- * consistent with the `--- Context from: ... ---` format used for QWEN.md.
+ * consistent with the `--- Context from: ... ---` format used for 10ROUTER.md.
  */
 export function formatRules(rules: RuleFile[], projectRoot: string): string {
   return rules
@@ -210,8 +210,8 @@ export function formatRules(rules: RuleFile[], projectRoot: string): string {
           : rule.filePath);
       // Normalize to forward slashes for cross-platform consistency in the
       // system prompt. Glob patterns in `paths:` use forward slashes, so
-      // display paths should match — otherwise Windows shows `.qwen\rules\foo.md`
-      // and Linux shows `.qwen/rules/foo.md`, which is confusing in diffs/tests.
+      // display paths should match — otherwise Windows shows `.10router\rules\foo.md`
+      // and Linux shows `.10router/rules/foo.md`, which is confusing in diffs/tests.
       const displayPath = rawDisplayPath.replace(/\\/g, '/');
       return (
         `--- Rule from: ${displayPath} ---\n` +
@@ -306,8 +306,8 @@ export class ConditionalRulesRegistry {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Load rules from both global (`~/.qwen/rules/`) and project-level
- * (`.qwen/rules/`) directories.
+ * Load rules from both global (`~/.10router/rules/`) and project-level
+ * (`.10router/rules/`) directories.
  *
  * Baseline rules (no `paths:`) are returned in `content` for immediate
  * injection into the system prompt. Conditional rules (with `paths:`) are
@@ -333,7 +333,7 @@ export async function loadRules(
   allRules.push(...globalRules);
   logger.debug(`Loaded ${globalRules.length} global rule(s)`);
 
-  // 2. Project-level rules: <projectRoot>/.qwen/rules/  (trusted only)
+  // 2. Project-level rules: <projectRoot>/.10router/rules/  (trusted only)
   //    Skip if it resolves to the same directory as global rules.
   if (folderTrust) {
     const projectRulesDir = path.join(projectRoot, QWEN_DIR, 'rules');

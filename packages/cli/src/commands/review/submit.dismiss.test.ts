@@ -131,7 +131,7 @@ function coveredPlanAt(
   fetchedSha: string,
   opts: { prevRound?: number; omitChunk2Receipt?: boolean } = {},
 ): string {
-  const tmpDir = join(dir, '.qwen', 'tmp');
+  const tmpDir = join(dir, '.10router', 'tmp');
   mkdirSync(tmpDir, { recursive: true });
   const diffPath = join(dir, `covered-diff-${seq++}.diff`);
   writeFileSync(diffPath, 'diff --git a/a.ts b/a.ts\n@@ -0,0 +1 @@\n+x\n');
@@ -407,7 +407,7 @@ beforeEach(() => {
   process.env['QWEN_CODE_PROJECT_DIR'] = dir;
   process.env['QWEN_CODE_SESSION_ID'] = SESSION;
   process.env['QWEN_CODE_MODEL'] = 'deepseek-v4.1-flash';
-  const sessionRecDir = join(dir, '.qwen', 'tmp', `s-${SESSION}`);
+  const sessionRecDir = join(dir, '.10router', 'tmp', `s-${SESSION}`);
   mkdirSync(sessionRecDir, { recursive: true });
   writeFileSync(
     join(sessionRecDir, 'qwen-skill-args-review.txt'),
@@ -619,7 +619,7 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
   it('never reads reviews or dismisses on APPROVE, REQUEST_CHANGES, --comment-only, --dry-run, unproven scope, non-depth gaps, cannot-tell, contextUnavailable, or downgraded REQUEST_CHANGES', () => {
     const planPath = coveredPlanAt(19862, 'covered1', { prevRound: 1 });
     writeFileSync(
-      join(dir, '.qwen', 'tmp', 'qwen-review-pr-19862-diff.txt'),
+      join(dir, '.10router', 'tmp', 'qwen-review-pr-19862-diff.txt'),
       CAPTURED_DIFF_FIXTURE,
       'utf8',
     );
@@ -787,7 +787,13 @@ describe('qwen review submit — auto-dismiss superseded /review CHANGES_REQUEST
       clearSpies();
       seedGh({ postedId: 600, reviews: staleReviews });
       writeFileSync(
-        join(dir, '.qwen', 'tmp', `s-${SESSION}`, 'qwen-skill-args-review.txt'),
+        join(
+          dir,
+          '.10router',
+          'tmp',
+          `s-${SESSION}`,
+          'qwen-skill-args-review.txt',
+        ),
         'https://github.com/QwenLM/qwen-code/pull/19862 --comment\n',
       );
 

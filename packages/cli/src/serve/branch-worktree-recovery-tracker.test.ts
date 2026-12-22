@@ -646,7 +646,7 @@ describe('runBranchWorktreeRecoveryPass', () => {
         const workspaceCwd = path.join(temp, 'repo');
         const worktreePath = path.join(
           workspaceCwd,
-          '.qwen',
+          '.10router',
           'worktrees',
           'live-alias',
         );

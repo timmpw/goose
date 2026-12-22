@@ -35,8 +35,8 @@ vi.mock('../../session/DaemonSessionProvider.js', () => ({
 
 const { useDaemonMemory } = await import('./useDaemonMemory.js');
 
-const GLOBAL_PATH = '/home/u/.qwen/QWEN.md';
-const WORKSPACE_PATH = '/w/QWEN.md';
+const GLOBAL_PATH = '/home/u/.10router/10ROUTER.md';
+const WORKSPACE_PATH = '/w/10ROUTER.md';
 
 function captureMemoryHook(options?: { workspaceCwd?: string }) {
   let hook: ReturnType<typeof useDaemonMemory> | undefined;
@@ -195,7 +195,7 @@ describe('useDaemonMemory.readMemoryFile', () => {
       files: [
         {
           kind: 'memory_file',
-          path: '/secondary/QWEN.md',
+          path: '/secondary/10ROUTER.md',
           scope: 'workspace',
           bytes: 5,
           content: 'hello',
@@ -204,7 +204,7 @@ describe('useDaemonMemory.readMemoryFile', () => {
     });
     scopedHandle.writeWorkspaceMemory.mockResolvedValue({
       ok: true,
-      filePath: '/secondary/QWEN.md',
+      filePath: '/secondary/10ROUTER.md',
       bytesWritten: 5,
       mode: 'replace',
     });
@@ -216,7 +216,9 @@ describe('useDaemonMemory.readMemoryFile', () => {
     });
 
     const hook = captureMemoryHook({ workspaceCwd: '/secondary' });
-    await expect(hook.readMemoryFile('/secondary/QWEN.md')).resolves.toEqual({
+    await expect(
+      hook.readMemoryFile('/secondary/10ROUTER.md'),
+    ).resolves.toEqual({
       content: 'hello',
       truncated: false,
     });

@@ -3912,7 +3912,8 @@ describe('useSlashCommandProcessor', () => {
           skillDetail: {
             name: 'review-skill',
             level: 'project',
-            filePath: '/test/project/.qwen/skills/auto-skill-review/SKILL.md',
+            filePath:
+              '/test/project/.10router/skills/auto-skill-review/SKILL.md',
           },
           action: vi.fn().mockResolvedValue({
             type: 'submit_prompt',
@@ -3937,7 +3938,7 @@ describe('useSlashCommandProcessor', () => {
       expect(recordAutoSkillUsageMock).toHaveBeenCalledWith('/test/project', {
         name: 'review-skill',
         level: 'project',
-        filePath: '/test/project/.qwen/skills/auto-skill-review/SKILL.md',
+        filePath: '/test/project/.10router/skills/auto-skill-review/SKILL.md',
       });
     });
 
@@ -4020,7 +4021,8 @@ describe('useSlashCommandProcessor', () => {
           skillDetail: {
             name: 'review-skill',
             level: 'project',
-            filePath: '/test/project/.qwen/skills/auto-skill-review/SKILL.md',
+            filePath:
+              '/test/project/.10router/skills/auto-skill-review/SKILL.md',
           },
           action,
         },
@@ -4356,7 +4358,8 @@ describe('useSlashCommandProcessor', () => {
         skillDetail: {
           name: 'feat-dev',
           level: 'project',
-          filePath: '/test/project/.qwen/skills/auto-skill-feat-dev/SKILL.md',
+          filePath:
+            '/test/project/.10router/skills/auto-skill-feat-dev/SKILL.md',
         },
       };
       const skillB = {
@@ -4364,7 +4367,7 @@ describe('useSlashCommandProcessor', () => {
         skillDetail: {
           name: 'review',
           level: 'project',
-          filePath: '/test/project/.qwen/skills/auto-skill-review/SKILL.md',
+          filePath: '/test/project/.10router/skills/auto-skill-review/SKILL.md',
         },
       };
       const result = setupProcessorHook([skillA, skillB]);
@@ -4379,12 +4382,12 @@ describe('useSlashCommandProcessor', () => {
       expect(recordAutoSkillUsageMock).toHaveBeenCalledWith('/test/project', {
         name: 'feat-dev',
         level: 'project',
-        filePath: '/test/project/.qwen/skills/auto-skill-feat-dev/SKILL.md',
+        filePath: '/test/project/.10router/skills/auto-skill-feat-dev/SKILL.md',
       });
       expect(recordAutoSkillUsageMock).toHaveBeenCalledWith('/test/project', {
         name: 'review',
         level: 'project',
-        filePath: '/test/project/.qwen/skills/auto-skill-review/SKILL.md',
+        filePath: '/test/project/.10router/skills/auto-skill-review/SKILL.md',
       });
     });
 

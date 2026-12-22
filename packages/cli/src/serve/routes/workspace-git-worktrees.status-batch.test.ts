@@ -48,7 +48,7 @@ const statusMock = vi.mocked(getGitWorkingTreeStatus);
 const ROOT = fs.realpathSync(
   fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-wt-status-batch-')),
 );
-const LINKED_PATH = path.join(ROOT, '.qwen', 'worktrees', 'swift-fox');
+const LINKED_PATH = path.join(ROOT, '.10router', 'worktrees', 'swift-fox');
 
 function writeGitfile(dir: string): void {
   fs.mkdirSync(dir, { recursive: true });
@@ -206,7 +206,7 @@ describe('POST /workspaces/:workspace/git/worktrees/statuses', () => {
   });
 
   it('never probes paths outside the listing or unreadable checkouts', async () => {
-    const unreadable = path.join(ROOT, '.qwen', 'worktrees', 'missing');
+    const unreadable = path.join(ROOT, '.10router', 'worktrees', 'missing');
     listMock.mockResolvedValue([MAIN, LINKED, { ...LINKED, path: unreadable }]);
     const app = mount([runtime('primary', ROOT)]);
 
@@ -283,7 +283,12 @@ describe('POST /workspaces/:workspace/git/worktrees/statuses', () => {
 
   it('bounds probe concurrency while sharing one listing', async () => {
     const entries = Array.from({ length: 24 }, (_, index) => {
-      const entryPath = path.join(ROOT, '.qwen', 'worktrees', `wt-${index}`);
+      const entryPath = path.join(
+        ROOT,
+        '.10router',
+        'worktrees',
+        `wt-${index}`,
+      );
       writeGitfile(entryPath);
       return { ...LINKED, path: entryPath };
     });

@@ -64,7 +64,7 @@ const CONTEXT_USAGE = {
     thresholds: null,
     details: [
       { category: 'builtinTools', name: 'read_file', tokens: 20 },
-      { category: 'memoryFiles', name: 'QWEN.md', tokens: 5 },
+      { category: 'memoryFiles', name: '10ROUTER.md', tokens: 5 },
     ],
     attributionComplete: true,
     detailsTruncated: false,

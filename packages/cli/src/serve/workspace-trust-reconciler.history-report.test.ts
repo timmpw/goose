@@ -50,7 +50,7 @@ describe('workspace trust reconciler initial history report', () => {
       const registry = createWorkspaceRegistry([initial]);
       const store = new WorkspaceRegistrationStore(
         target.repo,
-        path.join(target.home, '.qwen'),
+        path.join(target.home, '.10router'),
       );
       fs.mkdirSync(path.dirname(store.filePath), { recursive: true });
       fs.writeFileSync(
@@ -122,7 +122,7 @@ describe('workspace trust reconciler initial history report', () => {
       const registry = createWorkspaceRegistry([secondary, primary]);
       const store = new WorkspaceRegistrationStore(
         primaryTarget.repo,
-        path.join(primaryTarget.home, '.qwen'),
+        path.join(primaryTarget.home, '.10router'),
       );
       fs.mkdirSync(path.dirname(store.filePath), { recursive: true });
       fs.writeFileSync(

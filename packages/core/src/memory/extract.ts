@@ -179,7 +179,7 @@ export async function runAutoMemoryExtract(
   const memoryRoot = getAutoMemoryRoot(params.projectRoot, owner);
   // Per-project scaffold is required (extraction cursor + metadata live
   // there). User-level scaffold is optional — a brand-new user without
-  // write access to `~/.qwen/memories/` should still be able to use
+  // write access to `~/.10router/memories/` should still be able to use
   // project-level memory, so swallow the failure and continue.
   await ensureAutoMemoryScaffold(params.projectRoot, now, owner);
   try {

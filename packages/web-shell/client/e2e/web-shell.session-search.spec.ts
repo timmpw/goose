@@ -15,7 +15,7 @@ declare global {
 const cwd = '/tmp/qwen-web-shell-e2e';
 const secondCwd = '/tmp/search-second';
 const now = new Date().toISOString();
-const output = '../../.qwen/e2e-tests/session-search-evidence';
+const output = '../../.10router/e2e-tests/session-search-evidence';
 const summary = (
   sessionId: string,
   displayName: string,

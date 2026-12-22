@@ -2039,7 +2039,7 @@ describe('serve startup malformed workspace settings', () => {
     const workspace = fs.mkdtempSync(
       path.join(os.tmpdir(), 'serve-malformed-'),
     );
-    const settingsPath = path.join(workspace, '.qwen', 'settings.json');
+    const settingsPath = path.join(workspace, '.10router', 'settings.json');
     fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
     const malformed = '{"tools": {';
     fs.writeFileSync(settingsPath, malformed, 'utf8');

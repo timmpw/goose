@@ -220,7 +220,7 @@ describe('hooksCommand', () => {
             getProjectHooks: () =>
               opts.resolvedProjectHooks ?? opts.projectHooks ?? projectHooks,
             workspace: {
-              path: '/work/repo/.qwen/settings.json',
+              path: '/work/repo/.10router/settings.json',
               originalSettings: {
                 hooks: (opts.projectHooks ?? projectHooks) as never,
                 env: opts.env,
@@ -376,7 +376,7 @@ describe('hooksCommand', () => {
       config.getTopTierMcpServers.mockReturnValue({
         'external-context': {
           command: 'node',
-          args: ['/repo/.qwen/shim/loader.js'],
+          args: ['/repo/.10router/shim/loader.js'],
           env: { QWEN_BUNDLED_MEM0_CONFIG: '{}' },
           includeTools: ['context_search', 'context_remember'],
           scope: 'project',

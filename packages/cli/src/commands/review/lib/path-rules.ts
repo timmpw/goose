@@ -21,7 +21,7 @@
 //
 // So: a small table of path → checklist, appended to the brief of every agent whose
 // territory actually contains a matching file. It is additive to the project's own
-// rules (`.qwen/review-rules.md` and friends), never a replacement: a project that
+// rules (`.10router/review-rules.md` and friends), never a replacement: a project that
 // says nothing about workflows still gets these, and a project that says something
 // gets both.
 //
@@ -248,7 +248,7 @@ const CONTRACT_DOCS: PathRule = {
   // its wire reference outside a documentation or SDK tree (`PROTOCOL.md` at the
   // root, `spec/wire.md`) is not governed. That is the precision side of the
   // trade this file already takes everywhere else, and a project that wants the
-  // checklist anyway has `.qwen/review-rules.md`.
+  // checklist anyway has `.10router/review-rules.md`.
   //
   // The reverse cost — non-contract prose inside a governed section — is
   // answered only where it can be answered by a closed set (the genres above,

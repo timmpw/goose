@@ -4463,7 +4463,7 @@ describe('daemon UI normalizer — Wave 3/4 event coverage (PR-A)', () => {
     const events = normalizeDaemonEvent(
       envelopeOf('memory_changed', {
         scope: 'workspace',
-        filePath: '/work/QWEN.md',
+        filePath: '/work/10ROUTER.md',
         mode: 'append',
         bytesWritten: 42,
       }),
@@ -4472,7 +4472,7 @@ describe('daemon UI normalizer — Wave 3/4 event coverage (PR-A)', () => {
       expect.objectContaining({
         type: 'workspace.memory.changed',
         scope: 'workspace',
-        filePath: '/work/QWEN.md',
+        filePath: '/work/10ROUTER.md',
         mode: 'append',
         bytesWritten: 42,
       }),

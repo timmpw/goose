@@ -83,13 +83,13 @@ describe('getPermissionScopeItems', () => {
     expect(items).toHaveLength(2);
     expect(items[0]).toEqual({
       label: 'Project settings',
-      description: 'Checked in at .qwen/settings.json',
+      description: 'Checked in at .10router/settings.json',
       value: SettingScope.Workspace,
       key: 'project',
     });
     expect(items[1]).toEqual({
       label: 'User settings',
-      description: 'Saved in at ~/.qwen/settings.json',
+      description: 'Saved in at ~/.10router/settings.json',
       value: SettingScope.User,
       key: 'user',
     });

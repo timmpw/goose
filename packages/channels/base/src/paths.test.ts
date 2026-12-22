@@ -20,9 +20,9 @@ describe('channels/base paths – getGlobalQwenDir', () => {
     }
   });
 
-  it('defaults to ~/.qwen when QWEN_HOME is not set', () => {
+  it('defaults to ~/.10router when QWEN_HOME is not set', () => {
     delete process.env['QWEN_HOME'];
-    expect(getGlobalQwenDir()).toBe(path.join(os.homedir(), '.qwen'));
+    expect(getGlobalQwenDir()).toBe(path.join(os.homedir(), '.10router'));
   });
 
   it('uses QWEN_HOME when set to absolute path', () => {

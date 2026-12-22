@@ -319,7 +319,7 @@ describe('PROJECT_ENV_HARDCODED_EXCLUSIONS', () => {
   // The serve daemon bearer token must come from the operator (--token, an
   // exported env var, or a home-scoped .env) — never from repository content
   // — so the key sits in the hardcoded project exclusions: a cloned repo's
-  // project .env/.qwen/.env or settings.env must not preset the credential
+  // project .env/.10router/.env or settings.env must not preset the credential
   // that guards the daemon the operator launches.
   it('keeps QWEN_SERVER_TOKEN in the hardcoded exclusions', () => {
     expect(PROJECT_ENV_HARDCODED_EXCLUSIONS).toContain('QWEN_SERVER_TOKEN');

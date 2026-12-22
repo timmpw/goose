@@ -54,7 +54,7 @@ interface HeaderProps {
   /**
    * Width-aware override for the logo column. Each tier is a sanitized
    * ASCII string; the renderer picks `large` when it fits, then `small`,
-   * then falls through to the default Qwen logo. Either tier may be
+   * then falls through to the default 10Router logo. Either tier may be
    * omitted: a missing tier simply skips that step.
    */
   customAsciiArt?: { small?: string; large?: string };

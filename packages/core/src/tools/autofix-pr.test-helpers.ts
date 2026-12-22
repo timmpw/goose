@@ -7,7 +7,7 @@
 /**
  * Shared fixture for the `autofix_pr` suites: a real clone with a linked PR
  * worktree, a watch state file and an external trust anchor, all under a
- * temporary root so nothing touches the host's `~/.qwen`.
+ * temporary root so nothing touches the host's `~/.10router`.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -60,7 +60,7 @@ export function createWatchFixture(): WatchFixture {
   gitIn(dir, 'config', 'user.email', 'test@example.com');
   gitIn(dir, 'config', 'user.name', 'Test');
   gitIn(dir, 'commit', '-q', '--allow-empty', '-m', 'init');
-  const worktree = path.join(dir, '.qwen', 'tmp', 'autofix-pr-12');
+  const worktree = path.join(dir, '.10router', 'tmp', 'autofix-pr-12');
   fs.mkdirSync(path.dirname(worktree), { recursive: true });
   gitIn(
     dir,
@@ -83,7 +83,7 @@ export function writeWatchStateIn(
 ): string {
   const statePath = path.join(
     root,
-    '.qwen',
+    '.10router',
     'tmp',
     `autofix-pr-${pr}-state.json`,
   );

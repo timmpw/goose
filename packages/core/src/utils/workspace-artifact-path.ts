@@ -66,7 +66,7 @@ function finalizeBaseMatch(resolved: string, base: string): string {
   if (!base) {
     return path.parse(resolved).root;
   }
-  // `C:\.qwen\worktrees\x` captures `C:`, which is drive-relative, not `C:\`.
+  // `C:\.10router\worktrees\x` captures `C:`, which is drive-relative, not `C:\`.
   if (/^[A-Za-z]:$/.test(base)) {
     return `${base}${path.sep}`;
   }
@@ -75,7 +75,7 @@ function finalizeBaseMatch(resolved: string, base: string): string {
 
 /**
  * Session cwd may be a worktree (`<root>/<worktree.root>/<slug>`, default
- * `<root>/.qwen/worktrees/<slug>`). Artifact consumers (`GET /file`,
+ * `<root>/.10router/worktrees/<slug>`). Artifact consumers (`GET /file`,
  * SessionArtifactStore) always resolve workspacePath against the bound
  * workspace root, so producers must strip that suffix.
  *
@@ -95,11 +95,11 @@ export function resolveBoundWorkspaceRoot(
   repoRoot?: string,
 ): string {
   const resolved = path.resolve(targetDir);
-  // Rank both the dedicated default `.qwen/worktrees/<slug>` suffix and any
+  // Rank both the dedicated default `.10router/worktrees/<slug>` suffix and any
   // verified custom `worktree.root/<slug>` suffix by longest stripped root
-  // (most segments). This preserves legacy `.qwen/worktrees/<slug>` under
+  // (most segments). This preserves legacy `.10router/worktrees/<slug>` under
   // `worktree.root: "worktrees"` (2 > 1 -> `<repo>`) while also stripping
-  // nested custom `sub/.qwen/worktrees/<slug>` to `<repo>` (3 > 2).
+  // nested custom `sub/.10router/worktrees/<slug>` to `<repo>` (3 > 2).
   let best: { base: string; segmentCount: number } | null = null;
   const defaultMatch = resolved.match(WORKTREE_DIR_RE);
   if (defaultMatch) {

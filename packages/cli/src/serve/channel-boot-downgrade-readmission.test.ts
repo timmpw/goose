@@ -169,9 +169,9 @@ function writeWorkspaceSettings(
   workspace: string,
   settings: Record<string, unknown>,
 ) {
-  fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+  fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
   fs.writeFileSync(
-    path.join(workspace, '.qwen', 'settings.json'),
+    path.join(workspace, '.10router', 'settings.json'),
     JSON.stringify(settings),
   );
 }

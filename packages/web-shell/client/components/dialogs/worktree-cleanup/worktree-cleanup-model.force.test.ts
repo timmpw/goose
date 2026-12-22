@@ -26,7 +26,7 @@ function makeWorktree(
   overrides: Partial<DaemonGitWorktree> = {},
 ): DaemonGitWorktree {
   return {
-    path: '/repo/.qwen/worktrees/wt-1',
+    path: '/repo/.10router/worktrees/wt-1',
     head: 'a'.repeat(40),
     branch: 'qwen/wt-1',
     detached: false,
@@ -95,7 +95,7 @@ describe('worktree force-clean eligibility', () => {
 
   it('allows force for archived-only, sessionless, and stale7d worktrees even when blocked', () => {
     const archivedOnly = makeWorktree({
-      path: '/repo/.qwen/worktrees/archived',
+      path: '/repo/.10router/worktrees/archived',
       slug: 'archived',
       sessionSummary: {
         totalCount: 3,
@@ -121,7 +121,7 @@ describe('worktree force-clean eligibility', () => {
     // An authoritative zero summary is what proves a worktree sessionless;
     // a legacy daemon's empty client bucket cannot (see the case below).
     const sessionless = makeWorktree({
-      path: '/repo/.qwen/worktrees/orphan',
+      path: '/repo/.10router/worktrees/orphan',
       slug: 'orphan',
       sessionSummary: {
         totalCount: 0,
@@ -142,7 +142,7 @@ describe('worktree force-clean eligibility', () => {
     expect(sessionlessEntry.isForceCleanEligible).toBe(true);
 
     const stale = makeWorktree({
-      path: '/repo/.qwen/worktrees/stale',
+      path: '/repo/.10router/worktrees/stale',
       slug: 'stale',
     });
     const staleEntry = classifyWorktreeGovernance(
@@ -200,7 +200,7 @@ describe('worktree force-clean eligibility', () => {
     // an empty bucket and no summary — byte-identical to a genuine orphan.
     // Reading that as "no sessions" offers Force remove for a live checkout.
     const foreignLive = makeWorktree({
-      path: '/repo/.qwen/worktrees/foreign-live',
+      path: '/repo/.10router/worktrees/foreign-live',
       slug: 'foreign-live',
     });
     const entry = classifyWorktreeGovernance(
@@ -217,7 +217,7 @@ describe('worktree force-clean eligibility', () => {
     // A failed session fetch and a sibling-owned worktree are the same
     // unknown, whatever the row's own reclaimable signals look like.
     const staleForeign = makeWorktree({
-      path: '/repo/.qwen/worktrees/stale-foreign',
+      path: '/repo/.10router/worktrees/stale-foreign',
       slug: 'stale-foreign',
       ownerWorkspaceCwd: '/repo-b',
     });
@@ -237,7 +237,7 @@ describe('worktree force-clean eligibility', () => {
     // Ownership the current workspace can prove is still forceable, and so
     // is an authoritative zero summary from a modern daemon.
     const ownedHere = makeWorktree({
-      path: '/repo/.qwen/worktrees/owned-here',
+      path: '/repo/.10router/worktrees/owned-here',
       slug: 'owned-here',
       ownerWorkspaceCwd: '/repo',
     });
@@ -252,7 +252,7 @@ describe('worktree force-clean eligibility', () => {
     ).toMatchObject({ isForceCleanEligible: true, forceBlockReason: null });
 
     const modernOrphan = makeWorktree({
-      path: '/repo/.qwen/worktrees/modern-orphan',
+      path: '/repo/.10router/worktrees/modern-orphan',
       slug: 'modern-orphan',
       sessionSummary: {
         totalCount: 0,
@@ -285,7 +285,7 @@ describe('worktree force-clean eligibility', () => {
     expect(eligible.isForceCleanEligible).toBe(true);
 
     const lockedActiveRecent = makeWorktree({
-      path: '/repo/.qwen/worktrees/locked-recent',
+      path: '/repo/.10router/worktrees/locked-recent',
       locked: 'manual lock',
     });
     const notEligible = classifyWorktreeGovernance(
@@ -376,9 +376,9 @@ describe('worktree force-clean eligibility', () => {
     });
 
     const otherWs = makeWorktree({
-      path: '/repo/.qwen/worktrees/ws-b',
+      path: '/repo/.10router/worktrees/ws-b',
       isWorkspace: true,
-      ownerWorkspaceCwd: '/repo/.qwen/worktrees/ws-b',
+      ownerWorkspaceCwd: '/repo/.10router/worktrees/ws-b',
       sessionSummary: mergedSummary,
     });
     expect(

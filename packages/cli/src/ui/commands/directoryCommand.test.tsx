@@ -255,7 +255,7 @@ describe('directoryCommand', () => {
       vi.mocked(loadServerHierarchicalMemory).mockResolvedValue({
         memoryContent: 'reloaded memory',
         fileCount: 2,
-        contextFilePaths: ['a/QWEN.md', '~/.qwen/QWEN.md'],
+        contextFilePaths: ['a/10ROUTER.md', '~/.10router/10ROUTER.md'],
         ruleCount: 0,
         conditionalRules: [],
         projectRoot: '/test/dir',
@@ -291,8 +291,8 @@ describe('directoryCommand', () => {
       );
       expect(mockConfig.setUserMemory).toHaveBeenCalledWith('reloaded memory');
       expect(mockConfig.setContextFilePaths).toHaveBeenCalledWith([
-        'a/QWEN.md',
-        '~/.qwen/QWEN.md',
+        'a/10ROUTER.md',
+        '~/.10router/10ROUTER.md',
       ]);
     });
 

@@ -33,9 +33,9 @@ describe('team auto-memory paths', () => {
     clearAutoMemoryRootCache();
   });
 
-  it('anchors the team root inside the repo .qwen directory', () => {
+  it('anchors the team root inside the repo .10router directory', () => {
     expect(getTeamAutoMemoryRoot(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', TEAM_AUTO_MEMORY_DIRNAME),
+      path.join(projectRoot, '.10router', TEAM_AUTO_MEMORY_DIRNAME),
     );
   });
 
@@ -56,7 +56,7 @@ describe('team auto-memory paths', () => {
       );
 
       expect(getTeamAutoMemoryRoot(worktree)).toBe(
-        path.join(worktree, '.qwen', TEAM_AUTO_MEMORY_DIRNAME),
+        path.join(worktree, '.10router', TEAM_AUTO_MEMORY_DIRNAME),
       );
     } finally {
       fs.rmSync(main, { recursive: true, force: true });
@@ -66,7 +66,12 @@ describe('team auto-memory paths', () => {
 
   it('places MEMORY.md at the team root', () => {
     expect(getTeamAutoMemoryIndexPath(projectRoot)).toBe(
-      path.join(projectRoot, '.qwen', TEAM_AUTO_MEMORY_DIRNAME, 'MEMORY.md'),
+      path.join(
+        projectRoot,
+        '.10router',
+        TEAM_AUTO_MEMORY_DIRNAME,
+        'MEMORY.md',
+      ),
     );
   });
 
@@ -147,7 +152,7 @@ describe('team auto-memory paths', () => {
   it('canonicalizes case variants on case-insensitive filesystems', () => {
     const memoryFile = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'memory',
       'user',
       'preference.md',
@@ -178,7 +183,7 @@ describe('team auto-memory paths', () => {
       try {
         const memoryFile = path.join(
           tmpProjectRoot,
-          '.qwen',
+          '.10router',
           'memory',
           'user',
           'preference.md',
@@ -205,7 +210,7 @@ describe('team auto-memory paths', () => {
 
   it('recognizes a first-ever write before the team-memory dir exists', () => {
     const root = getTeamAutoMemoryRoot(projectRoot);
-    // Normal first-write state: nothing under .qwen has been created yet, so
+    // Normal first-write state: nothing under .10router has been created yet, so
     // realpathNearestExisting must walk up to an existing ancestor (the repo
     // root) and still classify the not-yet-created file as a team path.
     expect(fs.existsSync(root)).toBe(false);
@@ -249,13 +254,13 @@ describe('team auto-memory paths', () => {
     try {
       // Primes the cache with the no-git fallback (nested itself).
       expect(getTeamAutoMemoryRoot(nested)).toBe(
-        path.join(nested, '.qwen', TEAM_AUTO_MEMORY_DIRNAME),
+        path.join(nested, '.10router', TEAM_AUTO_MEMORY_DIRNAME),
       );
       fs.mkdirSync(path.join(fresh, '.git'));
       clearAutoMemoryRootCache();
       // After clearing, it must re-resolve to the new git root.
       expect(getTeamAutoMemoryRoot(nested)).toBe(
-        path.join(fresh, '.qwen', TEAM_AUTO_MEMORY_DIRNAME),
+        path.join(fresh, '.10router', TEAM_AUTO_MEMORY_DIRNAME),
       );
     } finally {
       fs.rmSync(fresh, { recursive: true, force: true });

@@ -56,7 +56,7 @@ async function setupSidebar(
   sourceTitle: string,
   savedWorktree = false,
 ) {
-  const worktreePath = `${workspaceCwd}/.qwen/worktrees/saved`;
+  const worktreePath = `${workspaceCwd}/.10router/worktrees/saved`;
   const scenario = createWebShellDaemonScenario({
     workspaceCwd,
     sessionId: currentSessionId,

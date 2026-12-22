@@ -119,7 +119,7 @@ const ESCALATION_RULES: ReadonlyArray<{
   {
     reason: 'ci-or-agent-config',
     matches: (p) =>
-      /(?:^|\/)(?:\.github\/(?:workflows|actions)\/|\.husky\/|\.qwen\/|\.claude\/)/i.test(
+      /(?:^|\/)(?:\.github\/(?:workflows|actions)\/|\.husky\/|\.10router\/|\.claude\/)/i.test(
         p,
       ) || /(?:^|\/)(?:\.gitmodules|\.gitattributes)$/i.test(p),
   },
@@ -191,7 +191,7 @@ export function isReviewContentAllowlistedPath(rawPath: string): boolean {
 /**
  * Operator opt-in (default off) permitting the external content-allowlist
  * downgrade. File-sourced values — repository `.env` AND home-level
- * `~/.qwen/.env` — are ignored, so neither a reviewed repo nor a home dotfile
+ * `~/.10router/.env` — are ignored, so neither a reviewed repo nor a home dotfile
  * can silently grant the shared-kernel tier; operators must use the shell /
  * runner environment — there is no user-settings route for this key.
  */

@@ -50,14 +50,14 @@ describe('worktree restore integrity errors in Web Shell', () => {
           error: 'server message',
           code,
           sessionId: 'session-1',
-          path: '.qwen/worktrees/task',
+          path: '.10router/worktrees/task',
         },
         'label',
       );
       expect(getWorktreeRestoreIntegrityError(error)).toEqual({
         code,
         sessionId: 'session-1',
-        path: '.qwen/worktrees/task',
+        path: '.10router/worktrees/task',
       });
       expect(buildWorktreeRestoreIntegrityNoticeOverride(error)).toEqual({
         severity: 'error',

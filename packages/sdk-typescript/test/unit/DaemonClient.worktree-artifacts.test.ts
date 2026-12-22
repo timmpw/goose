@@ -23,7 +23,7 @@ describe('DaemonClient worktree artifact markers contract', () => {
       available: true,
       worktrees: [
         {
-          path: '/repo/.qwen/worktrees/heavy',
+          path: '/repo/.10router/worktrees/heavy',
           head: 'a'.repeat(40),
           branch: 'qwen/heavy',
           detached: false,
@@ -58,7 +58,7 @@ describe('DaemonClient worktree artifact markers contract', () => {
       available: true,
       worktrees: [
         {
-          path: '/repo/.qwen/worktrees/legacy',
+          path: '/repo/.10router/worktrees/legacy',
           head: 'b'.repeat(40),
           branch: 'qwen/legacy',
           detached: false,

@@ -222,7 +222,7 @@ it.each([false, true])(
   async (recover) => {
     const virtual = `subagent.${btoa('parent-session').replace(/=+$/, '')}.YWdlbnQ`;
     connection.sessionId = virtual;
-    const cwd = '/work/project/.qwen/worktrees/one';
+    const cwd = '/work/project/.10router/worktrees/one';
     previewCapabilities.features = ['workspace_git_check_ignore'];
     workspaceClient.sessionStatus.mockImplementation(async (id: string) => {
       if (id !== 'parent-session')

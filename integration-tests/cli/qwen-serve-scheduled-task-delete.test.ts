@@ -38,7 +38,7 @@ it('reopens a per-run session with complete history after deleting its parent', 
       bootTimeoutMs: 60_000,
       env: {
         HOME: configHome,
-        QWEN_HOME: join(configHome, '.qwen'),
+        QWEN_HOME: join(configHome, '.10router'),
         QWEN_RUNTIME_DIR: join(root, 'runtime'),
         QWEN_SANDBOX: 'false',
         QWEN_CODE_NO_RELAUNCH: 'true',

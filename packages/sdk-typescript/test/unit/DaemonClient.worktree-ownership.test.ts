@@ -83,7 +83,7 @@ describe('DaemonClient worktree ownership contract', () => {
 
   it('remains backward-compatible when an older daemon omits ownership fields', async () => {
     const legacyEntry: DaemonGitWorktree = {
-      path: '/repo/.qwen/worktrees/legacy',
+      path: '/repo/.10router/worktrees/legacy',
       head: 'c'.repeat(40),
       branch: 'qwen/legacy',
       detached: false,

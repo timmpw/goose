@@ -278,10 +278,10 @@ function authority(
     const root = session.worktree?.path ?? runtime.workspaceCwd;
     const rootKey = pathKey(root);
     const { pr, repo, role } = target;
-    const tmpDir = join(root, '.qwen', 'tmp');
+    const tmpDir = join(root, '.10router', 'tmp');
     if (
       !ctx.rootKeys.includes(rootKey) ||
-      realpathSync(tmpDir) !== join(realpathSync(root), '.qwen', 'tmp')
+      realpathSync(tmpDir) !== join(realpathSync(root), '.10router', 'tmp')
     )
       return;
     // The snapshot gate discovers an Autofix owner clone-wide by PR number.
@@ -311,7 +311,7 @@ function authority(
             lstatSync(
               join(
                 candidate,
-                '.qwen',
+                '.10router',
                 'tmp',
                 `verify-pr-watch-${pr}.owner.json`,
               ),
@@ -358,7 +358,7 @@ function authority(
       if (ghHost && !lifecycleHostsEqual(ghHost, host)) return;
       const claim = JSON.parse(
         readRegularFile(
-          join(root, '.qwen', 'tmp', `verify-pr-watch-${pr}.owner.json`),
+          join(root, '.10router', 'tmp', `verify-pr-watch-${pr}.owner.json`),
         ) ?? 'null',
       );
       if (

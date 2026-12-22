@@ -44,7 +44,7 @@ vi.mock('../serve/daemon-link-grants.js', () => ({
 
 vi.mock('../serve/daemon-links.js', () => ({
   addDaemonLink: vi.fn(),
-  daemonLinksPath: () => '/home/me/.qwen/daemon-links.json',
+  daemonLinksPath: () => '/home/me/.10router/daemon-links.json',
   readDaemonLinks: vi.fn(),
   removeDaemonLink: vi.fn(),
 }));
@@ -144,7 +144,7 @@ describe('qwen daemon link', () => {
       restore();
     }
     expect(addDaemonLink).toHaveBeenCalledWith(
-      '/home/me/.qwen/daemon-links.json',
+      '/home/me/.10router/daemon-links.json',
       {
         name: 'devbox',
         url: 'https://devbox.example',

@@ -227,7 +227,7 @@ export function SettingsDialog({
     // them under Workspace scope is a trap: the dialog renders from the raw
     // scope file, so a toggle here would keep displaying the value it wrote
     // while the feature stayed at its merged value, leaving a dead entry in
-    // the repo's .qwen/settings.json. They stay listed under the scopes that
+    // the repo's .10router/settings.json. They stay listed under the scopes that
     // do honor them.
     const settingKeys = getDialogSettingKeys({
       excludeWorkspaceRestricted: selectedScope === SettingScope.Workspace,

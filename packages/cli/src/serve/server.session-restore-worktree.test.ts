@@ -45,7 +45,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -60,10 +60,12 @@ describe('createServeApp', () => {
           .send({ cwd: WS_BOUND });
 
         expect(res.status).toBe(200);
-        expect(res.body.currentCwd).toBe(`${WS_BOUND}/.qwen/worktrees/my-task`);
+        expect(res.body.currentCwd).toBe(
+          `${WS_BOUND}/.10router/worktrees/my-task`,
+        );
         expect(res.body.worktree).toEqual({
           slug: 'my-task',
-          path: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          path: `${WS_BOUND}/.10router/worktrees/my-task`,
           branch: 'worktree-my-task',
           baseCommit: 'abc123',
           baseBranch: 'main',
@@ -71,7 +73,7 @@ describe('createServeApp', () => {
         expect(res.body.worktreeState).toBe('persisted-v1');
         expect(bridge.changeSessionCwdCalls).toHaveLength(1);
         expect(bridge.changeSessionCwdCalls[0].path).toBe(
-          `${WS_BOUND}/.qwen/worktrees/my-task`,
+          `${WS_BOUND}/.10router/worktrees/my-task`,
         );
         expect(bridge.setSessionWorktreeCalls).toHaveLength(1);
       } finally {
@@ -99,7 +101,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -146,7 +148,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -189,7 +191,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'case-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/case-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/case-task`,
           worktreeBranch: 'worktree-case-task',
           originalCwd: WS_BOUND,
           originalBranch: 'main',
@@ -207,7 +209,7 @@ describe('createServeApp', () => {
         expect(res.status).toBe(200);
         expect(res.body.worktree).toEqual({
           slug: 'case-task',
-          path: `${WS_BOUND}/.qwen/worktrees/case-task`,
+          path: `${WS_BOUND}/.10router/worktrees/case-task`,
           branch: 'worktree-case-task',
           baseCommit: 'abc123',
           baseBranch: 'main',
@@ -233,7 +235,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'owned-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/owned-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/owned-task`,
           worktreeBranch: 'worktree-owned-task',
           originalCwd: WS_BOUND,
           originalBranch: 'main',
@@ -263,7 +265,12 @@ describe('createServeApp', () => {
     it('restores a legacy tool worktree from a monorepo subdirectory workspace', async () => {
       const bridge = fakeBridge();
       const repoRoot = path.resolve(path.sep, 'work');
-      const worktreePath = path.join(repoRoot, '.qwen', 'worktrees', 'my-task');
+      const worktreePath = path.join(
+        repoRoot,
+        '.10router',
+        'worktrees',
+        'my-task',
+      );
       const app = createServeApp(
         { ...baseOpts, workspace: WS_BOUND },
         undefined,
@@ -298,8 +305,8 @@ describe('createServeApp', () => {
         });
         expect(res.body.worktreeState).toBeUndefined();
         expect(bridge.changeSessionCwdCalls[0]?.allowedRoots).toEqual([
-          path.join(WS_BOUND, '.qwen', 'worktrees'),
-          path.join(repoRoot, '.qwen', 'worktrees'),
+          path.join(WS_BOUND, '.10router', 'worktrees'),
+          path.join(repoRoot, '.10router', 'worktrees'),
         ]);
       } finally {
         mockWt.readSidecar = undefined;
@@ -310,7 +317,7 @@ describe('createServeApp', () => {
     });
 
     it('keeps an active legacy tool worktree load compatible', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const bridge = fakeBridge({
         loadImpl: async (req) => ({
           sessionId: req.sessionId,
@@ -373,7 +380,7 @@ describe('createServeApp', () => {
         .mockResolvedValue({ sourceType: 'channel', sourceId: 'telegram' });
       const sidecar = {
         slug: 'stale-task',
-        worktreePath: `${WS_BOUND}/.qwen/worktrees/stale-task`,
+        worktreePath: `${WS_BOUND}/.10router/worktrees/stale-task`,
         worktreeBranch: 'worktree-stale-task',
         originalCwd: WS_BOUND,
         originalBranch: 'main',
@@ -412,7 +419,7 @@ describe('createServeApp', () => {
     });
 
     it('fails closed for an unlocated active restored prompt instead of attesting isolation', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const bridge = fakeBridge({
         loadImpl: async (req) => ({
           sessionId: req.sessionId,
@@ -473,7 +480,7 @@ describe('createServeApp', () => {
     });
 
     it('keeps a fired non-Channel restore prompt compatible on an older bridge', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const bridge = fakeBridge({
         loadImpl: async (req) => ({
           sessionId: req.sessionId,
@@ -546,7 +553,12 @@ describe('createServeApp', () => {
     });
 
     it('attests an active route-owned session already inside its worktree', async () => {
-      const worktreePath = path.join(WS_BOUND, '.qwen', 'worktrees', 'my-task');
+      const worktreePath = path.join(
+        WS_BOUND,
+        '.10router',
+        'worktrees',
+        'my-task',
+      );
       const bridge = fakeBridge({
         loadImpl: async (req) => ({
           sessionId: req.sessionId,
@@ -606,7 +618,7 @@ describe('createServeApp', () => {
     });
 
     it('fails closed when an active route-owned session is outside its worktree', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const bridge = fakeBridge({
         loadImpl: async (req) => ({
           sessionId: req.sessionId,
@@ -670,7 +682,7 @@ describe('createServeApp', () => {
     });
 
     it('fails closed when a detached active route-owned session reports another cwd', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const bridge = fakeBridge({
         loadImpl: async (req) => ({
           sessionId: req.sessionId,
@@ -731,7 +743,7 @@ describe('createServeApp', () => {
     it.each([true, false])(
       'relocates a cold restore before its question (Channel=%s)',
       async (channel) => {
-        const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+        const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
         let relocated = false;
         const bridge = fakeBridge({
           loadImpl: async (req) => ({
@@ -812,7 +824,7 @@ describe('createServeApp', () => {
     );
 
     it('serializes concurrent Channel worktree restores through integrity admission', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const relocationStarted = deferred<void>();
       const releaseRelocation = deferred<void>();
       const queuedRestoreReachedGate = deferred<void>();
@@ -925,7 +937,7 @@ describe('createServeApp', () => {
     });
 
     it('releases a queued Channel worktree restore after integrity rejection', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const markerReadStarted = deferred<void>();
       const releaseMarkerRead = deferred<void>();
       const queuedRestoreReachedGate = deferred<void>();
@@ -1092,7 +1104,7 @@ describe('createServeApp', () => {
       'reconciles a deferred restore question only after admission returns %s',
       async (promptAdmitted) => {
         const sessionId = '550e8400-e29b-41d4-a716-446655440164';
-        const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+        const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
         const sessionService = new SessionService(WS_BOUND);
         const transcriptPath =
           sessionService.getSessionTranscriptPath(sessionId);
@@ -1220,7 +1232,7 @@ describe('createServeApp', () => {
         mockWt.readSidecar = () =>
           Promise.resolve({
             slug: 'my-task',
-            worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+            worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
             worktreeBranch: 'worktree-my-task',
             originalCwd: field === 'originalCwd' ? foreignPath : WS_BOUND,
             workspaceCwd: field === 'workspaceCwd' ? foreignPath : WS_BOUND,
@@ -1262,7 +1274,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: '/work/foreign',
           originalBranch: 'main',
@@ -1300,7 +1312,7 @@ describe('createServeApp', () => {
       'does not expose a missing sidecar %s path',
       async (_label, field) => {
         const missingPath = '/private/secret/missing-workspace';
-        const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+        const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
         const bridge = fakeBridge();
         const app = createServeApp(
           { ...baseOpts, workspace: WS_BOUND },
@@ -1461,7 +1473,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -1478,7 +1490,7 @@ describe('createServeApp', () => {
         expect(res.status).toBe(409);
         expect(res.body.code).toBe('worktree_marker_invalid');
         expect(res.body.sessionId).toBe('wt-session');
-        expect(res.body.path).toBe('.qwen/worktrees/my-task');
+        expect(res.body.path).toBe('.10router/worktrees/my-task');
         expect(JSON.stringify(res.body)).not.toContain(WS_BOUND);
         expect(bridge.changeSessionCwdCalls).toHaveLength(0);
         expect(bridge.setSessionWorktreeCalls).toHaveLength(0);
@@ -1516,7 +1528,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -1560,7 +1572,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'dead-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/dead-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/dead-task`,
           worktreeBranch: 'worktree-dead-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -1611,7 +1623,7 @@ describe('createServeApp', () => {
       mockWt.readSidecar = () =>
         Promise.resolve({
           slug: 'my-task',
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS_BOUND,
           workspaceCwd: WS_BOUND,
@@ -1637,7 +1649,7 @@ describe('createServeApp', () => {
     });
 
     it('does not expose the missing worktree path through the restore error', async () => {
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/missing-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/missing-task`;
       const bridge = fakeBridge();
       const app = createServeApp(
         { ...baseOpts, workspace: WS_BOUND },
@@ -1672,7 +1684,7 @@ describe('createServeApp', () => {
         expect(res.status).toBe(409);
         expect(res.body.code).toBe('worktree_checkout_missing');
         expect(res.body.sessionId).toBe('missing-session');
-        expect(res.body.path).toBe('.qwen/worktrees/missing-task');
+        expect(res.body.path).toBe('.10router/worktrees/missing-task');
         expect(res.body.error).toContain('Archive or delete the session');
         expect(JSON.stringify(res.body)).not.toContain(worktreePath);
         expect(JSON.stringify(res.body)).not.toContain(WS_BOUND);
@@ -1732,7 +1744,7 @@ describe('createServeApp', () => {
         workspaceCwd: WS_BOUND,
         expectedStatus: 409,
         expectedCode: 'worktree_sidecar_path_invalid',
-        expectedPath: '.qwen/worktrees',
+        expectedPath: '.10router/worktrees',
       },
       {
         label: 'legacy',
@@ -1750,7 +1762,7 @@ describe('createServeApp', () => {
           undefined,
           { bridge },
         );
-        const managedRoot = path.join(WS_BOUND, '.qwen', 'worktrees');
+        const managedRoot = path.join(WS_BOUND, '.10router', 'worktrees');
         let markerReads = 0;
         mockWt.realpath = (candidate) => candidate;
         mockWt.readMarker = () => {

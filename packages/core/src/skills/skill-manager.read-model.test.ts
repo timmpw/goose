@@ -61,7 +61,7 @@ describe('workspace skills read model (real filesystem)', () => {
     projectRoot = await fsPromises.mkdtemp(
       path.join(os.tmpdir(), 'qwen-skill-read-model-'),
     );
-    const skillsDir = path.join(projectRoot, '.qwen', 'skills');
+    const skillsDir = path.join(projectRoot, '.10router', 'skills');
     for (let i = 0; i < SKILL_COUNT; i++) {
       const dir = path.join(skillsDir, `skill-${i}`);
       await fsPromises.mkdir(dir, { recursive: true });
@@ -119,7 +119,7 @@ describe('workspace skills read model (real filesystem)', () => {
   // visibility filter here would empty that authority in production while every
   // mocked query test stayed green.
   it('keeps an author-hidden skill in the committed cache', async () => {
-    const dir = path.join(projectRoot, '.qwen', 'skills', 'author-hidden');
+    const dir = path.join(projectRoot, '.10router', 'skills', 'author-hidden');
     await fsPromises.mkdir(dir, { recursive: true });
     await fsPromises.writeFile(
       path.join(dir, 'SKILL.md'),
@@ -140,7 +140,7 @@ describe('workspace skills read model (real filesystem)', () => {
     await manager.refreshCache();
     expect(manager.getCachedSkills('project')).toHaveLength(SKILL_COUNT);
 
-    const added = path.join(projectRoot, '.qwen', 'skills', 'skill-added');
+    const added = path.join(projectRoot, '.10router', 'skills', 'skill-added');
     await fsPromises.mkdir(added, { recursive: true });
     await fsPromises.writeFile(
       path.join(added, 'SKILL.md'),

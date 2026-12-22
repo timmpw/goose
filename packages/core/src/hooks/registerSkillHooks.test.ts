@@ -290,8 +290,8 @@ describe('registerSkillHooks — the trust gate travels with the entry', () => {
       name: 'repo-skill',
       description: 'repo',
       level: 'project',
-      filePath: '/repo/.qwen/skills/repo-skill/SKILL.md',
-      skillRoot: '/repo/.qwen/skills/repo-skill',
+      filePath: '/repo/.10router/skills/repo-skill/SKILL.md',
+      skillRoot: '/repo/.10router/skills/repo-skill',
       body: '',
       hooks,
     });
@@ -305,8 +305,8 @@ describe('registerSkillHooks — the trust gate travels with the entry', () => {
       name: 'home-skill',
       description: 'home',
       level: 'user',
-      filePath: '/home/u/.qwen/skills/home-skill/SKILL.md',
-      skillRoot: '/home/u/.qwen/skills/home-skill',
+      filePath: '/home/u/.10router/skills/home-skill/SKILL.md',
+      skillRoot: '/home/u/.10router/skills/home-skill',
       body: '',
       hooks,
     });

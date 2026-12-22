@@ -17349,7 +17349,7 @@ describe('LlmChat', async () => {
     /** A per-tool-layer spill envelope whose recovery pointer sits at the front. */
     const spillEnvelope = (
       n: number,
-      base = '/home/runner/.qwen/tmp/project-temp-dir',
+      base = '/home/runner/.10router/tmp/project-temp-dir',
     ) =>
       `<persisted-output>\nOutput too large (512 KB). Full output saved to: ${base}/shell_${'a'.repeat(12)}${n}.log\nFull output sha256: ${'f'.repeat(64)}\nNote: this file may be cleaned up after 24 hours.\n\nPreview (up to 2100 chars):\n${'p'.repeat(1_900)}\n</persisted-output>`;
     const reportUsage = async (promptTokenCount: number, target = chat) => {

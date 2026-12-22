@@ -8760,7 +8760,7 @@ Other open files:
     });
     const userMemoryDoc = () =>
       fastDoc(
-        '/test/project/root/.qwen/memory/user.md',
+        '/test/project/root/.10router/memory/user.md',
         '- User prefers terse responses.',
       );
     const noRecall = () => ({ prompt: '', selectedDocs: [], strategy: 'none' });
@@ -8779,7 +8779,7 @@ Other open files:
           {
             scope: 'user',
             type: 'user',
-            filePath: '/test/project/root/.qwen/memory/user.md',
+            filePath: '/test/project/root/.10router/memory/user.md',
             relativePath: 'user.md',
             filename: 'user.md',
             title: 'User Memory',
@@ -8849,7 +8849,7 @@ Other open files:
             {
               scope: 'user',
               type: 'user',
-              filePath: '/test/project/root/.qwen/memory/user.md',
+              filePath: '/test/project/root/.10router/memory/user.md',
               relativePath: 'user.md',
               filename: 'user.md',
               title: 'User Memory',
@@ -8885,7 +8885,7 @@ Other open files:
 
     it('excludes body-bearing memories after legacy delivery', async () => {
       vi.mocked(mockConfig.getMemoryRecallMode).mockReturnValue('legacy');
-      const memoryPath = '/test/project/root/.qwen/memory/user.md';
+      const memoryPath = '/test/project/root/.10router/memory/user.md';
       const selectedDoc = {
         scope: 'user' as const,
         type: 'user' as const,
@@ -9033,7 +9033,7 @@ Other open files:
           selectedDocs: [
             {
               type: 'user',
-              filePath: '/test/project/root/.qwen/memory/user.md',
+              filePath: '/test/project/root/.10router/memory/user.md',
               relativePath: 'user.md',
               filename: 'user.md',
               title: 'User Memory',
@@ -11769,7 +11769,7 @@ Other open files:
         [
           'should set skillsModifiedInSession=true when write_file targets a skill path',
           'write_file',
-          { file_path: '/project/.qwen/skills/my-skill.md' },
+          { file_path: '/project/.10router/skills/my-skill.md' },
           true,
         ],
         [
@@ -11781,13 +11781,13 @@ Other open files:
         [
           'should set skillsModifiedInSession=true when edit targets a skill path',
           'edit',
-          { path: '/project/.qwen/skills/my-skill.md' },
+          { path: '/project/.10router/skills/my-skill.md' },
           true,
         ],
         [
           'should not set skillsModifiedInSession=true for non-write tools',
           'read_file',
-          { file_path: '/project/.qwen/skills/my-skill.md' },
+          { file_path: '/project/.10router/skills/my-skill.md' },
           false,
         ],
       ])('%s', (_title, tool, args, modified) => {

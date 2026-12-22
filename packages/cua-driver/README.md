@@ -86,8 +86,8 @@ On macOS/Linux, register the installed executable at user scope:
 qwen mcp add --scope user cua-driver "$HOME/.local/bin/qwen-cua-driver" mcp
 ```
 
-This writes `mcpServers.cua-driver` in `~/.qwen/settings.json`. Use
-`--scope project` for the current project's `.qwen/settings.json` instead.
+This writes `mcpServers.cua-driver` in `~/.10router/settings.json`. Use
+`--scope project` for the current project's `.10router/settings.json` instead.
 
 ### Claude Code
 

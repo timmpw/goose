@@ -31,7 +31,7 @@ export function workspaceCwd(config: Config): string {
  * twelve `qwen/settings/*` / `qwen/permissions/*` handlers and the
  * workspace-scoped permission fan-out on this root — rather than the live
  * cwd — is what keeps a post-`cd` request from reading/writing a stray
- * `<subdir>/.qwen/settings.json`.
+ * `<subdir>/.10router/settings.json`.
  */
 export function sessionWorkspaceRoot(config: Config): string {
   return config.storage.getProjectRoot();
@@ -88,7 +88,7 @@ export { isContainedRelative };
  * Distinct from {@link isDaemonOwnWorkspace}, which is subtree-aware because a
  * subdirectory's `.env` belongs to the same workspace. Publishing the
  * process-global settings cache is a different decision: a request scoped to
- * `<root>/packages/api` reads `<root>/packages/api/.qwen/settings.json`, so
+ * `<root>/packages/api` reads `<root>/packages/api/.10router/settings.json`, so
  * adopting it would repoint every daemon-global reader at a subdirectory file.
  * Cache adoption therefore requires exact identity, not membership.
  */
@@ -111,7 +111,7 @@ export function isSameWorkspaceRoot(daemonRoot: string, dir: string): boolean {
  * when it is the root or sits below it with no nested checkout in between.
  *
  * The nested-checkout test is `.git` at that level rather than a hardcoded
- * `.qwen/worktrees` prefix, because the worktree root is configurable and a
+ * `.10router/worktrees` prefix, because the worktree root is configurable and a
  * worktree created anywhere else must still be isolated.
  *
  * Callers pass the directory they are about to LOAD / publish, not the

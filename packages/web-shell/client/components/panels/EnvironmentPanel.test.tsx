@@ -1908,7 +1908,7 @@ describe('EnvironmentPanel sub-sessions', () => {
 
   it('names a remote or foreign-workspace launch, not a local one', () => {
     const view = mount({
-      workspaceCwd: '/work/qwen-code/.qwen/worktrees/wt-1',
+      workspaceCwd: '/work/qwen-code/.10router/worktrees/wt-1',
       subSessionWorkspaceCwd: '/work/qwen-code',
       subSessions: [
         launch(),

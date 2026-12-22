@@ -96,7 +96,7 @@ describe('SessionService.moveSessionToProject', () => {
     root = mkdtempSync(path.join(tmpdir(), 'qwen-session-move-'));
     sourceRoot = path.join(root, 'source');
     targetRoot = path.join(root, 'target');
-    runtimeBaseDir = path.join(root, '.qwen');
+    runtimeBaseDir = path.join(root, '.10router');
     mkdirSync(sourceRoot);
     mkdirSync(targetRoot);
     source = new SessionService(sourceRoot, { runtimeBaseDir });

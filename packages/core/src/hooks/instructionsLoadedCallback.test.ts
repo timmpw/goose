@@ -22,7 +22,7 @@ describe('createInstructionsLoadedCallback', () => {
     );
 
     await callback({
-      filePath: '/repo/QWEN.md',
+      filePath: '/repo/10ROUTER.md',
       memoryType: 'project',
       loadReason: 'include',
       triggerFilePath: '/repo/src/app.ts',
@@ -30,7 +30,7 @@ describe('createInstructionsLoadedCallback', () => {
     });
 
     expect(fireInstructionsLoadedEvent).toHaveBeenCalledWith(
-      '/repo/QWEN.md',
+      '/repo/10ROUTER.md',
       'project',
       'include',
       {
@@ -52,7 +52,7 @@ describe('createInstructionsLoadedCallback', () => {
     );
 
     await callback({
-      filePath: '/repo/QWEN.md',
+      filePath: '/repo/10ROUTER.md',
       memoryType: 'project',
       loadReason: 'session_start',
     });
@@ -65,7 +65,7 @@ describe('createInstructionsLoadedCallback', () => {
 
     await expect(
       callback({
-        filePath: '/repo/QWEN.md',
+        filePath: '/repo/10ROUTER.md',
         memoryType: 'project',
         loadReason: 'session_start',
       }),
@@ -84,7 +84,7 @@ describe('createInstructionsLoadedCallback', () => {
 
     await expect(
       callback({
-        filePath: '/repo/QWEN.md',
+        filePath: '/repo/10ROUTER.md',
         memoryType: 'project',
         loadReason: 'session_start',
       }),

@@ -145,7 +145,7 @@ interface ValidationRunResult {
 // Single-flight coalescing across concurrent requests for workspaces sharing
 // the same git clone, paired with a fingerprint-validated cache keyed by
 // canonical `commonDir`. Every hit verifies `<commonDir>/worktrees`, hot and
-// requested worktrees' `.qwen/tmp` (plus cold worktrees once their short reuse
+// requested worktrees' `.10router/tmp` (plus cold worktrees once their short reuse
 // window elapses), and every observed watch file's stat signature plus the TTL
 // ceiling before serving a time-refreshed view.
 const inFlightCloneScans = new Map<string, Promise<CloneScanResult>>();
@@ -209,7 +209,7 @@ async function runStatusFromRecords(
     };
   }
   const primary = scanRoots[0]!;
-  // Always include `primary` first so a primary `.qwen/tmp` read failure still
+  // Always include `primary` first so a primary `.10router/tmp` read failure still
   // surfaces from `runStatusAsync` identically to the synchronous path.
   const candidateRoots = [
     primary,
@@ -419,7 +419,7 @@ function getReusableIncrementalBase(
 
 /**
  * Incrementally refreshes a cached clone when worktrees were added/removed or
- * a targeted invalidation occurred, avoiding full `realpath` and `.qwen/tmp`
+ * a targeted invalidation occurred, avoiding full `realpath` and `.10router/tmp`
  * rescans across hundreds of untouched cold worktrees while preserving the
  * original entry's absolute TTL ceiling.
  */
@@ -1108,7 +1108,7 @@ function buildWatchesView(
 
 /**
  * Every worktree of the clone of `cwd`, main first; empty when the directory
- * is in no git repository. A watch keeps its files (`.qwen/tmp`) under the
+ * is in no git repository. A watch keeps its files (`.10router/tmp`) under the
  * worktree it was prepared from — under the daemon, the session's own — so
  * the listing scans all of them to find every watch of the clone. One git
  * call answers, on the listing's own short timeout.

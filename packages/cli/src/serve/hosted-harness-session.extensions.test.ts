@@ -83,7 +83,7 @@ describe('Hosted Harness tool approvals', () => {
                 .send({
                   operationId,
                   owner: { bindingId: 'binding', generation: '1' },
-                  path: '.qwen/skills/check',
+                  path: '.10router/skills/check',
                   digest: 'a'.repeat(64),
                 })
             : supertest(server).get(

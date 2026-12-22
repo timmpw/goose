@@ -281,7 +281,7 @@ function makeFixture(
 ) {
   const workspaceDir = path.join(tmpRoot, randomUUID());
   const slug = 'task';
-  const worktreeDir = path.join(workspaceDir, '.qwen', 'worktrees', slug);
+  const worktreeDir = path.join(workspaceDir, '.10router', 'worktrees', slug);
   mkdirSync(worktreeDir, { recursive: true });
   const runtimeBaseDir = path.join(tmpRoot, randomUUID());
   const sessionService = new SessionService(workspaceDir, { runtimeBaseDir });
@@ -326,7 +326,7 @@ function makeFixture(
   const worktreeBranch = `worktree-${slug}`;
   const realTarget = realpathSync(worktreeDir);
   const candidateRoots = [
-    path.join(realpathSync(workspaceDir), '.qwen', 'worktrees'),
+    path.join(realpathSync(workspaceDir), '.10router', 'worktrees'),
   ];
   return {
     workspaceDir,
@@ -524,7 +524,7 @@ describe('POST /session/:id/worktree-reset', () => {
         fixture.workspaceDir,
         'nowhere',
         '..',
-        '.qwen',
+        '.10router',
         'worktrees',
         fixture.slug,
       ].join(path.sep),
@@ -1848,7 +1848,7 @@ describe('POST /session/:id/load worktree classifications', () => {
     await fixture.createMarker(sessionId);
     const otherCheckout = path.join(
       fixture.workspaceDir,
-      '.qwen',
+      '.10router',
       'worktrees',
       'other',
     );
@@ -1884,7 +1884,7 @@ describe('POST /session/:id/load worktree classifications', () => {
     await fixture.writeSidecar(sessionId, { supersededBy: randomUUID() });
     const otherCheckout = path.join(
       fixture.workspaceDir,
-      '.qwen',
+      '.10router',
       'worktrees',
       'other',
     );
@@ -1910,7 +1910,7 @@ describe('POST /session/:id/load worktree classifications', () => {
     const sessionId = randomUUID();
     const recordedPath = path.join(
       linkedWorkspace(fixture),
-      '.qwen',
+      '.10router',
       'worktrees',
       fixture.slug,
     );
@@ -1950,7 +1950,7 @@ describe('POST /session/:id/load worktree classifications', () => {
       fixture.sessionService.getWorktreeSessionPath(sessionId);
     const otherCheckout = path.join(
       fixture.workspaceDir,
-      '.qwen',
+      '.10router',
       'worktrees',
       'other',
     );
@@ -1996,7 +1996,7 @@ describe('POST /session/:id/load worktree classifications', () => {
       fixture.sessionService.getWorktreeSessionPath(sessionId);
     const otherCheckout = path.join(
       fixture.workspaceDir,
-      '.qwen',
+      '.10router',
       'worktrees',
       'other',
     );
@@ -2085,7 +2085,7 @@ describe('POST /session/:id/load worktree classifications', () => {
     await fixture.writeSidecar(sessionId, {
       worktreePath: path.join(
         linkedWorkspace(fixture),
-        '.qwen',
+        '.10router',
         'worktrees',
         fixture.slug,
       ),
@@ -2112,7 +2112,7 @@ describe('POST /session/:id/load worktree classifications', () => {
         fixture.workspaceDir,
         'nowhere',
         '..',
-        '.qwen',
+        '.10router',
         'worktrees',
         fixture.slug,
       ].join(path.sep),
@@ -2305,7 +2305,11 @@ describe('POST /session/:id/load worktree classifications', () => {
         initialCwd: {
           path: fixture.realTarget,
           allowedRoots: [
-            path.join(realpathSync(fixture.workspaceDir), '.qwen', 'worktrees'),
+            path.join(
+              realpathSync(fixture.workspaceDir),
+              '.10router',
+              'worktrees',
+            ),
           ],
         },
       }),

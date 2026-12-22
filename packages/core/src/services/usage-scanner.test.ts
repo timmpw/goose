@@ -288,7 +288,7 @@ describeWithBinary('usage-scanner dual-track parity & resilience', () => {
 
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-scanner-'));
-    const qwenDir = path.join(tmpHome, '.qwen');
+    const qwenDir = path.join(tmpHome, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     globalDirSpy = vi
       .spyOn(Storage, 'getGlobalQwenDir')
@@ -1206,7 +1206,7 @@ describeWithBinary('usage-scanner dual-track parity & resilience', () => {
   it('matches JS for afterMs run-scoped supplements, post-run tool filtering (incl. unreadable timestamps), and worktree /cd path separation', async () => {
     const mainProject = path.join(tmpHome, 'repo-main-cd');
     const worktreeProject = path.join(tmpHome, 'repo-worktree-cd');
-    const qwenDir = path.join(tmpHome, '.qwen');
+    const qwenDir = path.join(tmpHome, '.10router');
 
     // Case A: Same-project runScoped record WITH requestExecutionIds so the
     // transcript actually stays on the Rust batch track (not hard-bounded to beforeMs).
@@ -1802,7 +1802,7 @@ describeWithBinary('usage-scanner dual-track parity & resilience', () => {
     // the Rust afterMs batch track (not hard-bounded beforeMsBySession) on both
     // the initial cold scan and the post-rewrite header-cwd transition.
     fs.writeFileSync(
-      path.join(tmpHome, '.qwen', 'usage_record.jsonl'),
+      path.join(tmpHome, '.10router', 'usage_record.jsonl'),
       `${JSON.stringify({
         version: 1,
         sessionId: sid,
@@ -2819,7 +2819,7 @@ describeWithBinary('usage-scanner dual-track parity & resilience', () => {
         runScoped: true,
       });
     fs.writeFileSync(
-      path.join(tmpHome, '.qwen', 'usage_record.jsonl'),
+      path.join(tmpHome, '.10router', 'usage_record.jsonl'),
       `${makePersistedRun(projectA, t1, 'exec-a')}\n${makePersistedRun(projectB, t2, 'exec-b')}\n`,
       'utf8',
     );
@@ -4072,7 +4072,7 @@ describe('usage-scanner client resilience & schema invariants (binary-independen
 
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-client-'));
-    const qwenDir = path.join(tmpHome, '.qwen');
+    const qwenDir = path.join(tmpHome, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     globalDirSpy = vi
       .spyOn(Storage, 'getGlobalQwenDir')

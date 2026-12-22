@@ -46,7 +46,7 @@ async function makeWorkspaceWithWorktree(): Promise<{
   );
   tempDirs.push(base);
   const workspaceDir = path.join(base, 'workspace');
-  const worktreesRoot = path.join(workspaceDir, '.qwen', 'worktrees');
+  const worktreesRoot = path.join(workspaceDir, '.10router', 'worktrees');
   const worktreeDir = path.join(worktreesRoot, 'task-one');
   const outsideDir = path.join(base, 'outside');
   await realFsPromises.mkdir(worktreeDir, { recursive: true });

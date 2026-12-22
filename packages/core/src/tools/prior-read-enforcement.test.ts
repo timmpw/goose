@@ -71,34 +71,34 @@ describe('autofix-pr temporary exchange file prior-read exemption', () => {
   }
 
   it.each([
-    '/repo/.qwen/tmp/autofix-pr-123-brief.md',
-    '/repo/.qwen/tmp/autofix-pr-123-plan.json',
-    '/repo/.qwen/tmp/autofix-pr-123-instructions.txt',
-    'C:\\Users\\dev\\repo\\.qwen\\tmp\\autofix-pr-42-brief.md',
-    'C:\\Users\\dev\\repo\\.qwen\\tmp\\autofix-pr-42-plan.json',
-    'C:\\Users\\dev\\repo\\.qwen\\tmp\\autofix-pr-42-instructions.txt',
+    '/repo/.10router/tmp/autofix-pr-123-brief.md',
+    '/repo/.10router/tmp/autofix-pr-123-plan.json',
+    '/repo/.10router/tmp/autofix-pr-123-instructions.txt',
+    'C:\\Users\\dev\\repo\\.10router\\tmp\\autofix-pr-42-brief.md',
+    'C:\\Users\\dev\\repo\\.10router\\tmp\\autofix-pr-42-plan.json',
+    'C:\\Users\\dev\\repo\\.10router\\tmp\\autofix-pr-42-instructions.txt',
   ])('matches exempt autofix-pr temp exchange path: %s', (candidate) => {
     expect(isPriorReadExemptOverwritePath(candidate)).toBe(true);
   });
 
   it.each([
-    '/repo/.qwen/tmp/autofix-pr-123-state.json',
-    '/repo/.qwen/tmp/autofix-pr-123-gate.json',
-    '/repo/.qwen/tmp/autofix-pr-123/src/index.ts',
-    '/repo/.qwen/tmp/autofix-pr-123-plan.json.bak',
-    '/repo/.qwen/tmp/autofix-pr-abc-plan.json',
-    '/repo/.qwen/tmp/nested/autofix-pr-123-plan.json',
+    '/repo/.10router/tmp/autofix-pr-123-state.json',
+    '/repo/.10router/tmp/autofix-pr-123-gate.json',
+    '/repo/.10router/tmp/autofix-pr-123/src/index.ts',
+    '/repo/.10router/tmp/autofix-pr-123-plan.json.bak',
+    '/repo/.10router/tmp/autofix-pr-abc-plan.json',
+    '/repo/.10router/tmp/nested/autofix-pr-123-plan.json',
     '/repo/foo.qwen/tmp/autofix-pr-123-plan.json',
     '/repo/src/autofix-pr-123-plan.json',
-    'C:\\repo\\.qwen\\tmp\\autofix-pr-42-state.json',
+    'C:\\repo\\.10router\\tmp\\autofix-pr-42-state.json',
   ])('does not exempt non-exchange path: %s', (candidate) => {
     expect(isPriorReadExemptOverwritePath(candidate)).toBe(false);
   });
 
   it.each([
-    '.qwen/tmp/autofix-pr-123-plan.json',
-    '.qwen/tmp/autofix-pr-123-brief.md',
-    '.qwen/tmp/autofix-pr-123-instructions.txt',
+    '.10router/tmp/autofix-pr-123-plan.json',
+    '.10router/tmp/autofix-pr-123-brief.md',
+    '.10router/tmp/autofix-pr-123-instructions.txt',
   ])(
     'allows write_file to overwrite unread existing %s without prior read',
     async (relPath) => {
@@ -124,9 +124,9 @@ describe('autofix-pr temporary exchange file prior-read exemption', () => {
 
   it('still requires prior read when overwriting state.json, gate.json, worktree source files, or ordinary source files', async () => {
     const protectedPaths = [
-      '.qwen/tmp/autofix-pr-123-state.json',
-      '.qwen/tmp/autofix-pr-123-gate.json',
-      '.qwen/tmp/autofix-pr-123/src/app.ts',
+      '.10router/tmp/autofix-pr-123-state.json',
+      '.10router/tmp/autofix-pr-123-gate.json',
+      '.10router/tmp/autofix-pr-123/src/app.ts',
       'src/app.ts',
     ];
 
@@ -143,7 +143,7 @@ describe('autofix-pr temporary exchange file prior-read exemption', () => {
 
   it('keeps prior-read enforcement active for editing verb on exempt paths', async () => {
     const filePath = writeExisting(
-      '.qwen/tmp/autofix-pr-123-plan.json',
+      '.10router/tmp/autofix-pr-123-plan.json',
       '{"replies":[]}',
     );
     const decision = await checkPriorRead(cache, filePath, 'editing');
@@ -157,7 +157,7 @@ describe('autofix-pr temporary exchange file prior-read exemption', () => {
     const secretFile = writeExisting('src/secret.ts', 'const keep = true;');
     const linkPath = path.join(
       rootDir,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-123-plan.json',
     );
@@ -171,7 +171,7 @@ describe('autofix-pr temporary exchange file prior-read exemption', () => {
     }
   });
 
-  it('does not exempt a file reached through a symlinked .qwen/tmp directory', async () => {
+  it('does not exempt a file reached through a symlinked .10router/tmp directory', async () => {
     const realSrcDir = path.join(rootDir, 'src');
     fs.mkdirSync(realSrcDir, { recursive: true });
     fs.writeFileSync(
@@ -179,7 +179,7 @@ describe('autofix-pr temporary exchange file prior-read exemption', () => {
       'real source',
       'utf-8',
     );
-    const qwenDir = path.join(rootDir, '.qwen');
+    const qwenDir = path.join(rootDir, '.10router');
     fs.mkdirSync(qwenDir, { recursive: true });
     fs.symlinkSync(realSrcDir, path.join(qwenDir, 'tmp'));
 

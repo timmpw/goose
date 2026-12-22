@@ -763,7 +763,7 @@ describe('cleanupStaleAgentWorktreesWithStats enumeration completeness', () => {
   });
 
   afterEach(async () => {
-    const worktreesDir = path.join(repoRoot, '.qwen', 'worktrees');
+    const worktreesDir = path.join(repoRoot, '.10router', 'worktrees');
     await fs.chmod(worktreesDir, 0o700).catch(() => {});
     await fs.rm(parent, { recursive: true, force: true });
   });
@@ -784,9 +784,9 @@ describe('cleanupStaleAgentWorktreesWithStats enumeration completeness', () => {
   it('marks an unsafe worktree.root containment incomplete', async () => {
     // A path component of the configured root is a regular file, so the
     // containment check cannot certify the sweep.
-    await fs.writeFile(path.join(repoRoot, '.qwen'), 'not-a-directory');
+    await fs.writeFile(path.join(repoRoot, '.10router'), 'not-a-directory');
     const res = await cleanupStaleAgentWorktreesWithStats(repoRoot, {
-      worktreeRoot: '.qwen/worktrees',
+      worktreeRoot: '.10router/worktrees',
     });
     expect(res).toEqual({ removed: 0, reclaimedBytes: 0, completed: false });
   });
@@ -794,7 +794,7 @@ describe('cleanupStaleAgentWorktreesWithStats enumeration completeness', () => {
   it.skipIf(!arePermissionBitsEnforced())(
     'marks an unreadable worktrees directory incomplete',
     async () => {
-      const worktreesDir = path.join(repoRoot, '.qwen', 'worktrees');
+      const worktreesDir = path.join(repoRoot, '.10router', 'worktrees');
       await fs.mkdir(worktreesDir, { recursive: true });
       await fs.chmod(worktreesDir, 0o000);
       const res = await cleanupStaleAgentWorktreesWithStats(repoRoot);
@@ -866,7 +866,7 @@ describe('cleanupStaleAgentWorktreesWithStats protected-cwd canonicalization', (
         path.join(
           linkParent,
           'repo',
-          '.qwen',
+          '.10router',
           'worktrees',
           'agent-aabbccd',
           'packages',

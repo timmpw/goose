@@ -171,7 +171,7 @@ describe('StatsDialog data loading', () => {
 
   it('uses the owning storage project root over a worktree target dir', async () => {
     mocks.config = {
-      getProjectRoot: () => '/repo/.qwen/worktrees/bold-owl-123456',
+      getProjectRoot: () => '/repo/.10router/worktrees/bold-owl-123456',
       storage: { getProjectRoot: () => '/repo' },
     };
     const { unmount } = renderHook(() => StatsDialog({ onClose: () => {} }));

@@ -1400,7 +1400,7 @@ export const parseArgsCommand: CommandModule = {
     );
     const json = JSON.stringify(parsed, null, 2);
     if (out) {
-      // Step 0's write is the round's FIRST into `.qwen/tmp`: the scratch
+      // Step 0's write is the round's FIRST into `.10router/tmp`: the scratch
       // directory is refused here when the workspace redirected it, before
       // this file — or anything after it — lands through the link.
       if (writesIntoReviewTmp(out)) ensureReviewTmpDir('parse-args');

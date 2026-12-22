@@ -45,14 +45,14 @@ describe('SkillTool query mode', () => {
       name: 'code-review',
       description: 'Specialized skill for reviewing code quality',
       level: 'project',
-      filePath: '/project/.qwen/skills/code-review/SKILL.md',
+      filePath: '/project/.10router/skills/code-review/SKILL.md',
       body: 'Review code for quality and best practices.',
     },
     {
       name: 'testing',
       description: 'Skill for writing and running tests',
       level: 'user',
-      filePath: '/home/user/.qwen/skills/testing/SKILL.md',
+      filePath: '/home/user/.10router/skills/testing/SKILL.md',
       body: 'Help write comprehensive tests.',
     },
   ];
@@ -61,7 +61,7 @@ describe('SkillTool query mode', () => {
     name: 'tsx-helper',
     description: 'React TSX helper',
     level: 'project',
-    filePath: '/test/project/.qwen/skills/tsx-helper/SKILL.md',
+    filePath: '/test/project/.10router/skills/tsx-helper/SKILL.md',
     body: 'Body.',
     paths: ['src/**/*.tsx'],
   };
@@ -73,7 +73,7 @@ describe('SkillTool query mode', () => {
     name: 'mcp-prompt-a',
     description,
     level: 'project',
-    filePath: '/test/project/.qwen/skills/mcp-prompt-a/SKILL.md',
+    filePath: '/test/project/.10router/skills/mcp-prompt-a/SKILL.md',
     body,
     disableModelInvocation: true,
   });

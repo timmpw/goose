@@ -41,7 +41,7 @@ vi.mock('./index.js', () => ({
 
 vi.mock('@qwen-code/qwen-code-core/config/storage.js', () => ({
   Storage: {
-    getGlobalQwenDir: vi.fn(() => '/mock/home/.qwen'),
+    getGlobalQwenDir: vi.fn(() => '/mock/home/.10router'),
   },
 }));
 
@@ -215,7 +215,7 @@ describe('languageUtils', () => {
     it('should create directory and write file', () => {
       writeOutputLanguageFile('Chinese');
 
-      const globalDir = '/mock/home/.qwen';
+      const globalDir = '/mock/home/.10router';
       const expectedDir = path.join(globalDir);
       const expectedFilePath = path.join(globalDir, 'output-language.md');
 
@@ -295,13 +295,13 @@ describe('languageUtils', () => {
     });
 
     it('should write to custom targetPath when provided', () => {
-      writeOutputLanguageFile('Korean', '/proj/.qwen/output-language.md');
+      writeOutputLanguageFile('Korean', '/proj/.10router/output-language.md');
 
-      expect(fs.mkdirSync).toHaveBeenCalledWith('/proj/.qwen', {
+      expect(fs.mkdirSync).toHaveBeenCalledWith('/proj/.10router', {
         recursive: true,
       });
       expect(fs.writeFileSync).toHaveBeenCalledWith(
-        '/proj/.qwen/output-language.md',
+        '/proj/.10router/output-language.md',
         expect.stringContaining('Korean'),
         'utf-8',
       );
@@ -608,8 +608,8 @@ Always use formal tone.
 
   describe('output-language.md path resolution priority', () => {
     it('should prefer project-level path over global path', () => {
-      const projectPath = '/project/.qwen/output-language.md';
-      const globalPath = '/mock/home/.qwen/output-language.md';
+      const projectPath = '/project/.10router/output-language.md';
+      const globalPath = '/mock/home/.10router/output-language.md';
 
       vi.mocked(fs.existsSync).mockImplementation((p) => {
         if (p.toString() === projectPath) return true;
@@ -628,8 +628,8 @@ Always use formal tone.
     });
 
     it('should fall back to global path when project-level does not exist', () => {
-      const projectPath = '/project/.qwen/output-language.md';
-      const globalPath = '/mock/home/.qwen/output-language.md';
+      const projectPath = '/project/.10router/output-language.md';
+      const globalPath = '/mock/home/.10router/output-language.md';
 
       vi.mocked(fs.existsSync).mockImplementation((p) => {
         if (p.toString() === projectPath) return false;
@@ -648,8 +648,8 @@ Always use formal tone.
     });
 
     it('should return undefined when neither path exists', () => {
-      const projectPath = '/project/.qwen/output-language.md';
-      const globalPath = '/mock/home/.qwen/output-language.md';
+      const projectPath = '/project/.10router/output-language.md';
+      const globalPath = '/mock/home/.10router/output-language.md';
 
       vi.mocked(fs.existsSync).mockReturnValue(false);
 
@@ -674,14 +674,14 @@ Always use formal tone.
       const config = {
         getOutputLanguageFilePath: vi
           .fn()
-          .mockReturnValue('/proj/.qwen/output-language.md'),
+          .mockReturnValue('/proj/.10router/output-language.md'),
         setOutputLanguageFilePath: vi.fn(),
       };
 
       writeOutputLanguageAndRegisterPath('Chinese', config);
 
       expect(fs.writeFileSync).toHaveBeenCalledWith(
-        '/proj/.qwen/output-language.md',
+        '/proj/.10router/output-language.md',
         expect.stringContaining('Chinese'),
         'utf-8',
       );

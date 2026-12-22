@@ -83,7 +83,7 @@ describe('managed.javaHome setting schema and scope boundary', () => {
 
     fs.mkdirSync(userHome, { recursive: true });
     fs.mkdirSync(path.dirname(systemFile), { recursive: true });
-    fs.mkdirSync(path.join(workspaceDir, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspaceDir, '.10router'), { recursive: true });
 
     fs.writeFileSync(
       path.join(userHome, 'settings.json'),
@@ -98,7 +98,7 @@ describe('managed.javaHome setting schema and scope boundary', () => {
       }),
     );
     fs.writeFileSync(
-      path.join(workspaceDir, '.qwen', 'settings.json'),
+      path.join(workspaceDir, '.10router', 'settings.json'),
       JSON.stringify({
         managed: {
           database: {
@@ -159,14 +159,14 @@ describe('managed.javaHome setting schema and scope boundary', () => {
 
     fs.mkdirSync(userHome, { recursive: true });
     fs.mkdirSync(path.dirname(systemFile), { recursive: true });
-    fs.mkdirSync(path.join(workspaceDir, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspaceDir, '.10router'), { recursive: true });
 
     fs.writeFileSync(
       path.join(userHome, 'settings.json'),
       JSON.stringify({ managed: { javaHome: '/user/jdk-21' } }),
     );
     fs.writeFileSync(
-      path.join(workspaceDir, '.qwen', 'settings.json'),
+      path.join(workspaceDir, '.10router', 'settings.json'),
       JSON.stringify({ managed: { javaHome: '/untrusted/jdk-21' } }),
     );
 

@@ -627,7 +627,7 @@ describe('SettingsMessage user-scope editing', () => {
     expect(setValue).toHaveBeenCalledWith(
       'workspace',
       'ui.theme',
-      'Qwen Light',
+      '10Router Light',
     );
     expect(onThemeChange).not.toHaveBeenCalled();
   });
@@ -654,7 +654,7 @@ describe('SettingsMessage user-scope editing', () => {
       await Promise.resolve();
     });
 
-    expect(setValue).toHaveBeenCalledWith('user', 'ui.theme', 'Qwen Light');
+    expect(setValue).toHaveBeenCalledWith('user', 'ui.theme', '10Router Light');
     expect(onThemeChange).toHaveBeenCalledWith('light');
   });
 

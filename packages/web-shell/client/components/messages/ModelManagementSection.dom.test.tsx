@@ -686,8 +686,8 @@ describe('ModelManagementSection', () => {
     expect('baseUrl' in arg).toBe(false);
   });
   it.each([
-    ['workspace', '.qwen/settings.json'],
-    ['user', '~/.qwen/settings.json'],
+    ['workspace', '.10router/settings.json'],
+    ['user', '~/.10router/settings.json'],
   ] as const)('pins the %s delete-impact path', (scope, path) => {
     const { container } = renderSection({
       configurations: [

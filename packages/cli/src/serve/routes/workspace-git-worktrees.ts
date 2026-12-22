@@ -177,7 +177,7 @@ async function somethingRemainsAt(target: string): Promise<boolean> {
  *
  * Asking about one that does not is worse than not asking:
  * `getGitWorkingTreeStatus` resolves the repository by walking *up* from the
- * path it is given, so a broken entry under `<repo>/.qwen/worktrees/` gets
+ * path it is given, so a broken entry under `<repo>/.10router/worktrees/` gets
  * answered with the **main** worktree's branch and counters, attributed to the
  * worktree the caller asked about.
  *

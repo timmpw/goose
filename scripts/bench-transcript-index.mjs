@@ -13,7 +13,7 @@
  * Usage:
  *   npm run build --workspace=@qwen-code/qwen-code-core
  *   node scripts/bench-transcript-index.mjs --size-mb 64
- *   node scripts/bench-transcript-index.mjs --file ~/.qwen/projects/.../chats/<id>.jsonl [--cwd /path/to/ws]
+ *   node scripts/bench-transcript-index.mjs --file ~/.10router/projects/.../chats/<id>.jsonl [--cwd /path/to/ws]
  */
 
 import assert from 'node:assert/strict';

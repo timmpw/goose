@@ -411,7 +411,7 @@ describe('daemon-status-export', () => {
             {
               deviceKey: 'dev:1',
               probePath: '/home/dev',
-              paths: ['/home/dev/.qwen'],
+              paths: ['/home/dev/.10router'],
               roles: ['qwen_home'],
               level: 'warning',
               reason: 'bytes',
@@ -597,7 +597,7 @@ describe('daemon-status-export', () => {
             {
               deviceKey: 'dev:1',
               probePath: sentinels.probePath,
-              paths: ['/home/dev/.qwen'],
+              paths: ['/home/dev/.10router'],
               roles: ['qwen_home'],
               level: 'warning',
               reason: 'bytes',
@@ -1467,7 +1467,7 @@ describe('daemon-status-export', () => {
             {
               deviceKey: 'dev:1',
               probePath: '/home/dev',
-              paths: ['/home/dev/.qwen'],
+              paths: ['/home/dev/.10router'],
               roles: ['qwen_home'],
               level: 'critical',
               reason: 'bytes',

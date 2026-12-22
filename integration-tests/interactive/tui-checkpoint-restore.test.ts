@@ -42,7 +42,7 @@ it(`H11a real model edit creates, hot-restores and cold-resumes its product chec
   const runtimeDir = join(scratch, 'runtime');
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/checkpoint-restore');
+    join(root, '.10router/e2e-tests/checkpoint-restore');
   for (const dir of [workspace, home, runtimeDir, output])
     mkdirSync(dir, { recursive: true });
   const evidence = mkdtempSync(join(output, `${runtime}-${renderer}-`));

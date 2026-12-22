@@ -2110,7 +2110,7 @@ export function buildRoleBrief(
     const ctx = dir ? join(dir, `qwen-review-pr-${pr}-context.md`) : null;
     const evidence = dir
       ? join(dir, `qwen-review-pr-${pr}-issue-context.md`)
-      : `.qwen/tmp/qwen-review-pr-${pr}-issue-context.md`;
+      : `.10router/tmp/qwen-review-pr-${pr}-issue-context.md`;
     parts.push(
       '',
       `**This PR:** #${pr} of \`${repo}\`. Fetch its linked-issue evidence with ` +
@@ -2316,8 +2316,8 @@ export function buildRoleBrief(
     if (typeof base === 'string' && base && pr !== undefined && opts.planPath) {
       // Absolute, both of them. `worktreePath` and the plan path are repo-relative
       // in the report, and this agent's working directory IS the worktree — so a
-      // relative `.qwen/tmp/review-pr-6457` resolves to
-      // `<worktree>/.qwen/tmp/review-pr-6457`, which does not exist. Watched live:
+      // relative `.10router/tmp/review-pr-6457` resolves to
+      // `<worktree>/.10router/tmp/review-pr-6457`, which does not exist. Watched live:
       // Agent 7 of a real 29-agent run spent its time running
       // `find … -name "*6457*fetch*"`, hunting for a plan it had been handed a path
       // to that could not resolve from where it was standing.

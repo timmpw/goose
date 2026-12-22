@@ -282,7 +282,7 @@ it('records usage when a user memory root is symlinked and accessed via realpath
 it('tracks local-mode and trusted repo-local project roots while excluding team-memory', async () => {
   vi.stubEnv('QWEN_CODE_MEMORY_LOCAL', '1');
   const project = path.join(base, 'local-proj');
-  const localRoot = path.join(project, '.qwen', 'memory');
+  const localRoot = path.join(project, '.10router', 'memory');
   await fs.mkdir(localRoot, { recursive: true });
   const old = path.join(localRoot, 'old.md');
   await fs.writeFile(old, body);
@@ -307,7 +307,7 @@ it('tracks local-mode and trusted repo-local project roots while excluding team-
   r.record(untrustedCfg, old, 'read');
   await flushMemoryUsage();
   await expect(
-    fs.stat(path.join(project, '.qwen', 'memory-usage.json')),
+    fs.stat(path.join(project, '.10router', 'memory-usage.json')),
   ).rejects.toThrow();
   r.record(trustedCfg, old, 'read');
   await flushMemoryUsage();
@@ -324,13 +324,13 @@ it('tracks local-mode and trusted repo-local project roots while excluding team-
       '> WARNING',
     )[0],
   ).toContain('(old.md)');
-  const teamRoot = path.join(project, '.qwen', 'team-memory');
+  const teamRoot = path.join(project, '.10router', 'team-memory');
   await fs.mkdir(teamRoot, { recursive: true });
   expect((await readMemoryUsage(teamRoot)).entries.size).toBe(0);
 
   vi.stubEnv('QWEN_CODE_MEMORY_LOCAL', '0');
   const repoProject = path.join(base, 'default-proj');
-  const repoLocalRoot = path.join(repoProject, '.qwen', 'memory');
+  const repoLocalRoot = path.join(repoProject, '.10router', 'memory');
   await fs.mkdir(repoLocalRoot, { recursive: true });
   const repoOld = path.join(repoLocalRoot, 'old.md');
   await fs.writeFile(repoOld, body);
@@ -406,7 +406,7 @@ it('records SearchMemoryTool search reads after success, skips explore/abort/tea
     topic,
     `---\nname: alpha-guide\ndescription: alpha-token guide\ntype: user\ncategory: tool_experience\nkeywords: [alpha-token, search-hook]\nusage_scenarios: [verify search usage]\n---\nalpha-token detailed body`,
   );
-  const teamDir = path.join(base, '.qwen', 'team-memory');
+  const teamDir = path.join(base, '.10router', 'team-memory');
   await fs.mkdir(teamDir, { recursive: true });
   await fs.writeFile(
     path.join(teamDir, 'team.md'),
@@ -516,7 +516,7 @@ it('records legacy reads of trusted repo-local topics outside the memory base', 
     await fs.mkdtemp(path.join(os.tmpdir(), 'mem-repo-')),
   );
   try {
-    const localRoot = path.join(project, '.qwen', 'memory');
+    const localRoot = path.join(project, '.10router', 'memory');
     await fs.mkdir(localRoot, { recursive: true });
     const topic = path.join(localRoot, 'legacy-topic.md');
     await fs.writeFile(topic, body);
@@ -552,7 +552,7 @@ it('records legacy reads of trusted repo-local topics outside the memory base', 
     ).toBe(1);
     expect(
       await fs.readFile(
-        path.join(project, '.qwen', 'memory-usage.json'),
+        path.join(project, '.10router', 'memory-usage.json'),
         'utf8',
       ),
     ).toContain('legacy-topic.md');

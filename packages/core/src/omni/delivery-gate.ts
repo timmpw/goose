@@ -22,7 +22,7 @@ const debugLogger = createDebugLogger('omni:delivery-gate');
  * Gate for the omni delivery path. All conditions must hold:
  *
  * 1. omni enabled (settings or QWEN_CODE_ENABLE_OMNI=1);
- * 2. trusted workspace (the pipeline writes .qwen/omni/ and uploads
+ * 2. trusted workspace (the pipeline writes .10router/omni/ and uploads
  *    workspace bytes off-machine);
  * 3. a resolved upload channel (none exists in this build, so the gate
  *    is always closed).

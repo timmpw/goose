@@ -29,7 +29,7 @@ function makeHealthyOps(
     schemaVersion: 1,
     generatedAt: '2026-12-15T00:00:20.000Z',
     overallStatus: 'ok',
-    dataDirectory: '/home/tester/.qwen/managed-local',
+    dataDirectory: '/home/tester/.10router/managed-local',
     runtime: {
       cliVersion: '0.30.6',
       javaVersion: '21.0.12',

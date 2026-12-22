@@ -82,7 +82,7 @@ describe('PR 16262 Critical reproduction', () => {
   });
 
   async function writeSkill(name: string, cwd = workspace) {
-    const directory = path.join(cwd, '.qwen', 'skills', name);
+    const directory = path.join(cwd, '.10router', 'skills', name);
     await fs.mkdir(directory, { recursive: true });
     await fs.writeFile(
       path.join(directory, 'SKILL.md'),
@@ -209,7 +209,7 @@ describe('PR 16262 Critical reproduction', () => {
       await deps.getSkillsConfigStatus(workspace, true);
       await deps.getSkillsConfigStatus(other, true);
       const projectWatcher = watchers.get(
-        path.join(workspace, '.qwen', 'skills'),
+        path.join(workspace, '.10router', 'skills'),
       )!;
       const sharedWatcher = watchers.get(path.join(home, 'skills'))!;
       expect(projectWatcher).toBeDefined();

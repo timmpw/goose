@@ -78,7 +78,7 @@ if (!tagDir.startsWith(rootResolved + path.sep)) {
 const home = path.join(tagDir, 'home');
 const ws = path.join(tagDir, 'ws');
 fs.rmSync(tagDir, { recursive: true, force: true });
-fs.mkdirSync(path.join(ws, '.qwen'), { recursive: true });
+fs.mkdirSync(path.join(ws, '.10router'), { recursive: true });
 fs.mkdirSync(home, { recursive: true });
 
 const CHANNEL = 'backlog-test';
@@ -93,7 +93,7 @@ const channel = {
   pollInterval: 1000,
 };
 fs.writeFileSync(
-  path.join(ws, '.qwen', 'settings.json'),
+  path.join(ws, '.10router', 'settings.json'),
   JSON.stringify(
     { serve: { channels: [CHANNEL] }, channels: { [CHANNEL]: channel } },
     null,

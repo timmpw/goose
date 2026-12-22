@@ -127,10 +127,12 @@ describe('ChatRecordingService - auto-title trigger', () => {
       storage: {
         getProjectTempDir: vi
           .fn()
-          .mockReturnValue('/test/project/root/.qwen/tmp/hash'),
+          .mockReturnValue('/test/project/root/.10router/tmp/hash'),
         getProjectDir: vi
           .fn()
-          .mockReturnValue('/test/project/root/.qwen/projects/test-project'),
+          .mockReturnValue(
+            '/test/project/root/.10router/projects/test-project',
+          ),
       },
       getModel: vi.fn().mockReturnValue('qwen-plus'),
       getAuthType: vi.fn().mockReturnValue(undefined),

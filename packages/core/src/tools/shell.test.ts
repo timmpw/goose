@@ -372,7 +372,9 @@ describe('ShellTool', () => {
         .fn()
         .mockReturnValue(createMockWorkspaceContext('/test/dir')),
       storage: {
-        getUserSkillsDirs: vi.fn().mockReturnValue(['/test/dir/.qwen/skills']),
+        getUserSkillsDirs: vi
+          .fn()
+          .mockReturnValue(['/test/dir/.10router/skills']),
         getProjectTempDir: vi.fn().mockReturnValue(outputDirectory),
         getProjectDir: vi.fn().mockReturnValue('/test/proj'),
       },
@@ -1306,11 +1308,11 @@ describe('ShellTool', () => {
         // create. A textual paren/operator scan would bail on the redirect.
         mockCreatedPr(77);
         await runShell(
-          'cd /test/dir && tail -n +3 draft.md > /tmp/body.md && head -3 /tmp/body.md && wc -l /tmp/body.md && cd .qwen/worktrees/deflake && gh pr create --title "test(web-shell): let a retry outlast an abort storm" --body-file /tmp/body.md 2>&1 | tail -5',
+          'cd /test/dir && tail -n +3 draft.md > /tmp/body.md && head -3 /tmp/body.md && wc -l /tmp/body.md && cd .10router/worktrees/deflake && gh pr create --title "test(web-shell): let a retry outlast an abort storm" --body-file /tmp/body.md 2>&1 | tail -5',
           PR_77,
         );
         await expectAttributedIn(
-          resolved('/test/dir', '.qwen/worktrees/deflake'),
+          resolved('/test/dir', '.10router/worktrees/deflake'),
         );
       });
 
@@ -1321,11 +1323,11 @@ describe('ShellTool', () => {
         });
         mockCreatedHeadPr(77, 'fix/x');
         await runShell(
-          'cd /test/dir/.qwen/worktrees/fix-16712 && gh pr create --repo o/r --base main --head fix/x --title "fix(managed-agent): dedupe the probe case labels" --body-file /tmp/body.md 2>&1 | tail -5',
+          'cd /test/dir/.10router/worktrees/fix-16712 && gh pr create --repo o/r --base main --head fix/x --title "fix(managed-agent): dedupe the probe case labels" --body-file /tmp/body.md 2>&1 | tail -5',
           PR_77,
         );
         await expectAttributedIn(
-          resolved('/test/dir', '.qwen/worktrees/fix-16712'),
+          resolved('/test/dir', '.10router/worktrees/fix-16712'),
         );
       });
 
@@ -2368,19 +2370,19 @@ describe('ShellTool', () => {
       [
         'should throw an error for a directory within the user skills directory',
         'ls',
-        { directory: '/test/dir/.qwen/skills/my-skill' },
+        { directory: '/test/dir/.10router/skills/my-skill' },
         SKILLS_DIR_ERROR,
       ],
       [
         'should throw an error for the user skills directory itself',
         'ls',
-        { directory: '/test/dir/.qwen/skills' },
+        { directory: '/test/dir/.10router/skills' },
         SKILLS_DIR_ERROR,
       ],
       [
         'should resolve directory path before checking user skills directory',
         'ls',
-        { directory: '/test/dir/.qwen/skills/../skills/my-skill' },
+        { directory: '/test/dir/.10router/skills/../skills/my-skill' },
         SKILLS_DIR_ERROR,
       ],
     ])('%s', async (_title, command, params, message) => {

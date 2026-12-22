@@ -137,7 +137,7 @@ describe('SettingsMessage reset callbacks', () => {
     }));
     const refreshedTheme = {
       ...themeSetting(),
-      values: { effective: 'Qwen Dark' },
+      values: { effective: '10Router Dark' },
     };
     const state = makeState(
       [
@@ -178,9 +178,9 @@ describe('SettingsMessage reset callbacks', () => {
     expect(onSettingReset).toHaveBeenCalledWith(
       'ui.theme',
       'workspace',
-      'Qwen Dark',
+      '10Router Dark',
       true,
-      'Qwen Dark',
+      '10Router Dark',
       undefined,
     );
     expect(onThemeChange).not.toHaveBeenCalled();

@@ -357,7 +357,12 @@ describe.skipIf(process.platform === 'win32')(
 
       // 2. Reply resolving 3 threads: verify check-free PR query + 1 batched nodes(ids) call!
       const beforeReply = ghCalls().length;
-      const planPath = join(clone, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+      const planPath = join(
+        clone,
+        '.10router',
+        'tmp',
+        'autofix-pr-7-plan.json',
+      );
       writeFileSync(
         planPath,
         JSON.stringify({
@@ -593,7 +598,12 @@ describe.skipIf(process.platform === 'win32')(
       expect(
         await cli('push', '7', '--task', taskId, '--snapshot-round', roundId),
       ).toMatchObject([{ pushed: true }]);
-      const planPath = join(clone, '.qwen', 'tmp', 'autofix-pr-7-legacy.json');
+      const planPath = join(
+        clone,
+        '.10router',
+        'tmp',
+        'autofix-pr-7-legacy.json',
+      );
       writeFileSync(
         planPath,
         JSON.stringify({

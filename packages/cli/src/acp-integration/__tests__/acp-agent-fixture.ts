@@ -342,7 +342,7 @@ function makeInnerConfig() {
     getSessionService: vi.fn(() => new SessionService('/tmp')),
     hasSessionWriteOwnership: vi.fn().mockReturnValue(false),
     getSessionRuntimeBaseDir: vi.fn().mockReturnValue('/runtime-a'),
-    getPlansDir: vi.fn().mockReturnValue('/home/test/.qwen/plans'),
+    getPlansDir: vi.fn().mockReturnValue('/home/test/.10router/plans'),
     activateProvisionalWorkspace: vi.fn().mockResolvedValue(undefined),
     setFileSystemService: vi.fn(),
     getHookSystem: vi.fn().mockReturnValue(undefined),
@@ -362,14 +362,14 @@ function expectedDefaultAcpLocalReadRoots(
   runtimeBaseDir = '/runtime-a',
 ): string[] {
   return [
-    '/project/.qwen/tmp',
+    '/project/.10router/tmp',
     path.join('/project', 'subagents'),
     path.join(runtimeBaseDir, 'tmp'),
-    '/project/.qwen/memory',
+    '/project/.10router/memory',
     '/tmp/user-memory',
-    '/home/test/.qwen/skills',
+    '/home/test/.10router/skills',
     '/tmp/qwen-extensions',
-    '/home/test/.qwen/plans',
+    '/home/test/.10router/plans',
     Storage.getUserWorkflowsDir(),
     '/runtime/workflow-runs-sentinel',
     ...(process.platform === 'win32' ? [] : ['/tmp']),
@@ -396,17 +396,21 @@ async function expectAcpLocalReadRoots(
     getTargetDir: vi.fn().mockReturnValue('/project'),
     getSessionId: vi.fn().mockReturnValue(sessionId),
     getSessionRuntimeBaseDir: vi.fn().mockReturnValue(runtimeBaseDir),
-    getProjectAutoMemoryRoot: vi.fn().mockReturnValue('/project/.qwen/memory'),
+    getProjectAutoMemoryRoot: vi
+      .fn()
+      .mockReturnValue('/project/.10router/memory'),
     getFileSystemService: vi.fn().mockReturnValue(fallbackFileSystem),
     setFileSystemService: vi.fn(),
     storage: {
       getProjectRoot: vi.fn().mockReturnValue('/project'),
-      getProjectTempDir: vi.fn().mockReturnValue('/project/.qwen/tmp'),
+      getProjectTempDir: vi.fn().mockReturnValue('/project/.10router/tmp'),
       getProjectDir: vi.fn().mockReturnValue('/project'),
       getWorkflowRunsDir: vi
         .fn()
         .mockReturnValue('/runtime/workflow-runs-sentinel'),
-      getUserSkillsDirs: vi.fn().mockReturnValue(['/home/test/.qwen/skills']),
+      getUserSkillsDirs: vi
+        .fn()
+        .mockReturnValue(['/home/test/.10router/skills']),
     },
   };
   vi.mocked(loadSettings).mockReturnValue(makeSessionSettings());
@@ -465,7 +469,7 @@ async function expectAcpLocalReadRoots(
     );
     innerConfig.getProjectAutoMemoryRoot.mockReturnValue('/next/memory');
     expect(localReadRoots()).toContain('/next/memory');
-    expect(localReadRoots()).not.toContain('/project/.qwen/memory');
+    expect(localReadRoots()).not.toContain('/project/.10router/memory');
     expect(innerConfig.setFileSystemService).toHaveBeenCalled();
   } finally {
     mockConnectionState.resolve();
@@ -500,7 +504,7 @@ function makeMemorySettings(
   mergedMemory: Record<string, unknown> = memory,
 ) {
   const user = {
-    path: '/home/test/.qwen/settings.json',
+    path: '/home/test/.10router/settings.json',
     settings: { memory },
   };
   const merged = { mcpServers: {}, memory: { ...mergedMemory } };
@@ -591,12 +595,12 @@ function makeCoreSettings(outputLanguage = 'English') {
     mergedGeneral.outputLanguage = value as string;
   });
   const user = {
-    path: '/home/test/.qwen/settings.json',
+    path: '/home/test/.10router/settings.json',
     settings: userSettings,
     originalSettings: userSettings,
   };
   const workspace = {
-    path: '/work/.qwen/settings.json',
+    path: '/work/.10router/settings.json',
     settings: workspaceSettings,
     originalSettings: workspaceSettings,
   };

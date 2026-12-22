@@ -72,7 +72,7 @@ describe('ACP HTTP agent backend rejection', () => {
         publishWorkspaceEvent,
         assertOpen,
       } = setup();
-      const agentsDir = join(directory, '.qwen', 'agents');
+      const agentsDir = join(directory, '.10router', 'agents');
       await fs.mkdir(agentsDir, { recursive: true });
       const file = join(agentsDir, 'existing-agent.md');
       const original =

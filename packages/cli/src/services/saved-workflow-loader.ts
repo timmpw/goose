@@ -5,8 +5,8 @@
  */
 
 /**
- * @fileoverview Discovers saved workflow scripts under `.qwen/workflows/`
- * (project) and `~/.qwen/workflows/` (user), plus the workflows active
+ * @fileoverview Discovers saved workflow scripts under `.10router/workflows/`
+ * (project) and `~/.10router/workflows/` (user), plus the workflows active
  * extensions ship, and exposes each as a `/<name>` slash command.
  *
  * Typed in the interactive UI, the command dispatches the `workflow` tool with

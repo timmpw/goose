@@ -189,7 +189,7 @@ function resolveContextFiles(
   }
   addContextFile('system-prompt.md');
   if (contextFiles.length > 0) {
-    addContextFile('QWEN.md', true);
+    addContextFile('10ROUTER.md', true);
   }
   return contextFiles.length > 0 ? contextFiles : undefined;
 }

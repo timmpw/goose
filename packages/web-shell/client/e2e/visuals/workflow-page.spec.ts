@@ -207,7 +207,7 @@ for (const theme of [
       savedWorkflowDetails: {
         'review-changes': {
           source: 'project',
-          scriptPath: '/workspace/.qwen/workflows/review-changes.js',
+          scriptPath: '/workspace/.10router/workflows/review-changes.js',
           script: [
             'export const meta = {',
             "  name: 'review-changes',",

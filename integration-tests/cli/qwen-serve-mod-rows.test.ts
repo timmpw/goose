@@ -38,7 +38,7 @@ describe('Mod rows through the daemon', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'qwen-mod-rows-'));
     const workspace = path.join(root, 'workspace');
     const home = path.join(root, 'home');
-    const qwenHome = path.join(home, '.qwen');
+    const qwenHome = path.join(home, '.10router');
     const plugin = path.join(root, 'row-probe');
     for (const directory of [
       workspace,
@@ -356,7 +356,7 @@ describe('Mod rows through the daemon', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'qwen-mod-rows-'));
     const workspace = path.join(root, 'workspace');
     const home = path.join(root, 'home');
-    const qwenHome = path.join(home, '.qwen');
+    const qwenHome = path.join(home, '.10router');
     for (const directory of [workspace, qwenHome])
       mkdirSync(directory, { recursive: true });
     // No extension and no experimental Mods.
@@ -685,7 +685,7 @@ describe('Mod rows through the daemon', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'qwen-mod-row-rewind-'));
     const workspace = path.join(root, 'workspace');
     const home = path.join(root, 'home');
-    const qwenHome = path.join(home, '.qwen');
+    const qwenHome = path.join(home, '.10router');
     mkdirSync(workspace, { recursive: true });
     mkdirSync(qwenHome, { recursive: true });
     json(path.join(qwenHome, 'settings.json'), {

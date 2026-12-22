@@ -2400,17 +2400,17 @@ it -C ${cmdPath(outsideRepo)} reset --hard`,
 
     it('contains a sub-agent to an in-project agent worktree', async () => {
       // `AgentTool` with `isolation: 'worktree'` provisions under
-      // `<projectRoot>/.qwen/worktrees/`, i.e. inside the session — being
+      // `<projectRoot>/.10router/worktrees/`, i.e. inside the session — being
       // inside is not enough to leave the boundary alone.
       const agentWorktree = path.join(
         effectiveCwd,
-        '.qwen',
+        '.10router',
         'worktrees',
         'agent-abc1234',
       );
       const sibling = path.join(
         effectiveCwd,
-        '.qwen',
+        '.10router',
         'worktrees',
         'agent-def5678',
       );

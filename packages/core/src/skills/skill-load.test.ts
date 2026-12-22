@@ -345,7 +345,7 @@ Some content without frontmatter.
       mockEntries([dirent('symlinked-skill', 'symlink')]);
       // realpath returns wherever the link points. Out-of-tree targets are
       // allowed (the supported user workflow is symlinking into
-      // ~/.qwen/skills/ from a separate repo).
+      // ~/.10router/skills/ from a separate repo).
       vi.mocked(fs.realpath).mockResolvedValue(
         '/elsewhere/skills-repo/symlinked-skill',
       );

@@ -420,7 +420,7 @@ describe('selectManagedAutoMemoryForgetCandidates', () => {
 
   it('enumerates repo-local project memory so injectable documents stay forgettable', async () => {
     // The corpus readiness scan and structured recall both treat
-    // `<projectRoot>/.qwen/memory` as project scope (getProjectAutoMemoryRoots),
+    // `<projectRoot>/.10router/memory` as project scope (getProjectAutoMemoryRoots),
     // so a repo-shipped document is injectable. Forget must enumerate the same
     // universe or that document can never be forgotten.
     const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'forget-local-'));
@@ -435,7 +435,7 @@ describe('selectManagedAutoMemoryForgetCandidates', () => {
       const projectRoot = path.join(tempDir, 'project');
       const localFile = path.join(
         projectRoot,
-        '.qwen',
+        '.10router',
         'memory',
         'feedback',
         'no-contact.md',

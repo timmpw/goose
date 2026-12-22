@@ -48,7 +48,7 @@ function contextUsage(sessionId: string) {
       thresholds: { warn: 0.7, auto: 0.85, hard: 0.95 },
       details: [
         { category: 'builtinTools', name: 'read_file', tokens: 20 },
-        { category: 'memoryFiles', name: 'QWEN.md', tokens: 5 },
+        { category: 'memoryFiles', name: '10ROUTER.md', tokens: 5 },
       ],
       attributionComplete: true,
       detailsTruncated: false,

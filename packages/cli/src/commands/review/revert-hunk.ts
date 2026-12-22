@@ -811,7 +811,7 @@ export function runRevertHunk(args: RevertHunkArgs): RevertHunkReport {
   // the walk `resetScratchTree` makes, with the bound this command can know.
   // `--tree` is whatever the caller passed, so there is no common dir to stop
   // at; but the tree this command exists to mutate is the scratch tree under
-  // `.qwen/tmp`, and everything between that root and the leaf is the
+  // `.10router/tmp`, and everything between that root and the leaf is the
   // directory the sandbox hands the reviewed code read-write — exactly where
   // a writer can swap a component for a link AFTER the create/sweep checks
   // (`mountRootFor`, `releaseWorktree`, `runCleanup`) ran, and a link there is
@@ -825,7 +825,7 @@ export function runRevertHunk(args: RevertHunkArgs): RevertHunkReport {
       if (lstatSync(tree).isSymbolicLink()) {
         return `--tree ${JSON.stringify(args.tree)} is a symlink`;
       }
-      // Outermost `.qwen/tmp` on the path, the bound
+      // Outermost `.10router/tmp` on the path, the bound
       // `outermostReviewTmpRoot` computes: the FIRST occurrence, so a nested
       // review temp root still walks the inner components. `redirectedAncestor`
       // lstats each component from the leaf's parent up to and including the

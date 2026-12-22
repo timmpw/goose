@@ -181,7 +181,7 @@ describe('autofix_pr on-demand tool activation', () => {
     it.each([
       'hello world',
       'Inspect packages/cli/src/commands/autofix-pr/schedule.ts',
-      'Update .qwen/tmp/autofix-pr-123-plan.json',
+      'Update .10router/tmp/autofix-pr-123-plan.json',
       'Read packages/core/src/skills/bundled/autofix-pr/SKILL.md',
     ])(
       'does not false-trigger on ordinary prompts or file paths: %s',

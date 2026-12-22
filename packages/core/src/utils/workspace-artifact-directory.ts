@@ -19,7 +19,7 @@ const SKIP_DIRECTORY_ARTIFACT_NAMES = new Set([
   '.git',
   '__pycache__',
   'dist',
-  '.qwen',
+  '.10router',
 ]);
 
 export const OFFICE_DOCUMENT_EXTENSIONS: ReadonlySet<string> = new Set([
@@ -74,7 +74,7 @@ const WORKTREE_ARTIFACT_PREFIX_RE = buildWorktreeArtifactPrefixRegex(
 
 /**
  * Bound-root-canonical paths from a worktree session always start with
- * `<worktree.root>/<slug>/` (default `.qwen/worktrees/<slug>/`). That leading
+ * `<worktree.root>/<slug>/` (default `.10router/worktrees/<slug>/`). That leading
  * managed root must not itself trip the skip-directory gate for ordinary
  * subdirectories inside the worktree.
  */
@@ -83,7 +83,7 @@ export function stripWorktreeArtifactPrefix(
   worktreeRoot?: string,
 ): string {
   // Rank candidate prefixes by longest matched worktree root (most segments)
-  // so custom roots like `sub/.qwen/worktrees` and legacy `.qwen/worktrees`
+  // so custom roots like `sub/.10router/worktrees` and legacy `.10router/worktrees`
   // stay aligned with `resolveBoundWorkspaceRoot`.
   let best: { stripped: string; segmentCount: number } | null = null;
   if (WORKTREE_ARTIFACT_PREFIX_RE.test(workspacePath)) {

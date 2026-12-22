@@ -170,11 +170,11 @@ describe('SkillManager shared watcher integration', () => {
     tempDirs.push(root);
     const runtimeDir = path.join(root, '.qwen-home');
     Storage.setRuntimeBaseDir(runtimeDir);
-    fs.mkdirSync(path.join(root, '.qwen', 'skills', 'demo-skill'), {
+    fs.mkdirSync(path.join(root, '.10router', 'skills', 'demo-skill'), {
       recursive: true,
     });
     fs.writeFileSync(
-      path.join(root, '.qwen', 'skills', 'demo-skill', 'SKILL.md'),
+      path.join(root, '.10router', 'skills', 'demo-skill', 'SKILL.md'),
       '---\nname: demo-skill\ndescription: Demo skill\n---\nBody\n',
     );
 

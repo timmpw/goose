@@ -39,7 +39,7 @@ describe('workspace Skill install recovery', () => {
       source: { type: 'folder', path: source },
     });
     expect(
-      (await fs.readdir(path.join(workspace, '.qwen/skills/foo'))).sort(),
+      (await fs.readdir(path.join(workspace, '.10router/skills/foo'))).sort(),
     ).toEqual(['SKILL.md', 'a.txt']);
   });
 
@@ -50,9 +50,9 @@ describe('workspace Skill install recovery', () => {
     await fs.writeFile(path.join(source, 'SKILL.md'), markdown('foo'));
     await fs.writeFile(path.join(invalid, 'SKILL.md'), markdown('other'));
     const previousQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(workspace, '.qwen');
+    process.env['QWEN_HOME'] = path.join(workspace, '.10router');
     vi.spyOn(Date, 'now').mockReturnValue(1_785_000_000_000);
-    const destination = path.join(workspace, '.qwen', 'skills', 'foo');
+    const destination = path.join(workspace, '.10router', 'skills', 'foo');
     let release!: () => void;
     let parked!: () => void;
     const pause = new Promise<void>((resolve) => {
@@ -115,7 +115,7 @@ describe('workspace Skill install recovery', () => {
     const workspace = await temporary();
     const source = await temporary();
     await fs.writeFile(path.join(source, 'SKILL.md'), markdown('foo'));
-    const workDir = path.join(workspace, '.qwen');
+    const workDir = path.join(workspace, '.10router');
     await fs.mkdir(workDir, { recursive: true });
     const live = path.join(workDir, '.skills-foo.installing-55555-live');
     const dead = path.join(workDir, '.skills-foo.installing-424242-dead');
@@ -149,7 +149,7 @@ describe('workspace Skill install recovery', () => {
     await fs.writeFile(path.join(source, 'a.txt'), 'must survive');
     await fs.writeFile(path.join(invalid, 'SKILL.md'), markdown('other'));
     const previousQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(workspace, '.qwen');
+    process.env['QWEN_HOME'] = path.join(workspace, '.10router');
     const nativeMkdir = fs.mkdir.bind(fs);
     let staging = '';
     let parked!: () => void;
@@ -192,7 +192,7 @@ describe('workspace Skill install recovery', () => {
       release();
       await victim;
       expect(
-        (await fs.readdir(path.join(workspace, '.qwen/skills/foo'))).sort(),
+        (await fs.readdir(path.join(workspace, '.10router/skills/foo'))).sort(),
       ).toEqual(['SKILL.md', 'a.txt']);
     } finally {
       release();
@@ -230,7 +230,7 @@ describe('workspace Skill install recovery', () => {
         statusCode: 500,
       });
       await expect(
-        fs.access(path.join(workspace, '.qwen/skills/foo')),
+        fs.access(path.join(workspace, '.10router/skills/foo')),
       ).rejects.toThrow();
     } finally {
       copyFile.mockRestore();

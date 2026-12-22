@@ -202,17 +202,17 @@ describe('GitWorktreeService.createUserWorktree() — symlinkDirectories', () =>
     expect(await isSymlink(hooks)).toBe(false);
   });
 
-  it('rejects paths inside .qwen (security guard)', async () => {
-    // `.qwen` is CLI metadata: symlinking `.qwen/worktrees` would create
-    // a worktrees-inside-worktrees loop; symlinking `.qwen/projects` or
-    // `.qwen/tmp` would alias session metadata users have no legitimate
+  it('rejects paths inside .10router (security guard)', async () => {
+    // `.10router` is CLI metadata: symlinking `.10router/worktrees` would create
+    // a worktrees-inside-worktrees loop; symlinking `.10router/projects` or
+    // `.10router/tmp` would alias session metadata users have no legitimate
     // reason to share across worktrees. Guard rejects the whole subtree.
-    await fs.mkdir(path.join(repoRoot, '.qwen'), { recursive: true });
-    await fs.writeFile(path.join(repoRoot, '.qwen', 'projects'), 'data');
+    await fs.mkdir(path.join(repoRoot, '.10router'), { recursive: true });
+    await fs.writeFile(path.join(repoRoot, '.10router', 'projects'), 'data');
 
-    const result = await create('reject-qwen', ['.qwen/projects']);
-    // No symlink at <worktree>/.qwen/projects.
-    const dest = path.join(result.worktree!.path, '.qwen', 'projects');
+    const result = await create('reject-qwen', ['.10router/projects']);
+    // No symlink at <worktree>/.10router/projects.
+    const dest = path.join(result.worktree!.path, '.10router', 'projects');
     expect(await isSymlink(dest)).toBe(false);
   });
 
@@ -274,9 +274,9 @@ describe('GitWorktreeService.createUserWorktree() — symlinkDirectories', () =>
     }
   });
 
-  it('refuses sources whose realpath escapes the repo root or lands in .git/.qwen (committed-symlink bypass)', async () => {
+  it('refuses sources whose realpath escapes the repo root or lands in .git/.10router (committed-symlink bypass)', async () => {
     // Round-7 security fix: the lexical `isWithinRoot(sourceAbs, …)` and
-    // `.git`/`.qwen` blocklist checks DON'T resolve symlinks, so a symlink
+    // `.git`/`.10router` blocklist checks DON'T resolve symlinks, so a symlink
     // committed into the source repo HEAD (or set up out-of-band by a
     // malicious post-install script / repo tarball) can chain through to
     // arbitrary targets. Two flavours:

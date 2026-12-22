@@ -159,8 +159,8 @@ export default {
   // ============================================================================
   // Ordres - General
   // ============================================================================
-  'Analyzes the project and creates a tailored QWEN.md file.':
-    'Analitza el projecte i crea un fitxer QWEN.md personalitzat.',
+  'Analyzes the project and creates a tailored 10ROUTER.md file.':
+    'Analitza el projecte i crea un fitxer 10ROUTER.md personalitzat.',
   'List available 10Router tools. Usage: /tools [desc]':
     'Llista les eines disponibles de 10Router. Ús: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
@@ -169,16 +169,16 @@ export default {
   'Skills configuration saved.': "Configuració d'habilitats desada.",
   'Skills configuration saved, but refresh failed: {{error}}. Restart to ensure the new state is applied.':
     "Configuració d'habilitats desada, però l'actualització ha fallat: {{error}}. Reinicia per assegurar-te que el nou estat s'apliqui.",
-  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.qwen/settings.json directly to manage skills at user scope.':
-    "L'espai de treball no és de confiança; els paràmetres de l'espai de treball s'ignoren a la configuració fusionada. Executa /trust primer, o edita ~/.qwen/settings.json directament per gestionar habilitats a l'àmbit d'usuari.",
+  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.10router/settings.json directly to manage skills at user scope.':
+    "L'espai de treball no és de confiança; els paràmetres de l'espai de treball s'ignoren a la configuració fusionada. Executa /trust primer, o edita ~/.10router/settings.json directament per gestionar habilitats a l'àmbit d'usuari.",
   'SkillManager not available.': 'SkillManager no disponible.',
   'Loading skills…': 'Carregant habilitats…',
   'Failed to load skills: {{error}}':
     'No s’han pogut carregar les habilitats: {{error}}',
   'Failed to save skills configuration: {{error}}':
     "No s'ha pogut desar la configuració d'habilitats: {{error}}",
-  'All available skills are disabled. Edit ~/.qwen/settings.json or .qwen/settings.json (skills.disabled) to re-enable.':
-    'Totes les habilitats disponibles estan desactivades. Edita ~/.qwen/settings.json o .qwen/settings.json (skills.disabled) per tornar-les a activar.',
+  'All available skills are disabled. Edit ~/.10router/settings.json or .10router/settings.json (skills.disabled) to re-enable.':
+    'Totes les habilitats disponibles estan desactivades. Edita ~/.10router/settings.json o .10router/settings.json (skills.disabled) per tornar-les a activar.',
   'Press esc to close.': 'Premeu Esc per tancar.',
   '{{count}} skills · ': '{{count}} habilitats · ',
   '{{matched}} / {{total}} skills · ': '{{matched}} / {{total}} habilitats · ',
@@ -377,8 +377,8 @@ export default {
   // ============================================================================
   // Agents - Assistent de creació
   // ============================================================================
-  'Project Level (.qwen/agents/)': 'Nivell de projecte (.qwen/agents/)',
-  'User Level (~/.qwen/agents/)': "Nivell d'usuari (~/.qwen/agents/)",
+  'Project Level (.10router/agents/)': 'Nivell de projecte (.10router/agents/)',
+  'User Level (~/.10router/agents/)': "Nivell d'usuari (~/.10router/agents/)",
   '✓ Subagent Created Successfully!': '✓ Subagent creat correctament!',
   'Subagent "{{name}}" has been saved to {{level}} level.':
     'El subagent "{{name}}" s\'ha desat al nivell {{level}}.',
@@ -679,8 +679,8 @@ export default {
   remote: 'remot',
   'This extension will add the following commands: {{commands}}.':
     'Aquesta extensió afegirà les ordres següents: {{commands}}.',
-  'This extension will append info to your QWEN.md context using {{fileName}}':
-    'Aquesta extensió afegirà informació al vostre context QWEN.md usant {{fileName}}',
+  'This extension will append info to your 10ROUTER.md context using {{fileName}}':
+    'Aquesta extensió afegirà informació al vostre context 10ROUTER.md usant {{fileName}}',
   'This extension will install the following skills:':
     'Aquesta extensió instal·larà les habilitats següents:',
   'This extension will install the following subagents:':
@@ -1233,8 +1233,8 @@ export default {
   // ===========================================================
   // Ordres - Resum
   // ============================================================================
-  'Generate a project summary and save it to .qwen/PROJECT_SUMMARY.md':
-    'Generar un resum del projecte i desar-lo a .qwen/PROJECT_SUMMARY.md',
+  'Generate a project summary and save it to .10router/PROJECT_SUMMARY.md':
+    'Generar un resum del projecte i desar-lo a .10router/PROJECT_SUMMARY.md',
   'No chat client available to generate summary.':
     'No hi ha cap client de xat disponible per generar el resum.',
   'Already generating summary, wait for previous request to complete':
@@ -1321,8 +1321,8 @@ export default {
   'The /directory add command is not supported in restrictive sandbox profiles. Please use --include-directories when starting the session instead.':
     "L'ordre /directory add no és compatible en perfils d'entorn aïllat restrictius. En el seu lloc, useu --include-directories en iniciar la sessió.",
   "Error adding '{{path}}': {{error}}": "Error en afegir '{{path}}': {{error}}",
-  'Successfully added QWEN.md files from the following directories if there are:\n- {{directories}}':
-    "S'han afegit correctament els fitxers QWEN.md dels directoris següents si n'hi ha:\n- {{directories}}",
+  'Successfully added 10ROUTER.md files from the following directories if there are:\n- {{directories}}':
+    "S'han afegit correctament els fitxers 10ROUTER.md dels directoris següents si n'hi ha:\n- {{directories}}",
   'Error refreshing memory: {{error}}':
     'Error en actualitzar la memòria: {{error}}',
   'Successfully added directories:\n- {{directories}}':
@@ -1477,9 +1477,10 @@ export default {
   'From project settings': 'Des de la configuració del projecte',
   'From session': 'Des de la sessió',
   'Project settings': 'Configuració del projecte',
-  'Checked in at .qwen/settings.json': 'Registrat a .qwen/settings.json',
+  'Checked in at .10router/settings.json':
+    'Registrat a .10router/settings.json',
   'User settings': "Configuració d'usuari",
-  'Saved in at ~/.qwen/settings.json': 'Desat a ~/.qwen/settings.json',
+  'Saved in at ~/.10router/settings.json': 'Desat a ~/.10router/settings.json',
   'Add a new rule…': 'Afegeix una nova regla…',
   'Add {{type}} permission rule': 'Afegeix la regla de permís {{type}}',
   'Permission rules are a tool name, optionally followed by a specifier in parentheses.':
@@ -1605,8 +1606,8 @@ export default {
     'Podeu canviar ràpidament el mode de permisos amb Tab o /approval-mode.',
   'Try /insight to generate personalized insights from your chat history.':
     'Proveu /insight per generar idees personalitzades a partir del vostre historial de xat.',
-  'Add a QWEN.md file to give 10Router persistent project context.':
-    'Afegiu un fitxer QWEN.md per donar a 10Router un context persistent del projecte.',
+  'Add a 10ROUTER.md file to give 10Router persistent project context.':
+    'Afegiu un fitxer 10ROUTER.md per donar a 10Router un context persistent del projecte.',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     'Useu /btw per fer una pregunta ràpida sense interrompre la conversa.',
   'Context is almost full! Run /compress now or start /new to continue.':

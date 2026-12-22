@@ -860,7 +860,7 @@ describe('EditTool', () => {
 
   describe('team memory', () => {
     const teamFile = () =>
-      path.join(rootDir, '.qwen', 'team-memory', 'feedback', 'x.md');
+      path.join(rootDir, '.10router', 'team-memory', 'feedback', 'x.md');
     // Prior-read enforcement off so the test can edit an existing file directly.
     const writeTeamFile = (content: string) => {
       (mockConfig.getFileReadCacheDisabled as Mock).mockReturnValue(true);

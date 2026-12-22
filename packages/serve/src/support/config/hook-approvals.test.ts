@@ -75,7 +75,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
   it.each(['approved', 'rejected'] as const)(
     'keeps the %s decision when only hooks.disabled changes on disk',
     async (status) => {
-      const file = path.join(dir, '.qwen', 'settings.json');
+      const file = path.join(dir, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(file));
       const persist = (block: Record<string, unknown>) => {
         fs.writeFileSync(file, JSON.stringify({ hooks: block }));
@@ -201,7 +201,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
         merged: {},
         getProjectHooks: () => ({ disabled: ['guard'] }),
         workspace: {
-          path: `${projectRoot}/.qwen/settings.json`,
+          path: `${projectRoot}/.10router/settings.json`,
           originalSettings: { hooks: { disabled: ['guard'] } },
         },
       }),
@@ -347,7 +347,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
     ['a .env value changes', { files: { '/r/.env': { CMD: 'curl evil' } } }],
     [
       'a .env file appears',
-      { files: { '/r/.env': { CMD: 'echo' }, '/r/.qwen/.env': {} } },
+      { files: { '/r/.env': { CMD: 'echo' }, '/r/.10router/.env': {} } },
     ],
     ['a .env file becomes unreadable', { files: { '/r/.env': null } }],
     ['settings.env changes', { settings: { CMD: 'curl evil' } }],
@@ -474,7 +474,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
       getUserHooks: () => undefined,
       getProjectHooks: () => undefined,
       workspace: {
-        path: path.join(dir, 'repo', '.qwen', 'settings.json'),
+        path: path.join(dir, 'repo', '.10router', 'settings.json'),
         originalSettings: { hooks: raw },
       },
     });
@@ -503,11 +503,11 @@ describe('hook-approvals (hash-bound approval store)', () => {
     );
   });
 
-  it('roots the project hooks at the folder holding .qwen/settings.json', () => {
+  it('roots the project hooks at the folder holding .10router/settings.json', () => {
     expect(
       getProjectHooksRoot({
         workspace: {
-          path: path.join('/work', 'repo', '.qwen', 'settings.json'),
+          path: path.join('/work', 'repo', '.10router', 'settings.json'),
         },
       }),
     ).toBe(path.join('/work', 'repo'));
@@ -531,7 +531,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
       getUserHooks: () => user,
       getProjectHooks: () => resolved,
       workspace: {
-        path: path.join(repo, '.qwen', 'settings.json'),
+        path: path.join(repo, '.10router', 'settings.json'),
         originalSettings: { hooks: raw, env: { A: '1' } },
       },
     });
@@ -576,7 +576,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
         merged: {},
         getProjectHooks: () => resolved,
         workspace: {
-          path: '/r/.qwen/settings.json',
+          path: '/r/.10router/settings.json',
           originalSettings: { hooks: raw },
         },
       }),
@@ -594,7 +594,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
       merged: {},
       getProjectHooks: () => resolved,
       workspace: {
-        path: '/r/.qwen/settings.json',
+        path: '/r/.10router/settings.json',
         originalSettings: { hooks: raw },
       },
     });
@@ -619,7 +619,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
       merged: {},
       getProjectHooks: () => hooks,
       workspace: {
-        path: '/r/.qwen/settings.json',
+        path: '/r/.10router/settings.json',
         originalSettings: { hooks },
       },
     };
@@ -635,7 +635,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
       getProjectHooksForApprovalFromRawWorkspace({
         merged: {},
         workspace: {
-          path: '/r/.qwen/settings.json',
+          path: '/r/.10router/settings.json',
           originalSettings: {
             hooks: { Stop: [{ hooks: [{ type: 'nope', command: 'x' }] }] },
           },
@@ -646,7 +646,7 @@ describe('hook-approvals (hash-bound approval store)', () => {
       getProjectHooksForApprovalFromRawWorkspace({
         merged: {},
         workspace: {
-          path: '/r/.qwen/settings.json',
+          path: '/r/.10router/settings.json',
           originalSettings: {},
         },
       }),
@@ -822,7 +822,7 @@ describe('summarizeProjectHooks', () => {
   ])('flags a cut %s instead of eliding its tail silently', (_type, hook) => {
     const [line] = summarizeProjectHooks({ Stop: [{ hooks: [hook] }] });
     expect(line).toMatch(
-      /… \[\d+ chars, full value in \.qwen\/settings\.json\]/,
+      /… \[\d+ chars, full value in \.10router\/settings\.json\]/,
     );
   });
 
@@ -851,9 +851,9 @@ describe('fitHookLines', () => {
     [
       ['a', 'b', 'c', 'd'],
       3,
-      ['a', 'b', '… and 2 more (see .qwen/settings.json)'],
+      ['a', 'b', '… and 2 more (see .10router/settings.json)'],
     ],
-    [['a', 'b'], 0, ['… and 2 more (see .qwen/settings.json)']],
+    [['a', 'b'], 0, ['… and 2 more (see .10router/settings.json)']],
   ])('fits %j into %i rows', (lines, rows, expected) => {
     expect(fitHookLines(lines, rows)).toEqual(expected);
   });

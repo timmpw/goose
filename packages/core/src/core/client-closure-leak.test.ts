@@ -61,7 +61,7 @@ describe('LlmClient.startChat closure leak regression', () => {
     const gc = getGc();
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'client-closure-leak-'));
     tempDirs.push(root);
-    Storage.setRuntimeBaseDir(path.join(root, '.qwen'));
+    Storage.setRuntimeBaseDir(path.join(root, '.10router'));
 
     const config = new Config({
       sessionId: 'closure-leak-test-session',

@@ -984,7 +984,7 @@ load/catch-up 结束；同 Session 短暂断线保留去重基线并主动对账
   "ui": {
     "brand": {
       "name": "QiuQiu Code",
-      "logoPath": "~/.qwen/brand/logo.svg"
+      "logoPath": "~/.10router/brand/logo.svg"
     }
   }
 }
@@ -993,7 +993,7 @@ load/catch-up 结束；同 Session 短暂断线保留去重基线并主动对账
 daemon 把该 SVG 读成 `data:image/svg+xml` URI，通过 `GET /brand` 下发。客户端始终以
 `<img>` 渲染它，绝不作为 markup 注入：作为图片加载的 SVG 不能执行脚本，注入的可以，而
 daemon 不净化它读到的文件。该配置只从 User / System / SystemDefaults 三层读取，工作区的
-`.qwen/settings.json` 无法改写品牌 —— 那份文件通常来自打开 shell 的人并未撰写的仓库。
+`.10router/settings.json` 无法改写品牌 —— 那份文件通常来自打开 shell 的人并未撰写的仓库。
 
 品牌名会替换 Sidebar 品牌行、Sidebar 底部版本 tooltip、欢迎页标题、About 面板的版本行
 标签，以及独立部署下的 `document.title`；Logo 会替换 Sidebar 标记与 favicon。它不会替换
@@ -1426,7 +1426,7 @@ function createModelContentMount() {
 安装到 10Router 的项目级或用户级 skills 目录；例如项目级安装结果为：
 
 ```text
-.qwen/skills/markdown-chart/SKILL.md
+.10router/skills/markdown-chart/SKILL.md
 ```
 
 安装 skill 后按原方式使用 WebShell，不需要额外安装或导入 ECharts，也不需要传入
@@ -1489,7 +1489,7 @@ Chart/Data 控件、无数据提示和错误提示默认跟随 WebShell 语言�
 | ---------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `/help`          | 本地实现            | 打开帮助弹窗，支持键盘浏览命令和快捷键。                                                                                |
 | `/theme`         | 本地实现            | 打开主题选择弹窗；支持 `/theme light`、`/theme dark`。                                                                  |
-| `/settings`      | 本地实现            | 打开设置面板，管理工作区与用户级（`~/.qwen/settings.json`）配置；两个作用域均可编辑并写回对应的 settings.json。         |
+| `/settings`      | 本地实现            | 打开设置面板，管理工作区与用户级（`~/.10router/settings.json`）配置；两个作用域均可编辑并写回对应的 settings.json。     |
 | `/language`      | 本地实现 + ACP 透传 | `/language ui <lang>` 会切换 web-shell UI 语言并同步给 daemon；其他语言能力由 daemon 执行。包含 `ui`、`output` 子命令。 |
 | `/model`         | 本地实现 + 部分透传 | 无参数打开模型弹窗；普通参数直接切换模型；`/model --fast <model>` 透传给 daemon。                                       |
 | `/plan`          | 本地实现            | 切换到 `plan` approval mode，并可继续发送后续 prompt。                                                                  |
@@ -1517,7 +1517,7 @@ Chart/Data 控件、无数据提示和错误提示默认跟随 WebShell 语言�
 | `/doctor`        | ACP 透传            | 执行安装与环境诊断，包含 `memory` 子命令。                                                                              |
 | `/export`        | ACP 透传            | 导出当前会话记录，包含 `html`、`md`、`json`、`jsonl` 子命令。                                                           |
 | `/goal`          | ACP 透传            | 设置目标，并持续工作直到条件满足。                                                                                      |
-| `/init`          | ACP 透传            | 分析项目并创建定制的 `QWEN.md`。                                                                                        |
+| `/init`          | ACP 透传            | 分析项目并创建定制的 `10ROUTER.md`。                                                                                    |
 | `/stats`         | ACP 透传            | 显示统计信息，包含 `model`、`tools` 子命令。                                                                            |
 | `/summary`       | ACP 透传            | 生成当前会话摘要。                                                                                                      |
 | `/tasks`         | 本地实现            | 打开环境信息面板并刷新后台任务。                                                                                        |

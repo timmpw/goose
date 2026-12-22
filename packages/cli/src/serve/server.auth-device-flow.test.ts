@@ -811,9 +811,9 @@ describe('auth device-flow routes', () => {
     const secondary = await fsp.mkdtemp(
       path.join(os.tmpdir(), 'qwen-provider-workspace-secondary-'),
     );
-    await fsp.mkdir(path.join(workspace, '.qwen'));
+    await fsp.mkdir(path.join(workspace, '.10router'));
     await fsp.writeFile(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ modelProviders: { openai: [{ id: 'gpt-4o' }] } }),
     );
     try {

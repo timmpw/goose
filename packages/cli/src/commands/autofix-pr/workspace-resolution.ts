@@ -110,7 +110,7 @@ function fetchRemoteTrackingRef(
 
 /**
  * Decides whether `prepare --auto-workspace` can run in place in the current
- * linked worktree or must fall back to an isolated `.qwen/tmp/autofix-pr-<n>`
+ * linked worktree or must fall back to an isolated `.10router/tmp/autofix-pr-<n>`
  * worktree. Performs all read-only safety checks before any branch or upstream
  * adjustment so a fallback never leaves the user's checkout modified.
  */

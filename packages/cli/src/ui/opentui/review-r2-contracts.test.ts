@@ -41,7 +41,7 @@ it.each([
   },
 );
 
-it('R2-4 gives Qwen Light its own readable semantic text and surface colors', () => {
+it('R2-4 gives 10Router Light its own readable semantic text and surface colors', () => {
   expect(QwenLight.semanticColors.text).toMatchObject({
     link: '#326dad',
     accent: '#7655a3',

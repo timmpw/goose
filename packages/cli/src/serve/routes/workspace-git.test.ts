@@ -80,7 +80,7 @@ function workingTreeStatus(
 function mountWorktreeRoute(
   generationGuard?: ReturnType<typeof createWorkspaceGenerationGuard>,
 ) {
-  const worktreeCwd = '/work/main/.qwen/worktrees/one';
+  const worktreeCwd = '/work/main/.10router/worktrees/one';
   const primary = {
     ...runtime('primary', '/work/main', true),
     ...(generationGuard ? { generationGuard } : {}),
@@ -438,8 +438,8 @@ describe('qualified worktree Git status caching', () => {
 
   it('bounds the cache with LRU eviction without creating watcher entries', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_000);
-    const firstPath = '/work/main/.qwen/worktrees/first';
-    const evictedPath = '/work/main/.qwen/worktrees/evicted';
+    const firstPath = '/work/main/.10router/worktrees/first';
+    const evictedPath = '/work/main/.10router/worktrees/evicted';
     getGitWorkingTreeStatusMock.mockImplementation(async (cwd) =>
       workingTreeStatus({ branch: cwd }),
     );
@@ -451,7 +451,7 @@ describe('qualified worktree Git status caching', () => {
     await get(evictedPath);
     await get(firstPath);
     for (let index = 2; index <= 64; index += 1) {
-      const response = await get(`/work/main/.qwen/worktrees/${index}`);
+      const response = await get(`/work/main/.10router/worktrees/${index}`);
       expect(response.status).toBe(200);
     }
 
@@ -475,7 +475,7 @@ describe('qualified worktree Git status caching', () => {
   it.each(['late-evicted', null])(
     'preserves the replacement when an evicted probe returns %s',
     async (branch) => {
-      const cwd = '/work/main/.qwen/worktrees/evicted';
+      const cwd = '/work/main/.10router/worktrees/evicted';
       let finishFirst!: (status: GitWorkingTreeStatus | null) => void;
       let release!: () => void;
       const original = new Promise<GitWorkingTreeStatus | null>((resolve) => {
@@ -509,7 +509,7 @@ describe('qualified worktree Git status caching', () => {
         const first = start(cwd);
         await waitForProbes(1);
         for (let index = 0; index < 64; index += 1) {
-          start(`/work/main/.qwen/worktrees/pending-${index}`);
+          start(`/work/main/.10router/worktrees/pending-${index}`);
         }
         await waitForProbes(65);
         const revisited = start(cwd);
@@ -684,13 +684,13 @@ describe('qualified worktree Git status caching', () => {
     const { app, getStatus } = mountWorktreeRoute();
     const base = {
       repoTop: '/work/main',
-      checkoutCwd: '/work/main/.qwen/worktrees/one',
+      checkoutCwd: '/work/main/.10router/worktrees/one',
       headCommit: 'a'.repeat(40),
       branch: 'feature',
     };
     vi.spyOn(worktreeRoot, 'readRuntimeWorktreeRoot').mockReturnValue({
-      normalized: '.qwen/worktrees',
-      segments: ['.qwen', 'worktrees'],
+      normalized: '.10router/worktrees',
+      segments: ['.10router', 'worktrees'],
       isDefault: true,
     });
     const resolveBase = vi
@@ -721,7 +721,10 @@ describe('qualified worktree Git status caching', () => {
     const changed = await get();
     expect(changed.status).toBe(200);
     expect(capability).toHaveBeenCalledTimes(3);
-    expect(capability).toHaveBeenLastCalledWith(changedBase, '.qwen/worktrees');
+    expect(capability).toHaveBeenLastCalledWith(
+      changedBase,
+      '.10router/worktrees',
+    );
     expect(resolveBase).toHaveBeenCalledTimes(4);
     expect(getStatus).not.toHaveBeenCalled();
   });

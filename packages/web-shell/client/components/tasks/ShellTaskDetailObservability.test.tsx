@@ -64,7 +64,7 @@ function makeShellTask(
     startTime: now - 9_660_000,
     runtimeMs: 9_660_000,
     command:
-      'bash -c "node ~/.qwen/scripts/gh-pr-watch.mjs 20309 > /tmp/s4-r13-ciwatch-20309.log 2>&1"',
+      'bash -c "node ~/.10router/scripts/gh-pr-watch.mjs 20309 > /tmp/s4-r13-ciwatch-20309.log 2>&1"',
     cwd: '/home/user/git/qwen-code',
     pid: 4010,
     outputFile: '/tmp/shell-bg_1f9bc0c4.output',
@@ -179,7 +179,7 @@ describe('ShellTaskDetail observability enhancements', () => {
     const children = [
       {
         pid: 4012,
-        command: 'node /home/user/.qwen/scripts/gh-pr-watch.mjs 20309',
+        command: 'node /home/user/.10router/scripts/gh-pr-watch.mjs 20309',
         state: 'R',
       },
       { pid: 4013, command: 'sleep 1', state: 'S' },

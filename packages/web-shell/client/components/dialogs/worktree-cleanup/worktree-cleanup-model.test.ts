@@ -27,7 +27,7 @@ function makeWorktree(
   overrides: Partial<DaemonGitWorktree> = {},
 ): DaemonGitWorktree {
   return {
-    path: '/repo/.qwen/worktrees/wt-1',
+    path: '/repo/.10router/worktrees/wt-1',
     head: 'a'.repeat(40),
     branch: 'qwen/wt-1',
     detached: false,
@@ -280,14 +280,20 @@ describe('worktree-cleanup-model', () => {
       NOW,
     );
     const safeOrphan = classifyWorktreeGovernance(
-      makeWorktree({ path: '/repo/.qwen/worktrees/orphan', slug: 'orphan' }),
-      makeReadyStatus('/repo/.qwen/worktrees/orphan'),
+      makeWorktree({
+        path: '/repo/.10router/worktrees/orphan',
+        slug: 'orphan',
+      }),
+      makeReadyStatus('/repo/.10router/worktrees/orphan'),
       [],
       NOW,
     );
     const safeMergedStale = classifyWorktreeGovernance(
-      makeWorktree({ path: '/repo/.qwen/worktrees/merged', slug: 'merged' }),
-      makeReadyStatus('/repo/.qwen/worktrees/merged'),
+      makeWorktree({
+        path: '/repo/.10router/worktrees/merged',
+        slug: 'merged',
+      }),
+      makeReadyStatus('/repo/.10router/worktrees/merged'),
       [
         makeSession({
           updatedAt: EIGHT_DAYS_AGO,
@@ -297,14 +303,17 @@ describe('worktree-cleanup-model', () => {
       NOW,
     );
     const dirtyRecent = classifyWorktreeGovernance(
-      makeWorktree({ path: '/repo/.qwen/worktrees/dirty', slug: 'dirty' }),
-      makeReadyStatus('/repo/.qwen/worktrees/dirty', { staged: 2 }),
+      makeWorktree({ path: '/repo/.10router/worktrees/dirty', slug: 'dirty' }),
+      makeReadyStatus('/repo/.10router/worktrees/dirty', { staged: 2 }),
       [makeSession({ updatedAt: TWO_DAYS_AGO })],
       NOW,
     );
     const runningClean = classifyWorktreeGovernance(
-      makeWorktree({ path: '/repo/.qwen/worktrees/running', slug: 'running' }),
-      makeReadyStatus('/repo/.qwen/worktrees/running'),
+      makeWorktree({
+        path: '/repo/.10router/worktrees/running',
+        slug: 'running',
+      }),
+      makeReadyStatus('/repo/.10router/worktrees/running'),
       [makeSession({ hasActivePrompt: true, updatedAt: EIGHT_DAYS_AGO })],
       NOW,
     );

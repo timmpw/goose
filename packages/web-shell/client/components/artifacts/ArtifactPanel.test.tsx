@@ -312,7 +312,7 @@ function codeReviewArtifact(
     source: 'tool',
     status: 'available',
     title: 'Code review result',
-    workspacePath: '.qwen/reviews/review.json',
+    workspacePath: '.10router/reviews/review.json',
     metadata: { artifactType: 'code_review', schemaVersion: 1 },
     retention: 'ephemeral',
     clientRetained: false,
@@ -346,7 +346,7 @@ const validCodeReviewDocument = JSON.stringify({
     held: 0,
   },
   outcomesRecorded: false,
-  markdownReportPath: '.qwen/reviews/review.md',
+  markdownReportPath: '.10router/reviews/review.md',
 });
 
 function linkArtifact(): DaemonSessionArtifact {
@@ -2053,7 +2053,7 @@ describe('ArtifactPanel code review artifacts', () => {
     expect(container.querySelector('.cm-editor')).toBeNull();
     // The dedicated renderer reads the whole document, so it passes no window.
     expect(mockWorkspaceActions.readWorkspaceFile).toHaveBeenCalledWith(
-      '.qwen/reviews/review.json',
+      '.10router/reviews/review.json',
       undefined,
     );
   });
@@ -2249,7 +2249,7 @@ describe('ArtifactPanel code review artifacts', () => {
     // generic file preview, not the dedicated renderer.
     mockWorkspaceActions.stat.mockResolvedValue({
       kind: 'stat',
-      path: '.qwen/reviews/review.json',
+      path: '.10router/reviews/review.json',
       type: 'file',
       sizeBytes: 2,
       modifiedMs: 1,
@@ -2269,7 +2269,7 @@ describe('ArtifactPanel code review artifacts', () => {
     expect(container.querySelector('.cm-editor')).not.toBeNull();
     expect(container.textContent).not.toContain('Authoritative verdict');
     expect(mockWorkspaceActions.readWorkspaceFile).toHaveBeenCalledWith(
-      '.qwen/reviews/review.json',
+      '.10router/reviews/review.json',
       { maxBytes: 256 * 1024 },
     );
   });

@@ -346,7 +346,7 @@ const MANIFEST_LOCK_OPTIONS: lockfile.LockOptions = {
 };
 
 // The declaration is authoritative for workspace selection, and independent
-// CLI processes read-modify-write the same `.qwen/extensions.json`. An
+// CLI processes read-modify-write the same `.10router/extensions.json`. An
 // in-memory mutex cannot serialize those processes; lock the file so atomic
 // replacement cannot lose a concurrent update.
 async function withWorkspaceManifestLock<T>(
@@ -358,7 +358,7 @@ async function withWorkspaceManifestLock<T>(
     await fsp.mkdir(qwenDir, { recursive: true });
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'EEXIST') {
-      // A file already occupies the .qwen path, so the manifest cannot be
+      // A file already occupies the .10router path, so the manifest cannot be
       // read or written. Run without the lock and let the read below surface
       // the corruption with its own error rather than masking it here.
       return await operation();
@@ -630,7 +630,7 @@ export function collectWorkspaceManifestDiagnostics(
         expectedExtensionId,
         source: declaration.source,
         versionKey: declaration.versionKey,
-        message: `Extension "${name}" is declared in .qwen/extensions.json but not installed locally. Run "qwen extensions sync" to install.`,
+        message: `Extension "${name}" is declared in .10router/extensions.json but not installed locally. Run "qwen extensions sync" to install.`,
       });
     }
   }
@@ -816,7 +816,7 @@ export function resolveExistingWorkspaceDeclaration(
     )
   ) {
     throw new Error(
-      `Extension "${extensionName}" is already declared in this workspace's .qwen/extensions.json. ` +
+      `Extension "${extensionName}" is already declared in this workspace's .10router/extensions.json. ` +
         'A host-local install cannot override a declared extension; reinstall without --local-only ' +
         'to update the declaration, or remove the declaration first.',
     );

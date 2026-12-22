@@ -83,7 +83,7 @@ describe.skipIf(process.platform === 'win32')(
       async (kind) => {
         const out =
           process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-          join(root, '.qwen/e2e-tests/tui-migration');
+          join(root, '.10router/e2e-tests/tui-migration');
         mkdirSync(out, { recursive: true });
         const evidence = mkdtempSync(
           join(out, `statusline-${renderer}-${kind}-`),
@@ -120,8 +120,13 @@ describe.skipIf(process.platform === 'win32')(
                 .map((line) => JSON.parse(line) as CommandRecord)
             : [];
         const snapshot = () =>
-          [settings, system, defaults, join(cwd, '.qwen/settings.json')].map(
-            (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null),
+          [
+            settings,
+            system,
+            defaults,
+            join(cwd, '.10router/settings.json'),
+          ].map((file) =>
+            existsSync(file) ? readFileSync(file, 'utf8') : null,
           );
         const current = () => {
           if (!session) throw new Error('No active statusline test session');

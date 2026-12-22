@@ -34,7 +34,7 @@ vi.mock('@qwen-code/qwen-code-core', () => {
     constructor(private readonly workspace: string) {}
 
     static getGlobalQwenDir() {
-      return process.env['QWEN_HOME'] ?? '/tmp/.qwen';
+      return process.env['QWEN_HOME'] ?? '/tmp/.10router';
     }
 
     static getGlobalSettingsPath() {
@@ -42,7 +42,7 @@ vi.mock('@qwen-code/qwen-code-core', () => {
     }
 
     getWorkspaceSettingsPath() {
-      return `${this.workspace}/.qwen/settings.json`;
+      return `${this.workspace}/.10router/settings.json`;
     }
   }
 
@@ -83,7 +83,7 @@ vi.mock('@qwen-code/qwen-code-core', () => {
     DEFAULT_WEB_SEARCH_MAX_PER_SESSION: 200,
     MAX_WEB_SEARCH_MAX_PER_SESSION: 10_000,
     DEFAULT_QWEN_CUSTOM_IGNORE_FILE_NAMES: ['.agentignore', '.aiignore'],
-    QWEN_DIR: '.qwen',
+    QWEN_DIR: '.10router',
     Storage,
     ModelsConfig,
     atomicWriteFileSync: vi.fn(),
@@ -137,7 +137,7 @@ function makeDeps(
   return {
     boundWorkspace: workspace,
     isWorkspaceTrusted: () => true,
-    contextFilename: 'QWEN.md',
+    contextFilename: '10ROUTER.md',
     persistDisabledTools: vi.fn().mockResolvedValue(undefined),
     persistDisabledSkills: vi.fn().mockResolvedValue({
       changed: true,
@@ -400,7 +400,7 @@ describe('createDaemonWorkspaceService', () => {
         });
         const persistedWorkspaceSettings = JSON.parse(
           await fs.readFile(
-            path.join(workspace, '.qwen', 'settings.json'),
+            path.join(workspace, '.10router', 'settings.json'),
             'utf8',
           ),
         );

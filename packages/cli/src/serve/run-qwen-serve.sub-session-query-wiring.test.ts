@@ -112,9 +112,9 @@ describe('runQwenServe onQuerySubSessions wiring', () => {
     for (const cwd of [primary, secondary, tertiary]) {
       fs.mkdirSync(cwd, { recursive: true });
     }
-    fs.mkdirSync(path.join(primary, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(primary, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(primary, '.qwen', 'settings.json'),
+      path.join(primary, '.10router', 'settings.json'),
       JSON.stringify({ worktree: { root: '../escape' } }),
     );
     vi.spyOn(telemetryConfig, 'resolveTelemetrySettings').mockResolvedValue({

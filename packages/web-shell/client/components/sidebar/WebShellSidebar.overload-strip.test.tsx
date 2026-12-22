@@ -724,7 +724,7 @@ describe('WebShellSidebar overload strip', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen', '/home/dev/repo'],
+          paths: ['/home/dev/.10router', '/home/dev/repo'],
           roles: ['qwen_home', 'workspace'],
           level: 'critical' as const,
           reason: 'bytes',

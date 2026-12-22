@@ -60,7 +60,7 @@ describe('collectDaemonStorageInventory', () => {
     writeSizedFile(path.join(qwenHome, 'daemon', 'd1'), 9);
     writeSizedFile(path.join(qwenHome, 'ignored-top', 'x'), 1000);
 
-    const worktreesRoot = path.join(workspace, '.qwen', 'worktrees');
+    const worktreesRoot = path.join(workspace, '.10router', 'worktrees');
     const freeWorktree = path.join(worktreesRoot, 'wt-free');
     writeSizedFile(
       path.join(freeWorktree, 'node_modules', 'pkg', 'index.js'),
@@ -233,7 +233,7 @@ describe('collectDaemonStorageInventory', () => {
   });
 
   it('marks a worktree registered as a workspace as in use with the registered reason', async () => {
-    const worktreesRoot = path.join(workspace, '.qwen', 'worktrees');
+    const worktreesRoot = path.join(workspace, '.10router', 'worktrees');
     const registeredWorktree = path.join(worktreesRoot, 'wt-busy');
     writeSizedFile(path.join(registeredWorktree, 'node_modules', 'x.js'), 400);
 

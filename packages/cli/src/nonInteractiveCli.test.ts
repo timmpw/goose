@@ -249,7 +249,7 @@ describe('skipHeadlessLoopSentinel', () => {
   });
 
   it('does not delete a durable sentinel job (it persists for a future session)', () => {
-    // Durable jobs live under ~/.qwen and never count toward sessionSize, so
+    // Durable jobs live under ~/.10router and never count toward sessionSize, so
     // they don't pin the run; deleting one would wrongly remove it from disk.
     const scheduler = new CronScheduler();
     const job = scheduler.create('*/5 * * * *', LOOP_SENTINEL_CRON, true);
@@ -13898,12 +13898,12 @@ describe('runNonInteractive', () => {
       );
       const realTmpDir = await fs.realpath(tmpDir);
       // restoreWorktreeContext enforces a structural invariant:
-      // worktreePath MUST live under `<originalCwd>/.qwen/worktrees/`
+      // worktreePath MUST live under `<originalCwd>/.10router/worktrees/`
       // (PR #4174 review #3256839787). The test fixture mirrors that
       // shape so the restore path isn't rejected as tampered.
       const worktreeDir = path.join(
         realTmpDir,
-        '.qwen',
+        '.10router',
         'worktrees',
         'worktree-real',
       );

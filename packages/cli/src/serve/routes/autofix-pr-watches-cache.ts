@@ -15,7 +15,7 @@ import { runWithConcurrency } from '../concurrency.js';
 import { statSigAsync } from '@qwen-code/serve/support/serve/stat-cache-utils.js';
 
 /**
- * Minimum age of a `.qwen/tmp` directory's mtime before a matching `stat`
+ * Minimum age of a `.10router/tmp` directory's mtime before a matching `stat`
  * signature can skip `readdir`. Guards against coarse filesystem timestamp
  * resolution where a watch file is created in the same clock quantum as a
  * prior observation (the classic racy-git window).
@@ -23,7 +23,7 @@ import { statSigAsync } from '@qwen-code/serve/support/serve/stat-cache-utils.js
 export const RACY_TMP_DIR_WINDOW_MS = 2_000;
 
 /**
- * Duration after a worktree's creation or last observed `.qwen/tmp` activity
+ * Duration after a worktree's creation or last observed `.10router/tmp` activity
  * during which a watch-less worktree stays in the hot validation tier and is
  * checked on every cache hit. Older watch-less worktrees settle into the cold
  * tier.
@@ -40,10 +40,10 @@ export const HOT_WORKTREE_GRACE_MS = 60_000;
 export const COLD_WORKTREE_REVALIDATE_INTERVAL_MS = 10_000;
 
 /**
- * A `.qwen/tmp` that is not there, as distinct from one that is there and holds
+ * A `.10router/tmp` that is not there, as distinct from one that is there and holds
  * no watch. Collapsing the two hides a worktree whose directory disappeared:
  * `git worktree move` rewrites the admin entry's `gitdir` without touching the
- * admin directory's own signature, so for a worktree that had a `.qwen/tmp` the
+ * admin directory's own signature, so for a worktree that had a `.10router/tmp` the
  * disappearance is the only signal that the cached worktree list went stale. A
  * worktree that never had one stays absent across a move and is not caught here;
  * that shape is bounded by the ceiling and disclosed in the design. No name join
@@ -53,7 +53,7 @@ const TMP_DIR_ABSENT = '\u0000absent';
 const TMP_DIR_UNSTAT = '\u0000unstat';
 
 /**
- * The watch-state file names a worktree's `.qwen/tmp` held, sorted and joined.
+ * The watch-state file names a worktree's `.10router/tmp` held, sorted and joined.
  * Names rather than the directory's stat signature: a shared clone's siblings
  * write unrelated scratch into the same directory, and a directory mtime would
  * invalidate the whole clone cache on every such write.
@@ -203,7 +203,7 @@ export function unobservableWorktreeRecord(
     worktree,
     realPath,
     tmp: {
-      path: join(worktree, '.qwen', 'tmp'),
+      path: join(worktree, '.10router', 'tmp'),
       names: '',
       dirSig: TMP_DIR_UNSTAT,
       dirLatestMs: null,
@@ -220,7 +220,7 @@ export async function observeWorktreeRecord(
   worktree: string,
   options: { isPrimary: boolean; isAdded: boolean; realPath?: string },
 ): Promise<CachedWorktreeRecord | null> {
-  const tmpPath = join(worktree, '.qwen', 'tmp');
+  const tmpPath = join(worktree, '.10router', 'tmp');
   const tmp = await observeTmpWatchTarget(tmpPath);
   if (tmp === null) return null;
 
@@ -247,8 +247,8 @@ export async function observeWorktreeRecord(
     hotUntilMs = Math.max(hotUntilMs, tmp.dirLatestMs + HOT_WORKTREE_GRACE_MS);
   }
 
-  // Only stat the worktree root when `.qwen/tmp` alone did not already put
-  // this worktree into the hot grace window (or when `.qwen/tmp` is absent so
+  // Only stat the worktree root when `.10router/tmp` alone did not already put
+  // this worktree into the hot grace window (or when `.10router/tmp` is absent so
   // we need `wtMtimeMs` to enforce the racy-git boundary before settling cold).
   if (tmp.names === TMP_DIR_ABSENT || nowMs >= hotUntilMs) {
     const wtProbe = await probeWorktreeDirStat(worktree);

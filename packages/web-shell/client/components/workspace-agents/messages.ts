@@ -169,7 +169,7 @@ export const COLLAB_MESSAGES_EN: Record<string, CollabMessage> = {
   'collab.agent.role': 'Start from a role',
   'collab.agent.roleNone': 'No role',
   'collab.agent.roleHint':
-    'A role from .qwen/agents supplies base instructions and tools; what you write below adds to it.',
+    'A role from .10router/agents supplies base instructions and tools; what you write below adds to it.',
   'collab.agent.instructions': 'Working instructions (optional)',
   'collab.agent.instructionsHint':
     'What it is responsible for and how it should hand back results.',
@@ -416,7 +416,7 @@ export const COLLAB_MESSAGES_ZH: Record<string, CollabMessage> = {
   'collab.agent.role': '从角色开始',
   'collab.agent.roleNone': '不使用角色',
   'collab.agent.roleHint':
-    '.qwen/agents 里的角色提供基础指令和工具，下面写的内容在它之上补充。',
+    '.10router/agents 里的角色提供基础指令和工具，下面写的内容在它之上补充。',
   'collab.agent.instructions': '工作说明（可选）',
   'collab.agent.instructionsHint': '它负责什么，结果怎么交回来。',
   'collab.agent.description': '其他 Agent 什么时候该找它（可选）',
@@ -662,7 +662,7 @@ export const COLLAB_MESSAGES_RU: Record<string, CollabMessage> = {
   'collab.agent.role': 'Начать с роли',
   'collab.agent.roleNone': 'Без роли',
   'collab.agent.roleHint':
-    'Роль из .qwen/agents задаёт базовые инструкции и инструменты; написанное ниже дополняет их.',
+    'Роль из .10router/agents задаёт базовые инструкции и инструменты; написанное ниже дополняет их.',
   'collab.agent.instructions': 'Рабочие инструкции (необязательно)',
   'collab.agent.instructionsHint':
     'За что отвечает и как должен возвращать результаты.',
@@ -908,7 +908,7 @@ export const COLLAB_MESSAGES_AR: Record<string, CollabMessage> = {
   'collab.agent.role': 'ابدأ من دور',
   'collab.agent.roleNone': 'بدون دور',
   'collab.agent.roleHint':
-    'يوفر الدور من .qwen/agents التعليمات والأدوات الأساسية؛ وما تكتبه أدناه يضاف إليه.',
+    'يوفر الدور من .10router/agents التعليمات والأدوات الأساسية؛ وما تكتبه أدناه يضاف إليه.',
   'collab.agent.instructions': 'تعليمات العمل (اختياري)',
   'collab.agent.instructionsHint': 'ما المسؤول عنه وكيف يجب أن يسلم النتائج.',
   'collab.agent.description': 'متى ينبغي للوكلاء الآخرين إحضاره؟ (اختياري)',

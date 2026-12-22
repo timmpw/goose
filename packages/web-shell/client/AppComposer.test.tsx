@@ -4451,7 +4451,7 @@ describe('App read-only local commands mid-turn', () => {
   });
 
   it('forwards the session managed worktree path and sessionId from App state to workspaceGitHubResolvePullRequest', async () => {
-    const worktreePath = '/tmp/project/.qwen/worktrees/feat-pr';
+    const worktreePath = '/tmp/project/.10router/worktrees/feat-pr';
     mockConnection.commands = [
       {
         name: 'pr',
@@ -4781,7 +4781,7 @@ describe('App read-only local commands mid-turn', () => {
           },
           builtinTools: [{ name: 'read_file', tokens: 120 }],
           mcpTools: [],
-          memoryFiles: [{ path: 'QWEN.md', tokens: 50 }],
+          memoryFiles: [{ path: '10ROUTER.md', tokens: 50 }],
           skills: [],
         },
         formattedText: 'Context usage: 1.2k / 131k tokens',

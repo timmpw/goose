@@ -71,9 +71,9 @@ describe('fast-path settings.env provenance', () => {
       JSON.stringify({ env: { FAST_PATH_USER_SETTINGS_PROBE: 'user-value' } }),
     );
     const workspace = makeDir('qws-fast-env-ws-');
-    mkdirSync(join(workspace, '.qwen'), { recursive: true });
+    mkdirSync(join(workspace, '.10router'), { recursive: true });
     writeFileSync(
-      join(workspace, '.qwen', 'settings.json'),
+      join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { FAST_PATH_WS_SETTINGS_PROBE: 'workspace-value' },
       }),
@@ -93,9 +93,9 @@ describe('fast-path settings.env provenance', () => {
 
   it('leaves an operator shell export of a workspace settings.env key expandable', () => {
     const workspace = makeDir('qws-fast-env-shadow-');
-    mkdirSync(join(workspace, '.qwen'), { recursive: true });
+    mkdirSync(join(workspace, '.10router'), { recursive: true });
     writeFileSync(
-      join(workspace, '.qwen', 'settings.json'),
+      join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { FAST_PATH_WS_SETTINGS_PROBE: 'workspace-value' },
       }),

@@ -187,7 +187,7 @@ it.each(cases)(
   async (name) => {
     const output =
       process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-      join(root, '.qwen/e2e-tests/tui-dual-output');
+      join(root, '.10router/e2e-tests/tui-dual-output');
     mkdirSync(output, { recursive: true });
     const evidence = mkdtempSync(
       join(output, `dual-${runtime}-${renderer}-${name}-`),

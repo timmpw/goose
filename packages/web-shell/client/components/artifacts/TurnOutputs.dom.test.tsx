@@ -716,7 +716,7 @@ describe('TurnOutputs artifact downloads', () => {
                 storage: 'workspace',
                 status: 'available',
                 title: 'ask-details.html',
-                workspacePath: '.qwen/tmp/ask-details.html',
+                workspacePath: '.10router/tmp/ask-details.html',
                 mimeType: 'text/html',
               } as DaemonSessionArtifact,
             ]}
@@ -867,7 +867,7 @@ describe('TurnOutputs artifact downloads', () => {
                 storage: 'workspace',
                 status: 'missing',
                 title: 'ask-details.html',
-                workspacePath: '.qwen/tmp/ask-details.html',
+                workspacePath: '.10router/tmp/ask-details.html',
                 mimeType: 'text/html',
               } as DaemonSessionArtifact,
             ]}
@@ -910,7 +910,7 @@ describe('TurnOutputs artifact downloads', () => {
                 storage: 'workspace',
                 status: 'available',
                 title: 'ask-details.html',
-                workspacePath: '.qwen/tmp/ask-details.html',
+                workspacePath: '.10router/tmp/ask-details.html',
                 mimeType: 'text/html',
               } as DaemonSessionArtifact,
             ]}

@@ -26,13 +26,13 @@ export function useCommandMigration(
     const checkTomlCommands = async () => {
       const allFiles: string[] = [];
 
-      // Check workspace commands directory (.qwen/commands)
+      // Check workspace commands directory (.10router/commands)
       const workspaceCommandsDir = storage.getProjectCommandsDir();
       const workspaceFiles = await detectTomlCommands(workspaceCommandsDir);
       if (cancelled) return;
       allFiles.push(...workspaceFiles.map((f) => `workspace: ${f}`));
 
-      // Check user commands directory (~/.qwen/commands)
+      // Check user commands directory (~/.10router/commands)
       const userCommandsDir = Storage.getUserCommandsDir();
       const userFiles = await detectTomlCommands(userCommandsDir);
       if (cancelled) return;

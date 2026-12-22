@@ -90,7 +90,7 @@ function getHomeDir() {
 
 function resolveQwenHome() {
   const configured = process.env['QWEN_HOME'];
-  if (!configured) return join(getHomeDir(), '.qwen');
+  if (!configured) return join(getHomeDir(), '.10router');
   if (configured === '~') return getHomeDir();
   if (configured.startsWith('~/') || configured.startsWith('~\\')) {
     return join(
@@ -107,7 +107,10 @@ function resolveQwenHome() {
 function preResolveQwenHome() {
   if (Object.hasOwn(process.env, 'QWEN_HOME')) return;
   const home = getHomeDir();
-  for (const candidate of [join(home, '.qwen', '.env'), join(home, '.env')]) {
+  for (const candidate of [
+    join(home, '.10router', '.env'),
+    join(home, '.env'),
+  ]) {
     try {
       const source = readFileSync(candidate, 'utf8')
         .replace(/^\uFEFF/, '')

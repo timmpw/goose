@@ -1077,7 +1077,7 @@ export const AppContainer = (props: AppContainerProps) => {
   // prompt, when the startup value (the one in the tool description) applies.
   const announcedWorkflowSizeGuidelineRef =
     useRef<WorkflowSizeGuidelineSetting | null>(null);
-  // One-shot announcement of the context files (QWEN.md / context.fileName)
+  // One-shot announcement of the context files (10ROUTER.md / context.fileName)
   // attached to the system prompt, shown alongside the first real prompt so
   // users can verify discovery (e.g., catch typos in context.fileName)
   // without digging into debug logs (#5267).
@@ -2054,10 +2054,10 @@ export const AppContainer = (props: AppContainerProps) => {
           config.isProjectHooksApprovalGated() &&
           config.isProjectHooksPendingApproval()
             ? t(
-                'Project hooks in .qwen/settings.json were not loaded. Approve them in the dialog, or enable security.folderTrust.enabled and trust the folder.',
+                'Project hooks in .10router/settings.json were not loaded. Approve them in the dialog, or enable security.folderTrust.enabled and trust the folder.',
               )
             : t(
-                'Project hooks in .qwen/settings.json were not loaded: this folder is not explicitly trusted. Enable security.folderTrust.enabled and trust the folder to run them.',
+                'Project hooks in .10router/settings.json were not loaded: this folder is not explicitly trusted. Enable security.folderTrust.enabled and trust the folder to run them.',
               ),
       },
       Date.now(),
@@ -2437,7 +2437,7 @@ export const AppContainer = (props: AppContainerProps) => {
           // Anchor at the repo top-level (captured at enter time) rather
           // than the current targetDir — when the CLI was launched from
           // a monorepo subdirectory, `config.getTargetDir()` is that
-          // subdir but the worktree lives at `<repoRoot>/.qwen/worktrees/`,
+          // subdir but the worktree lives at `<repoRoot>/.10router/worktrees/`,
           // so a service rooted at the subdir would never find it. (PR
           // #4174 review finding 3252368637.)
           const svc = new GitWorktreeService(activeWorktree.originalCwd, {
@@ -2570,7 +2570,7 @@ export const AppContainer = (props: AppContainerProps) => {
     historyManager.addItem(
       {
         type: MessageType.INFO,
-        text: 'Refreshing hierarchical memory (QWEN.md or other context files)...',
+        text: 'Refreshing hierarchical memory (10ROUTER.md or other context files)...',
       },
       Date.now(),
     );

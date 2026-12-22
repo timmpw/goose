@@ -318,7 +318,7 @@ function syncLocked(
           `merge ${prHead} into the worktree (never rebase), then run sync again`,
       };
     }
-    // The checkout holds the watch's own files under .qwen/tmp: they are
+    // The checkout holds the watch's own files under .10router/tmp: they are
     // not the user's work.
     const dirty = inPlace
       ? (checkoutHoldsWork(worktree) ?? true)

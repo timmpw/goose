@@ -98,7 +98,7 @@ interface GitModePopoverProps {
   showDetails?: boolean;
   intent: SessionGitIntent;
   onIntentChange: (intent: SessionGitIntent) => void;
-  /** Effective repository-relative worktree root directory (default `.qwen/worktrees`). */
+  /** Effective repository-relative worktree root directory (default `.10router/worktrees`). */
   worktreeRoot?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -110,7 +110,7 @@ interface GitModePopoverProps {
 
 /**
  * Formats `<worktreeRoot>/<slug>` for the copyable command preview. Ordinary
- * shell-safe relative paths (such as `.qwen/worktrees` or `.worktrees`) render
+ * shell-safe relative paths (such as `.10router/worktrees` or `.worktrees`) render
  * unquoted; any root containing whitespace or shell metacharacters is
  * single-quoted with embedded quotes escaped so copying the line cannot inject
  * extra commands.
@@ -136,7 +136,7 @@ export function GitModePopover({
   showDetails = true,
   intent,
   onIntentChange,
-  worktreeRoot = '.qwen/worktrees',
+  worktreeRoot = '.10router/worktrees',
   open: openProp,
   onOpenChange,
   draft,

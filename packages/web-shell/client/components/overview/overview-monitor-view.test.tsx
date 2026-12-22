@@ -286,7 +286,7 @@ describe('SessionOverviewPanel list / monitor cards view', () => {
         hasActivePrompt: true,
         worktree: {
           slug: 'reclaimed',
-          path: '/ws-secondary/.qwen/worktrees/reclaimed',
+          path: '/ws-secondary/.10router/worktrees/reclaimed',
           branch: '',
           worktreeRemoved: {
             archiveKey: 's-removed.1.1.worktree-snapshot.tar.gz',

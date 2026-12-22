@@ -51,8 +51,8 @@ export async function runThrottledOnce(
   const minIntervalMs = opts.minIntervalMs ?? ONE_DAY_MS;
   const staleLockMs = opts.staleLockMs ?? STALE_LOCK_MS;
 
-  // First-ever housekeeping pass may run before ~/.qwen/ exists. mode 0o700
-  // matches the rest of the codebase's convention for ~/.qwen/ subdirs
+  // First-ever housekeeping pass may run before ~/.10router/ exists. mode 0o700
+  // matches the rest of the codebase's convention for ~/.10router/ subdirs
   // (e.g., file-token-storage.ts, sharedTokenManager.ts) so a slow main-app
   // initialization doesn't get races us into creating a world-readable dir.
   //

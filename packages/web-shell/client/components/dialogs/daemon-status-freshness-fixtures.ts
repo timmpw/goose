@@ -37,7 +37,7 @@ const criticalDiskIssue: DaemonStatusReportIssue = {
 const criticalMount: DaemonDiskSpaceMountSnapshot = {
   deviceKey: 'dev:1',
   probePath: '/home/dev',
-  paths: ['/home/dev/.qwen'],
+  paths: ['/home/dev/.10router'],
   roles: ['qwen_home'],
   level: 'critical',
   reason: 'bytes',

@@ -54,7 +54,7 @@ vi.mock('@qwen-code/qwen-code-core/utils/debugLogger.js', () => ({
 delete process.env['QWEN_HOME'];
 const USER_SETTINGS_PATH = getUserSettingsPath();
 const MOCK_WORKSPACE_DIR = '/mock/workspace';
-const MOCK_WORKSPACE_SETTINGS_PATH = `${MOCK_WORKSPACE_DIR}/.qwen/settings.json`;
+const MOCK_WORKSPACE_SETTINGS_PATH = `${MOCK_WORKSPACE_DIR}/.10router/settings.json`;
 
 const fsOverrides = vi.hoisted(() => () => ({
   existsSync: vi.fn(),

@@ -17,7 +17,7 @@ import {
 
 function safeEntry(name: string): WorktreeGovernanceEntry {
   const wt: DaemonGitWorktree = {
-    path: `/repo/.qwen/worktrees/${name}`,
+    path: `/repo/.10router/worktrees/${name}`,
     head: 'a'.repeat(40),
     branch: `qwen/${name}`,
     detached: false,
@@ -61,7 +61,7 @@ describe('worktree-cleanup-runner', () => {
     );
     const dirty = classifyWorktreeGovernance(
       {
-        path: '/repo/.qwen/worktrees/dirty',
+        path: '/repo/.10router/worktrees/dirty',
         head: 'b'.repeat(40),
         branch: 'qwen/dirty',
         detached: false,
@@ -74,7 +74,7 @@ describe('worktree-cleanup-runner', () => {
         kind: 'ready',
         data: {
           v: 1,
-          path: '/repo/.qwen/worktrees/dirty',
+          path: '/repo/.10router/worktrees/dirty',
           available: true,
           unstaged: 2,
         },
@@ -83,7 +83,7 @@ describe('worktree-cleanup-runner', () => {
     );
     const running = classifyWorktreeGovernance(
       {
-        path: '/repo/.qwen/worktrees/running',
+        path: '/repo/.10router/worktrees/running',
         head: 'c'.repeat(40),
         branch: 'qwen/running',
         detached: false,
@@ -96,7 +96,7 @@ describe('worktree-cleanup-runner', () => {
         kind: 'ready',
         data: {
           v: 1,
-          path: '/repo/.qwen/worktrees/running',
+          path: '/repo/.10router/worktrees/running',
           available: true,
         },
       },
@@ -124,8 +124,8 @@ describe('worktree-cleanup-runner', () => {
     ]);
     expect(summary.skipped.map((s) => [s.path, s.reason])).toEqual([
       ['/repo', 'main'],
-      ['/repo/.qwen/worktrees/dirty', 'dirty'],
-      ['/repo/.qwen/worktrees/running', 'running_session'],
+      ['/repo/.10router/worktrees/dirty', 'dirty'],
+      ['/repo/.10router/worktrees/running', 'running_session'],
     ]);
     expect(summary.refused).toEqual([]);
   });
@@ -175,7 +175,7 @@ describe('worktree-cleanup-runner', () => {
     ).toBe(true);
     expect(summary.refused).toEqual([
       {
-        path: '/repo/.qwen/worktrees/wt-2',
+        path: '/repo/.10router/worktrees/wt-2',
         name: 'wt-2',
         code: 'worktree_dirty',
         message: '3 uncommitted changes',

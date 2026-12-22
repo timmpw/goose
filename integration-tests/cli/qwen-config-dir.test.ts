@@ -9,7 +9,7 @@
  *
  * These tests verify that when QWEN_HOME is set, all global config files
  * (installation_id, settings.json, memory.md, etc.) are routed to the
- * custom directory instead of ~/.qwen/.
+ * custom directory instead of ~/.10router/.
  *
  * Based on the test plan at:
  *   .claude/docs/PLAN-qwen-config-dir-e2e-tests.md
@@ -89,7 +89,7 @@ describe('QWEN_HOME environment variable', () => {
      * during config.initialize() → logStartSession() → getInstallationId().
      * --help exits before that point.
      */
-    it('1a: installation_id is written inside QWEN_HOME, not ~/.qwen', async () => {
+    it('1a: installation_id is written inside QWEN_HOME, not ~/.10router', async () => {
       await rig.setup('qwen-home-1a-installation-id');
 
       customConfigDir = join(rig.testDir!, 'custom-config');
@@ -175,12 +175,12 @@ describe('QWEN_HOME environment variable', () => {
      * 1d. Default behaviour is preserved when QWEN_HOME is unset.
      *
      * HOME is redirected to a writable temp dir so the unset-QWEN_HOME default
-     * (~/.qwen, resolved via os.homedir()) lands hermetically. This is the one
+     * (~/.10router, resolved via os.homedir()) lands hermetically. This is the one
      * case in the file that otherwise undoes globalSetup's isolation and needs
      * the real $HOME to be writable — the exposure #10085 and #10325 isolated
      * QWEN_HOME against. It is fatal before any routing happens: with an
      * unwritable $HOME the CLI dies during startup with `EACCES: permission
-     * denied, mkdir '<home>/.qwen'`.
+     * denied, mkdir '<home>/.10router'`.
      *
      * The redirected home carries no credentials, so the run drives the fake
      * OpenAI server through explicit CLI flags, and it must complete the
@@ -196,7 +196,7 @@ describe('QWEN_HOME environment variable', () => {
       // Explicitly ensure QWEN_HOME is absent for this test
       delete process.env['QWEN_HOME'];
 
-      // Resolve the default ~/.qwen into a writable dir so the run never
+      // Resolve the default ~/.10router into a writable dir so the run never
       // depends on the real $HOME being writable (see the note above).
       const homeDir = join(rig.testDir!, 'home');
       mkdirSync(homeDir, { recursive: true });
@@ -231,7 +231,7 @@ describe('QWEN_HOME environment variable', () => {
 
       // The default global dir must have materialized under the redirected
       // HOME rather than the real one.
-      const installationIdPath = join(homeDir, '.qwen', 'installation_id');
+      const installationIdPath = join(homeDir, '.10router', 'installation_id');
       expect(
         existsSync(installationIdPath),
         `Expected the default global dir at ${installationIdPath}`,
@@ -291,7 +291,7 @@ describe('QWEN_HOME environment variable', () => {
   });
 
   // -------------------------------------------------------------------------
-  // Group 3: Isolation — project-level .qwen/ is NOT affected
+  // Group 3: Isolation — project-level .10router/ is NOT affected
   // -------------------------------------------------------------------------
 
   describe('Group 3: Project-level isolation', () => {
@@ -299,16 +299,16 @@ describe('QWEN_HOME environment variable', () => {
      * 3a. Project-level workspace settings work independently of QWEN_HOME.
      *
      * We put already-current settings in QWEN_HOME and V1 settings in the
-     * workspace .qwen/settings.json. Running `extensions list` triggers
+     * workspace .10router/settings.json. Running `extensions list` triggers
      * loadSettings() (migration). If the CLI is correctly reading workspace
-     * settings from <testDir>/.qwen/, the workspace settings.json will be
+     * settings from <testDir>/.10router/, the workspace settings.json will be
      * migrated. If it mistakenly read from QWEN_HOME, the workspace file
      * would be untouched.
      *
      * `extensions list` runs through `main()` and reaches `loadSettings()`
      * (which triggers migration) without needing an API key.
      */
-    it('3a: workspace settings are read from project .qwen/, not from QWEN_HOME', async () => {
+    it('3a: workspace settings are read from project .10router/, not from QWEN_HOME', async () => {
       await rig.setup('qwen-home-3a-isolation');
 
       customConfigDir = join(rig.testDir!, 'global-config');
@@ -331,7 +331,7 @@ describe('QWEN_HOME environment variable', () => {
       // Overwrite the workspace settings.json with V1 format so migration is observable
       const workspaceSettingsPath = join(
         rig.testDir!,
-        '.qwen',
+        '.10router',
         'settings.json',
       );
       writeFileSync(

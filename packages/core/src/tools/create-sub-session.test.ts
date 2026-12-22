@@ -166,7 +166,7 @@ describe('CreateSubSessionTool', () => {
       const spawner = vi.fn(async () => ({
         sessionId: 'child',
         workspaceCwd: '/repo',
-        worktreePath: '/repo/.qwen/worktrees/task',
+        worktreePath: '/repo/.10router/worktrees/task',
       }));
       const tool = new CreateSubSessionTool(makeConfig(spawner));
       const params = {
@@ -190,7 +190,7 @@ describe('CreateSubSessionTool', () => {
       expect(result.llmContent).toContain(
         'qwen-session://child?workspace=%2Frepo',
       );
-      expect(result.llmContent).toContain('/repo/.qwen/worktrees/task');
+      expect(result.llmContent).toContain('/repo/.10router/worktrees/task');
     },
   );
 

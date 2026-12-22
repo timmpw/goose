@@ -13,7 +13,7 @@ const POLL_INTERVAL_MS = 30_000;
 
 /**
  * The Web Shell counterpart of the TUI project-hooks approval dialog: when
- * the workspace's `.qwen/settings.json` declares hooks that have not been
+ * the workspace's `.10router/settings.json` declares hooks that have not been
  * approved, they stay withheld and the shared ToolApproval card asks for an
  * explicit decision, in the same slot and style as tool approvals.
  * Deliberately not a session permission prompt — automation clients

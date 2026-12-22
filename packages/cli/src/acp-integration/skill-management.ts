@@ -59,7 +59,7 @@ type QwenManagedSkillFile = {
   content: string;
 };
 
-const PROJECT_SKILL_DIRS = ['.qwen', '.agents'] as const;
+const PROJECT_SKILL_DIRS = ['.10router', '.agents'] as const;
 const SKILLS_DIR = 'skills';
 
 // Skill slugs are used to build filesystem paths under `<globalQwenDir>/skills`.

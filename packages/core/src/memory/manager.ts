@@ -2245,7 +2245,7 @@ export class MemoryManager {
           ),
         ).catch((error: unknown) => {
           // A root that cannot be scanned (a symlinked or unreadable
-          // .qwen/memory, for instance) cannot be migrated either, so fail
+          // .10router/memory, for instance) cannot be migrated either, so fail
           // open. Rejecting here would propagate before the task record and
           // telemetry exist, and because the stall counter only advances on a
           // completed run the gate would re-fire — and re-reject — on every

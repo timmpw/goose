@@ -19,7 +19,7 @@ interface ArenaStartDialogProps {
 }
 
 const MODEL_PROVIDERS_SETTINGS_HINT =
-  'To add more models, list them under modelProviders in ~/.qwen/settings.json or .qwen/settings.json.';
+  'To add more models, list them under modelProviders in ~/.10router/settings.json or .10router/settings.json.';
 
 export function ArenaStartDialog({
   onClose,

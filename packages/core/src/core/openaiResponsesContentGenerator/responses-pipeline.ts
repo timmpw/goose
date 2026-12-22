@@ -696,7 +696,7 @@ export class ResponsesPipeline {
       // cannot attribute the traffic to 10Router (issue #11936). Placed
       // before the customHeaders merge below so a user-configured
       // `User-Agent` still overrides it, as it does on every other wire.
-      'user-agent': `QwenCode/${version} (${process.platform}; ${process.arch})`,
+      'user-agent': `10Router/${version} (${process.platform}; ${process.arch})`,
     };
 
     const apiKey =

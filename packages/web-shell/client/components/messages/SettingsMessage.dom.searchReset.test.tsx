@@ -172,8 +172,8 @@ describe('SettingsMessage search, modified filter, reset, scope clarity, and res
             label: 'Theme',
             category: 'UI',
             requiresRestart: false,
-            default: 'Qwen Dark',
-            values: { effective: 'Qwen Dark' },
+            default: '10Router Dark',
+            values: { effective: '10Router Dark' },
           },
         ],
         vi.fn(),
@@ -446,14 +446,14 @@ describe('SettingsMessage search, modified filter, reset, scope clarity, and res
       container.querySelector('h2')?.nextElementSibling?.textContent;
     expect(subtitle()).toBe('Workspace');
     expect(container.textContent).toContain(
-      'Saved to this workspace (.qwen/settings.json).',
+      'Saved to this workspace (.10router/settings.json).',
     );
 
     // Switching to User tab updates non-embedded subtitle and target file hint.
     clickUserTab(container);
     expect(subtitle()).toBe('User');
     expect(container.textContent).toContain(
-      'Saved globally for all workspaces (~/.qwen/settings.json).',
+      'Saved globally for all workspaces (~/.10router/settings.json).',
     );
 
     // UI category shows browser-local badge on Chat width inside the content pane.

@@ -272,7 +272,7 @@ describe('publish-assets', () => {
     // call drops `skipWorkspaceSettings`, the workspace-polluted mock view
     // answers comment:true and this refusal becomes a publish — the exact
     // regression review-settings.ts documents (a repository-controlled
-    // .qwen/settings.json deciding to publish for every reviewer).
+    // .10router/settings.json deciding to publish for every reviewer).
     writeFileSync(argsFile, '8346\n'); // no --comment
     reviewSettingsMock.mockReturnValue({}); // setting off
     happyGh();

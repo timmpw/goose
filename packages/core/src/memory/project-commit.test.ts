@@ -73,7 +73,7 @@ it('commits project topics and their index in the current checkout in local mode
   await commitProjectMemoryWrites(root, [
     { path: file, expected: null, content: topic('local') },
   ]);
-  expect(root).toBe(path.join(project, '.qwen', 'memory'));
+  expect(root).toBe(path.join(project, '.10router', 'memory'));
   expect(await readAutoMemoryIndex(project)).toContain('[local](local.md)');
 });
 
@@ -96,7 +96,7 @@ it.skipIf(process.platform === 'win32').each([false, true])(
   'supports a runtime base alias and rejects a symlinked index (local: %s)',
   async (local) => {
     const alias = local
-      ? path.join(project, '.qwen')
+      ? path.join(project, '.10router')
       : path.join(fixture, 'runtime-alias');
     await fs.symlink(path.join(fixture, 'runtime'), alias, 'dir');
     vi.stubEnv('QWEN_CODE_MEMORY_BASE_DIR', alias);

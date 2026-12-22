@@ -374,7 +374,7 @@ describe('processToolResultOmniMedia', () => {
   });
 
   it('keeps the part inline when staging-dir setup itself fails', async () => {
-    // ~/.qwen/omni existing as a regular FILE makes mkdir fail with ENOTDIR.
+    // ~/.10router/omni existing as a regular FILE makes mkdir fail with ENOTDIR.
     // That must degrade THIS part to inline like any other delivery failure,
     // not reject the whole call (which would report a successful tool as
     // failed).

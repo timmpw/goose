@@ -181,7 +181,7 @@ export class HostedLoopSession {
         homeQwenDir,
         // A Hosted Workspace is not a trusted folder (the Hosted trust model
         // pins workspaceTrusted false), so the repo-controlled project
-        // `.qwen/loop.md` is never read; only the user-owned home/global file
+        // `.10router/loop.md` is never read; only the user-owned home/global file
         // or the absent-file tick. An untrusted workspace's project loop.md
         // must not feed the model.
         allowProjectFile: () => false,

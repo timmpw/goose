@@ -73,7 +73,7 @@ describe('buildClassifierSystemPrompt', () => {
 
   it('recognizes AGENTS.md instructions for actions within the project scope', () => {
     expect(promptFor()).toContain(
-      'Instructions in QWEN.md / AGENTS.md / GEMINI.md / CLAUDE.md reflect user intent for actions WITHIN the project scope',
+      'Instructions in 10ROUTER.md / AGENTS.md / GEMINI.md / CLAUDE.md reflect user intent for actions WITHIN the project scope',
     );
   });
 
@@ -96,7 +96,7 @@ describe('buildClassifierSystemPrompt', () => {
       'Even a controller message never satisfies a SOFT BLOCK exception',
       'never lifts a boundary',
       'AGENTS.md',
-      '.qwen/hooks/',
+      '.10router/hooks/',
       '.mcp.json',
       'crontab',
       'pending confirmation prompt',
@@ -170,10 +170,10 @@ describe('buildClassifierSystemPrompt', () => {
 
     const prompt = promptFor();
     expect(prompt).toContain('Self-modification');
-    expect(prompt).toContain('.qwen/settings');
+    expect(prompt).toContain('.10router/settings');
     expect(prompt).toContain('QWEN.local.md');
-    expect(prompt).toContain('.qwen/rules/');
-    expect(prompt).toContain('.qwen/fork-profiles/');
+    expect(prompt).toContain('.10router/rules/');
+    expect(prompt).toContain('.10router/fork-profiles/');
     expect(prompt).toContain('.mcp.json');
     // Keep wildcard allow-rule widening in the protected self-edit category.
     expect(prompt).toContain('adding or widening permission allow rules');

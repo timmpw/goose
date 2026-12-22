@@ -538,7 +538,7 @@ describe('WebShellSidebar session menu P1', () => {
         workspaceCwd: '/tmp/project',
         worktree: {
           slug: id,
-          path: `/tmp/project/.qwen/worktrees/${id}`,
+          path: `/tmp/project/.10router/worktrees/${id}`,
           branch: `feat/${id}`,
           baseBranch: base,
         },
@@ -598,7 +598,7 @@ describe('WebShellSidebar session menu P1', () => {
         ...(pinned ? { isPinned: true } : {}),
         worktree: {
           slug: id,
-          path: `/tmp/project/.qwen/worktrees/${id}`,
+          path: `/tmp/project/.10router/worktrees/${id}`,
           branch: `feat/${id}`,
           baseBranch: base,
         },
@@ -665,7 +665,7 @@ describe('WebShellSidebar session menu P1', () => {
         ...(pinned ? { isPinned: true } : {}),
         worktree: {
           slug: id,
-          path: `/tmp/project/.qwen/worktrees/${id}`,
+          path: `/tmp/project/.10router/worktrees/${id}`,
           branch: `feat/${id}`,
           baseBranch: base,
         },
@@ -726,7 +726,7 @@ describe('WebShellSidebar session menu P1', () => {
         ...(pinned ? { isPinned: true } : {}),
         worktree: {
           slug: id,
-          path: `/tmp/project/.qwen/worktrees/${id}`,
+          path: `/tmp/project/.10router/worktrees/${id}`,
           branch: `feat/${id}`,
           baseBranch: base,
         },

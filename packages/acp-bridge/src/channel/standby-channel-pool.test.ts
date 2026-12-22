@@ -160,7 +160,7 @@ describe('computeStandbyFingerprint & extractStandbyClaimCapabilities', () => {
       childEnv: {
         PATH: '/usr/bin',
         HOME: '/tmp/home',
-        QWEN_RUNTIME_DIR: '/tmp/home/.qwen',
+        QWEN_RUNTIME_DIR: '/tmp/home/.10router',
       },
       pipeLimits: DAEMON_ACP_NDJSON_LIMITS,
     };

@@ -63,7 +63,7 @@ const MAIN = {
   ownerWorkspaceCwd: '/repo',
 };
 const SAFE_CLEAN = {
-  path: '/repo/.qwen/worktrees/safe-clean',
+  path: '/repo/.10router/worktrees/safe-clean',
   head: 'b'.repeat(40),
   branch: 'qwen/safe-clean',
   detached: false,
@@ -74,7 +74,7 @@ const SAFE_CLEAN = {
   ownerWorkspaceCwd: '/repo',
 };
 const DIRTY_MERGED = {
-  path: '/repo/.qwen/worktrees/dirty-merged',
+  path: '/repo/.10router/worktrees/dirty-merged',
   head: 'c'.repeat(40),
   branch: 'qwen/dirty-merged',
   detached: false,
@@ -87,7 +87,7 @@ const DIRTY_MERGED = {
   hasDist: true,
 };
 const DIRTY_RECENT = {
-  path: '/repo/.qwen/worktrees/dirty-recent',
+  path: '/repo/.10router/worktrees/dirty-recent',
   head: 'd'.repeat(40),
   branch: 'qwen/dirty-recent',
   detached: false,
@@ -98,7 +98,7 @@ const DIRTY_RECENT = {
   ownerWorkspaceCwd: '/repo',
 };
 const CURRENT_WS = {
-  path: '/repo/.qwen/worktrees/current-ws',
+  path: '/repo/.10router/worktrees/current-ws',
   head: 'e'.repeat(40),
   branch: 'qwen/current-ws',
   detached: false,
@@ -109,7 +109,7 @@ const CURRENT_WS = {
   ownerWorkspaceCwd: '/repo',
 };
 const RUNNING_MERGED = {
-  path: '/repo/.qwen/worktrees/running-merged',
+  path: '/repo/.10router/worktrees/running-merged',
   head: 'f'.repeat(40),
   branch: 'qwen/running-merged',
   detached: false,
@@ -542,7 +542,7 @@ describe('GitWorktreesDialog force cleanup flow', () => {
     // `legacy-foreign` is invisible here. Its empty bucket must read as
     // unknown, not as the genuine orphan the zero-summary row proves.
     const LEGACY_FOREIGN = {
-      path: '/repo/.qwen/worktrees/legacy-foreign',
+      path: '/repo/.10router/worktrees/legacy-foreign',
       head: 'a'.repeat(40),
       branch: 'qwen/legacy-foreign',
       detached: false,
@@ -553,7 +553,7 @@ describe('GitWorktreesDialog force cleanup flow', () => {
     };
     const MODERN_ORPHAN = {
       ...LEGACY_FOREIGN,
-      path: '/repo/.qwen/worktrees/modern-orphan',
+      path: '/repo/.10router/worktrees/modern-orphan',
       branch: 'qwen/modern-orphan',
       slug: 'modern-orphan',
       sessionSummary: {

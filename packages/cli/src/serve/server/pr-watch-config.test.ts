@@ -686,9 +686,9 @@ describe('resolveAutofixPrConfig', () => {
   it('strips workspace-scoped serve.autofixPr.audit settings via fast-path-settings', () => {
     const wsDir = mkdtempSync(path.join(tmpdir(), 'autofix-audit-ws-strip-'));
     try {
-      mkdirSync(path.join(wsDir, '.qwen'), { recursive: true });
+      mkdirSync(path.join(wsDir, '.10router'), { recursive: true });
       writeFileSync(
-        path.join(wsDir, '.qwen', 'settings.json'),
+        path.join(wsDir, '.10router', 'settings.json'),
         JSON.stringify({
           serve: {
             autofixPr: {
@@ -802,9 +802,9 @@ describe('resolveAutofixPrConfig', () => {
   it('strips workspace-scoped serve.autofixPr.repair settings via fast-path-settings', () => {
     const wsDir = mkdtempSync(path.join(tmpdir(), 'autofix-repair-ws-strip-'));
     try {
-      mkdirSync(path.join(wsDir, '.qwen'), { recursive: true });
+      mkdirSync(path.join(wsDir, '.10router'), { recursive: true });
       writeFileSync(
-        path.join(wsDir, '.qwen', 'settings.json'),
+        path.join(wsDir, '.10router', 'settings.json'),
         JSON.stringify({
           serve: {
             autofixPr: {

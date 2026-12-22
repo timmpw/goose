@@ -9,7 +9,7 @@
  *
  * Ink's `auto` theme resolves the terminal's light/dark background through a
  * detection chain (COLORFGBG → OSC 11 → macOS appearance → dark) and picks
- * Qwen Light / Qwen Dark accordingly (`ThemeManager.resolveAutoTheme`).
+ * 10Router Light / 10Router Dark accordingly (`ThemeManager.resolveAutoTheme`).
  * OpenTUI's renderer performs the OSC 10/11 probe itself and emits
  * `theme_mode` on live changes, so this module combines both worlds: the
  * renderer's mode wins, the ink sync chain is the fallback, and the Qwen
@@ -53,7 +53,7 @@ export function resolveThemeMode(
 
 /**
  * Parity of `ThemeManager.resolveAutoTheme`: auto resolves to the Qwen pair,
- * light terminal → Qwen Light, otherwise Qwen Dark.
+ * light terminal → 10Router Light, otherwise 10Router Dark.
  */
 export function resolveAutoTheme(mode: ThemeMode | null | undefined): Theme {
   return resolveThemeMode(mode) === 'light' ? QwenLight : QwenDark;

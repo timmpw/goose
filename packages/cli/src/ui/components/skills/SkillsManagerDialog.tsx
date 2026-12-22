@@ -297,7 +297,7 @@ export function SkillsManagerDialog({
         {
           type: MessageType.ERROR,
           text: t(
-            'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.qwen/settings.json directly to manage skills at user scope.',
+            'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.10router/settings.json directly to manage skills at user scope.',
           ),
         },
         Date.now(),

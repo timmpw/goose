@@ -57,7 +57,7 @@ export type DaemonCleanupReason = 'scheduled' | 'pressure' | 'manual';
 const CATEGORY_SET: ReadonlySet<string> = new Set(DAEMON_CLEANUP_CATEGORIES);
 
 // The throttle marker is keyed per daemon (by its bound primary workspace) so
-// two daemons sharing one $HOME/.qwen do not starve each other's scheduled
+// two daemons sharing one $HOME/.10router do not starve each other's scheduled
 // passes. Processes of the SAME daemon share the key, so cross-process
 // single-flight and the freshness window are preserved.
 export function daemonCleanupMarkerPath(primaryWorkspace: string): string {

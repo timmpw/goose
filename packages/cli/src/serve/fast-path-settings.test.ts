@@ -115,9 +115,9 @@ describe('loadServeFastPathSettings globalScopesSnapshot reuse', () => {
     const trustedRules: Record<string, string> = {};
     for (let i = 0; i < 5; i++) {
       const ws = path.join(tmpRoot, `ws-${i}`);
-      fs.mkdirSync(path.join(ws, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(ws, '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(ws, '.qwen', 'settings.json'),
+        path.join(ws, '.10router', 'settings.json'),
         JSON.stringify({
           $version: 3,
           context: { fileName: `WS_${i}.md` },
@@ -204,9 +204,9 @@ describe('loadServeFastPathSettings globalScopesSnapshot reuse', () => {
       }),
     );
     const workspace = path.join(tmpRoot, 'ws-env-freeze');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ $version: 3 }),
     );
     fs.writeFileSync(path.join(qwenHome, 'trustedFolders.json'), '{}');

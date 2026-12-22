@@ -77,7 +77,11 @@ describe('createServeApp', () => {
       const home = path.join(root, 'home');
       const workspace = path.join(root, 'workspace');
       const disabledWorkspace = path.join(root, 'disabled-workspace');
-      const workspaceSettings = path.join(workspace, '.qwen', 'settings.json');
+      const workspaceSettings = path.join(
+        workspace,
+        '.10router',
+        'settings.json',
+      );
       const previousQwenHome = process.env['QWEN_HOME'];
       let app: ReturnType<typeof createServeApp> | undefined;
       try {

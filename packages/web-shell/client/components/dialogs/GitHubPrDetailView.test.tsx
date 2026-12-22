@@ -157,14 +157,14 @@ describe('GitHubPrDetailView', () => {
       filesPayload({ hiddenCount: 12 }),
     );
     const { onBack } = mount({
-      gitCwd: '/repo/.qwen/worktrees/wt-1',
+      gitCwd: '/repo/.10router/worktrees/wt-1',
       gitSessionId: 'sess-1',
     });
     await flush();
 
     expect(workspaceGitHubPullRequestFiles).toHaveBeenCalledWith(
       108,
-      '/repo/.qwen/worktrees/wt-1',
+      '/repo/.10router/worktrees/wt-1',
       'sess-1',
     );
     const text = container.textContent ?? '';

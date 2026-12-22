@@ -46,7 +46,7 @@ function createMockConfig({
 }
 
 const mockSettings = {
-  merged: { context: { fileName: 'QWEN.md' } },
+  merged: { context: { fileName: '10ROUTER.md' } },
 } as unknown as LoadedSettings;
 
 describe('createShowMemoryAction', () => {

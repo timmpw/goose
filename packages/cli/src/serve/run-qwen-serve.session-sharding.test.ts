@@ -97,7 +97,7 @@ describe('runQwenServe per-child session cap', () => {
 
   async function bridgeOptionsFor(maxSessionsPerChild?: number) {
     const root = tmpDir!;
-    fs.mkdirSync(path.join(root, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(root, '.10router'), { recursive: true });
     vi.spyOn(telemetryConfig, 'resolveTelemetrySettings').mockResolvedValue({
       enabled: false,
       sensitiveSpanAttributeMaxLength: 1024 * 1024,

@@ -88,9 +88,9 @@ describe('retained memory snapshots', () => {
   });
 
   it('keeps the existing snapshot when entries only reorder within a section', () => {
-    const projectDir = '/workspace/.qwen/memory';
-    const userDir = '/home/user/.qwen/memory';
-    const teamDir = '/workspace/.qwen/team-memory';
+    const projectDir = '/workspace/.10router/memory';
+    const userDir = '/home/user/.10router/memory';
+    const teamDir = '/workspace/.10router/team-memory';
     const entryA =
       '- [Topic A [v2]](project/a.md) — Alpha notes (also: keep concise)';
     const entryB = '- [Topic B](project/b.md) — Beta notes';
@@ -122,8 +122,8 @@ describe('retained memory snapshots', () => {
   });
 
   it('emits a new snapshot when an entry moves across sections or changes visible fields', () => {
-    const projectDir = '/workspace/.qwen/memory';
-    const userDir = '/home/user/.qwen/memory';
+    const projectDir = '/workspace/.10router/memory';
+    const userDir = '/home/user/.10router/memory';
     const entryA = '- [Topic A](project/a.md) — Alpha notes';
     const entryB = '- [Topic B](project/b.md) — Beta notes';
     const userA = '- [User A](user/a.md) — First note';
@@ -187,7 +187,7 @@ describe('retained memory snapshots', () => {
   });
 
   it('distinguishes budget-neutral reorders from reorders that change which entries fit', () => {
-    const projectDir = '/workspace/.qwen/memory';
+    const projectDir = '/workspace/.10router/memory';
     const smallWindow = 64_000;
     const entries = Array.from(
       { length: 110 },

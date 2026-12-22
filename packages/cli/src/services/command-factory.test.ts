@@ -40,8 +40,8 @@ describe('createSlashCommandFromDefinition', () => {
 
   it('marks custom file commands with stable source detail', () => {
     const command = createSlashCommandFromDefinition(
-      '/workspace/.qwen/commands/review.toml',
-      '/workspace/.qwen/commands',
+      '/workspace/.10router/commands/review.toml',
+      '/workspace/.10router/commands',
       {
         prompt: 'Review the current changes',
       },
@@ -56,8 +56,8 @@ describe('createSlashCommandFromDefinition', () => {
 
   it('marks extension commands with stable source detail', () => {
     const command = createSlashCommandFromDefinition(
-      '/workspace/.qwen/extensions/demo/commands/review.md',
-      '/workspace/.qwen/extensions/demo/commands',
+      '/workspace/.10router/extensions/demo/commands/review.md',
+      '/workspace/.10router/extensions/demo/commands',
       {
         prompt: 'Review the current changes',
       },
@@ -95,8 +95,8 @@ describe('custom command file contents', () => {
 
   function setup(prompt: string, args = 'USER_ARG') {
     const command = createSlashCommandFromDefinition(
-      '/workspace/.qwen/commands/probe.toml',
-      '/workspace/.qwen/commands',
+      '/workspace/.10router/commands/probe.toml',
+      '/workspace/.10router/commands',
       { prompt },
       undefined,
       '.toml',

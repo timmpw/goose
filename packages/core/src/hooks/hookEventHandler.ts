@@ -1076,7 +1076,7 @@ export class HookEventHandler {
               )
           : [];
       // The second side of the project-skill trust gate: a hook registered
-      // from a repository's `.qwen/skills/` frontmatter (`trustGated`) runs
+      // from a repository's `.10router/skills/` frontmatter (`trustGated`) runs
       // only while the folder is STILL trusted. `Config.isExplicitlyTrustedFolder()`
       // is live under an IDE connection, so a revocation mid-session
       // silences the hook at its next event without a restart or any

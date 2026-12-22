@@ -79,7 +79,7 @@ describe('usage-stats route SWR duration, trust invalidation, and background cac
       fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-swr-')),
     );
     originalQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(tmpHome, '.qwen');
+    process.env['QWEN_HOME'] = path.join(tmpHome, '.10router');
     fs.mkdirSync(process.env['QWEN_HOME'], { recursive: true });
   });
 

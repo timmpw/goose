@@ -90,7 +90,7 @@ function fireAllEvent(
 }
 
 describe('ExtensionFileWatcher', () => {
-  const extensionsDir = path.resolve('/home/user/.qwen/extensions');
+  const extensionsDir = path.resolve('/home/user/.10router/extensions');
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -454,8 +454,8 @@ describe('ExtensionFileWatcher', () => {
   });
 
   it.each([
-    ['omitted', {}, ['QWEN.md', 'AGENTS.md']],
-    ['empty array', { contextFileName: [] }, ['QWEN.md', 'AGENTS.md']],
+    ['omitted', {}, ['10ROUTER.md', 'AGENTS.md']],
+    ['empty array', { contextFileName: [] }, ['10ROUTER.md', 'AGENTS.md']],
     ['string override', { contextFileName: 'GUIDE.md' }, ['GUIDE.md']],
     ['array override', { contextFileName: ['GUIDE.md'] }, ['GUIDE.md']],
   ])(
@@ -473,7 +473,7 @@ describe('ExtensionFileWatcher', () => {
       try {
         watcher.startWatching();
 
-        for (const name of ['QWEN.md', 'AGENTS.md', 'GUIDE.md']) {
+        for (const name of ['10ROUTER.md', 'AGENTS.md', 'GUIDE.md']) {
           vi.mocked(refreshState.markExtensionsChanged).mockClear();
           fireAllEvent(0, 'add', path.join(extensionPath, name));
           expect(refreshState.markExtensionsChanged).toHaveBeenCalledTimes(
@@ -548,13 +548,13 @@ describe('ExtensionFileWatcher', () => {
             path: activeSource,
             config: {},
             installMetadata: { type: 'link', source: activeSource },
-            contextFiles: [`${activeSource}/QWEN.md`],
+            contextFiles: [`${activeSource}/10ROUTER.md`],
           },
           {
             path: inactiveSource,
             config: {},
             installMetadata: { type: 'link', source: inactiveSource },
-            contextFiles: [`${inactiveSource}/QWEN.md`],
+            contextFiles: [`${inactiveSource}/10ROUTER.md`],
           },
         ],
         getActiveExtensions: () => [
@@ -562,7 +562,7 @@ describe('ExtensionFileWatcher', () => {
             path: activeSource,
             config: {},
             installMetadata: { type: 'link', source: activeSource },
-            contextFiles: [`${activeSource}/QWEN.md`],
+            contextFiles: [`${activeSource}/10ROUTER.md`],
           },
         ],
         getExtensionManager: () => ({
@@ -580,7 +580,7 @@ describe('ExtensionFileWatcher', () => {
       activeSource,
     ]);
 
-    fireAllEvent(0, 'change', `${inactiveSource}/QWEN.md`);
+    fireAllEvent(0, 'change', `${inactiveSource}/10ROUTER.md`);
     fireAllEvent(0, 'change', `${inactiveSource}/commands/run.toml`);
 
     expect(refreshState.markExtensionsChanged).not.toHaveBeenCalled();
@@ -605,11 +605,13 @@ describe('ExtensionFileWatcher', () => {
     const ignored = mockWatchers[0].options['ignored'] as (
       filePath: string,
     ) => boolean;
-    expect(ignored('C:/Users/me/.qwen/extensions/alpha/.git/config')).toBe(
+    expect(ignored('C:/Users/me/.10router/extensions/alpha/.git/config')).toBe(
       true,
     );
     expect(
-      ignored('C:/Users/me/.qwen/extensions/alpha/node_modules/pkg/index.js'),
+      ignored(
+        'C:/Users/me/.10router/extensions/alpha/node_modules/pkg/index.js',
+      ),
     ).toBe(true);
   });
 
@@ -626,9 +628,9 @@ describe('ExtensionFileWatcher', () => {
 
     expect(mockWatch).toHaveBeenCalledTimes(2);
     expect(mockWatchers[0].target).toEqual([
-      path.resolve('/home/user/.qwen/extension-store/state.json'),
+      path.resolve('/home/user/.10router/extension-store/state.json'),
     ]);
-    expect(mockWatchers[1].target).toBe(path.resolve('/home/user/.qwen'));
+    expect(mockWatchers[1].target).toBe(path.resolve('/home/user/.10router'));
     expect(mockWatchers[1].options).toEqual(
       expect.objectContaining({
         ignoreInitial: true,
@@ -802,9 +804,13 @@ describe('ExtensionFileWatcher', () => {
     expect(endSuppression).toHaveBeenCalledOnce();
   });
 
-  it('watches workspace .qwen/extensions.json and marks refresh needed on edits', () => {
+  it('watches workspace .10router/extensions.json and marks refresh needed on edits', () => {
     const workspaceDir = path.resolve('/workspace/repo');
-    const manifestPath = path.join(workspaceDir, '.qwen', 'extensions.json');
+    const manifestPath = path.join(
+      workspaceDir,
+      '.10router',
+      'extensions.json',
+    );
     const refreshState = createRefreshState();
     const watcher = new ExtensionFileWatcher(
       {

@@ -1500,7 +1500,8 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
             level: 'project',
             disableModelInvocation: false,
             body: 'session skill secret body',
-            filePath: '/work/session-only/.qwen/skills/session-skill/SKILL.md',
+            filePath:
+              '/work/session-only/.10router/skills/session-skill/SKILL.md',
           },
           {
             name: 'session-locked-skill',
@@ -1509,7 +1510,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
             disableModelInvocation: false,
             body: 'session locked skill secret body',
             filePath:
-              '/work/session-only/.qwen/skills/session-locked-skill/SKILL.md',
+              '/work/session-only/.10router/skills/session-locked-skill/SKILL.md',
           },
         ]),
       }),

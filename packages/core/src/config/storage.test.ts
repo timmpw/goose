@@ -94,9 +94,9 @@ const GLOBAL_CONFIG_PATHS = [
 ] as const;
 
 describe('Storage – getGlobalSettingsPath', () => {
-  it('returns path to ~/.qwen/settings.json', () => {
+  it('returns path to ~/.10router/settings.json', () => {
     expect(Storage.getGlobalSettingsPath()).toBe(
-      underHome('.qwen', 'settings.json'),
+      underHome('.10router', 'settings.json'),
     );
   });
 });
@@ -105,22 +105,24 @@ describe('Storage – additional helpers', () => {
   const projectRoot = '/tmp/project';
   const storage = new Storage(projectRoot);
 
-  it('getWorkspaceSettingsPath returns project/.qwen/settings.json', () => {
-    const expected = path.join(projectRoot, '.qwen', 'settings.json');
+  it('getWorkspaceSettingsPath returns project/.10router/settings.json', () => {
+    const expected = path.join(projectRoot, '.10router', 'settings.json');
     expect(storage.getWorkspaceSettingsPath()).toBe(expected);
   });
 
-  it('getUserCommandsDir returns ~/.qwen/commands', () => {
-    expect(Storage.getUserCommandsDir()).toBe(underHome('.qwen', 'commands'));
+  it('getUserCommandsDir returns ~/.10router/commands', () => {
+    expect(Storage.getUserCommandsDir()).toBe(
+      underHome('.10router', 'commands'),
+    );
   });
 
-  it('getProjectCommandsDir returns project/.qwen/commands', () => {
-    const expected = path.join(projectRoot, '.qwen', 'commands');
+  it('getProjectCommandsDir returns project/.10router/commands', () => {
+    const expected = path.join(projectRoot, '.10router', 'commands');
     expect(storage.getProjectCommandsDir()).toBe(expected);
   });
 
-  it('getMcpOAuthTokensPath returns ~/.qwen/mcp-oauth-tokens.json', () => {
-    const expected = underHome('.qwen', 'mcp-oauth-tokens.json');
+  it('getMcpOAuthTokensPath returns ~/.10router/mcp-oauth-tokens.json', () => {
+    const expected = underHome('.10router', 'mcp-oauth-tokens.json');
     expect(Storage.getMcpOAuthTokensPath()).toBe(expected);
   });
 });
@@ -167,8 +169,8 @@ describe('Storage – getRuntimeBaseDir / setRuntimeBaseDir', () => {
 
   it('resolves relative paths in setRuntimeBaseDir using explicit cwd', () => {
     const cwd = path.resolve('workspace', 'projectA');
-    Storage.setRuntimeBaseDir('.qwen', cwd);
-    expect(Storage.getRuntimeBaseDir()).toBe(path.join(cwd, '.qwen'));
+    Storage.setRuntimeBaseDir('.10router', cwd);
+    expect(Storage.getRuntimeBaseDir()).toBe(path.join(cwd, '.10router'));
   });
 
   it('ignores cwd when path is absolute', () => {
@@ -235,7 +237,7 @@ describe('Storage – getPlansDir', () => {
     mockRealpathSync.mockReset();
   });
 
-  it('defaults to ~/.qwen/plans when plansDirectory is not configured', () => {
+  it('defaults to ~/.10router/plans when plansDirectory is not configured', () => {
     expect(Storage.getPlansDir(projectRoot)).toBe(
       path.join(Storage.getGlobalQwenDir(), 'plans'),
     );
@@ -427,7 +429,7 @@ describe('Storage – runtime path methods use getRuntimeBaseDir', () => {
   });
 });
 
-describe('Storage – config paths remain at ~/.qwen regardless of runtime dir', () => {
+describe('Storage – config paths remain at ~/.10router regardless of runtime dir', () => {
   const globalQwenDir = Storage.getGlobalQwenDir();
   isolateRuntimeDir(() => {
     Storage.setRuntimeBaseDir(path.resolve('custom-runtime'));
@@ -437,11 +439,11 @@ describe('Storage – config paths remain at ~/.qwen regardless of runtime dir',
   it.each([
     ...GLOBAL_CONFIG_PATHS,
     ['getGoogleAccountsPath', 'google_accounts.json'] as const,
-  ])('%s still uses ~/.qwen', (method, file) => {
+  ])('%s still uses ~/.10router', (method, file) => {
     expect(Storage[method]()).toBe(path.join(globalQwenDir, file));
   });
 
-  it('getUserSkillsDirs still includes ~/.qwen/skills', () => {
+  it('getUserSkillsDirs still includes ~/.10router/skills', () => {
     const skillsDirs = new Storage('/tmp/project').getUserSkillsDirs();
     expect(
       skillsDirs.some((dir) => dir === path.join(globalQwenDir, 'skills')),
@@ -457,9 +459,9 @@ describe('Storage – QWEN_HOME env var', () => {
     restoreEnv('QWEN_HOME', originalEnv);
   });
 
-  it('defaults to ~/.qwen when QWEN_HOME is not set', () => {
+  it('defaults to ~/.10router when QWEN_HOME is not set', () => {
     delete process.env['QWEN_HOME'];
-    expect(Storage.getGlobalQwenDir()).toBe(underHome('.qwen'));
+    expect(Storage.getGlobalQwenDir()).toBe(underHome('.10router'));
   });
 
   it('uses QWEN_HOME when set to absolute path', () => {
@@ -484,10 +486,10 @@ describe('Storage – QWEN_HOME env var', () => {
     process.env['QWEN_HOME'] = configDir;
     const storage = new Storage(projectDir);
     expect(storage.getWorkspaceSettingsPath()).toBe(
-      path.join(projectDir, '.qwen', 'settings.json'),
+      path.join(projectDir, '.10router', 'settings.json'),
     );
     expect(storage.getProjectCommandsDir()).toBe(
-      path.join(projectDir, '.qwen', 'commands'),
+      path.join(projectDir, '.10router', 'commands'),
     );
   });
 
@@ -529,8 +531,8 @@ describe('Storage – runtime base dir async context isolation', () => {
     Storage.setRuntimeBaseDir(path.resolve('global-runtime'));
     const cwd = path.resolve('workspace', 'project-a');
 
-    await Storage.runWithRuntimeBaseDir('.qwen', cwd, async () => {
-      expect(Storage.getRuntimeBaseDir()).toBe(path.join(cwd, '.qwen'));
+    await Storage.runWithRuntimeBaseDir('.10router', cwd, async () => {
+      expect(Storage.getRuntimeBaseDir()).toBe(path.join(cwd, '.10router'));
     });
   });
 
@@ -834,7 +836,7 @@ describe('Storage – ensureAuditFallbackDir', () => {
     () => {
       // mkdirSync(recursive) follows symlinks ABOVE the leaf and lstat skips
       // only the FINAL one, so a leaf-only check misses a redirected parent.
-      // Planting `audits` is one raceless `ln -s`: ~/.qwen predates it.
+      // Planting `audits` is one raceless `ln -s`: ~/.10router predates it.
       withTemp('audit-attacker-', (attacker) => {
         actualFs.symlinkSync(attacker, path.join(home, 'audits'));
         try {

@@ -54,7 +54,7 @@ export function runFetchDiff(args: FetchDiffArgs): FetchDiffResult {
   // An empty or directory --out resolves to the cwd or dies EISDIR AFTER the
   // fetch — classify it before fetching.
   assertWritableOutPath(args.out);
-  // Lightweight mode's first writer into `.qwen/tmp`: refused before the
+  // Lightweight mode's first writer into `.10router/tmp`: refused before the
   // auth gate and the fetch, like every other guarded command — a
   // redirected scratch directory is not a round that can run, and nothing
   // it costs should be paid first.

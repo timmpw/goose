@@ -47,12 +47,12 @@ describe('ChatRecordingService.getActiveTranscriptPath', () => {
 
   beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-active-transcript-'));
-    projectDir = path.join(root, '.qwen', 'projects', 'test-project');
+    projectDir = path.join(root, '.10router', 'projects', 'test-project');
     sessionId = 'test-session-id';
     storage = {
-      getRuntimeBaseDir: () => path.join(root, '.qwen'),
+      getRuntimeBaseDir: () => path.join(root, '.10router'),
       getProjectDir: () => projectDir,
-      getProjectTempDir: () => path.join(root, '.qwen', 'tmp'),
+      getProjectTempDir: () => path.join(root, '.10router', 'tmp'),
     };
   });
 

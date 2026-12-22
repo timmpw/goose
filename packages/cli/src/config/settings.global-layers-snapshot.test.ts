@@ -806,7 +806,7 @@ describe('Settings global layers snapshot', () => {
       const redirectedHome = '/mock/redirected-home';
       const redirectedUserPath = path.join(
         redirectedHome,
-        '.qwen',
+        '.10router',
         'settings.json',
       );
       const files = new Map<string, string>([
@@ -827,7 +827,7 @@ describe('Settings global layers snapshot', () => {
       const envBefore = { ...process.env };
 
       const loaded = readSettingsSnapshot(MOCK_WORKSPACE_DIR, {
-        environment: { QWEN_HOME: path.join(redirectedHome, '.qwen') },
+        environment: { QWEN_HOME: path.join(redirectedHome, '.10router') },
         workspaceTrusted: true,
       });
 

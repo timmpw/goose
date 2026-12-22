@@ -1089,16 +1089,16 @@ describe('HookSystem', () => {
       event: HookEventName.InstructionsLoaded,
       outputType: DefaultHookOutput,
       args: [
-        '/repo/QWEN.md',
+        '/repo/10ROUTER.md',
         'local',
         'include',
         {
           triggerFilePath: '/repo/src/app.ts',
-          parentFilePath: '/repo/QWEN.md',
+          parentFilePath: '/repo/10ROUTER.md',
         },
         signal,
       ],
-      required: ['/repo/QWEN.md', 'project', 'session_start'],
+      required: ['/repo/10ROUTER.md', 'project', 'session_start'],
       defaults: [{}, undefined],
     },
     {

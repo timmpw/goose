@@ -9707,7 +9707,7 @@ describe('SessionTranscriptReader', () => {
     it('persists and reuses prompt-time sidecar for project-owned worktree sessions while rejecting foreign worktrees and honoring allowSidecarWrite=false', async () => {
       const worktreeCwd = path.join(
         workspaceDir,
-        '.qwen',
+        '.10router',
         'worktrees',
         'task-wt',
       );
@@ -9778,7 +9778,7 @@ describe('SessionTranscriptReader', () => {
       const foreignWorktreeCwd = path.join(
         runtimeDir,
         'other-repo',
-        '.qwen',
+        '.10router',
         'worktrees',
         'task-wt',
       );

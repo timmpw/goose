@@ -21,7 +21,7 @@ function makeWorktree(
   overrides: Partial<DaemonGitWorktree> = {},
 ): DaemonGitWorktree {
   return {
-    path: `/repo/.qwen/worktrees/${slug}`,
+    path: `/repo/.10router/worktrees/${slug}`,
     head: 'a'.repeat(40),
     branch: `qwen/${slug}`,
     detached: false,

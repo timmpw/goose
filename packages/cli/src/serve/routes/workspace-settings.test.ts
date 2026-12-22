@@ -588,7 +588,7 @@ describe('POST /workspace/settings', () => {
     );
   });
 
-  it('persists to the user scope (~/.qwen/settings.json)', async () => {
+  it('persists to the user scope (~/.10router/settings.json)', async () => {
     const { app, persistSetting, broadcastSettingsChanged } = makeApp();
 
     const res = await request(app).post('/workspace/settings').send({
@@ -604,7 +604,7 @@ describe('POST /workspace/settings', () => {
       value: 7,
     });
     // 'user' must map to SettingScope.User ('User') so the value lands in
-    // ~/.qwen/settings.json rather than the workspace file.
+    // ~/.10router/settings.json rather than the workspace file.
     expect(persistSetting).toHaveBeenCalledWith(
       '/workspace',
       'User',
@@ -635,7 +635,7 @@ describe('POST /workspace/settings', () => {
 
   // R8-1: `stripWorkspaceRestrictedSettings` drops these before every merge, so
   // a workspace-scope write persists a committable dead entry into the repo's
-  // .qwen/settings.json and answers 200 + requiresRestart while the feature
+  // .10router/settings.json and answers 200 + requiresRestart while the feature
   // never turns on. The TUI dialog already filters them; the API did not.
   it.each([
     ['tools.workflowsEnabled', true],
@@ -1946,7 +1946,7 @@ describe('Web Shell worktree retention setting', () => {
 });
 
 describe('worktree.root setting', () => {
-  it('exposes worktree.root in GET /workspace/settings with default .qwen/worktrees', async () => {
+  it('exposes worktree.root in GET /workspace/settings with default .10router/worktrees', async () => {
     const { app } = makeApp();
     const response = await request(app).get('/workspace/settings');
     expect(response.status).toBe(200);
@@ -1956,12 +1956,12 @@ describe('worktree.root setting', () => {
     expect(descriptor).toMatchObject({
       key: 'worktree.root',
       type: 'string',
-      default: '.qwen/worktrees',
-      values: { effective: '.qwen/worktrees' },
+      default: '.10router/worktrees',
+      values: { effective: '.10router/worktrees' },
     });
   });
 
-  it.each(['.worktrees', 'tmp/qwen-wt', '.qwen/wt'])(
+  it.each(['.worktrees', 'tmp/qwen-wt', '.10router/wt'])(
     'persists valid repository-relative worktree.root %s',
     async (value) => {
       const { app, persistSetting } = makeApp();
@@ -1986,7 +1986,7 @@ describe('worktree.root setting', () => {
     'a/../../escape',
     '.git',
     '.git/wt',
-    '.qwen',
+    '.10router',
     '.',
     '',
     '~/wt',

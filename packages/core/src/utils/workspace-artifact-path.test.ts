@@ -12,14 +12,14 @@ import {
 } from './workspace-artifact-path.js';
 
 const agent = '/mnt/workspace/w/agent';
-const myWorktree = `${agent}/.qwen/worktrees/my-feature`;
+const myWorktree = `${agent}/.10router/worktrees/my-feature`;
 
 describe('resolveBoundWorkspaceRoot', () => {
   it('returns the directory unchanged for an ordinary session cwd', () => {
     expect(resolveBoundWorkspaceRoot(agent)).toBe(path.resolve(agent));
   });
 
-  it('strips a .qwen/worktrees/<slug> suffix', () => {
+  it('strips a .10router/worktrees/<slug> suffix', () => {
     expect(resolveBoundWorkspaceRoot(myWorktree)).toBe(path.resolve(agent));
   });
 
@@ -31,7 +31,7 @@ describe('resolveBoundWorkspaceRoot', () => {
   it('treats a worktree whose bound workspace is the filesystem root', () => {
     const worktree = path.join(
       path.parse(process.cwd()).root,
-      '.qwen',
+      '.10router',
       'worktrees',
       'feature',
     );
@@ -53,26 +53,26 @@ describe('resolveBoundWorkspaceRoot', () => {
     expect(resolveBoundWorkspaceRoot(standaloneRepo, 'worktrees')).toBe(
       path.resolve(standaloneRepo),
     );
-    // Legacy .qwen/worktrees/<slug> must still strip to repo root, not `.qwen`,
+    // Legacy .10router/worktrees/<slug> must still strip to repo root, not `.10router`,
     // even when worktree.root is configured as `worktrees`.
     expect(resolveBoundWorkspaceRoot(myWorktree, 'worktrees')).toBe(
       path.resolve(agent),
     );
-    // R2-4: a custom root that itself ends with `.qwen/worktrees` (e.g.
-    // `sub/.qwen/worktrees`) must strip the full 3-segment root to `/repo`,
+    // R2-4: a custom root that itself ends with `.10router/worktrees` (e.g.
+    // `sub/.10router/worktrees`) must strip the full 3-segment root to `/repo`,
     // not stop at `/repo/sub`.
-    const nestedCustom = `${agent}/sub/.qwen/worktrees/my-feature`;
+    const nestedCustom = `${agent}/sub/.10router/worktrees/my-feature`;
     expect(
-      resolveBoundWorkspaceRoot(nestedCustom, 'sub/.qwen/worktrees', agent),
+      resolveBoundWorkspaceRoot(nestedCustom, 'sub/.10router/worktrees', agent),
     ).toBe(path.resolve(agent));
     expect(
       toCanonicalWorkspaceArtifactPath(
         `${nestedCustom}/report.csv`,
         nestedCustom,
-        'sub/.qwen/worktrees',
+        'sub/.10router/worktrees',
         agent,
       ),
-    ).toBe('sub/.qwen/worktrees/my-feature/report.csv');
+    ).toBe('sub/.10router/worktrees/my-feature/report.csv');
   });
 
   it('does not strip a custom prefix when worktreeRoot is invalid', () => {
@@ -93,7 +93,7 @@ describe('toCanonicalWorkspaceArtifactPath', () => {
   it('anchors a worktree file at the bound workspace root', () => {
     expect(
       toCanonicalWorkspaceArtifactPath(`${myWorktree}/report.csv`, myWorktree),
-    ).toBe('.qwen/worktrees/my-feature/report.csv');
+    ).toBe('.10router/worktrees/my-feature/report.csv');
     const customWorktree = `${agent}/.worktrees/my-feature`;
     expect(
       toCanonicalWorkspaceArtifactPath(

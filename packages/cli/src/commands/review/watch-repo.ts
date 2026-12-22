@@ -262,7 +262,7 @@ export function watchRepoCursorPath(
   const key = filters ? filterKey(filters) : null;
   return join(
     root,
-    '.qwen',
+    '.10router',
     'tmp',
     'review-watch',
     normalizeGhHostForUrl(host).replace(':', '_'),

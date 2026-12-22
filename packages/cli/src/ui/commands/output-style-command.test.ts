@@ -24,7 +24,7 @@ vi.mock('@qwen-code/serve/support/i18n/index.js', () => ({
 const mockedT = vi.mocked(t);
 
 // The catalog is read from disk; substitute a fixed one so the test never
-// depends on the developer's own ~/.qwen/output-styles.
+// depends on the developer's own ~/.10router/output-styles.
 vi.mock(
   '@qwen-code/qwen-code-core/core/output-style-files.js',
   async (importOriginal) => ({

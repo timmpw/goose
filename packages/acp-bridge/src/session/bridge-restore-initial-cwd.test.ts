@@ -16,7 +16,7 @@ import {
   WS_A,
 } from '../internal/testUtils.js';
 
-const WORKTREE_ROOT = path.join(WS_A, '.qwen', 'worktrees');
+const WORKTREE_ROOT = path.join(WS_A, '.10router', 'worktrees');
 const WORKTREE_PATH = path.join(WORKTREE_ROOT, 'task-alpha');
 
 describe('createAcpSessionBridge — restore initialCwd pass-through', () => {

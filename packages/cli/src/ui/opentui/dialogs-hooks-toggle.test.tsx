@@ -716,7 +716,7 @@ describe('OpenTuiHooksDialog health and toggle', () => {
               config: skillCmd,
               enabled: true,
               trustGated: true,
-              skillRoot: '/repo/.qwen/skills/demo',
+              skillRoot: '/repo/.10router/skills/demo',
             },
           ],
         }),

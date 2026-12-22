@@ -39,7 +39,7 @@ export PROVIDER_CONTEXT_TOKEN=replace-me
 ```
 
 For a managed launch, export both values before starting Qwen. Qwen loads
-trusted repository `.env` and `.qwen/.env` files before resolving this
+trusted repository `.env` and `.10router/.env` files before resolving this
 manifest; those files can fill a missing value but cannot override an existing
 process environment value. Treat the repository, its environment files, and
 same-UID code as trusted, or use a separately isolated service boundary.

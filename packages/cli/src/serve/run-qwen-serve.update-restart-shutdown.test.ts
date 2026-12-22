@@ -148,7 +148,7 @@ describe('runQwenServe update-restart shutdown recovery', () => {
     );
     capturedRestarter.close = undefined;
     capturedChannelManager.manager = undefined;
-    vi.stubEnv('QWEN_HOME', path.join(tmpDir, '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(tmpDir, '.10router'));
     vi.stubEnv('QWEN_RUNTIME_DIR', path.join(tmpDir, 'runtime'));
   });
 
@@ -211,9 +211,9 @@ describe('runQwenServe update-restart shutdown recovery', () => {
 
   it('continues update restart when a configured channel worker stopped cleanly', async () => {
     const workspace = path.join(tmpDir, 'project');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ channels: { telegram: { type: 'telegram' } } }),
     );
     const worker = makeWorker({
@@ -288,9 +288,9 @@ describe('runQwenServe update-restart shutdown recovery', () => {
 
   it('aborts update restart when an enabled channel worker fails to stop', async () => {
     const workspace = path.join(tmpDir, 'project');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ channels: { telegram: { type: 'telegram' } } }),
     );
     const worker = makeWorker({

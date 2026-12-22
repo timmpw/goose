@@ -659,7 +659,7 @@ describe('Hosted Harness per-turn performance — adversarial surfaces', () => {
       cwds.push(cwd);
     }
     const workspaceSettingsPath = (cwd: string) =>
-      path.join(cwd, '.qwen', 'settings.json');
+      path.join(cwd, '.10router', 'settings.json');
     const first = loadHostedSettings(cwds[0]!);
     expect(path.resolve(first.workspace.path)).toBe(
       workspaceSettingsPath(cwds[0]!),

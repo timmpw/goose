@@ -187,7 +187,7 @@ describe('bundled autofix-pr skill listing gate', () => {
       host: 'github.com',
       targetDir: directory,
       preparedAt: null,
-      worktree: path.join(directory, '.qwen', 'tmp', `autofix-pr-${pr}`),
+      worktree: path.join(directory, '.10router', 'tmp', `autofix-pr-${pr}`),
       authorCanPush: true,
     });
   }
@@ -204,7 +204,7 @@ describe('bundled autofix-pr skill listing gate', () => {
   /** The state file `prepare`/`schedule` write, which survives a restart.
    * Without a task id: the shape a watch saved before tasks had ids left. */
   function writeWatchState(sessionId: string, task?: string, pr = 7): void {
-    const tmp = path.join(directory, '.qwen', 'tmp');
+    const tmp = path.join(directory, '.10router', 'tmp');
     mkdirSync(tmp, { recursive: true });
     writeFileSync(
       path.join(tmp, `autofix-pr-${pr}-state.json`),
@@ -441,7 +441,7 @@ describe('bundled autofix-pr skill listing gate', () => {
   it.skipIf(process.platform === 'win32')(
     'refuses a state path that is no regular file, without blocking on it',
     async () => {
-      // The fix agent's worktree lives in this same `.qwen/tmp`, so it can
+      // The fix agent's worktree lives in this same `.10router/tmp`, so it can
       // plant anything at the state path. A FIFO would make a plain open wait
       // for a writer forever and wedge the session's own thread — this case
       // would time out rather than fail. A symlink must not be followed.
@@ -457,7 +457,7 @@ describe('bundled autofix-pr skill listing gate', () => {
       });
       const config = await setupSession('sess-fifo');
       await config.getCronScheduler().enableDurable('sess-fifo');
-      const tmp = path.join(directory, '.qwen', 'tmp');
+      const tmp = path.join(directory, '.10router', 'tmp');
       mkdirSync(tmp, { recursive: true });
       const statePath = path.join(tmp, 'autofix-pr-7-state.json');
 
@@ -536,7 +536,7 @@ describe('bundled autofix-pr skill listing gate', () => {
   });
 
   it('leaves a project-level skill of the same name ungated', async () => {
-    const skillDir = path.join(directory, '.qwen', 'skills', 'autofix-pr');
+    const skillDir = path.join(directory, '.10router', 'skills', 'autofix-pr');
     mkdirSync(skillDir, { recursive: true });
     writeFileSync(
       path.join(skillDir, 'SKILL.md'),

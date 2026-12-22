@@ -44,8 +44,8 @@ const hostQwenDir = Storage.getGlobalQwenDir();
 // settings, saved memories, tool-usage history, and extensions. Inherited
 // from the host, that dir is live user state and the run is only as
 // reproducible as whatever happens to sit in it. Hosted runners have an empty
-// `~/.qwen` and never noticed; the persistent pool (#10085) does not, and
-// there a populated `~/.qwen/memories` made managed auto-memory recall issue
+// `~/.10router` and never noticed; the persistent pool (#10085) does not, and
+// there a populated `~/.10router/memories` made managed auto-memory recall issue
 // its own model request ahead of the agent's first turn. The SDK suites
 // script the fake OpenAI server by `requestIndex`, so that extra request
 // shifted every index: each scripted tool call landed on the recall selector
@@ -84,7 +84,7 @@ let originalMemoryContent: string | null = null;
  *
  * The suites that talk to a real model rely on ambient auth. CI supplies it
  * through the environment, but a developer's typically lives in
- * `~/.qwen/settings.json`: as credentials under `security.auth`, as provider
+ * `~/.10router/settings.json`: as credentials under `security.auth`, as provider
  * keys in the `env` block, or as routing in `model` / `modelProviders`. There
  * is no subset of those that is safe to carry alone, so the file goes across
  * whole and a developer's setup keeps working exactly as it does today.
@@ -93,7 +93,7 @@ let originalMemoryContent: string | null = null;
  * files: saved memories, tool-usage history, extensions, skills, commands.
  * That is the state a run has no business depending on, and the state that
  * made these suites fail. Carrying settings.json forward keeps whatever the
- * persistent pool relies on for credentials — its `~/.qwen` is populated,
+ * persistent pool relies on for credentials — its `~/.10router` is populated,
  * which is how the memories got there — so this narrows the blast radius to
  * the files without gambling on where CI's auth comes from.
  */
@@ -276,7 +276,7 @@ async function restoreMemoryFile() {
       await writeFile(memoryFilePath, originalMemoryContent, 'utf-8');
     } catch (e) {
       // Best-effort restore: on the persistent pool runners a privileged job
-      // can leave a readable-but-unwritable QWEN.md behind, and the throw
+      // can leave a readable-but-unwritable 10ROUTER.md behind, and the throw
       // turned every all-green E2E run on that host red with no failing test
       // ('Startup Error: EACCES'; #10325). Keep the warning visible so the
       // poisoned host is still diagnosable.

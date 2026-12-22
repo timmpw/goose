@@ -45,7 +45,7 @@ function richSnapshot(): ManagedDiagnosticContextUsage {
       contextWindowSize: 200_000,
       details: [
         { category: 'builtinTools', name: 'read_file', tokens: 20 },
-        { category: 'memoryFiles', name: 'QWEN.md', tokens: 5 },
+        { category: 'memoryFiles', name: '10ROUTER.md', tokens: 5 },
         { category: 'skills', name: 'review', tokens: 5 },
       ],
     },
@@ -128,7 +128,7 @@ describe('ManagedContextUsagePanel', () => {
     expect(container.textContent).toContain('Context Usage');
     expect(container.textContent).toContain('30.0%');
     expect(container.textContent).toContain('read_file');
-    expect(container.textContent).toContain('QWEN.md');
+    expect(container.textContent).toContain('10ROUTER.md');
     expect(container.textContent).toContain('Categories are local estimates');
     expect(container.textContent).toContain('Observed');
     // Absent contract facts stay hidden, and no row opens a local file.
@@ -137,7 +137,7 @@ describe('ManagedContextUsagePanel', () => {
     expect(
       container.querySelector('[data-web-shell-context-meter]'),
     ).not.toBeNull();
-    for (const name of ['read_file', 'QWEN.md', 'review']) {
+    for (const name of ['read_file', '10ROUTER.md', 'review']) {
       const row = Array.from(container.querySelectorAll('button')).find(
         (element) => element.textContent === name,
       );

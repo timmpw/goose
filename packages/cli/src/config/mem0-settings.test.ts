@@ -166,7 +166,7 @@ describe('bundled Mem0 settings', () => {
       expect(
         bundledMem0Hooks({
           command: 'node',
-          args: ['/repo/.qwen/shim/loader.js'],
+          args: ['/repo/.10router/shim/loader.js'],
           env: { QWEN_BUNDLED_MEM0_CONFIG: '{}' },
           includeTools: ['context_search', 'context_remember'],
           scope,

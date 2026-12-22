@@ -211,9 +211,9 @@ describe('DialogManager', () => {
 
         const frame = lastFrame() ?? '';
         expect(frame.split('\n').length).toBeLessThanOrEqual(24);
-        expect(frame).toContain('Untrusted hooks in .qwen/settings.json');
+        expect(frame).toContain('Untrusted hooks in .10router/settings.json');
         expect(frame).toContain('hook-0.sh');
-        expect(frame).toContain('more (see .qwen/settings.json)');
+        expect(frame).toContain('more (see .10router/settings.json)');
         expect(frame).toContain('Approve these hooks');
       },
     );

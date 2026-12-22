@@ -564,13 +564,13 @@ export function remoteRef(
 /**
  * Whether a checkout holds work git reports, or null when git cannot read it.
  * The flags override `status.showUntrackedFiles` and submodule `ignore`
- * settings, as this directory's other scans do. Only `.qwen` is the watch's:
+ * settings, as this directory's other scans do. Only `.10router` is the watch's:
  * anything beside its `tmp` directory under there is the user's work. An
- * in-place watch's checkout holds the watch's own files under `.qwen/tmp`,
+ * in-place watch's checkout holds the watch's own files under `.10router/tmp`,
  * so its dirty checks use this, not `hasUncommittedChanges`.
  */
 export function checkoutHoldsWork(path: string): boolean | null {
-  // -z: porcelain v1 C-quotes a non-ASCII path, and a quoted `.qwen/tmp`
+  // -z: porcelain v1 C-quotes a non-ASCII path, and a quoted `.10router/tmp`
   // watch file would read as the user's work. NUL-delimited records carry
   // the path as git stores it; a rename's old path is its own record and,
   // not starting `??`, still counts as work.
@@ -590,7 +590,7 @@ export function checkoutHoldsWork(path: string): boolean | null {
     record.startsWith('??') && isUnderQwen(record.slice(3));
   if (records.some((record) => !onlyWatchDir(record))) return true;
   if (records.length === 0) return false;
-  // Only `.qwen` is untracked: ask what it holds besides the watch's `tmp`.
+  // Only `.10router` is untracked: ask what it holds besides the watch's `tmp`.
   const userFiles = gitOpt(
     '--no-optional-locks',
     '-C',
@@ -599,16 +599,16 @@ export function checkoutHoldsWork(path: string): boolean | null {
     '--others',
     '--exclude-standard',
     '--',
-    '.qwen',
+    '.10router',
     ':(exclude).qwen/tmp',
   );
   if (userFiles === null) return null;
   return userFiles.trim() !== '';
 }
 
-/** A porcelain path at or under `.qwen`. */
+/** A porcelain path at or under `.10router`. */
 function isUnderQwen(file: string): boolean {
-  return file === '.qwen' || file.startsWith('.qwen/');
+  return file === '.10router' || file.startsWith('.10router/');
 }
 
 /**

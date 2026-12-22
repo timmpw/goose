@@ -1522,10 +1522,10 @@ describe('createWorkflowSandbox security', () => {
 
   it('agent({workingDir}) is passed through to dispatch', async () => {
     const { result, opts } = await agentWith(
-      'workingDir: ".qwen/tmp/review-pr-7"',
+      'workingDir: ".10router/tmp/review-pr-7"',
     );
     expect(result).toBe('done');
-    expect(opts.workingDir).toBe('.qwen/tmp/review-pr-7');
+    expect(opts.workingDir).toBe('.10router/tmp/review-pr-7');
   });
 
   it('agent({workingDir}) rejects invalid values', async () => {

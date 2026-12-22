@@ -171,7 +171,7 @@ describe.skipIf(process.platform === 'win32')(
       git(repo, 'add', 'README.md');
       git(repo, 'commit', '-m', 'base');
       // The launch directory's own branch deliberately has no PR.
-      worktree = path.join(repo, '.qwen', 'worktrees', 'fix');
+      worktree = path.join(repo, '.10router', 'worktrees', 'fix');
       git(repo, 'worktree', 'add', worktree, '-b', WORKTREE_BRANCH);
       fs.writeFileSync(path.join(worktree, 'change.txt'), 'change\n');
       git(worktree, 'add', 'change.txt');
@@ -393,7 +393,7 @@ describe.skipIf(process.platform === 'win32')(
     it('binds through a chained cd with intervening commands and a redirect', async () => {
       const body = path.join(tmp, 'body.md');
       await run(
-        `cd ${repo} && printf 'body\\n' > ${body} && wc -l ${body} && cd .qwen/worktrees/fix && gh pr create --title "fix(managed-agent): dedupe" --body-file ${body} 2>&1 | tail -5`,
+        `cd ${repo} && printf 'body\\n' > ${body} && wc -l ${body} && cd .10router/worktrees/fix && gh pr create --title "fix(managed-agent): dedupe" --body-file ${body} 2>&1 | tail -5`,
       );
 
       const prs = await waitForSidecar();
@@ -427,7 +427,7 @@ describe.skipIf(process.platform === 'win32')(
       // tree-sitter spells single quotes as `raw_string` rather than
       // `string`. Rejecting that node left this spelling unbound while the
       // double-quoted one worked.
-      const spaced = path.join(repo, '.qwen', 'worktrees', 'with space');
+      const spaced = path.join(repo, '.10router', 'worktrees', 'with space');
       git(repo, 'worktree', 'add', spaced, '-b', 'fix/spaced');
       const result = await run(`cd '${spaced}' && gh pr create --fill`);
       expect(result.error).toBeUndefined();
@@ -505,7 +505,7 @@ describe.skipIf(process.platform === 'win32')(
       // `resolved` result with no notice.
       const created = path.join(
         repo,
-        '.qwen',
+        '.10router',
         'worktrees',
         'created-during-run',
       );

@@ -15,7 +15,7 @@ rm -f chrome-extension.zip
 rm -f chrome-extension-store.zip
 
 # Remove log files (ignore permission issues)
-rm -f "$HOME/.qwen/chrome-bridge/qwen-bridge-host.log" 2>/dev/null || true
+rm -f "$HOME/.10router/chrome-bridge/qwen-bridge-host.log" 2>/dev/null || true
 rm -f /tmp/qwen-bridge-host.log 2>/dev/null || true
 rm -f /tmp/qwen-server.log 2>/dev/null || true
 

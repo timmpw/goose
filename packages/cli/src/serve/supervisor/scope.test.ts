@@ -415,7 +415,7 @@ it('rejects a non-regular worktree sidecar', async () => {
 });
 
 it('uses the trusted workspace route rather than a same-name operator model', async () => {
-  const directory = join(runtime.workspaceCwd, '.qwen');
+  const directory = join(runtime.workspaceCwd, '.10router');
   await mkdir(directory);
   await writeFile(
     join(directory, 'settings.json'),

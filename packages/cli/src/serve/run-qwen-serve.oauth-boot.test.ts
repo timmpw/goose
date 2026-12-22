@@ -105,7 +105,7 @@ describe('runQwenServe pure OAuth bootstrap', () => {
     );
     workspace = path.join(tmpDir, 'project');
     fs.mkdirSync(workspace);
-    vi.stubEnv('QWEN_HOME', path.join(tmpDir, '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(tmpDir, '.10router'));
     vi.stubEnv('QWEN_RUNTIME_DIR', path.join(tmpDir, 'runtime'));
     vi.stubEnv('QWEN_SERVER_TOKEN', undefined);
     vi.stubEnv('QWEN_SERVE_OAUTH_CONFIG', undefined);

@@ -93,7 +93,7 @@ const readdir = vi.mocked(fs.promises.readdir) as Mock<
 const stat = vi.mocked(fs.promises.stat) as Mock<
   (path: fs.PathLike) => Promise<fs.Stats>
 >;
-const IDE_DIR = path.join('/home/test', '.qwen', 'ide');
+const IDE_DIR = path.join('/home/test', '.10router', 'ide');
 const lockFile = (port: string) => path.join(IDE_DIR, `${port}.lock`);
 const legacyFile = (id: string) =>
   path.join('/tmp', `qwen-code-ide-server-${id}.json`);

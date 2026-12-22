@@ -35,7 +35,7 @@ function writeWorktreeSettings(
   target: RetentionTestRuntime,
   worktree: Record<string, unknown>,
 ): void {
-  const dir = path.join(target.repo, '.qwen');
+  const dir = path.join(target.repo, '.10router');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'settings.json'),

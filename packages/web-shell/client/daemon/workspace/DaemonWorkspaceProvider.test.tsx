@@ -186,7 +186,7 @@ const sdkMocks = vi.hoisted(() => {
       installWorkspaceSkill.mockResolvedValue({
         skillName: 'review',
         scope: 'workspace',
-        installedPath: '/mock-workspace/.qwen/skills/review/SKILL.md',
+        installedPath: '/mock-workspace/.10router/skills/review/SKILL.md',
       });
       deleteWorkspaceSkill.mockReset();
       deleteWorkspaceSkill.mockResolvedValue({
@@ -220,7 +220,7 @@ const sdkMocks = vi.hoisted(() => {
         files: [],
       });
       readWorkspaceFile.mockReset();
-      readWorkspaceFile.mockResolvedValue({ path: 'QWEN.md', text: '' });
+      readWorkspaceFile.mockResolvedValue({ path: '10ROUTER.md', text: '' });
       writeWorkspaceMemory.mockReset();
       writeWorkspaceMemory.mockResolvedValue({ ok: true });
       listWorkspaceAgents.mockReset();

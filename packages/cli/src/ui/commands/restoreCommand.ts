@@ -93,7 +93,7 @@ async function restoreAction(
     return {
       type: 'message',
       messageType: 'error',
-      content: 'Could not determine the .qwen directory path.',
+      content: 'Could not determine the .10router directory path.',
     };
   }
 

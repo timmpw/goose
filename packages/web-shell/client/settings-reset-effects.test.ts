@@ -16,7 +16,7 @@ function resetParams(
   return {
     key: 'ui.theme',
     scope: 'user',
-    effective: 'Qwen Light',
+    effective: '10Router Light',
     isSecondaryPanel: false,
     localAppearance: false,
     providedTheme: undefined,
@@ -55,7 +55,9 @@ describe('applySettingsResetEffects localAppearance', () => {
   it('still refreshes active workspace settings for a secondary user theme reset', async () => {
     const reloadWorkspaceSettings = vi.fn(async () => ({
       data: {
-        settings: [{ key: 'ui.theme', values: { effective: 'Qwen Light' } }],
+        settings: [
+          { key: 'ui.theme', values: { effective: '10Router Light' } },
+        ],
       },
       superseded: false,
     }));
@@ -147,8 +149,8 @@ describe('applySettingsResetEffects user-level host opinion', () => {
     const onThemeResolved = vi.fn();
     const params = resetParams({
       key: 'ui.theme',
-      effective: 'Qwen Light',
-      userEffective: 'Qwen Dark',
+      effective: '10Router Light',
+      userEffective: '10Router Dark',
       onThemeResolvedRef: { current: onThemeResolved },
     });
 
@@ -383,7 +385,7 @@ describe('applySettingsResetEffects guards', () => {
     const themeParams = resetParams({
       key: 'ui.theme',
       scope: 'workspace',
-      effective: 'Qwen Light',
+      effective: '10Router Light',
       providedTheme: 'dark',
     });
     applySettingsResetEffects(themeParams);
@@ -478,8 +480,8 @@ describe('applySettingsResetEffects operator-scope host opinion', () => {
     const params = resetParams({
       key: 'ui.theme',
       scope: 'user',
-      effective: 'Qwen Light',
-      userEffective: 'Qwen Light',
+      effective: '10Router Light',
+      userEffective: '10Router Light',
     });
 
     applySettingsResetEffects(params);
@@ -549,10 +551,10 @@ describe('applySettingsResetEffects operator-scope host opinion', () => {
           settings: [
             {
               key: 'ui.theme',
-              default: 'Qwen Dark',
+              default: '10Router Dark',
               values: {
-                effective: 'Qwen Dark',
-                userEffective: 'Qwen Light',
+                effective: '10Router Dark',
+                userEffective: '10Router Light',
               },
             },
           ],

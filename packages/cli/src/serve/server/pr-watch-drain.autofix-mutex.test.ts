@@ -288,7 +288,12 @@ describe('pr-watch-drain autofix-pr mutex and comment prompt rendering', () => {
     const trustedWs = mkTempDir('autofix-trusted-');
     const untrustedWs = mkTempDir('autofix-untrusted-');
     const externalWorktree = mkTempDir('autofix-linked-wt-');
-    const nestedWorktree = path.join(trustedWs, '.qwen', 'worktrees', 'wt-77');
+    const nestedWorktree = path.join(
+      trustedWs,
+      '.10router',
+      'worktrees',
+      'wt-77',
+    );
     mkdirSync(nestedWorktree, { recursive: true });
 
     const writeAutofixState = (
@@ -429,7 +434,7 @@ describe('pr-watch-drain autofix-pr mutex and comment prompt rendering', () => {
     await writeMatchingCronTask(trustedRuntime, linkedWritten.state);
     expect(await checker(PR, [trustedWs])).toBe(true);
 
-    // Watch rooted in <workspace>/.qwen/worktrees/<name> is detected even when
+    // Watch rooted in <workspace>/.10router/worktrees/<name> is detected even when
     // the session is dormant (not returned by bridge.listWorkspaceSessions).
     rmSync(linkedWritten.paths.statePath, { force: true });
     const dormantRuntime = makeRuntime(trustedWs, true, []);
@@ -454,7 +459,7 @@ describe('pr-watch-drain autofix-pr mutex and comment prompt rendering', () => {
           effectiveEnv: {
             HOME: homeDir,
             USERPROFILE: homeDir,
-            QWEN_HOME: path.join(homeDir, '.qwen'),
+            QWEN_HOME: path.join(homeDir, '.10router'),
             QWEN_CODE_SYSTEM_SETTINGS_PATH: path.join(
               homeDir,
               'missing-system-settings.json',
@@ -469,15 +474,15 @@ describe('pr-watch-drain autofix-pr mutex and comment prompt rendering', () => {
     for (const { root, relative } of [
       { root: 'custom-wt', relative: 'custom-wt/sess-1' },
       {
-        root: '.qwen/worktrees/team',
-        relative: '.qwen/worktrees/team/sess-1',
+        root: '.10router/worktrees/team',
+        relative: '.10router/worktrees/team/sess-1',
       },
     ]) {
       const workspaceCwd = mkTempDir('autofix-custom-ws-');
       const homeDir = mkTempDir('autofix-custom-home-');
-      mkdirSync(path.join(workspaceCwd, '.qwen'), { recursive: true });
+      mkdirSync(path.join(workspaceCwd, '.10router'), { recursive: true });
       writeFileSync(
-        path.join(workspaceCwd, '.qwen', 'settings.json'),
+        path.join(workspaceCwd, '.10router', 'settings.json'),
         JSON.stringify({ worktree: { root } }),
       );
       const worktreeRoot = path.join(workspaceCwd, relative);
@@ -496,7 +501,7 @@ describe('pr-watch-drain autofix-pr mutex and comment prompt rendering', () => {
     const trustedWs = mkTempDir('autofix-plant-trusted-');
     const prBranchWorktree = path.join(
       trustedWs,
-      '.qwen',
+      '.10router',
       'worktrees',
       'pr-77',
     );

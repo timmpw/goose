@@ -1206,7 +1206,7 @@ class WorkspaceFileSystemImpl implements WorkspaceFileSystem {
       // glob walk itself via `IgnoreLike` (`childrenIgnored` + `ignored`)
       // whenever `includeIgnored` is false, while always pruning
       // `node_modules` and `.git`. Without workspace ignore pruning, repos
-      // with ignored subtrees (e.g. `.qwen/worktrees/`, `dist/`, `coverage/`)
+      // with ignored subtrees (e.g. `.10router/worktrees/`, `dist/`, `coverage/`)
       // walk hundreds of thousands of ignored files before our per-hit
       // `realpath` + `lstat` filter drops them. Symlinks and unknown dirent
       // kinds are never pruned at walk time, and the post-walk `realpath` +

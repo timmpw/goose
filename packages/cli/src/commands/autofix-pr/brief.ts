@@ -77,7 +77,7 @@ function sanitizeInline(raw: string, maxChars = INLINE_MAX_CHARS): string {
 }
 
 function ensureSafeTmpDir(baseDir: string): string {
-  const qwenDir = join(baseDir, '.qwen');
+  const qwenDir = join(baseDir, '.10router');
   const tmpDir = join(qwenDir, 'tmp');
   for (const dir of [qwenDir, tmpDir]) {
     const st = lstatSync(dir, { throwIfNoEntry: false });
@@ -97,7 +97,12 @@ export function resolveBriefPath(
   state: Pick<AutofixPrState, 'prNumber' | 'inPlace' | 'worktreePath'>,
 ): string {
   const baseDir = state.inPlace === true ? state.worktreePath : root;
-  return join(baseDir, '.qwen', 'tmp', `autofix-pr-${state.prNumber}-brief.md`);
+  return join(
+    baseDir,
+    '.10router',
+    'tmp',
+    `autofix-pr-${state.prNumber}-brief.md`,
+  );
 }
 
 export function partitionBriefEvents(
@@ -322,7 +327,7 @@ export function renderRoundBrief(input: BriefInput): string | null {
 }
 
 /**
- * Render and atomically write `.qwen/tmp/autofix-pr-<n>-brief.md` when there
+ * Render and atomically write `.10router/tmp/autofix-pr-<n>-brief.md` when there
  * are fixable events for the fix agent; returns the written path or null.
  */
 export function generateRoundBrief(input: BriefInput): string | null {

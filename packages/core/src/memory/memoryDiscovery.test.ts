@@ -517,7 +517,7 @@ describe('loadServerHierarchicalMemory', () => {
 
   it('should load extension context file paths', async () => {
     const extensionFilePath = await createTestFile(
-      path.join(testRootDir, 'extensions/ext1/QWEN.md'),
+      path.join(testRootDir, 'extensions/ext1/10ROUTER.md'),
       'Extension memory content',
     );
 
@@ -590,7 +590,7 @@ describe('loadServerHierarchicalMemory', () => {
       'project context',
     );
     const extensionFile = await createTestFile(
-      path.join(testRootDir, 'extensions/ext1/QWEN.md'),
+      path.join(testRootDir, 'extensions/ext1/10ROUTER.md'),
       'extension context',
     );
     const notifications: InstructionsLoadedNotification[] = [];
@@ -873,7 +873,7 @@ describe('loadServerHierarchicalMemory', () => {
     );
 
     // The grandchild is imported by child.md, but the chain was started by the
-    // top-level discovered QWEN.md, so trigger != parent at depth > 1.
+    // top-level discovered 10ROUTER.md, so trigger != parent at depth > 1.
     expect(notifications).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -1057,7 +1057,7 @@ describe('loadServerHierarchicalMemory', () => {
   });
 
   describe('QWEN.local.md (project-local context file)', () => {
-    // The local-context-file slot is anchored at `<projectRoot>/.qwen/`, where
+    // The local-context-file slot is anchored at `<projectRoot>/.10router/`, where
     // projectRoot is the nearest ancestor containing a `.git` directory OR a
     // `.git` file (the latter is how git worktrees and submodules are marked).
     // Most tests in this block use the directory form; a few below cover the
@@ -1066,7 +1066,7 @@ describe('loadServerHierarchicalMemory', () => {
       await createEmptyDir(path.join(projectRoot, '.git'));
     });
 
-    it('loads .qwen/QWEN.local.md from project root when present', async () => {
+    it('loads .10router/QWEN.local.md from project root when present', async () => {
       const localFile = await createTestFile(
         path.join(projectRoot, QWEN_DIR, 'QWEN.local.md'),
         'local context content',
@@ -1119,7 +1119,7 @@ describe('loadServerHierarchicalMemory', () => {
       );
     });
 
-    it('orders QWEN.local.md after the project-root QWEN.md', async () => {
+    it('orders QWEN.local.md after the project-root 10ROUTER.md', async () => {
       const projectFile = await createTestFile(
         path.join(projectRoot, DEFAULT_CONTEXT_FILENAME),
         'shared project context',
@@ -1148,7 +1148,7 @@ describe('loadServerHierarchicalMemory', () => {
       expect(localIdx).toBeGreaterThan(projectIdx);
     });
 
-    it('orders QWEN.local.md after upward-traversed CWD QWEN.md', async () => {
+    it('orders QWEN.local.md after upward-traversed CWD 10ROUTER.md', async () => {
       const projectFile = await createTestFile(
         path.join(projectRoot, DEFAULT_CONTEXT_FILENAME),
         'project root memory',
@@ -1183,7 +1183,7 @@ describe('loadServerHierarchicalMemory', () => {
       expect(localIdx).toBeGreaterThan(cwdIdx);
     });
 
-    it('silently ignores absent .qwen/QWEN.local.md', async () => {
+    it('silently ignores absent .10router/QWEN.local.md', async () => {
       await createTestFile(
         path.join(projectRoot, DEFAULT_CONTEXT_FILENAME),
         'project content',
@@ -1241,10 +1241,10 @@ describe('loadServerHierarchicalMemory', () => {
       expect(result.memoryContent).not.toContain('local content');
     });
 
-    it('does not search .qwen/QWEN.local.md in CWD subdirectories', async () => {
-      // A `.qwen/QWEN.local.md` placed inside a nested directory (not the
+    it('does not search .10router/QWEN.local.md in CWD subdirectories', async () => {
+      // A `.10router/QWEN.local.md` placed inside a nested directory (not the
       // project root) must NOT be picked up — the slot is single, fixed,
-      // and lives at <projectRoot>/.qwen/QWEN.local.md.
+      // and lives at <projectRoot>/.10router/QWEN.local.md.
       await createTestFile(
         path.join(cwd, QWEN_DIR, 'QWEN.local.md'),
         'misplaced local content',
@@ -1262,7 +1262,7 @@ describe('loadServerHierarchicalMemory', () => {
       expect(result.memoryContent).not.toContain('misplaced local content');
     });
 
-    it('loads QWEN.local.md even when no project QWEN.md exists', async () => {
+    it('loads QWEN.local.md even when no project 10ROUTER.md exists', async () => {
       const localFile = await createTestFile(
         path.join(projectRoot, QWEN_DIR, 'QWEN.local.md'),
         'standalone local',
@@ -1354,7 +1354,7 @@ describe('loadServerHierarchicalMemory', () => {
 
     it('skips QWEN.local.md when cwd === homedir without .git (avoids global-dir collision)', async () => {
       // When cwd is the home directory and there is no `.git` there, the
-      // would-be slot path resolves to `<homedir>/.qwen/QWEN.local.md` —
+      // would-be slot path resolves to `<homedir>/.10router/QWEN.local.md` —
       // i.e. inside the GLOBAL Qwen dir. Loading that as a project-local
       // override is wrong: there is no project. Pin the "skip" behavior.
       await fsPromises.rm(path.join(projectRoot, '.git'), {
@@ -1374,7 +1374,7 @@ describe('loadServerHierarchicalMemory', () => {
         DEFAULT_FOLDER_TRUST,
       );
 
-      // Allowed: global QWEN.md / AGENTS.md in ~/.qwen/ may still load via
+      // Allowed: global 10ROUTER.md / AGENTS.md in ~/.10router/ may still load via
       // the existing global-discovery path. The assertion here is narrow —
       // the LOCAL slot specifically must not have been loaded.
       expect(result.memoryContent).not.toContain(
@@ -1384,7 +1384,7 @@ describe('loadServerHierarchicalMemory', () => {
 
     it('dedupes when an extension registers the local slot path explicitly', async () => {
       // The hierarchical scan iterates `getAllMemoryFilenames()`
-      // (QWEN.md / AGENTS.md) and never produces a `QWEN.local.md` path,
+      // (10ROUTER.md / AGENTS.md) and never produces a `QWEN.local.md` path,
       // so the dedup guard in the slot loader looks unreachable in
       // production paths. It IS reachable, though, via
       // `extensionContextFilePaths`: an extension may register the slot
@@ -1608,7 +1608,7 @@ describe('loadServerHierarchicalMemory', () => {
       },
     );
 
-    it('does not duplicate AGENTS.md imported by QWEN.md with default filenames', async () => {
+    it('does not duplicate AGENTS.md imported by 10ROUTER.md with default filenames', async () => {
       setMemoryFilename([DEFAULT_CONTEXT_FILENAME, AGENT_CONTEXT_FILENAME]);
       await createTestFile(
         path.join(cwd, AGENT_CONTEXT_FILENAME),
@@ -1651,28 +1651,31 @@ describe('formatContextFileDisplayPath', () => {
   });
 
   it('returns CWD-relative paths for files inside the CWD tree', () => {
-    expect(formatContextFileDisplayPath(path.join(proj, 'QWEN.md'), proj)).toBe(
-      'QWEN.md',
-    );
     expect(
-      formatContextFileDisplayPath(path.join(proj, 'sub', 'QWEN.md'), proj),
-    ).toBe(path.join('sub', 'QWEN.md'));
+      formatContextFileDisplayPath(path.join(proj, '10ROUTER.md'), proj),
+    ).toBe('10ROUTER.md');
+    expect(
+      formatContextFileDisplayPath(path.join(proj, 'sub', '10ROUTER.md'), proj),
+    ).toBe(path.join('sub', '10ROUTER.md'));
   });
 
   it('shortens home-dir files outside the CWD tree to ~ paths', () => {
     expect(
-      formatContextFileDisplayPath(path.join(home, '.qwen', 'QWEN.md'), proj),
-    ).toBe(path.join('~', '.qwen', 'QWEN.md'));
+      formatContextFileDisplayPath(
+        path.join(home, '.10router', '10ROUTER.md'),
+        proj,
+      ),
+    ).toBe(path.join('~', '.10router', '10ROUTER.md'));
   });
 
   it('prefers CWD-relative paths for projects under the home dir', () => {
     const projUnderHome = path.join(home, 'proj');
     expect(
       formatContextFileDisplayPath(
-        path.join(projUnderHome, 'QWEN.md'),
+        path.join(projUnderHome, '10ROUTER.md'),
         projUnderHome,
       ),
-    ).toBe('QWEN.md');
+    ).toBe('10ROUTER.md');
   });
 
   it('keeps CWD-relative paths for directories with leading-dot names', () => {
@@ -1681,28 +1684,30 @@ describe('formatContextFileDisplayPath', () => {
     const projUnderHome = path.join(home, 'proj2');
     expect(
       formatContextFileDisplayPath(
-        path.join(projUnderHome, '..cfg', 'QWEN.md'),
+        path.join(projUnderHome, '..cfg', '10ROUTER.md'),
         projUnderHome,
       ),
-    ).toBe(path.join('..cfg', 'QWEN.md'));
+    ).toBe(path.join('..cfg', '10ROUTER.md'));
   });
 
   it('does not tildeify sibling directories sharing the home prefix', () => {
-    const file = path.join(siblingHome, 'proj', 'QWEN.md');
+    const file = path.join(siblingHome, 'proj', '10ROUTER.md');
     expect(formatContextFileDisplayPath(file, proj)).toBe(
       path.relative(proj, file),
     );
   });
 
   it('keeps relative paths for files outside both CWD and home', () => {
-    const file = path.join(other, 'QWEN.md');
+    const file = path.join(other, '10ROUTER.md');
     expect(formatContextFileDisplayPath(file, proj)).toBe(
       path.relative(proj, file),
     );
   });
 
   it('passes through non-absolute paths unchanged', () => {
-    expect(formatContextFileDisplayPath('QWEN.md', proj)).toBe('QWEN.md');
+    expect(formatContextFileDisplayPath('10ROUTER.md', proj)).toBe(
+      '10ROUTER.md',
+    );
   });
 
   it('strips ANSI escapes and control characters from display paths', () => {

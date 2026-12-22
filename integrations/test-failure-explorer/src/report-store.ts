@@ -168,7 +168,7 @@ export class ReportStore {
 
   private async cacheDirectory(create: boolean): Promise<string> {
     let directory = this.workspaceRoot;
-    for (const part of ['.qwen', 'test-failure-explorer', 'reports']) {
+    for (const part of ['.10router', 'test-failure-explorer', 'reports']) {
       directory = join(directory, part);
       if (create)
         await mkdir(directory, { mode: 0o700 }).catch((error: unknown) => {

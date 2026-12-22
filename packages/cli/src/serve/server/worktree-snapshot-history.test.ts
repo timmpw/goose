@@ -330,7 +330,7 @@ describe('snapshot anchors over workspace registration history', () => {
       (
         await new WorkspaceRegistrationStore(
           target.repo,
-          path.join(target.home, '.qwen'),
+          path.join(target.home, '.10router'),
         ).readSnapshotConsumerHistory()
       ).directories,
     ).toContainEqual(
@@ -381,7 +381,7 @@ describe('snapshot anchors over workspace registration history', () => {
 
     const store = new WorkspaceRegistrationStore(
       target.repo,
-      path.join(target.home, '.qwen'),
+      path.join(target.home, '.10router'),
     );
     await fs.promises.rm(store.filePath);
     await store.setWorkspaceOrder([]);
@@ -403,7 +403,7 @@ describe('snapshot anchors over workspace registration history', () => {
     const fixture = await setupConsumer(root, 'parent-process-env');
     const { target, otherRuntime } = fixture;
     const previousQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(target.home, '.qwen');
+    process.env['QWEN_HOME'] = path.join(target.home, '.10router');
     const registry = createWorkspaceRegistry([
       {
         ...target.runtime,
@@ -424,7 +424,7 @@ describe('snapshot anchors over workspace registration history', () => {
       );
       const history = await new WorkspaceRegistrationStore(
         target.repo,
-        path.join(target.home, '.qwen'),
+        path.join(target.home, '.10router'),
       ).readSnapshotConsumerHistory();
       expect(history.complete).toBe(true);
       expect(history.directories).toContainEqual({
@@ -829,7 +829,7 @@ exit "$result"
       if (legacyPath) fs.writeFileSync(legacyPath, 'historical archive');
       git(target.repo, target.home, 'reset', '--hard', originalBase);
       expect(
-        fs.existsSync(path.join(target.repo, '.qwen', 'settings.json')),
+        fs.existsSync(path.join(target.repo, '.10router', 'settings.json')),
       ).toBe(true);
       const unrelated = path.join(
         path.dirname(old.sidecarPath),
@@ -947,7 +947,7 @@ exit "$result"
 
     const history = await new WorkspaceRegistrationStore(
       target.repo,
-      path.join(target.home, '.qwen'),
+      path.join(target.home, '.10router'),
     ).readSnapshotConsumerHistory();
     const repoCommonDir = await worktreeSnapshotAnchorKey(target.repo);
     for (const candidate of [replacement, retry]) {

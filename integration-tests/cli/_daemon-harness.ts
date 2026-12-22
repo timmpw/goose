@@ -223,7 +223,7 @@ export async function spawnDaemon(
 }
 
 /**
- * Write a `.qwen/settings.json` into `workspaceCwd` so the daemon picks up
+ * Write a `.10router/settings.json` into `workspaceCwd` so the daemon picks up
  * `mcpServers` (and any other settings) at boot. Caller is responsible for
  * cleaning up the temp dir if they created one. Returns the absolute
  * settings file path for visibility in test output.
@@ -232,7 +232,7 @@ export function writeWorkspaceSettings(
   workspaceCwd: string,
   settings: Record<string, unknown>,
 ): string {
-  const settingsDir = path.join(workspaceCwd, '.qwen');
+  const settingsDir = path.join(workspaceCwd, '.10router');
   fs.mkdirSync(settingsDir, { recursive: true });
   const settingsPath = path.join(settingsDir, 'settings.json');
   fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
@@ -242,13 +242,13 @@ export function writeWorkspaceSettings(
 /**
  * Pre-approve gated (workspace / project scope, #4615) MCP servers for
  * `workspaceCwd` so the daemon's `qwen --acp` child connects them instead of
- * skipping them as pending-approval. Servers declared in `.qwen/settings.json`
+ * skipping them as pending-approval. Servers declared in `.10router/settings.json`
  * are workspace-scoped and therefore gated: absent a stored approval, discovery
  * skips them BEFORE any spawn, which makes the MCP-amplification suite time out
  * waiting for grandchildren that never appear.
  *
  * Writes a standalone approvals file (NOT the developer's global
- * `~/.qwen/mcpApprovals.json`) under the workspace and returns the env that
+ * `~/.10router/mcpApprovals.json`) under the workspace and returns the env that
  * points the daemon — and, by inheritance, its acp child — at it. Pass the
  * returned env to `spawnDaemon({ env })`. The approval hash binds to the same
  * behavioral fields the child hashes (`scope` is provenance-only and excluded),
@@ -259,7 +259,11 @@ export function approveWorkspaceMcpServers(
   workspaceCwd: string,
   servers: Record<string, MCPServerConfig>,
 ): Record<string, string> {
-  const approvalsPath = path.join(workspaceCwd, '.qwen', 'mcpApprovals.json');
+  const approvalsPath = path.join(
+    workspaceCwd,
+    '.10router',
+    'mcpApprovals.json',
+  );
   const project: Record<string, { hash: string; status: 'approved' }> = {};
   for (const [name, config] of Object.entries(servers)) {
     project[name] = { hash: hashMcpServerConfig(config), status: 'approved' };

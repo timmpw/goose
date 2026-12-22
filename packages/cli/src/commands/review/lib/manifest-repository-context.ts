@@ -27,7 +27,7 @@ import {
   validateRepositoryContext,
 } from './repository-context.js';
 
-const MANIFEST_PATH = '.qwen/review-context.json';
+const MANIFEST_PATH = '.10router/review-context.json';
 /**
  * Visited-entry ceiling for one `relatedPaths` expansion, counted across all
  * scan roots. Dependency and build-output trees (SKIPPED_DIRECTORIES) are

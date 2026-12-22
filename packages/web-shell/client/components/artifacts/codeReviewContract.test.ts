@@ -38,7 +38,7 @@ describe('code review artifact contract', () => {
       verdictLine: 'Verdict: Comment — Request changes was downgraded',
     });
     expect(reviewDocument.markdownReportPath).toBe(
-      '.qwen/reviews/contract-v1.md',
+      '.10router/reviews/contract-v1.md',
     );
 
     // The fixture exercises the whole vocabulary — every source, severity,

@@ -301,7 +301,7 @@ describe('workspace Git branch routes against a real repo (R10 #2)', () => {
   it('redacts the main checkout path from a linked-worktree Git error', async () => {
     const dir = makeRepo();
     const mainBranch = git(dir, 'branch', '--show-current').trim();
-    const worktree = path.join(dir, '.qwen', 'worktrees', 'linked');
+    const worktree = path.join(dir, '.10router', 'worktrees', 'linked');
     fs.mkdirSync(path.dirname(worktree), { recursive: true });
     git(dir, 'worktree', 'add', '-q', '-b', 'linked', worktree);
 
@@ -969,7 +969,7 @@ describe('workspace Git branch routes against a real repo (R10 #2)', () => {
         const managed = path.join(
           root,
           'main',
-          '.qwen',
+          '.10router',
           'worktrees',
           'dirty-fix',
         );
@@ -1819,7 +1819,7 @@ describe('checkout resolutions against a real repo', () => {
     const dir = dirtyCheckoutRepo();
     // A branch held by a linked worktree: git's refusal names the worktree
     // by absolute path, so the typed 409 branch must redact it.
-    const worktree = path.join(dir, '.qwen', 'worktrees', 'linked');
+    const worktree = path.join(dir, '.10router', 'worktrees', 'linked');
     fs.mkdirSync(path.dirname(worktree), { recursive: true });
     git(dir, 'worktree', 'add', '-q', worktree, 'feature');
 

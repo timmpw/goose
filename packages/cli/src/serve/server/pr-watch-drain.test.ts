@@ -486,7 +486,7 @@ describe('runPrWatchDrainTick', () => {
         bindings: [summary('owner', { role: 'fix' })],
         partial: false,
       }),
-      strictCheckout: async () => '/ws/.qwen/tmp/autofix-pr-42',
+      strictCheckout: async () => '/ws/.10router/tmp/autofix-pr-42',
       resolveSessionWorktreePath: async () => '/ws',
       autofixCentralDriver: { isEnabled: () => true, handlePrWatchState },
     });
@@ -496,7 +496,7 @@ describe('runPrWatchDrainTick', () => {
         strict: true,
         recipient: expect.objectContaining({
           sessionId: 'owner',
-          worktreePath: '/ws/.qwen/tmp/autofix-pr-42',
+          worktreePath: '/ws/.10router/tmp/autofix-pr-42',
         }),
       }),
     );

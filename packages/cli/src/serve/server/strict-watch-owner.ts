@@ -60,8 +60,8 @@ export async function strictWatchCheckout(
       ? canonicalRoot
       : autofixPrPaths(canonicalRoot, pr.number).worktreePath;
     if (
-      (await realpath(join(root, '.qwen', 'tmp'))) !==
-        join(canonicalRoot, '.qwen', 'tmp') ||
+      (await realpath(join(root, '.10router', 'tmp'))) !==
+        join(canonicalRoot, '.10router', 'tmp') ||
       (await realpath(checkout)) !== expectedCheckout ||
       (await realpath(state.worktreePath)) !== expectedCheckout
     )

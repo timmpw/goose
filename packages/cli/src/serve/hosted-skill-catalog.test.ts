@@ -16,7 +16,7 @@ const skill = {
   name: 'code-review',
   description: 'Review <code> changes.',
   body: 'Read references/review.md before reviewing.',
-  base_directory: '.qwen/skills/code-review',
+  base_directory: '.10router/skills/code-review',
 };
 
 it.each([

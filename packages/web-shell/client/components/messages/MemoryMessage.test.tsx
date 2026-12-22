@@ -16,7 +16,7 @@ import { I18nProvider } from '../../i18n';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-const GLOBAL_PATH = '/home/u/.qwen/QWEN.md';
+const GLOBAL_PATH = '/home/u/.10router/10ROUTER.md';
 
 const memory = vi.hoisted(() => ({
   files: [] as DaemonWorkspaceMemoryFile[],
@@ -181,7 +181,7 @@ describe('MemoryMessage', () => {
     memory.files = [
       {
         kind: 'memory_file',
-        path: '/workspace/QWEN.md',
+        path: '/workspace/10ROUTER.md',
         scope: 'workspace',
         bytes: 42,
       },
@@ -418,7 +418,7 @@ describe('MemoryMessage', () => {
   });
 
   it('keeps withheld workspace content read-only without offering a replacement', async () => {
-    const workspacePath = '/workspace/QWEN.md';
+    const workspacePath = '/workspace/10ROUTER.md';
     memory.files = [
       {
         kind: 'memory_file',
@@ -453,7 +453,7 @@ describe('MemoryMessage', () => {
   });
 
   it('shows an existing empty file without the missing-file placeholder', async () => {
-    const workspacePath = '/workspace/QWEN.md';
+    const workspacePath = '/workspace/10ROUTER.md';
     memory.files = [
       {
         kind: 'memory_file',

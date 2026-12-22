@@ -129,7 +129,9 @@ describe('analyzeWatchFixRound — 4-stage state machine & chips', () => {
           makeTool({
             callId: 'c-brief',
             toolName: 'write_file',
-            args: { file_path: '/repo/.qwen/tmp/autofix-pr-21076-brief.md' },
+            args: {
+              file_path: '/repo/.10router/tmp/autofix-pr-21076-brief.md',
+            },
           }),
           makeTool({
             callId: 'c-agent',
@@ -144,7 +146,9 @@ describe('analyzeWatchFixRound — 4-stage state machine & chips', () => {
           makeTool({
             callId: 'c-plan',
             toolName: 'write_file',
-            args: { file_path: '/repo/.qwen/tmp/autofix-pr-21076-plan.json' },
+            args: {
+              file_path: '/repo/.10router/tmp/autofix-pr-21076-plan.json',
+            },
           }),
           makeAutofixTool('c-finish', 'round-finish', {
             phase: 'done',
@@ -416,7 +420,7 @@ describe('applyWatchFixRoundProgress — folding safety & mutual exclusion', () 
           makeTool({
             callId: 'c-tmp',
             toolName: 'write_file',
-            args: { file_path: '.qwen/tmp/autofix-pr-21076-brief.md' },
+            args: { file_path: '.10router/tmp/autofix-pr-21076-brief.md' },
           }),
         ],
       }),

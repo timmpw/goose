@@ -228,7 +228,7 @@ describe.skipIf(process.platform === 'win32')(
         NO_COLOR: '1',
         QWEN_REQUIRE_SIGNATURE: '',
         QWEN_CODE_LANG: 'en',
-        QWEN_HOME: path.join(homeDir, '.qwen'),
+        QWEN_HOME: path.join(homeDir, '.10router'),
         HTTPS_PROXY: '',
         https_proxy: '',
         HTTP_PROXY: '',
@@ -252,9 +252,9 @@ describe.skipIf(process.platform === 'win32')(
       // Project dir the CLI runs in: settings only, auto-update off so no
       // background check can fire.
       const cwd = path.join(tmpRoot, 'cwd');
-      fs.mkdirSync(path.join(cwd, '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(cwd, '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(cwd, '.qwen', 'settings.json'),
+        path.join(cwd, '.10router', 'settings.json'),
         JSON.stringify({
           general: { enableAutoUpdate: false, language: 'en' },
           telemetry: { enabled: false },

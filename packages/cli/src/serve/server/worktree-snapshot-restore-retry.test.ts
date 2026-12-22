@@ -132,7 +132,7 @@ describe('pruned ref restoration', () => {
       );
       const history = await new WorkspaceRegistrationStore(
         target.repo,
-        path.join(target.home, '.qwen'),
+        path.join(target.home, '.10router'),
       ).readSnapshotConsumerHistory();
       expect(history.complete).toBe(true);
       const records: Array<{

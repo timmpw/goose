@@ -32,7 +32,7 @@ export interface EnterWorktreeParams {
   name?: string;
 }
 
-const enterWorktreeDescription = `Creates an isolated git worktree under the configured \`worktree.root\` directory (default \`<projectRoot>/.qwen/worktrees/<slug>\`) and returns its absolute path so subsequent file edits, shell commands, and other tools can operate inside it.
+const enterWorktreeDescription = `Creates an isolated git worktree under the configured \`worktree.root\` directory (default \`<projectRoot>/.10router/worktrees/<slug>\`) and returns its absolute path so subsequent file edits, shell commands, and other tools can operate inside it.
 
 ## When to Use
 

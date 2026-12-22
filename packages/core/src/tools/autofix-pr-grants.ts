@@ -47,7 +47,7 @@ export interface ConfirmedWatch {
   /** The worktree's canonical path. */
   worktree: string;
   /** `prepare --in-place`: `worktree` is the user's own checkout, so the
-   * watch's files sit in its `.qwen/tmp`, not beside the worktree. */
+   * watch's files sit in its `.10router/tmp`, not beside the worktree. */
   inPlace?: boolean;
   /** `prepare --autonomous`: authorized autonomous rounds (only valid with
    * `authorCanPush === true`). */
@@ -289,7 +289,7 @@ export function readOwnedWatchState(
   try {
     const file = path.join(
       targetDir,
-      '.qwen',
+      '.10router',
       'tmp',
       `autofix-pr-${pr}-state.json`,
     );

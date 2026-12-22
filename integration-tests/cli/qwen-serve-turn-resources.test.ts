@@ -48,7 +48,7 @@ describe.skipIf(
       mkdtempSync(path.join(tmpdir(), 'qwen-turn-resources-')),
     );
     workspace = path.join(root, 'project');
-    qwenHome = path.join(root, 'home', '.qwen');
+    qwenHome = path.join(root, 'home', '.10router');
     mkdirSync(workspace);
     mkdirSync(qwenHome, { recursive: true });
     writeFileSync(
@@ -241,7 +241,7 @@ describe.skipIf(
   }
 
   function writeSkill(version: number) {
-    const dir = path.join(workspace, '.qwen', 'skills', 'review');
+    const dir = path.join(workspace, '.10router', 'skills', 'review');
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       path.join(dir, 'SKILL.md'),
@@ -254,7 +254,7 @@ describe.skipIf(
   }
 
   function writeSessionSkill() {
-    const unused = path.join(workspace, '.qwen', 'skills', 'unused');
+    const unused = path.join(workspace, '.10router', 'skills', 'unused');
     mkdirSync(unused, { recursive: true });
     writeFileSync(
       path.join(unused, 'SKILL.md'),
@@ -304,7 +304,7 @@ Unrelated skill.
     });
     expect(results.has(tag)).toBe(false);
 
-    rmSync(path.join(workspace, '.qwen', 'skills', 'unused'), {
+    rmSync(path.join(workspace, '.10router', 'skills', 'unused'), {
       recursive: true,
     });
     const accepted = await daemon!.client.promptNonBlocking(id, body);

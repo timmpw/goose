@@ -123,8 +123,8 @@ export default {
   // ============================================================================
   // Commands - General
   // ============================================================================
-  'Analyzes the project and creates a tailored QWEN.md file.':
-    'プロジェクトを分析し、カスタマイズされた QWEN.md ファイルを作成',
+  'Analyzes the project and creates a tailored 10ROUTER.md file.':
+    'プロジェクトを分析し、カスタマイズされた 10ROUTER.md ファイルを作成',
   'List available 10Router tools. Usage: /tools [desc]':
     '利用可能な 10Router ツールを一覧表示。使い方: /tools [desc]',
   'Open the skills panel (browse, search, toggle, pick).':
@@ -133,15 +133,15 @@ export default {
   'Skills configuration saved.': 'スキル設定を保存しました。',
   'Skills configuration saved, but refresh failed: {{error}}. Restart to ensure the new state is applied.':
     'スキル設定を保存しましたが、更新に失敗しました：{{error}}。再起動して新しい状態が反映されることを確認してください。',
-  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.qwen/settings.json directly to manage skills at user scope.':
-    'ワークスペースが信頼されていないため、ワークスペース設定はマージ設定で無視されます。先に /trust を実行するか、~/.qwen/settings.json を直接編集してユーザースコープでスキルを管理してください。',
+  'Workspace is untrusted; workspace settings are ignored by the merged config. Run /trust first to persist skills changes here, or edit ~/.10router/settings.json directly to manage skills at user scope.':
+    'ワークスペースが信頼されていないため、ワークスペース設定はマージ設定で無視されます。先に /trust を実行するか、~/.10router/settings.json を直接編集してユーザースコープでスキルを管理してください。',
   'SkillManager not available.': 'SkillManager は利用できません。',
   'Loading skills…': 'スキルを読み込み中…',
   'Failed to load skills: {{error}}': 'スキルの読み込みに失敗：{{error}}',
   'Failed to save skills configuration: {{error}}':
     'スキル設定の保存に失敗しました：{{error}}',
-  'All available skills are disabled. Edit ~/.qwen/settings.json or .qwen/settings.json (skills.disabled) to re-enable.':
-    'すべての利用可能なスキルが無効化されています。~/.qwen/settings.json または .qwen/settings.json (skills.disabled) を編集して再有効化してください。',
+  'All available skills are disabled. Edit ~/.10router/settings.json or .10router/settings.json (skills.disabled) to re-enable.':
+    'すべての利用可能なスキルが無効化されています。~/.10router/settings.json または .10router/settings.json (skills.disabled) を編集して再有効化してください。',
   'Press esc to close.': 'Esc で閉じる。',
   '{{count}} skills · ': '{{count}} スキル · ',
   '{{matched}} / {{total}} skills · ': '{{matched}} / {{total}} スキル · ',
@@ -329,8 +329,8 @@ export default {
   '✗ Error:': '✗ エラー:',
   'Are you sure you want to delete agent "{{name}}"?':
     'エージェント "{{name}}" を削除してもよろしいですか?',
-  'Project Level (.qwen/agents/)': 'プロジェクトレベル (.qwen/agents/)',
-  'User Level (~/.qwen/agents/)': 'ユーザーレベル (~/.qwen/agents/)',
+  'Project Level (.10router/agents/)': 'プロジェクトレベル (.10router/agents/)',
+  'User Level (~/.10router/agents/)': 'ユーザーレベル (~/.10router/agents/)',
   '✓ Subagent Created Successfully!': '✓ サブエージェントの作成に成功しました!',
   'Subagent "{{name}}" has been saved to {{level}} level.':
     'サブエージェント "{{name}}" を {{level}} に保存しました',
@@ -847,7 +847,7 @@ export default {
   Disconnected: '切断',
   '{{count}} tool': '{{count}} ツール',
   '{{count}} tools': '{{count}} ツール',
-  'Generate a project summary and save it to .qwen/PROJECT_SUMMARY.md':
+  'Generate a project summary and save it to .10router/PROJECT_SUMMARY.md':
     'プロジェクトサマリーを生成し、.qwen/PROJECT_SUMMARY.md に保存',
   'No chat client available to generate summary.':
     'サマリーを生成するためのチャットクライアントがありません',
@@ -924,8 +924,8 @@ export default {
     '制限的なサンドボックスプロファイルでは /directory add コマンドはサポートされていません。代わりにセッション開始時に --include-directories を使用してください',
   "Error adding '{{path}}': {{error}}":
     "'{{path}}' の追加中にエラー: {{error}}",
-  'Successfully added QWEN.md files from the following directories if there are:\n- {{directories}}':
-    '以下のディレクトリから QWEN.md ファイルを追加しました(存在する場合):\n- {{directories}}',
+  'Successfully added 10ROUTER.md files from the following directories if there are:\n- {{directories}}':
+    '以下のディレクトリから 10ROUTER.md ファイルを追加しました(存在する場合):\n- {{directories}}',
   'Error refreshing memory: {{error}}': 'メモリの更新中にエラー: {{error}}',
   'Successfully added directories:\n- {{directories}}':
     'ディレクトリを正常に追加しました:\n- {{directories}}',
@@ -1179,9 +1179,10 @@ export default {
   'From project settings': 'プロジェクト設定から',
   'From session': 'セッションから',
   'Project settings': 'プロジェクト設定',
-  'Checked in at .qwen/settings.json': '.qwen/settings.json にチェックイン',
+  'Checked in at .10router/settings.json':
+    '.10router/settings.json にチェックイン',
   'User settings': 'ユーザー設定',
-  'Saved in at ~/.qwen/settings.json': '~/.qwen/settings.json に保存',
+  'Saved in at ~/.10router/settings.json': '~/.10router/settings.json に保存',
   'Add a new rule…': '新しいルールを追加…',
   'Add {{type}} permission rule': '{{type}} permission rule を追加',
   'Permission rules are a tool name, optionally followed by a specifier in parentheses.':
@@ -1291,8 +1292,8 @@ export default {
     'Tab または /approval-mode で権限モードをすばやく切り替えられます。',
   'Try /insight to generate personalized insights from your chat history.':
     '/insight でチャット履歴からパーソナライズされたインサイトを生成できます。',
-  'Add a QWEN.md file to give 10Router persistent project context.':
-    'QWEN.md ファイルを追加すると、10Router に永続的なプロジェクトコンテキストを与えられます。',
+  'Add a 10ROUTER.md file to give 10Router persistent project context.':
+    '10ROUTER.md ファイルを追加すると、10Router に永続的なプロジェクトコンテキストを与えられます。',
   'Use /btw to ask a quick side question without disrupting the conversation.':
     '会話を中断せずに /btw でちょっとした横道の質問ができます。',
   'Context is almost full! Run /compress now or start /new to continue.':
@@ -1725,8 +1726,8 @@ export default {
   remote: 'リモート',
   'This extension will add the following commands: {{commands}}.':
     'この拡張機能は次のコマンドを追加します: {{commands}}。',
-  'This extension will append info to your QWEN.md context using {{fileName}}':
-    'この拡張機能は {{fileName}} を使って QWEN.md コンテキストに情報を追記します',
+  'This extension will append info to your 10ROUTER.md context using {{fileName}}':
+    'この拡張機能は {{fileName}} を使って 10ROUTER.md コンテキストに情報を追記します',
   'This extension will install the following skills:':
     'この拡張機能は次のスキルをインストールします:',
   'This extension will install the following subagents:':

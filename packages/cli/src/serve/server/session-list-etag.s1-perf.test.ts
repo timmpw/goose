@@ -628,7 +628,7 @@ describe('session-list S1 ETag & sidecar performance regressions', () => {
   });
 
   it('deduplicates shared ancestor directory lstats across worktree targets on 304 while still catching ancestor symlink swaps', async () => {
-    const qwenDir = path.join(workspaceCwd, '.qwen');
+    const qwenDir = path.join(workspaceCwd, '.10router');
     const wtRoot = path.join(qwenDir, 'worktrees');
     await fs.mkdir(wtRoot, { recursive: true });
     // >32 targets span multiple concurrency waves; within a single 32-worker
@@ -684,7 +684,7 @@ describe('session-list S1 ETag & sidecar performance regressions', () => {
     try {
       await get(url).set('If-None-Match', etag).expect(304);
       expect(fastLookupSpy).not.toHaveBeenCalled();
-      // Every shared ancestor along `.qwen/worktrees` must be lstat'd exactly
+      // Every shared ancestor along `.10router/worktrees` must be lstat'd exactly
       // once per validation pass, not once per worktree target.
       expect(lstatCounts.get(wtRoot)).toBe(1);
       expect(lstatCounts.get(qwenDir)).toBe(1);
@@ -694,7 +694,7 @@ describe('session-list S1 ETag & sidecar performance regressions', () => {
       fastLookupSpy.mockRestore();
     }
 
-    // Swapping grandparent `.qwen` to a symlink must still invalidate on the
+    // Swapping grandparent `.10router` to a symlink must still invalidate on the
     // very next request because ancestor caches are strictly per-validation.
     const escaped = path.join(tmpRoot, 'escaped-qwen');
     await fs.rename(qwenDir, escaped);
@@ -721,7 +721,7 @@ describe('session-list S1 ETag & sidecar performance regressions', () => {
   });
 
   it('deduplicates shared ancestor directory lstats across worktree targets on the record path while still catching ancestor symlink swaps', async () => {
-    const qwenDir = path.join(workspaceCwd, '.qwen');
+    const qwenDir = path.join(workspaceCwd, '.10router');
     const wtRoot = path.join(qwenDir, 'worktrees');
     await fs.mkdir(wtRoot, { recursive: true });
     // >32 targets span multiple concurrency waves; within a single 32-worker
@@ -782,7 +782,7 @@ describe('session-list S1 ETag & sidecar performance regressions', () => {
       // The fast entry was cleared, so this 304 came from the slow path
       // (persisted lookup ran) and the record step re-validated the targets.
       expect(recordLookupSpy).toHaveBeenCalled();
-      // Every shared ancestor along `.qwen/worktrees` must be lstat'd exactly
+      // Every shared ancestor along `.10router/worktrees` must be lstat'd exactly
       // once per recording pass, not once per worktree target.
       expect(lstatCounts.get(wtRoot)).toBe(1);
       expect(lstatCounts.get(qwenDir)).toBe(1);
@@ -792,7 +792,7 @@ describe('session-list S1 ETag & sidecar performance regressions', () => {
       recordLookupSpy.mockRestore();
     }
 
-    // Swapping grandparent `.qwen` to a symlink must still invalidate on the
+    // Swapping grandparent `.10router` to a symlink must still invalidate on the
     // very next request because ancestor caches are strictly per-recording.
     const escaped = path.join(tmpRoot, 'escaped-qwen');
     await fs.rename(qwenDir, escaped);

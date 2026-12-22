@@ -127,7 +127,7 @@ describe('loadUsageHistoryWithLive — telemetry sidecar replay invalidation', (
   beforeEach(() => {
     tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-usage-sidecar-'));
     originalQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = path.join(tmpHome, '.qwen');
+    process.env['QWEN_HOME'] = path.join(tmpHome, '.10router');
     fs.mkdirSync(process.env['QWEN_HOME'], { recursive: true });
     _resetReplayCacheForTest();
   });

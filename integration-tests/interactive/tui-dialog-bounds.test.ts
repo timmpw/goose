@@ -24,7 +24,7 @@ const json = (file: string, value: unknown) =>
 it(`keeps a short model dialog title, multiple choices and footer visible (${runtime}+${renderer})`, async () => {
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    resolve('.qwen/e2e-tests/tui-dialog-bounds');
+    resolve('.10router/e2e-tests/tui-dialog-bounds');
   mkdirSync(output, { recursive: true });
   const evidence = mkdtempSync(
     join(output, `compact-model-${runtime}-${renderer}-`),
@@ -44,7 +44,7 @@ it(`keeps a short model dialog title, multiple choices and footer visible (${run
       folderTrust: { enabled: false },
     },
     general: { enableAutoUpdate: false, showSessionRecap: false },
-    ui: { theme: 'Qwen Dark', enableFollowupSuggestions: false },
+    ui: { theme: '10Router Dark', enableFollowupSuggestions: false },
     memory: E2E_MEMORY_SETTINGS_DEFAULTS,
     model: {
       generationConfig: {

@@ -37,7 +37,7 @@ const lines = Array.from(
 describe('ProjectHooksApprovalDialog', () => {
   it('lists every hook when the height is unconstrained', () => {
     const frame = renderAt(lines.slice(0, 2), 80).lastFrame() ?? '';
-    expect(frame).toContain('Untrusted hooks in .qwen/settings.json');
+    expect(frame).toContain('Untrusted hooks in .10router/settings.json');
     expect(frame).toContain('hook-0.sh');
     expect(frame).toContain('hook-1.sh');
     expect(frame).toContain('Approve these hooks');
@@ -83,7 +83,7 @@ describe('ProjectHooksApprovalDialog', () => {
     expect(shown).toHaveLength(rows);
     if (rows < lines.length) {
       expect(shown.at(-1)).toBe(
-        `… and ${lines.length - rows + 1} more (see .qwen/settings.json)`,
+        `… and ${lines.length - rows + 1} more (see .10router/settings.json)`,
       );
     }
   });

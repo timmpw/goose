@@ -1536,7 +1536,7 @@ describe('extension management v2 REST versioned installs', () => {
 
       // 11. Discriminating test for cross-workspace declaration protection in
       // POST /extensions/prune: install a slot with declarationOwned: false,
-      // disable it, and declare it in secondary's .qwen/extensions.json.
+      // disable it, and declare it in secondary's .10router/extensions.json.
       // Because policy.declarationOwned is NOT set, only additionalProtectedIds
       // protects it from pruneDisabled; removing the manifest allows reclamation.
       const manifestProtectedSrc = await makeLocalSource(
@@ -1580,7 +1580,10 @@ describe('extension management v2 REST versioned installs', () => {
         await pollOperation(h.app, disableProtected.body.operationId),
       ).toMatchObject({ status: 'succeeded' });
 
-      const secondaryManifestDir = path.join(h.secondary.workspaceCwd, '.qwen');
+      const secondaryManifestDir = path.join(
+        h.secondary.workspaceCwd,
+        '.10router',
+      );
       const secondaryManifestPath = path.join(
         secondaryManifestDir,
         'extensions.json',

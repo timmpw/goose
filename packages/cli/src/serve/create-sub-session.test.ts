@@ -2655,7 +2655,7 @@ describe('sub-sessions in another workspace', () => {
     const { a, launcherA, launcherB } = twoWorkspaces();
     const binding = await launcherA.resolveDestination('caller', WS_B);
     await launcherA.launch({
-      prompt: 'read QWEN.md',
+      prompt: 'read 10ROUTER.md',
       completion: 'first-turn',
       workspace: WS_B,
       workspaceGeneration: binding.workspaceGeneration,
@@ -2692,7 +2692,7 @@ describe('sub-sessions in another workspace', () => {
     expect(binding.workspaceCwd).toBe(WS_B);
     expect(b.spawns).toEqual([]);
     const res = await launcherA.launch({
-      prompt: 'read QWEN.md',
+      prompt: 'read 10ROUTER.md',
       completion: 'first-turn',
       workspace: WS_B,
       workspaceGeneration: binding.workspaceGeneration,
@@ -2719,7 +2719,7 @@ describe('sub-sessions in another workspace', () => {
     expect(b.prompts).toEqual([
       expect.objectContaining({
         sessionId: 'sub-1',
-        text: 'read QWEN.md',
+        text: 'read 10ROUTER.md',
         expectedApprovalMode: ApprovalMode.DEFAULT,
       }),
     ]);
@@ -3235,7 +3235,7 @@ describe('sub-sessions in another workspace', () => {
       });
       await expect(
         launcherA.launch({
-          prompt: 'read QWEN.md',
+          prompt: 'read 10ROUTER.md',
           completion: 'first-turn',
           workspace: WS_B,
           workspaceGeneration: 'generation-b',
@@ -4229,7 +4229,7 @@ describe('following up a sub-session', () => {
         state: 'valid' as const,
         session: {
           slug: 'my-task',
-          worktreePath: `${WS}/.qwen/worktrees/my-task`,
+          worktreePath: `${WS}/.10router/worktrees/my-task`,
           worktreeBranch: 'worktree-my-task',
           originalCwd: WS,
           originalBranch: 'main',
@@ -4293,7 +4293,7 @@ describe('following up a sub-session', () => {
       const workspaceCwd = path.join(root, 'workspace');
       const worktreePath = path.join(
         workspaceCwd,
-        '.qwen',
+        '.10router',
         'worktrees',
         'task',
       );
@@ -5163,7 +5163,7 @@ describe('launches on a linked daemon', () => {
     completion: 'sent' | 'first-turn',
     workspaceGeneration = 'generation-b',
   ) => ({
-    prompt: 'read QWEN.md',
+    prompt: 'read 10ROUTER.md',
     completion,
     workspace: WS_B,
     workspaceGeneration,
@@ -5443,7 +5443,7 @@ describe('launches on a linked daemon', () => {
       expect(a.notifications).toHaveLength(1);
       expect(a.notifications[0]!.notification).toMatchObject({
         status: 'completed',
-        modelText: `<task-notification><task-id>child</task-id><status>completed</status><summary>Sub-session &quot;read QWEN.md&quot; completed.</summary><daemon>devbox</daemon><result>${result}</result></task-notification>`,
+        modelText: `<task-notification><task-id>child</task-id><status>completed</status><summary>Sub-session &quot;read 10ROUTER.md&quot; completed.</summary><daemon>devbox</daemon><result>${result}</result></task-notification>`,
       });
       expect(launcherA.listOutgoing('caller')[0]).not.toHaveProperty(
         'lostContact',

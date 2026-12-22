@@ -46,7 +46,7 @@ describe('buildDaemonEnv', () => {
     const env = buildDaemonEnv(
       {
         HOME: join('/real', 'home'),
-        QWEN_HOME: join('/real', 'home', '.qwen'),
+        QWEN_HOME: join('/real', 'home', '.10router'),
         QWEN_CONFIG_DIR: join('/real', 'config'),
         QWEN_CLI_HOME: join('/real', 'cli'),
         QWEN_CONFIG_DIR_NAME: '.real',
@@ -70,8 +70,8 @@ describe('buildDaemonEnv', () => {
       },
       home,
     );
-    expect(env.QWEN_HOME).toBe(join(home, '.qwen'));
-    expect(env.QWEN_RUNTIME_DIR).toBe(join(home, '.qwen'));
+    expect(env.QWEN_HOME).toBe(join(home, '.10router'));
+    expect(env.QWEN_RUNTIME_DIR).toBe(join(home, '.10router'));
     expect(env.HOME).toBe(home);
     expect(env.PATH).toBe('/usr/bin');
     expect(env.NO_PROXY).toBe('127.0.0.1,localhost');

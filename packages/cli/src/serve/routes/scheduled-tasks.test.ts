@@ -259,7 +259,7 @@ async function makeHarness(
   const workspace = path.join(scratch, 'workspace');
   await fsp.mkdir(workspace, { recursive: true });
   // The durable tasks file lands under the runtime base dir, not the real
-  // ~/.qwen — redirect it into the scratch dir for the duration of the test.
+  // ~/.10router — redirect it into the scratch dir for the duration of the test.
   Storage.setRuntimeBaseDir(scratch);
 
   const bridge = makeStubBridge();

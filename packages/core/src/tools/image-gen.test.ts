@@ -124,7 +124,7 @@ describe('ImageGenTool', () => {
         kind: 'image',
         storage: 'workspace',
         workspacePath: expect.stringMatching(
-          /^\.qwen\/generated-images\/session-1\/.+\.png$/,
+          /^\.10router\/generated-images\/session-1\/.+\.png$/,
         ),
         mimeType: 'image/png',
         sizeBytes: PNG_BYTES.length,
@@ -226,7 +226,7 @@ describe('ImageGenTool', () => {
     process.env['TEST_IMAGE_API_KEY'] = 'secret';
     const generatedImagesDir = path.join(
       workspace,
-      '.qwen',
+      '.10router',
       'generated-images',
     );
     await mkdir(generatedImagesDir, { recursive: true });

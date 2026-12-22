@@ -62,7 +62,7 @@ describe.skipIf(process.platform === 'win32' || sandboxed)(
       expect(first.daemon.pid).not.toBe(second.daemon.pid);
       const ownerPath = path.join(
         fixtureDirectory,
-        '.qwen',
+        '.10router',
         'conversations',
         'runtime-owner.json',
       );

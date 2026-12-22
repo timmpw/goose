@@ -187,9 +187,9 @@ describe('enrichWorkspaceHooksStatus', () => {
   });
 
   it('overlays persisted disable state onto enabled entries', () => {
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ hooks: { disabled: [key] } }),
     );
     const enriched = enrichWorkspaceHooksStatus(baseStatus(), load());
@@ -204,9 +204,9 @@ describe('enrichWorkspaceHooksStatus', () => {
       path.join(home, 'settings.json'),
       JSON.stringify({ hooks: { disabled: ['u1', 'shared'] } }),
     );
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ hooks: { disabled: ['shared', 'w1'] } }),
     );
     const enriched = enrichWorkspaceHooksStatus(baseStatus(), load());
@@ -222,9 +222,9 @@ describe('enrichWorkspaceHooksStatus', () => {
       allHooksDisabled: true,
       allHooksDisabledScope: 'user',
     });
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ disableAllHooks: false }),
     );
     expect(enrichWorkspaceHooksStatus(baseStatus(), load())).toMatchObject({
@@ -288,9 +288,9 @@ describe('enrichWorkspaceHooksStatus', () => {
       path.join(home, 'settings.json'),
       JSON.stringify({ hooks: { disabled: [key, key] } }),
     );
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ hooks: { disabled: [key] } }),
     );
     const status = baseStatus();
@@ -343,9 +343,9 @@ describe('enrichWorkspaceHooksStatus', () => {
   });
 
   it('keeps workspace name entries scoped to project hooks', () => {
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ hooks: { disabled: ['hi'] } }),
     );
     const status = baseStatus();
@@ -483,9 +483,9 @@ describe('enrichWorkspaceHooksStatus', () => {
   });
 
   it('keeps a collision read-only even when the registry folds it into one row', () => {
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         hooks: {
           PreToolUse: [

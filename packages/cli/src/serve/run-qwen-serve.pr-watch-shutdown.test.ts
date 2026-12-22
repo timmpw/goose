@@ -347,13 +347,13 @@ describe('runQwenServe PR-watch shutdown wiring', () => {
       fs.mkdtempSync(path.join(os.tmpdir(), 'qws-pr-watch-env-')),
     );
     const workspace = path.join(tmpDir, 'project');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     // The selected github entry is the positive control: its host can enter the
     // allowed set only if the hosted-URL loop really ran and really read this
     // workspace's settings. The unselected one must NOT enter it — the daemon
     // was never asked to host that channel.
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         channels: {
           github: {
@@ -533,8 +533,8 @@ describe('runQwenServe PR-watch shutdown wiring', () => {
       fs.mkdtempSync(path.join(os.tmpdir(), 'qws-pr-watch-rebuild-')),
     );
     const workspace = path.join(tmpDir, 'project');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
-    const settingsPath = path.join(workspace, '.qwen', 'settings.json');
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
+    const settingsPath = path.join(workspace, '.10router', 'settings.json');
     const writeChannels = (baseUrl: string): void => {
       fs.writeFileSync(
         settingsPath,
@@ -701,8 +701,8 @@ describe('runQwenServe PR-watch shutdown wiring', () => {
       fs.mkdtempSync(path.join(os.tmpdir(), 'qws-pr-watch-dir-switch-')),
     );
     const workspace = path.join(tmpDir, 'project');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
-    const settingsPath = path.join(workspace, '.qwen', 'settings.json');
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
+    const settingsPath = path.join(workspace, '.10router', 'settings.json');
     fs.writeFileSync(
       settingsPath,
       JSON.stringify({

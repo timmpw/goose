@@ -715,7 +715,7 @@ describe('createServeApp', () => {
         name: 'deep-review',
         workflow: {
           source: 'project',
-          scriptPath: `${WS_BOUND}/.qwen/workflows/deep-review.js`,
+          scriptPath: `${WS_BOUND}/.10router/workflows/deep-review.js`,
           meta: { name: 'deep-review', description: 'd' },
         },
       });

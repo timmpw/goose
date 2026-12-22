@@ -1063,7 +1063,7 @@ describe('createWorkspaceProvidersStatusProvider', () => {
           ],
         },
       });
-      const workspaceSettings = path.join(workspace, '.qwen');
+      const workspaceSettings = path.join(workspace, '.10router');
       await fs.mkdir(workspaceSettings);
       await fs.writeFile(
         path.join(workspaceSettings, 'settings.json'),

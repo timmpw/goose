@@ -15,7 +15,7 @@
  *   `output-language.md` file that it reads from disk is a language
  *   *designation* or an *instruction*.
  *
- * The verifier faces the untrusted case: `<cwd>/.qwen/output-language.md` is a
+ * The verifier faces the untrusted case: `<cwd>/.10router/output-language.md` is a
  * file a repository in the working tree can author, and it is read verbatim.
  * A character-class check cannot separate a language name from an
  * instruction written in the same script (a 13-character CJK sentence needs

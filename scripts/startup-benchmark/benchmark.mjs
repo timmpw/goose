@@ -17,7 +17,7 @@
 //
 // Lay both builds out at the same path depth; each keeps its own compile
 // cache unless --cold. `--credentials settings|dotenv` moves the model key
-// and URL from the shell into the settings file or `~/.qwen/.env`. Linux only
+// and URL from the shell into the settings file or `~/.10router/.env`. Linux only
 // (RSS comes from /proc). See
 // docs/design/2026-09-25-startup-benchmark-harness.md.
 

@@ -76,14 +76,16 @@ describe('collectRecordableWorkspaceFiles', () => {
 
   it('does not treat a worktree-prefixed subdirectory as skipped', () => {
     expect(
-      pathHasSkippedDirectoryComponent('.qwen/worktrees/my-feature/reports'),
+      pathHasSkippedDirectoryComponent(
+        '.10router/worktrees/my-feature/reports',
+      ),
     ).toBe(false);
     expect(
       pathHasSkippedDirectoryComponent(
-        '.qwen/worktrees/my-feature/node_modules',
+        '.10router/worktrees/my-feature/node_modules',
       ),
     ).toBe(true);
-    expect(pathHasSkippedDirectoryComponent('.qwen/skills')).toBe(true);
+    expect(pathHasSkippedDirectoryComponent('.10router/skills')).toBe(true);
     expect(
       pathHasSkippedDirectoryComponent(
         '.worktrees/my-feature/reports',
@@ -102,17 +104,17 @@ describe('collectRecordableWorkspaceFiles', () => {
         '../invalid',
       ),
     ).toBe(true);
-    // R2-4: nested custom root ending in `.qwen/worktrees` strips the full 3-segment prefix.
+    // R2-4: nested custom root ending in `.10router/worktrees` strips the full 3-segment prefix.
     expect(
       pathHasSkippedDirectoryComponent(
-        'sub/.qwen/worktrees/my-feature/reports',
-        'sub/.qwen/worktrees',
+        'sub/.10router/worktrees/my-feature/reports',
+        'sub/.10router/worktrees',
       ),
     ).toBe(false);
     expect(
       pathHasSkippedDirectoryComponent(
-        'sub/.qwen/worktrees/my-feature/.hidden/report.md',
-        'sub/.qwen/worktrees',
+        'sub/.10router/worktrees/my-feature/.hidden/report.md',
+        'sub/.10router/worktrees',
       ),
     ).toBe(true);
   });

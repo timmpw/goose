@@ -633,7 +633,7 @@ wait "$c"`;
  * (today's behaviour), no runtime answered under `auto`, or this command's cwd
  * is not inside a review temp dir — which is the case for a `/review` of a
  * local checkout, where the tree under test IS the user's own working copy and
- * there is no `.qwen/tmp` sibling layout to mount. The `required` policy is
+ * there is no `.10router/tmp` sibling layout to mount. The `required` policy is
  * NOT handled here: refusing is the caller's decision, because only the caller
  * knows what evidence it is about to mark unavailable.
  */

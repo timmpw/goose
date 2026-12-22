@@ -326,14 +326,14 @@ describe('AgentTool', () => {
       description: 'Specialized agent for searching and analyzing files',
       systemPrompt: 'You are a file search specialist.',
       level: 'project',
-      filePath: '/project/.qwen/agents/file-search.md',
+      filePath: '/project/.10router/agents/file-search.md',
     },
     {
       name: 'code-review',
       description: 'Agent for reviewing code quality and best practices',
       systemPrompt: 'You are a code review specialist.',
       level: 'user',
-      filePath: '/home/user/.qwen/agents/code-review.md',
+      filePath: '/home/user/.10router/agents/code-review.md',
     },
   ];
 
@@ -424,7 +424,7 @@ describe('AgentTool', () => {
       getToolRegistry: vi.fn().mockReturnValue(stubToolRegistry),
       createToolRegistry: vi.fn().mockResolvedValue(stubToolRegistry),
       storage: {
-        getProjectDir: vi.fn().mockReturnValue('/test/project/.qwen'),
+        getProjectDir: vi.fn().mockReturnValue('/test/project/.10router'),
       },
     } as unknown as Config;
 
@@ -596,10 +596,10 @@ describe('AgentTool', () => {
     vi.mocked(config.getHookSystem).mockReturnValue(mockHookSystem);
     return mockHookSystem;
   };
-  /** Adds a linked worktree on a new branch (default `.qwen/tmp/review-pr-1`). */
+  /** Adds a linked worktree on a new branch (default `.10router/tmp/review-pr-1`). */
   const addWorktree = (
     repo: string,
-    wt = path.join(repo, '.qwen', 'tmp', 'review-pr-1'),
+    wt = path.join(repo, '.10router', 'tmp', 'review-pr-1'),
     args = ['-b', 'review-pr-1'],
   ) => {
     fs.mkdirSync(path.dirname(wt), { recursive: true });
@@ -1374,7 +1374,7 @@ describe('AgentTool', () => {
       expect(forkProfile.minLength).toBe(2);
       expect(forkProfile.maxLength).toBe(50);
       expectText(forkProfile.description, [
-        '.qwen/fork-profiles/<name>.md',
+        '.10router/fork-profiles/<name>.md',
         'Cannot be combined with fork_tools',
       ]);
     });
@@ -1441,7 +1441,7 @@ describe('AgentTool', () => {
     };
     const todoIdError =
       'Parameter "todo_id" must be a non-empty string of at most 500 characters.';
-    const reviewDir = '.qwen/tmp/review-pr-1';
+    const reviewDir = '.10router/tmp/review-pr-1';
 
     // title → [params over validParams, expected (null = valid, string =
     // exact message, RegExp = match), team manager (omitted = untouched,
@@ -1608,7 +1608,7 @@ describe('AgentTool', () => {
       'accepts redundant isolation for a named worktree teammate': [
         {
           name: 'writer',
-          working_dir: '.qwen/tmp/writer',
+          working_dir: '.10router/tmp/writer',
           isolation: 'worktree',
         },
         null,
@@ -2033,14 +2033,14 @@ describe('AgentTool', () => {
           prompt: 'Review the diff',
           subagent_type: 'file-search',
           name: 'reviewer',
-          working_dir: '.qwen/tmp/review-pr-1',
+          working_dir: '.10router/tmp/review-pr-1',
           isolation: 'worktree',
         });
         expect(spawnTeammate).toHaveBeenCalledWith(
           expect.objectContaining({
             name: 'reviewer',
             // path.resolve'd, so platform-normalized (backslashes on Windows).
-            cwd: path.resolve('/test/project', '.qwen/tmp/review-pr-1'),
+            cwd: path.resolve('/test/project', '.10router/tmp/review-pr-1'),
           }),
         );
       } finally {
@@ -2053,7 +2053,7 @@ describe('AgentTool', () => {
         branch: 'worktree-writer',
         headCommit: 'abc123',
       }));
-      const wt = path.resolve('/test/project', '.qwen/tmp/review-pr-1');
+      const wt = path.resolve('/test/project', '.10router/tmp/review-pr-1');
       grantUnattendedFixes('test-session-id', {
         pr: 1,
         worktree: canonicalWorktreePath(wt),
@@ -2087,7 +2087,7 @@ describe('AgentTool', () => {
           prompt: 'Review the diff',
           subagent_type: 'file-search',
           name: 'reviewer',
-          working_dir: '.qwen/tmp/review-pr-1',
+          working_dir: '.10router/tmp/review-pr-1',
         });
         expect(spawnTeammate).not.toHaveBeenCalled();
         expect(textOf(result)).toMatch(
@@ -2158,7 +2158,7 @@ describe('AgentTool', () => {
             prompt: 'Make the change',
             subagent_type: 'file-search',
             name: 'writer',
-            working_dir: '.qwen/tmp/writer',
+            working_dir: '.10router/tmp/writer',
           })
           .execute(controller.signal);
         expect(spawnTeammate).not.toHaveBeenCalled();
@@ -2320,7 +2320,7 @@ describe('AgentTool', () => {
       description,
       systemPrompt,
       level: 'project' as const,
-      filePath: `/project/.qwen/agents/${name}.md`,
+      filePath: `/project/.10router/agents/${name}.md`,
     });
 
     it('should refresh when change listener fires', async () => {
@@ -2490,7 +2490,7 @@ describe('AgentTool', () => {
       loadBackgroundDefinition();
       const updates: AgentResultDisplay[] = [];
       const result = await run(
-        review('.qwen/tmp/review-pr-1'),
+        review('.10router/tmp/review-pr-1'),
         undefined,
         (output) => {
           updates.push(output as AgentResultDisplay);
@@ -2672,9 +2672,9 @@ describe('AgentTool', () => {
     it('marks a worktree provisioning failure as a failed tool call (#9509)', async () => {
       loadFirstSubagent();
       // The nested-isolation guard fires before any git probe, so a cwd in
-      // `.qwen/worktrees/` (no repo) makes failWorktreeProvisioning() return.
+      // `.10router/worktrees/` (no repo) makes failWorktreeProvisioning() return.
       vi.mocked(config.getTargetDir).mockReturnValue(
-        '/test/project/.qwen/worktrees/agent-outer',
+        '/test/project/.10router/worktrees/agent-outer',
       );
       const result = await run(
         {
@@ -2721,7 +2721,7 @@ describe('AgentTool', () => {
     itInRepo(
       'pins the sub-agent to a caller-owned worktree via working_dir and leaves it in place',
       async (repo) => {
-        // Like the one `/review`'s fetch-pr provisions (`.qwen/tmp/...`).
+        // Like the one `/review`'s fetch-pr provisions (`.10router/tmp/...`).
         const wt = addWorktree(repo);
         const result = await run(review(wt));
         // Every cwd surface is rebound to the caller's worktree...
@@ -2819,7 +2819,7 @@ describe('AgentTool', () => {
           const wt = addWorktree(repo);
           const other = addWorktree(
             repo,
-            path.join(repo, '.qwen', 'tmp', 'review-pr-2'),
+            path.join(repo, '.10router', 'tmp', 'review-pr-2'),
             ['-b', 'review-pr-2'],
           );
           vi.mocked(config.isTrustedFolder).mockReturnValue(true);
@@ -2878,7 +2878,7 @@ describe('AgentTool', () => {
             .mock.calls.at(-1)?.[0] as AgentTaskRegistration | undefined;
 
         it("takes working_dir with run_in_background only for a granted worktree's general-purpose agent", () => {
-          const wt = '/test/project/.qwen/tmp/autofix-pr-7';
+          const wt = '/test/project/.10router/tmp/autofix-pr-7';
           expect(agentTool.validateToolParams(bgFix(wt))).toMatch(
             /incompatible/,
           );
@@ -2887,7 +2887,7 @@ describe('AgentTool', () => {
           // Relative, as the session's directory resolves it.
           expect(
             agentTool.validateToolParams(
-              bgFix(path.join('.qwen', 'tmp', 'autofix-pr-7')),
+              bgFix(path.join('.10router', 'tmp', 'autofix-pr-7')),
             ),
           ).toBeNull();
           expect(
@@ -3199,10 +3199,10 @@ describe('AgentTool', () => {
     itInRepo(
       'resolves a repo-relative working_dir against the parent cwd (the /review production form)',
       async (repo) => {
-        // fetch-pr creates <cwd>/.qwen/tmp/review-pr-<n>; the /review skill
+        // fetch-pr creates <cwd>/.10router/tmp/review-pr-<n>; the /review skill
         // passes that relative path verbatim, which must resolve to it.
         const wt = addWorktree(repo);
-        await run(review(path.join('.qwen', 'tmp', 'review-pr-1')));
+        await run(review(path.join('.10router', 'tmp', 'review-pr-1')));
         expectRebound(wt);
       },
     );
@@ -3273,10 +3273,10 @@ describe('AgentTool', () => {
       'resolves a repo-relative working_dir against the subdirectory cwd, not the repo root (monorepo)',
       async (repo) => {
         // fetch-pr creates the worktree cwd-relative (as git resolves it), so
-        // from a package dir it lands under the SUBDIR's .qwen, and the pin
-        // must resolve there, not to <repo>/.qwen/tmp/review-pr-1.
+        // from a package dir it lands under the SUBDIR's .10router, and the pin
+        // must resolve there, not to <repo>/.10router/tmp/review-pr-1.
         const subdir = path.join(repo, 'packages', 'core');
-        const relative = path.join('.qwen', 'tmp', 'review-pr-1');
+        const relative = path.join('.10router', 'tmp', 'review-pr-1');
         const wt = path.join(subdir, relative);
         fs.mkdirSync(path.dirname(wt), { recursive: true });
         execFileSync(
@@ -3690,7 +3690,7 @@ describe('AgentTool', () => {
       body: (profileDir: string, runtimeDir: string) => Promise<void>,
     ) =>
       withTempDir(prefix, async (projectRoot) => {
-        const profileDir = path.join(projectRoot, '.qwen', 'fork-profiles');
+        const profileDir = path.join(projectRoot, '.10router', 'fork-profiles');
         fs.mkdirSync(profileDir, { recursive: true });
         for (const [name, text] of Object.entries(profiles))
           fs.writeFileSync(path.join(profileDir, `${name}.md`), text);
@@ -5099,7 +5099,7 @@ describe('AgentTool', () => {
       description: 'Background monitor agent',
       systemPrompt: 'You are a monitor.',
       level: 'project',
-      filePath: '/project/.qwen/agents/monitor.md',
+      filePath: '/project/.10router/agents/monitor.md',
       background: true,
     };
 

@@ -54,7 +54,7 @@ import { PairingStore } from './PairingStore.js';
 import type { CreatePairingRequestResult } from './PairingStore.js';
 
 // Channel event journals are written from the message path; keep them out of
-// the developer's real ~/.qwen while these tests drive rejections.
+// the developer's real ~/.10router while these tests drive rejections.
 const testQwenHome = mkdtempSync(join(tmpdir(), 'channel-base-home-'));
 const savedQwenHome = process.env['QWEN_HOME'];
 beforeAll(() => {

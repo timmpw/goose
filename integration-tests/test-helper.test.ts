@@ -65,7 +65,7 @@ describe('TestRig', () => {
     await rig.setup('managed memory default off');
 
     const written = JSON.parse(
-      readFileSync(join(rig.testDir!, '.qwen', 'settings.json'), 'utf-8'),
+      readFileSync(join(rig.testDir!, '.10router', 'settings.json'), 'utf-8'),
     ) as { memory?: Record<string, unknown> };
     expect(written.memory).toEqual({
       enableManagedAutoMemory: false,
@@ -77,7 +77,10 @@ describe('TestRig', () => {
       settings: { memory: { enableManagedAutoMemory: true } },
     });
     const overridden = JSON.parse(
-      readFileSync(join(override.testDir!, '.qwen', 'settings.json'), 'utf-8'),
+      readFileSync(
+        join(override.testDir!, '.10router', 'settings.json'),
+        'utf-8',
+      ),
     ) as { memory?: Record<string, unknown> };
     expect(overridden.memory).toEqual({
       enableManagedAutoMemory: true,

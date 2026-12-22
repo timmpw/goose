@@ -183,8 +183,8 @@ describe('bundled Generated UI candidate', () => {
     };
 
     const workspaceRoot = join(fixture, 'repo');
-    const worktreeA = join(workspaceRoot, '.qwen', 'worktrees', 'wt-a');
-    const worktreeB = join(workspaceRoot, '.qwen', 'worktrees', 'wt-b');
+    const worktreeA = join(workspaceRoot, '.10router', 'worktrees', 'wt-a');
+    const worktreeB = join(workspaceRoot, '.10router', 'worktrees', 'wt-b');
 
     const rootServers = populateMcpServerCommand(
       { 'generated-ui': bundledServer, 'workspace-stdio': manualStdioServer },
@@ -313,9 +313,9 @@ describe('bundled Generated UI candidate', () => {
     writeFileSync(join(assets, 'main.js'), serverScript);
 
     const workspaceRoot = join(fixture, 'repo');
-    const worktreeA = join(workspaceRoot, '.qwen', 'worktrees', 'wt-a');
-    const worktreeB = join(workspaceRoot, '.qwen', 'worktrees', 'wt-b');
-    const worktreeC = join(workspaceRoot, '.qwen', 'worktrees', 'wt-c');
+    const worktreeA = join(workspaceRoot, '.10router', 'worktrees', 'wt-a');
+    const worktreeB = join(workspaceRoot, '.10router', 'worktrees', 'wt-b');
+    const worktreeC = join(workspaceRoot, '.10router', 'worktrees', 'wt-c');
     mkdirSync(worktreeA, { recursive: true });
     mkdirSync(worktreeB, { recursive: true });
     mkdirSync(worktreeC, { recursive: true });

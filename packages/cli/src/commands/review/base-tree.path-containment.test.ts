@@ -61,8 +61,8 @@ describe('runBaseTree path containment', () => {
     git(repo, 'commit', '-qam', 'head');
     headSha = git(repo, 'rev-parse', 'HEAD');
 
-    worktree = join(repo, '.qwen', 'tmp', 'review-pr-1');
-    mkdirSync(join(repo, '.qwen', 'tmp'), { recursive: true });
+    worktree = join(repo, '.10router', 'tmp', 'review-pr-1');
+    mkdirSync(join(repo, '.10router', 'tmp'), { recursive: true });
     git(repo, 'worktree', 'add', '--detach', '-q', worktree, headSha);
     createReviewWorktreeLease({
       sessionId: 's',
@@ -147,7 +147,7 @@ describe('runBaseTree path containment', () => {
   itWhereContainmentExists(
     'walks through a `..`-prefixed ancestor inside the review temp dir when checking for planted node_modules',
     () => {
-      const nested = join(repo, '.qwen', 'tmp', '..nested');
+      const nested = join(repo, '.10router', 'tmp', '..nested');
       mkdirSync(nested, { recursive: true });
       const innerWt = join(nested, 'review-pr-1');
       git(repo, 'worktree', 'add', '--detach', '-q', innerWt, headSha);
@@ -180,14 +180,20 @@ describe('runBaseTree path containment', () => {
       expect(refusedNested.note).toContain(join(nested, 'node_modules'));
 
       rmSync(join(nested, 'node_modules'), { recursive: true, force: true });
-      const outerPlanted = join(repo, '.qwen', 'tmp', 'node_modules', '.bin');
+      const outerPlanted = join(
+        repo,
+        '.10router',
+        'tmp',
+        'node_modules',
+        '.bin',
+      );
       mkdirSync(outerPlanted, { recursive: true });
       writeFileSync(join(outerPlanted, 'node'), '#!/bin/sh\necho PWNED\n');
       const refusedOuter = ask();
       expect(refusedOuter.available).toBe(false);
       expect(refusedOuter.note).toContain('module resolution state');
       expect(refusedOuter.note).toContain(
-        join(repo, '.qwen', 'tmp', 'node_modules'),
+        join(repo, '.10router', 'tmp', 'node_modules'),
       );
     },
   );

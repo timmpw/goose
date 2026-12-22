@@ -101,10 +101,10 @@ describe('firstShellLine', () => {
   it('returns the first line verbatim, keeping chained clauses and quotes intact', () => {
     expect(
       firstShellLine(
-        'export PATH="/home/user/opt/node-v22/bin:$PATH" && set -euo pipefail && node ~/.qwen/scripts/gh-pr-watch.mjs 20427',
+        'export PATH="/home/user/opt/node-v22/bin:$PATH" && set -euo pipefail && node ~/.10router/scripts/gh-pr-watch.mjs 20427',
       ),
     ).toBe(
-      'export PATH="/home/user/opt/node-v22/bin:$PATH" && set -euo pipefail && node ~/.qwen/scripts/gh-pr-watch.mjs 20427',
+      'export PATH="/home/user/opt/node-v22/bin:$PATH" && set -euo pipefail && node ~/.10router/scripts/gh-pr-watch.mjs 20427',
     );
   });
 
@@ -208,7 +208,7 @@ describe('formatTaskDisplayLabel & formatTaskTooltip', () => {
     const task = shellTask({
       description: 'Watch PR #20427 CI checks',
       command:
-        'export PATH="/opt/node/bin:$PATH" && node ~/.qwen/scripts/gh-pr-watch.mjs 20427',
+        'export PATH="/opt/node/bin:$PATH" && node ~/.10router/scripts/gh-pr-watch.mjs 20427',
     });
     const label = formatTaskDisplayLabel(task);
     expect(label).toBe('Watch PR #20427 CI checks');

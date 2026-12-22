@@ -74,7 +74,7 @@ async function temporaryStableBase(): Promise<string> {
     path.join(os.tmpdir(), 'qwen-conversation-owner-'),
   );
   temporaryDirectories.push(root);
-  return path.join(root, '.qwen');
+  return path.join(root, '.10router');
 }
 
 async function readRecord(stableBaseDir: string) {

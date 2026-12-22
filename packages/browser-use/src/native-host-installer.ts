@@ -395,7 +395,7 @@ function resolveOptions(options: NativeHostInstallOptions): {
     nativeHostPath,
     nodePath,
     // Not `native-host.sh`: protocol 2 installers own and rewrite that path.
-    launcherPath: join(homeDir, '.qwen/browser-use/host.sh'),
+    launcherPath: join(homeDir, '.10router/browser-use/host.sh'),
     manifestPaths: manifestRoots.map((root) =>
       join(homeDir, root, MANIFEST_FILE),
     ),

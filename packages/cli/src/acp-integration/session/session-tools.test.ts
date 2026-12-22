@@ -4183,7 +4183,7 @@ describe('Session', () => {
         {
           id: 'write_memory',
           name: core.ToolNames.WRITE_FILE,
-          args: { file_path: '/workspace/.qwen/memory/project.md' },
+          args: { file_path: '/workspace/.10router/memory/project.md' },
         },
       ]);
 
@@ -4194,7 +4194,7 @@ describe('Session', () => {
         [
           {
             toolName: core.ToolNames.WRITE_FILE,
-            args: { file_path: '/workspace/.qwen/memory/project.md' },
+            args: { file_path: '/workspace/.10router/memory/project.md' },
             status: 'success',
           },
         ],
@@ -4251,13 +4251,13 @@ describe('Session', () => {
       );
     }
 
-    it('refreshes context-file instructions after ACP bare remember writes QWEN.md', async () => {
+    it('refreshes context-file instructions after ACP bare remember writes 10ROUTER.md', async () => {
       await markAcpContextRefreshIntent();
       refreshMemoryAfterManagedWriteSpy.mockClear();
       refreshMemoryInstructionSpy.mockClear();
 
       allowAcpWriteFile();
-      await runAcpWriteFile('/repo/QWEN.md', 'prompt-context-write');
+      await runAcpWriteFile('/repo/10ROUTER.md', 'prompt-context-write');
 
       expect(refreshMemoryAfterManagedWriteSpy).toHaveBeenCalledTimes(1);
       expect(refreshMemoryInstructionSpy).toHaveBeenCalledWith(mockConfig, {
@@ -4272,12 +4272,12 @@ describe('Session', () => {
 
       allowAcpWriteFile();
       await runAcpWriteFile(
-        '/repo/QWEN.md',
+        '/repo/10ROUTER.md',
         'prompt-context-write-1',
         'write_context_1',
       );
       await runAcpWriteFile(
-        '/repo/QWEN.md',
+        '/repo/10ROUTER.md',
         'prompt-context-write-2',
         'write_context_2',
       );
@@ -4316,7 +4316,10 @@ describe('Session', () => {
         sessionId: 'test-session-id',
         prompt: [{ type: 'text', text: 'ordinary turn' }],
       });
-      await runAcpWriteFile('/repo/QWEN.md', 'prompt-ordinary-context-write');
+      await runAcpWriteFile(
+        '/repo/10ROUTER.md',
+        'prompt-ordinary-context-write',
+      );
 
       expect(refreshMemoryInstructionSpy).not.toHaveBeenCalled();
     });
@@ -4356,7 +4359,7 @@ describe('Session', () => {
 
         allowAcpWriteFile();
         await runAcpWriteFile(
-          '/repo/QWEN.md',
+          '/repo/10ROUTER.md',
           'prompt-preserved-context-write',
         );
 
@@ -4367,7 +4370,7 @@ describe('Session', () => {
       },
     );
 
-    it('does not refresh context-file instructions for ordinary ACP QWEN.md writes', async () => {
+    it('does not refresh context-file instructions for ordinary ACP 10ROUTER.md writes', async () => {
       const execute = vi.fn().mockResolvedValue({
         llmContent: 'wrote context',
         returnDisplay: 'wrote context',
@@ -4384,7 +4387,7 @@ describe('Session', () => {
           {
             id: 'write_context',
             name: core.ToolNames.WRITE_FILE,
-            args: { file_path: '/repo/QWEN.md' },
+            args: { file_path: '/repo/10ROUTER.md' },
           },
         ],
       );

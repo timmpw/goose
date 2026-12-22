@@ -2188,7 +2188,7 @@ function fakeBridge(opts: FakeBridgeOpts = {}): FakeBridge {
         sessionId,
         name,
         source: 'project' as const,
-        scriptPath: `${WS_BOUND}/.qwen/workflows/${name}.js`,
+        scriptPath: `${WS_BOUND}/.10router/workflows/${name}.js`,
         script: `export const meta = { name: '${name}', description: 'd' }`,
         meta: { name, description: 'd' },
       },
@@ -2386,7 +2386,7 @@ function fakeBridge(opts: FakeBridgeOpts = {}): FakeBridge {
   const initWorkspaceImpl =
     opts.initWorkspaceImpl ??
     (async () => ({
-      path: path.resolve(WS_BOUND, 'QWEN.md'),
+      path: path.resolve(WS_BOUND, '10ROUTER.md'),
       action: 'created' as const,
     }));
   const restartMcpServerCalls: FakeBridge['restartMcpServerCalls'] = [];

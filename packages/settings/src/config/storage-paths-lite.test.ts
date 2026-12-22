@@ -265,7 +265,7 @@ describe('settings locations in a given environment', () => {
     // A first spelling without a value is not passed on at all.
     expect(
       getGlobalQwenDirLite({ QWEN_HOME: undefined, qwen_home: other }),
-    ).toBe(path.join(os.homedir(), '.qwen'));
+    ).toBe(path.join(os.homedir(), '.10router'));
   });
 
   it.each([
@@ -290,7 +290,7 @@ describe('settings locations in a given environment', () => {
     runOn('linux');
 
     expect(getGlobalQwenDirLite({ qwen_home: home })).toBe(
-      path.join(os.homedir(), '.qwen'),
+      path.join(os.homedir(), '.10router'),
     );
   });
 });

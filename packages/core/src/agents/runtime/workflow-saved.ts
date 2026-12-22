@@ -6,7 +6,7 @@
 
 /**
  * @fileoverview Saved-workflow resolution. Workflow scripts persisted at
- * `.qwen/workflows/<name>.js` (project) or `~/.qwen/workflows/<name>.js`
+ * `.10router/workflows/<name>.js` (project) or `~/.10router/workflows/<name>.js`
  * (user) are both surfaced as slash commands (CLI: `SavedWorkflowLoader`)
  * AND resolvable by name from inside a running workflow via the
  * `workflow('<name>')` global (core: `WorkflowOrchestrator`). This module
@@ -215,7 +215,7 @@ export async function findActiveExtensionWorkflowByPathCanonical(
 function getProjectWorkflowsDir(config: Config): string {
   const target = config.getTargetDir?.();
   return target
-    ? path.join(target, '.qwen', 'workflows')
+    ? path.join(target, '.10router', 'workflows')
     : config.storage.getProjectWorkflowsDir();
 }
 
@@ -289,7 +289,7 @@ async function workflowSnapshot(config: Config): Promise<WorkflowSnapshot> {
   const saved: WorkflowRoot[] = [
     { ...project, targetBoundary: canonicalTarget ?? null },
     ...ancestors
-      .map((dir) => path.join(dir, '.qwen', 'workflows'))
+      .map((dir) => path.join(dir, '.10router', 'workflows'))
       .filter(
         (dir) => dir !== project.dir && dir !== user.dir && dir !== userReal,
       )
@@ -320,7 +320,7 @@ async function checkRoot(root: WorkflowRoot): Promise<WorkflowRootCheck> {
     if (root.ancestor) {
       const qwen = await fs.lstat(path.dirname(root.dir));
       if (qwen.isSymbolicLink())
-        return refuse('symlinked .qwen directory', true);
+        return refuse('symlinked .10router directory', true);
       if (!qwen.isDirectory()) return {};
     }
     const stat = await fs.lstat(root.dir);
@@ -503,7 +503,7 @@ async function readWorkflowFile(
         const owner = lexical.slice(0, index + 1);
         spelling = path.join(
           await fs.realpath(owner),
-          '.qwen',
+          '.10router',
           'workflows',
           lexical.slice(index + (match?.[0].length ?? marker.length)),
         );
@@ -743,8 +743,8 @@ export async function resolveSavedWorkflowScript(
 }
 
 /**
- * Save a workflow script to `.qwen/workflows/<name>.js` (project) or
- * `~/.qwen/workflows/<name>.js` (user). Powers the `/workflows` save dialog.
+ * Save a workflow script to `.10router/workflows/<name>.js` (project) or
+ * `~/.10router/workflows/<name>.js` (user). Powers the `/workflows` save dialog.
  *
  * Validates the name and refuses to clobber an existing file unless
  * `overwrite` is set (the dialog uses the `exists` result to prompt for

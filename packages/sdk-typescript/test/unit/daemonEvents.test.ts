@@ -1868,7 +1868,7 @@ describe('daemon event schema', () => {
       type: 'memory_changed',
       data: {
         scope: 'workspace',
-        filePath: '/work/QWEN.md',
+        filePath: '/work/10ROUTER.md',
         mode: 'append',
         bytesWritten: 42,
       },
@@ -1885,7 +1885,7 @@ describe('daemon event schema', () => {
       type: 'memory_changed',
       data: {
         scope: 'remote',
-        filePath: '/work/QWEN.md',
+        filePath: '/work/10ROUTER.md',
         mode: 'append',
         bytesWritten: 1,
       },
@@ -1899,7 +1899,7 @@ describe('daemon event schema', () => {
       type: 'memory_changed',
       data: {
         scope: 'workspace',
-        filePath: '/work/QWEN.md',
+        filePath: '/work/10ROUTER.md',
         mode: 'append',
       },
     };
@@ -1985,7 +1985,7 @@ describe('daemon event schema', () => {
         type: 'memory_changed',
         data: {
           scope: 'workspace',
-          filePath: '/work/QWEN.md',
+          filePath: '/work/10ROUTER.md',
           mode: 'append',
           bytesWritten: 12,
         },
@@ -2017,7 +2017,7 @@ describe('daemon event schema', () => {
       type: 'memory_changed',
       data: {
         scope: 'global',
-        filePath: '/home/.qwen/QWEN.md',
+        filePath: '/home/.10router/10ROUTER.md',
         mode: 'replace',
         bytesWritten: 100,
       },
@@ -2025,7 +2025,7 @@ describe('daemon event schema', () => {
     expect(state.lastWorkspaceMutationType).toBe('memory_changed');
     expect(state.lastWorkspaceMutation).toEqual({
       scope: 'global',
-      filePath: '/home/.qwen/QWEN.md',
+      filePath: '/home/.10router/10ROUTER.md',
       mode: 'replace',
       bytesWritten: 100,
     });
@@ -2576,7 +2576,7 @@ describe('PR 21 — auth device-flow events', () => {
         id: 8,
         v: 1,
         type: 'workspace_initialized',
-        data: { path: '/work/QWEN.md', action: 'created' },
+        data: { path: '/work/10ROUTER.md', action: 'created' },
       });
       expect(afterCreate.workspaceInitCount).toBe(1);
       expect(afterCreate.lastWorkspaceInit?.action).toBe('created');
@@ -2584,7 +2584,7 @@ describe('PR 21 — auth device-flow events', () => {
         id: 9,
         v: 1,
         type: 'workspace_initialized',
-        data: { path: '/work/QWEN.md', action: 'noop' },
+        data: { path: '/work/10ROUTER.md', action: 'noop' },
       });
       expect(afterNoop.workspaceInitCount).toBe(2);
       expect(afterNoop.lastWorkspaceInit?.action).toBe('noop');
@@ -2593,7 +2593,7 @@ describe('PR 21 — auth device-flow events', () => {
         id: 10,
         v: 1,
         type: 'workspace_initialized',
-        data: { path: '/work/QWEN.md', action: 'replaced' },
+        data: { path: '/work/10ROUTER.md', action: 'replaced' },
       };
       expect(asKnownDaemonEvent(malformed)).toBeUndefined();
     });

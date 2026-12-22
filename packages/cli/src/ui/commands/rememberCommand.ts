@@ -64,7 +64,7 @@ export const rememberCommand: SlashCommand = {
       };
     }
 
-    // --bare mode: ask the agent to save to QWEN.md using its native
+    // --bare mode: ask the agent to save to 10ROUTER.md using its native
     // file tools.
     return {
       type: 'submit_prompt',

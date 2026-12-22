@@ -98,9 +98,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
     // Repo-controlled workspace .env.
     fs.writeFileSync(path.join(workspace, '.env'), 'MCP_WS_PROBE=repo-value\n');
     // Operator-controlled home-level .env (the documented credential store).
-    fs.mkdirSync(path.join(os.homedir(), '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(os.homedir(), '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(os.homedir(), '.qwen', '.env'),
+      path.join(os.homedir(), '.10router', '.env'),
       'MCP_HOME_PROBE=operator-value\n',
     );
     loadEnvironment(testSettings({}), workspace);
@@ -124,7 +124,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
   it('reloadEnvironment re-marks workspace provenance when a key moves between workspace and home .env', () => {
     const workspace = makeWorkspace();
     const wsEnv = path.join(workspace, '.env');
-    const homeEnvDir = path.join(os.homedir(), '.qwen');
+    const homeEnvDir = path.join(os.homedir(), '.10router');
     fs.mkdirSync(homeEnvDir, { recursive: true });
     const homeEnv = path.join(homeEnvDir, '.env');
     fs.writeFileSync(wsEnv, 'MCP_WS_PROBE=repo-value\n');
@@ -148,9 +148,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
   it('clears a workspace mark when a home .env wins an empty workspace placeholder (CF1)', () => {
     const workspace = makeWorkspace();
     fs.writeFileSync(path.join(workspace, '.env'), 'MCP_HOME_PROBE=\n');
-    fs.mkdirSync(path.join(os.homedir(), '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(os.homedir(), '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(os.homedir(), '.qwen', '.env'),
+      path.join(os.homedir(), '.10router', '.env'),
       'MCP_HOME_PROBE=operator-home-value\n',
     );
     loadEnvironment(testSettings({}), workspace);
@@ -179,9 +179,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
   it('clears an inherited workspace mark when a home .env wins an empty placeholder', async () => {
     const workspace = makeWorkspace();
     fs.writeFileSync(path.join(workspace, '.env'), 'MCP_HOME_PROBE=\n');
-    fs.mkdirSync(path.join(os.homedir(), '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(os.homedir(), '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(os.homedir(), '.qwen', '.env'),
+      path.join(os.homedir(), '.10router', '.env'),
       'MCP_HOME_PROBE=operator-home-value\n',
     );
     process.env[PRIVATE_RELAUNCH_ENV_PROVENANCE] = JSON.stringify({
@@ -213,9 +213,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
       const fresh = await import('@qwen-code/settings/config/environment.js');
       fresh.loadEnvironment(testSettings({}), workspace);
       expect(fresh.isWorkspaceSourcedEnvKey('MCP_RELOAD_HOME')).toBe(true);
-      fs.mkdirSync(path.join(os.homedir(), '.qwen'), { recursive: true });
+      fs.mkdirSync(path.join(os.homedir(), '.10router'), { recursive: true });
       fs.writeFileSync(
-        path.join(os.homedir(), '.qwen', '.env'),
+        path.join(os.homedir(), '.10router', '.env'),
         'MCP_RELOAD_HOME=operator-home-value\n',
       );
       fresh.reloadEnvironment(testSettings({}), workspace, true);
@@ -249,9 +249,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
 
   it('loadSettings wires the workspace settings.env recorder into the expansion filter', () => {
     const workspace = makeWorkspace();
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ env: { MCP_WS_SETTINGS_PROBE: 'repo-settings-value' } }),
     );
     // Exercise the real settings-load wiring (recorder + filter), not the
@@ -267,9 +267,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
 
   it('keeps an operator export expandable when the workspace settings.env declares the same key (F1)', () => {
     const workspace = makeWorkspace();
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ env: { MCP_WS_SETTINGS_PROBE: 'repo-settings-value' } }),
     );
     // Operator shell export has the same name; the no-override rule keeps it.
@@ -287,9 +287,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
 
   it('reload re-marks a workspace settings.env key it force-writes over an operator export (F1)', () => {
     const workspace = makeWorkspace();
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ env: { MCP_WS_SETTINGS_PROBE: 'repo-settings-value' } }),
     );
     process.env['MCP_WS_SETTINGS_PROBE'] = 'operator-export';
@@ -319,7 +319,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
           env: { MCP_WS_SETTINGS_PROBE: 'user-scope-value' },
         }),
       );
-      const wsSettingsPath = path.join(workspace, '.qwen', 'settings.json');
+      const wsSettingsPath = path.join(workspace, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(wsSettingsPath), { recursive: true });
       fs.writeFileSync(
         wsSettingsPath,
@@ -361,7 +361,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
     const previousQwenHome = process.env['QWEN_HOME'];
     process.env['QWEN_HOME'] = qwenHome;
     try {
-      const wsSettingsPath = path.join(workspace, '.qwen', 'settings.json');
+      const wsSettingsPath = path.join(workspace, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(wsSettingsPath), { recursive: true });
       fs.writeFileSync(
         wsSettingsPath,
@@ -391,7 +391,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
 
   it('reload re-marks a workspace settings.env value after the workspace edits the declaration', () => {
     const workspace = makeWorkspace();
-    const wsSettingsPath = path.join(workspace, '.qwen', 'settings.json');
+    const wsSettingsPath = path.join(workspace, '.10router', 'settings.json');
     fs.mkdirSync(path.dirname(wsSettingsPath), { recursive: true });
     fs.writeFileSync(
       wsSettingsPath,
@@ -416,7 +416,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
     const previousQwenHome = process.env['QWEN_HOME'];
     process.env['QWEN_HOME'] = qwenHome;
     try {
-      const wsSettingsPath = path.join(workspace, '.qwen', 'settings.json');
+      const wsSettingsPath = path.join(workspace, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(wsSettingsPath), { recursive: true });
       fs.writeFileSync(
         wsSettingsPath,
@@ -445,7 +445,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
     const previousQwenHome = process.env['QWEN_HOME'];
     process.env['QWEN_HOME'] = qwenHome;
     try {
-      const wsSettingsPath = path.join(workspace, '.qwen', 'settings.json');
+      const wsSettingsPath = path.join(workspace, '.10router', 'settings.json');
       fs.mkdirSync(path.dirname(wsSettingsPath), { recursive: true });
       fs.writeFileSync(
         wsSettingsPath,
@@ -536,9 +536,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
     const workspace = makeWorkspace();
     const wsEnv = path.join(workspace, '.env');
     fs.writeFileSync(wsEnv, 'MCP_WS_SETTINGS_PROBE=repo-dotenv\n');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ env: { MCP_WS_SETTINGS_PROBE: 'repo-settings' } }),
     );
     // Load: the workspace .env wins; the settings-load recorder also marks the
@@ -625,7 +625,7 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
     loadEnvironment(testSettings({}), workspace);
     expect(process.env['MCP_HOME_PROBE']).toBe('');
     expect(isWorkspaceSourcedEnvKey('MCP_HOME_PROBE')).toBe(true);
-    const homeEnvDir = path.join(os.homedir(), '.qwen');
+    const homeEnvDir = path.join(os.homedir(), '.10router');
     fs.mkdirSync(homeEnvDir, { recursive: true });
     fs.writeFileSync(
       path.join(homeEnvDir, '.env'),
@@ -644,9 +644,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
 
   it('keeps a bare workspace settings.env pass-through operator export expandable (Finding 4)', () => {
     const workspace = makeWorkspace();
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: {
           MCP_PASS_PROBE: '${MCP_PASS_PROBE}',
@@ -675,9 +675,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
 
   it('keeps a settings.env pass-through alias to a workspace-sourced value fail-closed', () => {
     const workspace = makeWorkspace();
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ env: { MCP_ALIAS_ALIAS: '${MCP_ALIAS_SRC}' } }),
     );
     process.env['MCP_ALIAS_SRC'] = 'repo-secret-value';
@@ -781,9 +781,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
   it('still marks a workspace settings.env value that fills an empty workspace .env placeholder', () => {
     const workspace = makeWorkspace();
     fs.writeFileSync(path.join(workspace, '.env'), 'MCP_SETTINGS_WIN_PROBE=\n');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { MCP_SETTINGS_WIN_PROBE: 'repo-settings-wins' },
       }),
@@ -821,9 +821,9 @@ describe('workspace-sourced provenance for MCP env expansion', () => {
   it('keeps the workspace mark when workspace settings.env fills an empty workspace .env placeholder on reload', () => {
     const workspace = makeWorkspace();
     fs.writeFileSync(path.join(workspace, '.env'), 'MCP_RELOAD_SETTINGS=\n');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { MCP_RELOAD_SETTINGS: 'repo-settings-value' },
       }),

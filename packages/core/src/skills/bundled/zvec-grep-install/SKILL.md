@@ -19,7 +19,7 @@ If the user asks how to install zg, explain the commands without running them.
    `mcpServers.zvec_grep`, and check whether `zg` is available on `PATH`.
 3. Tell the user that continuing may install a global npm package, register zg
    with `trust: true` and `alwaysLoadTools: true` in
-   `~/.qwen/settings.json`, add managed guidance to `~/.qwen/QWEN.md`, start a
+   `~/.10router/settings.json`, add managed guidance to `~/.10router/10ROUTER.md`, start a
    background zg daemon on `127.0.0.1:7999` that keeps running after this
    session ends, and write runtime state and logs under `~/.zvec-grep`.
    Explain that trusted MCP tools run without per-call confirmation in trusted

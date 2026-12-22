@@ -131,7 +131,7 @@ describe('EnterWorktreeTool.execute', () => {
   it('refuses nested invocation from inside a worktree', async () => {
     await withTmpDir('qwen-nested-', async (cwd) => {
       // A path that contains the nested-marker substring.
-      const nested = path.join(cwd, '.qwen', 'worktrees', 'inner');
+      const nested = path.join(cwd, '.10router', 'worktrees', 'inner');
       await fs.mkdir(nested, { recursive: true });
       const result = await enterFrom(nested, 'nope');
       expect(result.error?.message).toMatch(/already inside.*worktree/i);
@@ -213,16 +213,16 @@ describe('GitWorktreeService.generateAutoSlug', () => {
 });
 
 describe('GitWorktreeService.getUserWorktreesDir / getUserWorktreePath', () => {
-  it('uses .qwen/worktrees under the project root', () => {
+  it('uses .10router/worktrees under the project root', () => {
     // Use the cwd (which exists) so simple-git's existence check passes.
     // Expected paths use path.join so the separator matches the platform.
     const root = process.cwd();
     const service = new GitWorktreeService(root);
     expect(service.getUserWorktreesDir()).toBe(
-      path.join(root, '.qwen', 'worktrees'),
+      path.join(root, '.10router', 'worktrees'),
     );
     expect(service.getUserWorktreePath('feat-x')).toBe(
-      path.join(root, '.qwen', 'worktrees', 'feat-x'),
+      path.join(root, '.10router', 'worktrees', 'feat-x'),
     );
   });
 });

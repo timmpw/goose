@@ -334,7 +334,7 @@ describe('WebShellSidebar PR badge touch routing', () => {
         displayName: 'Offline worktree session',
         clientCount: 0,
         worktree: {
-          path: '/tmp/project/.qwen/worktrees/bold-pine-e7c34d',
+          path: '/tmp/project/.10router/worktrees/bold-pine-e7c34d',
           branch: 'feat/pr-21553',
           baseBranch: 'main',
           createdAt: '2026-12-20T00:00:00.000Z',

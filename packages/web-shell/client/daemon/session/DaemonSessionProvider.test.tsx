@@ -591,7 +591,7 @@ const sdkMocks = vi.hoisted(() => {
         files: [],
       });
       readWorkspaceFile.mockReset();
-      readWorkspaceFile.mockResolvedValue({ path: 'QWEN.md', text: '' });
+      readWorkspaceFile.mockResolvedValue({ path: '10ROUTER.md', text: '' });
       writeWorkspaceMemory.mockReset();
       writeWorkspaceMemory.mockResolvedValue({ ok: true });
       listWorkspaceAgents.mockReset();
@@ -7880,7 +7880,7 @@ describe('DaemonSessionProvider', () => {
           type: 'memory_changed',
           data: {
             scope: 'workspace',
-            filePath: '/mock-workspace/QWEN.md',
+            filePath: '/mock-workspace/10ROUTER.md',
             mode: 'append',
             bytesWritten: 12,
           },
@@ -7911,7 +7911,7 @@ describe('DaemonSessionProvider', () => {
           data: {
             key: 'ui.theme',
             scope: 'workspace',
-            value: 'Qwen Dark',
+            value: '10Router Dark',
           },
         };
         yield {
@@ -8014,7 +8014,7 @@ describe('DaemonSessionProvider', () => {
               type: 'memory_changed',
               data: {
                 scope: 'workspace',
-                filePath: `${workspaceCwd}/QWEN.md`,
+                filePath: `${workspaceCwd}/10ROUTER.md`,
                 mode: 'append',
                 bytesWritten: 12,
               },
@@ -8026,7 +8026,7 @@ describe('DaemonSessionProvider', () => {
               data: {
                 key: 'ui.theme',
                 scope: 'workspace',
-                value: 'Qwen Dark',
+                value: '10Router Dark',
               },
             } satisfies DaemonEvent;
             yield {
@@ -8131,7 +8131,7 @@ describe('DaemonSessionProvider', () => {
           data: {
             key: 'ui.theme',
             scope: 'workspace',
-            value: 'Qwen Dark',
+            value: '10Router Dark',
           },
         };
         yield {
@@ -10589,7 +10589,7 @@ describe('DaemonSessionProvider', () => {
               promptId: 'prompt-live',
               data: {
                 scope: 'workspace',
-                filePath: '/mock-workspace/QWEN.md',
+                filePath: '/mock-workspace/10ROUTER.md',
                 mode: 'append',
                 bytesWritten: 12,
               },
@@ -10677,7 +10677,7 @@ describe('DaemonSessionProvider', () => {
           promptId: 'prompt-live',
           data: {
             scope: 'workspace',
-            filePath: '/mock-workspace/QWEN.md',
+            filePath: '/mock-workspace/10ROUTER.md',
             mode: 'append',
             bytesWritten: 12,
           },
@@ -14261,7 +14261,7 @@ describe('DaemonSessionProvider', () => {
             type: 'memory_changed',
             data: {
               scope: 'workspace',
-              filePath: '/mock-workspace/QWEN.md',
+              filePath: '/mock-workspace/10ROUTER.md',
               mode: 'append',
               bytesWritten: 12,
             },

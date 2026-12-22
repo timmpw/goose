@@ -48,7 +48,7 @@ it(`preserves composer ownership through ${runtime}+${renderer} product requests
   const defaults = join(scratch, 'defaults.json');
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/tui-input-ownership');
+    join(root, '.10router/e2e-tests/tui-input-ownership');
   for (const directory of [workspace, home, runtimeDir, output])
     mkdirSync(directory, { recursive: true });
   const evidence = mkdtempSync(join(output, `input-${runtime}-${renderer}-`));

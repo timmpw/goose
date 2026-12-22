@@ -164,7 +164,7 @@ export interface ExtensionSettingsPathOptions {
   userSettingsDir?: string;
   userSettingsKey?: string;
   /**
-   * Optional non-sensitive defaults declared in `<workspace>/.qwen/extensions.json`.
+   * Optional non-sensitive defaults declared in `<workspace>/.10router/extensions.json`.
    * Applied strictly above user settings and below host-local workspace overrides;
    * keys declared `sensitive: true` are ignored with a warning.
    */
@@ -183,7 +183,7 @@ function filterNonSensitiveProjectDefaults(
     if (!Object.hasOwn(projectDefaults, setting.envVar)) continue;
     if (setting.sensitive) {
       debugLogger.warn(
-        `Ignoring sensitive setting "${setting.envVar}" declared in .qwen/extensions.json for extension "${extensionConfig.name}".`,
+        `Ignoring sensitive setting "${setting.envVar}" declared in .10router/extensions.json for extension "${extensionConfig.name}".`,
       );
       continue;
     }

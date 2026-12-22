@@ -279,12 +279,12 @@ describe('actual stdio MCP artifact', () => {
       expect(rejected.structuredContent).toMatchObject({ code });
     }
     expect(
-      await readdir(join(root, '.qwen/test-failure-explorer/reports')).catch(
-        (error: NodeJS.ErrnoException) => {
-          if (error.code === 'ENOENT') return [];
-          throw error;
-        },
-      ),
+      await readdir(
+        join(root, '.10router/test-failure-explorer/reports'),
+      ).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      }),
     ).toEqual([]);
     const imported = await call(client, 'test_report_import', {
       relativePath: 'report.json',

@@ -343,14 +343,14 @@ describe('PATCH /workspace/models and /workspaces/:workspace/models in-place edi
   });
 
   it('isolates in-place edits on /workspaces/:workspace/models strictly to the secondary workspace', async () => {
-    writeSettings(path.join(primaryCwd, '.qwen'), {
+    writeSettings(path.join(primaryCwd, '.10router'), {
       modelProviders: {
         openai: [
           { id: 'primary-model', baseUrl: 'https://primary.example/v1' },
         ],
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [
           {
@@ -368,7 +368,7 @@ describe('PATCH /workspace/models and /workspaces/:workspace/models in-place edi
       .expect(200);
     const oldKey = listed.body.models[0].key as string;
     const primaryBefore = fs.readFileSync(
-      path.join(primaryCwd, '.qwen', 'settings.json'),
+      path.join(primaryCwd, '.10router', 'settings.json'),
       'utf8',
     );
 
@@ -383,7 +383,10 @@ describe('PATCH /workspace/models and /workspaces/:workspace/models in-place edi
       .expect(200);
     expect(patched.body.key).not.toBe(oldKey);
     expect(
-      fs.readFileSync(path.join(primaryCwd, '.qwen', 'settings.json'), 'utf8'),
+      fs.readFileSync(
+        path.join(primaryCwd, '.10router', 'settings.json'),
+        'utf8',
+      ),
     ).toBe(primaryBefore);
     expect(secondaryReload).toHaveBeenCalledOnce();
     expect(secondaryPublish).toHaveBeenCalled();
@@ -439,7 +442,7 @@ describe('PATCH /workspace/models and /workspaces/:workspace/models in-place edi
 
 describe('POST /workspace/models/test and /workspaces/:workspace/models/test', () => {
   it('registers behind strict mutation gating and isolates runtime env per workspace', async () => {
-    writeSettings(path.join(primaryCwd, '.qwen'), {
+    writeSettings(path.join(primaryCwd, '.10router'), {
       modelProviders: {
         openai: [
           {
@@ -450,7 +453,7 @@ describe('POST /workspace/models/test and /workspaces/:workspace/models/test', (
         ],
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [
           {
@@ -503,12 +506,12 @@ describe('POST /workspace/models/test and /workspaces/:workspace/models/test', (
   });
 
   it('returns probe results on primary and secondary routes and fails closed for unknown/untrusted/closed workspaces', async () => {
-    writeSettings(path.join(primaryCwd, '.qwen'), {
+    writeSettings(path.join(primaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'p-model', baseUrl: 'https://api.example.com/v1' }],
       },
     });
-    writeSettings(path.join(secondaryCwd, '.qwen'), {
+    writeSettings(path.join(secondaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 's-model', baseUrl: 'https://api.example.com/v1' }],
       },
@@ -588,7 +591,7 @@ describe('POST /workspace/models/test and /workspaces/:workspace/models/test', (
   // A client that walks away mid-probe must abort the probe, otherwise the
   // upstream request keeps running for a response nobody will read.
   it('aborts the in-flight probe when the client disconnects', async () => {
-    writeSettings(path.join(primaryCwd, '.qwen'), {
+    writeSettings(path.join(primaryCwd, '.10router'), {
       modelProviders: {
         openai: [{ id: 'p-model', baseUrl: 'https://api.example.com/v1' }],
       },

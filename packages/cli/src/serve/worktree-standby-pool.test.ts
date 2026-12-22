@@ -81,7 +81,7 @@ describe('WorktreeStandbyPool', () => {
     poolsToDispose.push(pool);
     expect(pool.readyCount).toBe(0);
     await expect(
-      fs.access(path.join(repoDir, '.qwen', 'worktrees')),
+      fs.access(path.join(repoDir, '.10router', 'worktrees')),
     ).rejects.toThrow();
   });
 
@@ -105,7 +105,7 @@ describe('WorktreeStandbyPool', () => {
     expect(claimed!.worktree.name).toBe('task-one');
     expect(claimed!.worktree.branch).toBe('worktree-task-one');
     expect(claimed!.worktree.path).toBe(
-      path.join(repoDir, '.qwen', 'worktrees', 'task-one'),
+      path.join(repoDir, '.10router', 'worktrees', 'task-one'),
     );
 
     expect(gitSync(claimed!.worktree.path, ['rev-parse', 'HEAD'])).toBe(
@@ -194,7 +194,12 @@ describe('WorktreeStandbyPool', () => {
     expect(pool.readyCount).toBe(1);
 
     // Existing target directory must also be rejected without clobbering.
-    const existingDir = path.join(repoDir, '.qwen', 'worktrees', 'taken-dir');
+    const existingDir = path.join(
+      repoDir,
+      '.10router',
+      'worktrees',
+      'taken-dir',
+    );
     await fs.mkdir(existingDir, { recursive: true });
     await fs.writeFile(path.join(existingDir, 'marker.txt'), 'intact', 'utf8');
 
@@ -229,7 +234,7 @@ describe('WorktreeStandbyPool', () => {
     poolsToDispose.push(pool);
     await pool.warm();
 
-    const worktreesDir = path.join(repoDir, '.qwen', 'worktrees');
+    const worktreesDir = path.join(repoDir, '.10router', 'worktrees');
     const standbyNames = (await fs.readdir(worktreesDir)).filter(
       isStandbyWorktreeName,
     );
@@ -332,7 +337,7 @@ describe('WorktreeStandbyPool', () => {
 
   it('cleans all standby worktrees on dispose() and sweeps leftover .standby-* dirs on first warm()', async () => {
     const { repoDir } = await createGitRepo();
-    const worktreesDir = path.join(repoDir, '.qwen', 'worktrees');
+    const worktreesDir = path.join(repoDir, '.10router', 'worktrees');
     await fs.mkdir(worktreesDir, { recursive: true });
 
     // Simulate a leftover standby from a crashed daemon.
@@ -379,7 +384,7 @@ describe('WorktreeStandbyPool', () => {
       {
         workspaceId: 'primary',
         workspaceCwd: repoDir,
-        sessionRuntimeBaseDir: path.join(repoDir, '.qwen'),
+        sessionRuntimeBaseDir: path.join(repoDir, '.10router'),
         primary: true,
         trusted: true,
         env: { mode: 'parent-process', overlayKeys: [] },
@@ -505,10 +510,10 @@ describe('WorktreeStandbyPool', () => {
     expect(createSpy).toHaveBeenCalledTimes(1);
 
     // Wait for background warm triggered after cold create to populate 1 standby.
-    // Both undefined and explicit default '.qwen/worktrees' must resolve the same pool.
+    // Both undefined and explicit default '.10router/worktrees' must resolve the same pool.
     const pool = manager.getPool(repoDir);
     expect(pool).toBeDefined();
-    expect(manager.getPool(repoDir, '.qwen/worktrees')).toBe(pool);
+    expect(manager.getPool(repoDir, '.10router/worktrees')).toBe(pool);
     await pool!.warm();
     expect(pool!.readyCount).toBe(1);
 
@@ -540,7 +545,7 @@ describe('WorktreeStandbyPool', () => {
     const manager = new WorktreeStandbyPoolManager({ size: 1 });
     poolsToDispose.push({ dispose: () => manager.disposeAll() });
     await manager.warmForWorkspace(repoDir);
-    const pool = manager.getPool(repoDir, '.qwen/worktrees');
+    const pool = manager.getPool(repoDir, '.10router/worktrees');
     expect(pool).toBeDefined();
     expect(pool!.readyCount).toBe(1);
 
@@ -724,7 +729,7 @@ describe('WorktreeStandbyPool', () => {
     };
     internals.entries.push({
       name: `${STANDBY_WORKTREE_PREFIX}fake0001`,
-      path: path.join(repoDir, '.qwen', 'worktrees', '.standby-fake0001'),
+      path: path.join(repoDir, '.10router', 'worktrees', '.standby-fake0001'),
       headCommit: 'deadbeef',
       createdAt: Date.now(),
       customExcludeRuleAdded: false,
@@ -735,7 +740,7 @@ describe('WorktreeStandbyPool', () => {
 
     expect(pool.readyCount).toBe(1);
     const remaining = (
-      await fs.readdir(path.join(repoDir, '.qwen', 'worktrees'))
+      await fs.readdir(path.join(repoDir, '.10router', 'worktrees'))
     ).filter(isStandbyWorktreeName);
     expect(remaining).toHaveLength(0);
     expect(await readExclude(repoDir)).not.toContain('.standby-');
@@ -773,7 +778,7 @@ describe('WorktreeStandbyPool', () => {
     expect(replacement).not.toBe(firstPool);
     expect(replacement!.readyCount).toBe(1);
     const dirs = (
-      await fs.readdir(path.join(repoDir, '.qwen', 'worktrees'))
+      await fs.readdir(path.join(repoDir, '.10router', 'worktrees'))
     ).filter(isStandbyWorktreeName);
     expect(dirs).toHaveLength(1);
   });

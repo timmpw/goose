@@ -108,7 +108,7 @@ describe('managed memory refresh helper', () => {
     const memoryFile = memoryPath('project.md');
     const teamFile = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'team-memory',
       'shared.md',
     );

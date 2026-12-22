@@ -159,7 +159,7 @@ async function getMemoryFilePathsInternalForEachDir(
     }
 
     if (isHomeDirectory) {
-      // For home directory, only check for QWEN.md directly in the home directory
+      // For home directory, only check for 10ROUTER.md directly in the home directory
       watchedDirs?.add(resolvedHome);
       const homeContextPath = path.join(resolvedHome, memoryFilename);
       watchedDirs?.add(homeContextPath);
@@ -239,7 +239,7 @@ async function getMemoryFilePathsInternalForEachDir(
 /**
  * Deduplicates discovered context files by canonical file identity so one
  * physical file reached through multiple lexical paths (e.g. a workspace
- * QWEN.md that symlinks to an ancestor QWEN.md) is read, attached, and
+ * 10ROUTER.md that symlinks to an ancestor 10ROUTER.md) is read, attached, and
  * announced only once (#9597). The first-discovered lexical path is kept
  * so ordering, display, and relative @import resolution are unchanged.
  * Paths whose canonical identity cannot be resolved (broken symlink,
@@ -445,7 +445,7 @@ export interface LoadServerHierarchicalMemoryResponse {
    * Lets callers tell users which files were actually attached (see #5267).
    * Top-level files only: content pulled in via `@import` is inlined into
    * the importing file and is not listed separately.
-   * Baseline rules (`.qwen/rules/`) are injected separately and deliberately
+   * Baseline rules (`.10router/rules/`) are injected separately and deliberately
    * not listed here (see `ruleCount`).
    */
   contextFilePaths: string[];
@@ -530,8 +530,8 @@ function createMemoryTypeClassifier(
 }
 
 /**
- * Loads hierarchical QWEN.md files and concatenates their content.
- * Also loads path-based context rules from `.qwen/rules/` directories.
+ * Loads hierarchical 10ROUTER.md files and concatenates their content.
+ * Also loads path-based context rules from `.10router/rules/` directories.
  * This function is intended for use by the server.
  *
  * @param contextRuleExcludes - Glob patterns to skip when loading rules.
@@ -637,8 +637,8 @@ export async function loadServerHierarchicalMemory(
   const effectiveRoot = foundRoot ?? resolvedCwd;
 
   // Append the per-developer local context file slot:
-  // `<projectRoot>/.qwen/QWEN.local.md`. Loaded after all hierarchical
-  // QWEN.md / AGENTS.md files so local instructions can supplement or
+  // `<projectRoot>/.10router/QWEN.local.md`. Loaded after all hierarchical
+  // 10ROUTER.md / AGENTS.md files so local instructions can supplement or
   // override shared ones. Same trust + explicit-only gating as the rest
   // of the project-level discovery.
   //
@@ -646,7 +646,7 @@ export async function loadServerHierarchicalMemory(
   // fallback). Without that gate, two failure modes appear:
   //   * Deep cwd in a non-git workspace turns the slot into a per-cwd
   //     file, breaking the "single fixed slot" invariant.
-  //   * `cwd === homedir` resolves the slot path to `~/.qwen/QWEN.local.md`,
+  //   * `cwd === homedir` resolves the slot path to `~/.10router/QWEN.local.md`,
   //     colliding with the global Qwen directory.
   if (implicitDiscoveryEnabled && folderTrust && foundRoot) {
     const localContextDir = path.join(foundRoot, QWEN_DIR);
@@ -667,7 +667,7 @@ export async function loadServerHierarchicalMemory(
   }
 
   // One physical file may be discovered through several lexical paths
-  // (a workspace symlink aliasing an ancestor QWEN.md, an extension path
+  // (a workspace symlink aliasing an ancestor 10ROUTER.md, an extension path
   // that duplicates a scanned path). Dedupe by canonical identity so the
   // file's content reaches the system prompt exactly once (#9597).
   const { filePaths: dedupedFilePaths, topLevelFiles } =
@@ -721,7 +721,7 @@ export async function loadServerHierarchicalMemory(
       currentWorkingDirectory,
     );
 
-    // Only count files that match configured memory filenames (e.g., QWEN.md),
+    // Only count files that match configured memory filenames (e.g., 10ROUTER.md),
     // excluding system context files like output-language.md. Note: this is
     // intentionally different from contextFilePaths below, which is
     // content-based and includes non-memory-named files. The two surfaces
@@ -751,7 +751,7 @@ export async function loadServerHierarchicalMemory(
       );
   }
 
-  // Load path-based context rules from .qwen/rules/ directories.
+  // Load path-based context rules from .10router/rules/ directories.
   const {
     content: rulesContent,
     ruleCount,
@@ -780,7 +780,7 @@ export async function loadServerHierarchicalMemory(
   }
 
   if (!memoryContent && dedupedFilePaths.length === 0 && ruleCount === 0) {
-    logger.debug('No QWEN.md files or rules found.');
+    logger.debug('No 10ROUTER.md files or rules found.');
   }
 
   const response: LoadServerHierarchicalMemoryResponse = {

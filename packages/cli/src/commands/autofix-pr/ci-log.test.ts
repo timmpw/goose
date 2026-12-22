@@ -193,7 +193,7 @@ describe('parseJobIdsOption', () => {
 describe('runCiLog', () => {
   beforeEach(() => {
     mocks.root = mkdtempSync(join(tmpdir(), 'autofix-ci-log-'));
-    mkdirSync(join(mocks.root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(mocks.root, '.10router', 'tmp'), { recursive: true });
     mocks.gh.mockReset();
     mocks.log.mockReset();
     // The router keeps its implementation; only its calls are per-test.
@@ -252,7 +252,7 @@ describe('runCiLog', () => {
 
   it('fetches directly by jobIds without paginating run jobs and resolves names from the snapshot', async () => {
     writeFileSync(
-      join(mocks.root, '.qwen', 'tmp', 'autofix-pr-7-snapshot.json'),
+      join(mocks.root, '.10router', 'tmp', 'autofix-pr-7-snapshot.json'),
       JSON.stringify({
         headSha: 'a'.repeat(40),
         events: [
@@ -372,7 +372,7 @@ describe('runCiLog', () => {
     if (process.platform === 'win32') return;
     const snapshot = join(
       mocks.root,
-      '.qwen',
+      '.10router',
       'tmp',
       'autofix-pr-7-snapshot.json',
     );
@@ -452,7 +452,7 @@ describe('runCiLog', () => {
     mocks.log.mockResolvedValue('boom');
     const outside = join(mocks.root, 'outside.txt');
     writeFileSync(outside, 'keep me');
-    const log = join(mocks.root, '.qwen', 'tmp', 'autofix-pr-7-ci-456.log');
+    const log = join(mocks.root, '.10router', 'tmp', 'autofix-pr-7-ci-456.log');
     symlinkSync(outside, log);
     await runCiLog(7, 456, 200);
     expect(readFileSync(outside, 'utf8')).toBe('keep me');
@@ -615,7 +615,9 @@ describe('runCiLog', () => {
     );
     expect(mocks.stdout).not.toHaveBeenCalled();
     expect(
-      existsSync(join(mocks.root, '.qwen', 'tmp', 'autofix-pr-7-ci-456.log')),
+      existsSync(
+        join(mocks.root, '.10router', 'tmp', 'autofix-pr-7-ci-456.log'),
+      ),
     ).toBe(false);
   });
 

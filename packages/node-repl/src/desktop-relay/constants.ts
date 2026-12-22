@@ -35,7 +35,7 @@ export const MAX_RELAYED_REPLY_BYTES = 9 * 1024 * 1024;
 export const MAX_RELAYED_TIMEOUT_MS = 20_000;
 
 export function defaultRelayHome(): string {
-  return path.join(os.homedir(), '.qwen', 'desktop-relay');
+  return path.join(os.homedir(), '.10router', 'desktop-relay');
 }
 
 export function launchAgentPlistPath(): string {

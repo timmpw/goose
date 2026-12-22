@@ -166,7 +166,12 @@ describe('session-list sidecarMask optimization & consistency invariants', () =>
           createdAt: '2026-12-12T00:00:00.000Z',
         },
       ]);
-      const wtDir = path.join(workspaceCwd, '.qwen', 'worktrees', 'wt-full');
+      const wtDir = path.join(
+        workspaceCwd,
+        '.10router',
+        'worktrees',
+        'wt-full',
+      );
       fsSync.mkdirSync(wtDir, { recursive: true });
       await createWorktreeSessionMarkerExclusive(wtDir, sFull);
       await writeWorktreeSession(
@@ -278,7 +283,12 @@ describe('session-list sidecarMask optimization & consistency invariants', () =>
         [],
       );
 
-      const wtDir2 = path.join(workspaceCwd, '.qwen', 'worktrees', 'wt-later');
+      const wtDir2 = path.join(
+        workspaceCwd,
+        '.10router',
+        'worktrees',
+        'wt-later',
+      );
       fsSync.mkdirSync(wtDir2, { recursive: true });
       await createWorktreeSessionMarkerExclusive(wtDir2, sWtLater);
       await writeWorktreeSession(
@@ -329,7 +339,12 @@ describe('session-list sidecarMask optimization & consistency invariants', () =>
           createdAt: '2026-12-12T00:00:00.000Z',
         },
       ]);
-      const wtDir = path.join(workspaceCwd, '.qwen', 'worktrees', 'wt-only');
+      const wtDir = path.join(
+        workspaceCwd,
+        '.10router',
+        'worktrees',
+        'wt-only',
+      );
       fsSync.mkdirSync(wtDir, { recursive: true });
       await createWorktreeSessionMarkerExclusive(wtDir, sWt);
       await writeWorktreeSession(path.join(chatsDir, `${sWt}.worktree.json`), {

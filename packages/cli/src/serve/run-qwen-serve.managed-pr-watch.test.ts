@@ -322,11 +322,11 @@ describe('runQwenServe Managed Local PR-watch UI directory isolation', () => {
     const workspace = path.join(tmpDir, 'project');
     const managedDataDir = path.join(tmpDir, 'managed-local');
     fs.mkdirSync(fakeHome, { recursive: true });
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.mkdirSync(managedDataDir, { recursive: true });
     vi.spyOn(Storage, 'getGlobalQwenDir').mockReturnValue(fakeHome);
 
-    const settingsPath = path.join(workspace, '.qwen', 'settings.json');
+    const settingsPath = path.join(workspace, '.10router', 'settings.json');
     const writeChannels = (channels: Record<string, unknown>): void => {
       fs.writeFileSync(settingsPath, JSON.stringify({ channels }));
     };
@@ -450,10 +450,10 @@ describe('runQwenServe Managed Local PR-watch UI directory isolation', () => {
     const fakeHome = path.join(tmpDir, 'home-qwen');
     const workspace = path.join(tmpDir, 'project');
     fs.mkdirSync(fakeHome, { recursive: true });
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     vi.spyOn(Storage, 'getGlobalQwenDir').mockReturnValue(fakeHome);
 
-    const settingsPath = path.join(workspace, '.qwen', 'settings.json');
+    const settingsPath = path.join(workspace, '.10router', 'settings.json');
     const writeChannels = (baseUrl: string): void => {
       fs.writeFileSync(
         settingsPath,

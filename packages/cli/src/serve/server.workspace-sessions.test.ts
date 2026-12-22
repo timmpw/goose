@@ -896,7 +896,7 @@ describe('createServeApp workspace session catalog scans', () => {
       );
       const readSidecar = vi.fn(async () => ({
         slug: 'catalog-worktree',
-        worktreePath: `${WS_BOUND}/.qwen/worktrees/catalog-worktree`,
+        worktreePath: `${WS_BOUND}/.10router/worktrees/catalog-worktree`,
         worktreeBranch: 'worktree-catalog-worktree',
         originalCwd: WS_BOUND,
         originalBranch: 'main',
@@ -1000,7 +1000,7 @@ describe('createServeApp workspace session catalog scans', () => {
       });
       mockWt.readSidecar = vi.fn(async () => ({
         slug: 'reowned',
-        worktreePath: `${WS_BOUND}/.qwen/worktrees/reowned`,
+        worktreePath: `${WS_BOUND}/.10router/worktrees/reowned`,
         worktreeBranch: 'worktree-reowned',
         originalCwd: WS_BOUND,
         originalBranch: 'main',
@@ -1696,7 +1696,7 @@ describe('createServeApp workspace session catalog scans', () => {
         await sidecarReleased;
         return {
           slug: scannedSlug,
-          worktreePath: `${WS_BOUND}/.qwen/worktrees/${scannedSlug}`,
+          worktreePath: `${WS_BOUND}/.10router/worktrees/${scannedSlug}`,
           worktreeBranch: `worktree-${scannedSlug}`,
           originalCwd: WS_BOUND,
           originalBranch: 'main',

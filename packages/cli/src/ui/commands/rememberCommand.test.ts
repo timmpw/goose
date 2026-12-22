@@ -63,7 +63,7 @@ describe('rememberCommand', () => {
     );
   });
 
-  it('falls back to QWEN.md in bare mode', () => {
+  it('falls back to 10ROUTER.md in bare mode', () => {
     const context = createMockCommandContext({
       services: {
         config: {
@@ -77,7 +77,7 @@ describe('rememberCommand', () => {
       type: 'submit_prompt',
       content: expect.stringContaining('some fact'),
     });
-    expect((result as { content: string }).content).toContain('QWEN.md');
+    expect((result as { content: string }).content).toContain('10ROUTER.md');
     expect(result).toHaveProperty('refreshContextFilesOnWrite', true);
     expect(context.ui.addItem).toHaveBeenCalledWith(
       {

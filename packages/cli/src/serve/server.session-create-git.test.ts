@@ -1087,7 +1087,7 @@ describe('createServeApp session create worktree isolation', () => {
       const bridge = fakeBridge();
       const createMarker = vi.fn().mockResolvedValue(undefined);
       const writeSidecar = vi.fn().mockResolvedValue(undefined);
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const app = createServeApp(
         { ...baseOpts, workspace: WS_BOUND },
         undefined,
@@ -1132,7 +1132,7 @@ describe('createServeApp session create worktree isolation', () => {
         expect(bridge.changeSessionCwdCalls).toHaveLength(1);
         expect(bridge.changeSessionCwdCalls[0]?.path).toBe(worktreePath);
         expect(bridge.changeSessionCwdCalls[0]?.allowedRoots).toEqual([
-          path.join(WS_BOUND, '.qwen', 'worktrees'),
+          path.join(WS_BOUND, '.10router', 'worktrees'),
         ]);
         expect(mockCreate).toHaveBeenCalledWith('my-task', 'main', {
           carryDirtyState: true,
@@ -1174,7 +1174,7 @@ describe('createServeApp session create worktree isolation', () => {
       const bridge = fakeBridge();
       const createMarker = vi.fn().mockResolvedValue(undefined);
       const writeSidecar = vi.fn().mockResolvedValue(undefined);
-      const worktreePath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const worktreePath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const app = createServeApp(
         { ...baseOpts, workspace: WS_BOUND },
         undefined,
@@ -1288,7 +1288,7 @@ describe('createServeApp session create worktree isolation', () => {
       const createUserWorktree = vi.fn().mockResolvedValue({
         success: true,
         worktree: {
-          path: `${WS_BOUND}/.qwen/worktrees/overloaded`,
+          path: `${WS_BOUND}/.10router/worktrees/overloaded`,
           branch: '',
         },
       });
@@ -1389,8 +1389,8 @@ describe('createServeApp session create worktree isolation', () => {
     });
 
     it('persists the canonical worktree path returned by relocation', async () => {
-      const createdPath = `${WS_BOUND}/.qwen/worktrees/my-task-link`;
-      const canonicalPath = `${WS_BOUND}/.qwen/worktrees/my-task`;
+      const createdPath = `${WS_BOUND}/.10router/worktrees/my-task-link`;
+      const canonicalPath = `${WS_BOUND}/.10router/worktrees/my-task`;
       const bridge = fakeBridge({
         changeSessionCwdImpl: async (sessionId) => ({
           sessionId,
@@ -1447,7 +1447,12 @@ describe('createServeApp session create worktree isolation', () => {
 
     it('authorizes both workspace and repository worktree roots on create', async () => {
       const repoRoot = path.resolve(path.sep, 'work');
-      const worktreePath = path.join(repoRoot, '.qwen', 'worktrees', 'my-task');
+      const worktreePath = path.join(
+        repoRoot,
+        '.10router',
+        'worktrees',
+        'my-task',
+      );
       const bridge = fakeBridge();
       const app = createServeApp(
         { ...baseOpts, workspace: WS_BOUND },
@@ -1477,8 +1482,8 @@ describe('createServeApp session create worktree isolation', () => {
 
         expect(res.status).toBe(200);
         expect(bridge.changeSessionCwdCalls[0]?.allowedRoots).toEqual([
-          path.join(WS_BOUND, '.qwen', 'worktrees'),
-          path.join(repoRoot, '.qwen', 'worktrees'),
+          path.join(WS_BOUND, '.10router', 'worktrees'),
+          path.join(repoRoot, '.10router', 'worktrees'),
         ]);
       } finally {
         mockWt.realpath = undefined;
@@ -1518,7 +1523,7 @@ describe('createServeApp session create worktree isolation', () => {
             Promise.resolve({
               success: true,
               worktree: {
-                path: '/work/a/.qwen/worktrees/my-task',
+                path: '/work/a/.10router/worktrees/my-task',
                 branch: 'worktree-my-task',
               },
             }),
@@ -1571,7 +1576,7 @@ describe('createServeApp session create worktree isolation', () => {
           Promise.resolve({
             success: true,
             worktree: {
-              path: path.join(WS_BOUND, '.qwen', 'worktrees', 'my-task'),
+              path: path.join(WS_BOUND, '.10router', 'worktrees', 'my-task'),
               branch: 'worktree-my-task',
             },
           }),
@@ -1603,7 +1608,7 @@ describe('createServeApp session create worktree isolation', () => {
         changeSessionCwdImpl: async (sessionId) => ({
           sessionId,
           previousCwd: WS_BOUND,
-          newCwd: `${WS_BOUND}/.qwen/worktrees/other-task`,
+          newCwd: `${WS_BOUND}/.10router/worktrees/other-task`,
           warnings: [],
         }),
       });
@@ -1619,7 +1624,7 @@ describe('createServeApp session create worktree isolation', () => {
           Promise.resolve({
             success: true,
             worktree: {
-              path: `${WS_BOUND}/.qwen/worktrees/my-task`,
+              path: `${WS_BOUND}/.10router/worktrees/my-task`,
               branch: 'worktree-my-task',
             },
           }),
@@ -1646,8 +1651,8 @@ describe('createServeApp session create worktree isolation', () => {
     });
 
     it('initializes worktree sessions in one step when spawnOrAttach applies initialCwd', async () => {
-      const createdPath = `${WS_BOUND}/.qwen/worktrees/one-step-link`;
-      const canonicalPath = `${WS_BOUND}/.qwen/worktrees/one-step`;
+      const createdPath = `${WS_BOUND}/.10router/worktrees/one-step-link`;
+      const canonicalPath = `${WS_BOUND}/.10router/worktrees/one-step`;
       const changeSessionCwd = vi.fn();
       const bridge = fakeBridge({
         changeSessionCwdImpl: async (sessionId, req) => {
@@ -1703,7 +1708,7 @@ describe('createServeApp session create worktree isolation', () => {
           expect.objectContaining({
             initialCwd: {
               path: createdPath,
-              allowedRoots: [`${WS_BOUND}/.qwen/worktrees`],
+              allowedRoots: [`${WS_BOUND}/.10router/worktrees`],
             },
           }),
         );
@@ -1714,7 +1719,7 @@ describe('createServeApp session create worktree isolation', () => {
     });
 
     it('overlaps bridge.preheat() with git worktree creation only when the workspace-control channel is cold', async () => {
-      const canonicalPath = `${WS_BOUND}/.qwen/worktrees/cold-wt`;
+      const canonicalPath = `${WS_BOUND}/.10router/worktrees/cold-wt`;
       const order: string[] = [];
       let controlLive = false;
       let anyChannelLive = true;
@@ -1864,7 +1869,7 @@ describe('createServeApp session create worktree isolation', () => {
           undefined,
           { bridge, daemonLog },
         );
-        const wtPath = `${WS_BOUND}/.qwen/worktrees/orphan-wt`;
+        const wtPath = `${WS_BOUND}/.10router/worktrees/orphan-wt`;
         mockWt.impl = () => ({
           isGitRepository: () => Promise.resolve(true),
           getCurrentBranch: () => Promise.resolve('main'),
@@ -1937,7 +1942,7 @@ describe('createServeApp session create worktree isolation', () => {
             lastUsedAt: 100,
           };
         });
-        const canonicalPath = `${WS_BOUND}/.qwen/worktrees/owned-wt`;
+        const canonicalPath = `${WS_BOUND}/.10router/worktrees/owned-wt`;
         const generationGuard = createWorkspaceGenerationGuard();
         const origSpawn = bridge.spawnOrAttach.bind(bridge);
         vi.spyOn(bridge, 'spawnOrAttach').mockImplementation(async (req) => {
@@ -2024,7 +2029,7 @@ describe('createServeApp session create worktree isolation', () => {
         undefined,
         { bridge },
       );
-      const wtPath = `${WS_BOUND}/.qwen/worktrees/admission-wt`;
+      const wtPath = `${WS_BOUND}/.10router/worktrees/admission-wt`;
       mockWt.impl = () => ({
         isGitRepository: () => Promise.resolve(true),
         getCurrentBranch: () => Promise.resolve('main'),
@@ -2078,7 +2083,7 @@ describe('createServeApp session create worktree isolation', () => {
         undefined,
         { bridge, daemonLog },
       );
-      const wtPath = `${WS_BOUND}/.qwen/worktrees/timeout-wt`;
+      const wtPath = `${WS_BOUND}/.10router/worktrees/timeout-wt`;
       mockWt.impl = () => ({
         isGitRepository: () => Promise.resolve(true),
         getCurrentBranch: () => Promise.resolve('main'),

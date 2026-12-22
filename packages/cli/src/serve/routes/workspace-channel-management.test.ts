@@ -1030,14 +1030,14 @@ describe('workspace Channel event journal', () => {
     const savedSentinel = process.env[sentinel];
     delete process.env[sentinel];
     try {
-      mkdirSync(join(ws, '.qwen'), { recursive: true });
+      mkdirSync(join(ws, '.10router'), { recursive: true });
       writeFileSync(join(ws, '.env'), `${sentinel}=leaked-from-workspace\n`);
       writeFileSync(
-        join(ws, '.qwen', '.env'),
+        join(ws, '.10router', '.env'),
         `${sentinel}=leaked-from-workspace\n`,
       );
       writeFileSync(
-        join(ws, '.qwen', 'settings.json'),
+        join(ws, '.10router', 'settings.json'),
         JSON.stringify({ channels: { 'ws-gh': { type: 'github' } } }),
       );
       const { app } = mount(true, { cwd: ws });
@@ -1060,9 +1060,9 @@ describe('workspace Channel event journal', () => {
   it('leaves a corrupt workspace settings file untouched and degrades', async () => {
     const ws = mkdtempSync(join(tmpdir(), 'channel-link-meta-corrupt-'));
     try {
-      mkdirSync(join(ws, '.qwen'), { recursive: true });
+      mkdirSync(join(ws, '.10router'), { recursive: true });
       const corrupt = '{"channels": ';
-      const settingsPath = join(ws, '.qwen', 'settings.json');
+      const settingsPath = join(ws, '.10router', 'settings.json');
       writeFileSync(settingsPath, corrupt);
       const { app } = mount(true, { cwd: ws });
       append(ws, 1, 'ws-gh');

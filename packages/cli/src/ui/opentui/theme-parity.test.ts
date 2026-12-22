@@ -71,8 +71,8 @@ describe('getBuiltInOpenTuiThemes', () => {
   it('includes the Qwen pair and the ANSI themes', () => {
     const names = getBuiltInOpenTuiThemes().map((theme) => theme.name);
     for (const expected of [
-      'Qwen Dark',
-      'Qwen Light',
+      '10Router Dark',
+      '10Router Light',
       'Dracula',
       'ANSI',
       'ANSI Light',
@@ -85,8 +85,8 @@ describe('getBuiltInOpenTuiThemes', () => {
 
 describe('palette parity (semantic tokens → opentui palette)', () => {
   it.each([
-    ['Qwen Dark', '#92929b'],
-    ['Qwen Light', '#71717a'],
+    ['10Router Dark', '#92929b'],
+    ['10Router Light', '#71717a'],
   ])(
     'PR17541 R1-15 keeps %s symbols on its own readable dim palette',
     (name, color) => {
@@ -94,8 +94,8 @@ describe('palette parity (semantic tokens → opentui palette)', () => {
     },
   );
 
-  it('maps Qwen Dark through its semantic tokens with the hljs default text', () => {
-    const definition = getOpenTuiTheme('Qwen Dark');
+  it('maps 10Router Dark through its semantic tokens with the hljs default text', () => {
+    const definition = getOpenTuiTheme('10Router Dark');
     expect(definition).toBeDefined();
     expect(definition!.palette.text).toBe('#e1e1e1');
     expect(definition!.palette.dim).toBe('#92929b');
@@ -153,7 +153,7 @@ describe('gradient parity (ui.gradient → wordmark ramp)', () => {
   });
 
   it('inherits the semantic ramp for themes that share a semantic set', () => {
-    expect(getOpenTuiTheme('Qwen Dark')!.gradient).toEqual([
+    expect(getOpenTuiTheme('10Router Dark')!.gradient).toEqual([
       '#a594e8',
       '#c4b5fd',
     ]);
@@ -179,7 +179,7 @@ describe('gradient parity (ui.gradient → wordmark ramp)', () => {
 describe('syntax style parity (hljs map → opentui tokens)', () => {
   it('uses each theme’s own resolved hljs colors', () => {
     // Ink resolves hljs colors through `resolveColor`, which lowercases hex.
-    const qwen = getOpenTuiTheme('Qwen Dark')!.syntaxStyles;
+    const qwen = getOpenTuiTheme('10Router Dark')!.syntaxStyles;
     expect(qwen['keyword']).toEqual({ fg: '#e5c07b' });
     expect(qwen['string']).toEqual({ fg: '#aad94c' });
     expect(qwen['comment']).toEqual({ fg: '#787880' });
@@ -228,7 +228,7 @@ describe('getOpenTuiTheme / unknown themes', () => {
 });
 
 describe('getActiveOpenTuiTheme (NO_COLOR parity)', () => {
-  it('returns the active theme (Qwen Dark by default)', () => {
+  it('returns the active theme (10Router Dark by default)', () => {
     expect(getActiveOpenTuiTheme().name).toBe(QwenDark.name);
   });
 

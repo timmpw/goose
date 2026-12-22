@@ -120,11 +120,11 @@ describe('runtime shell policy admission', () => {
 
   it('canonicalizes workspace-local masks and rejects masks outside it', () => {
     setSandbox({
-      maskedPaths: [path.join(root, 'workspace', '.qwen', 'review-leases')],
+      maskedPaths: [path.join(root, 'workspace', '.10router', 'review-leases')],
     });
     const policy = admit(params, root)!;
     expect(policy.maskedPaths).toEqual([
-      path.join(root, 'workspace', '.qwen', 'review-leases'),
+      path.join(root, 'workspace', '.10router', 'review-leases'),
     ]);
     expect(Object.isFrozen(policy.maskedPaths)).toBe(true);
     setSandbox({ maskedPaths: [path.join(root, 'outside')] });

@@ -689,7 +689,7 @@ describe('workspace GitHub PR routes', () => {
         ['-c', 'commit.gpgsign=false', 'commit', '-m', 'init'],
         { cwd: wsDir, env: gitEnv, stdio: 'ignore' },
       );
-      const wtDir = path.join(wsDir, '.qwen', 'worktrees', 'wt-template');
+      const wtDir = path.join(wsDir, '.10router', 'worktrees', 'wt-template');
       fs.mkdirSync(path.dirname(wtDir), { recursive: true });
       execFileSync('git', ['worktree', 'add', '-b', 'wt-template', wtDir], {
         cwd: wsDir,
@@ -2050,7 +2050,7 @@ describe('workspace GitHub PR routes — caching', () => {
             stdio: 'ignore',
           },
         );
-        const wtDir = path.join(wsDir, '.qwen', 'worktrees', 'wt-unit');
+        const wtDir = path.join(wsDir, '.10router', 'worktrees', 'wt-unit');
         fs.mkdirSync(path.dirname(wtDir), { recursive: true });
         execFileSync('git', ['worktree', 'add', '-b', 'wt-unit', wtDir], {
           cwd: wsDir,

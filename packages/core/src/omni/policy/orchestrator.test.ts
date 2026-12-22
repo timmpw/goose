@@ -356,7 +356,7 @@ describe('runFixedPolicies', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'omni-orchestrator-'));
-    store = new OmniObjectStore(path.join(tmpDir, '.qwen'));
+    store = new OmniObjectStore(path.join(tmpDir, '.10router'));
     sourcePath = path.join(tmpDir, 'photo.png');
     await fs.writeFile(sourcePath, SOURCE_BYTES);
     source = {

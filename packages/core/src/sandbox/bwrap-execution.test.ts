@@ -169,7 +169,7 @@ describe.skipIf(process.platform === 'win32')('bwrap execution adapter', () => {
       command: interpreter,
       runtime: 'bun',
     });
-    const maskedPath = path.join(workspace, '.qwen', 'review-leases');
+    const maskedPath = path.join(workspace, '.10router', 'review-leases');
     const launch = mockLaunch({ state: 'confirmed', exitCode: 0 });
     const handle = await run({ ...policy(), maskedPaths: [maskedPath] });
     await expect(handle.result).resolves.toMatchObject({
@@ -181,7 +181,7 @@ describe.skipIf(process.platform === 'win32')('bwrap execution adapter', () => {
     const admittedWorkspace = realpathSync(workspace);
     const admittedMaskedPath = path.join(
       admittedWorkspace,
-      '.qwen',
+      '.10router',
       'review-leases',
     );
     expect(argv).toContain('--unshare-pid');
@@ -322,7 +322,7 @@ describe.skipIf(process.platform === 'win32')('bwrap execution adapter', () => {
   });
 
   it('skips absent masks without mutating a read-only workspace', async () => {
-    const maskedPath = path.join(workspace, '.qwen', 'review-leases');
+    const maskedPath = path.join(workspace, '.10router', 'review-leases');
     const launch = mockLaunch({ state: 'confirmed', exitCode: 0 });
     await runToResult({
       ...policy(),

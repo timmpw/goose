@@ -114,13 +114,15 @@ describe('/hooks reload with real settings files', () => {
         hooks: { Stop: hook('echo user') },
         security: { folderTrust: { enabled: true } },
       }),
-      settingsFile(path.join(repo, '.qwen/settings.json'), {
+      settingsFile(path.join(repo, '.10router/settings.json'), {
         hooks: { PreToolUse: hook('echo project') },
       }),
       trusted,
       new Set(),
     );
-    const cwd = worktree ? path.join(repo, '.qwen/worktrees/session') : repo;
+    const cwd = worktree
+      ? path.join(repo, '.10router/worktrees/session')
+      : repo;
     fs.mkdirSync(cwd, { recursive: true });
     const config = new Config({
       sessionId: 'hooks-reload',
@@ -773,7 +775,7 @@ describe('/hooks reload with real settings files', () => {
           hooks: { Stop: hook('echo user') },
           security: { folderTrust: { enabled: folderTrust } },
         }),
-        settingsFile(path.join(repo, '.qwen/settings.json'), {
+        settingsFile(path.join(repo, '.10router/settings.json'), {
           hooks: { PreToolUse: hook('echo project') },
         }),
         true,
@@ -862,7 +864,7 @@ describe('/hooks reload with real settings files', () => {
         disableAllHooks: true,
         hooks: { Stop: hook('echo user') },
       }),
-      settingsFile(path.join(repo, '.qwen/settings.json'), {
+      settingsFile(path.join(repo, '.10router/settings.json'), {
         hooks: { PreToolUse: hook('echo locked-project') },
       }),
       true,
@@ -975,7 +977,7 @@ describe('/hooks reload with real settings files', () => {
         disableAllHooks: true,
         hooks: { Stop: hook('echo user') },
       }),
-      settingsFile(path.join(repo, '.qwen/settings.json'), {
+      settingsFile(path.join(repo, '.10router/settings.json'), {
         hooks: { PreToolUse: hook('echo approved-project') },
       }),
       true,
@@ -1015,7 +1017,7 @@ describe('/hooks reload with real settings files', () => {
     const repo = path.join(directory, 'repo');
     fs.rmSync(path.join(directory, 'hookApprovals.json'), { force: true });
     resetHookApprovalsForTesting();
-    const workspacePath = path.join(repo, '.qwen/settings.json');
+    const workspacePath = path.join(repo, '.10router/settings.json');
     const settings = new LoadedSettings(
       settingsFile(path.join(directory, 'system.json'), {}),
       settingsFile(path.join(directory, 'defaults.json'), {}),
@@ -1078,7 +1080,7 @@ describe('/hooks reload with real settings files', () => {
         hooks: { Stop: hook('echo user') },
         security: { folderTrust: { enabled: true } },
       }),
-      settingsFile(path.join(repo, '.qwen/settings.json'), {
+      settingsFile(path.join(repo, '.10router/settings.json'), {
         hooks: rawRepoHooks,
       }),
       false,
@@ -1120,7 +1122,7 @@ describe('/hooks reload with real settings files', () => {
         disableAllHooks: true,
         hooks: { Stop: hook('echo user') },
       }),
-      settingsFile(path.join(repo, '.qwen/settings.json'), {
+      settingsFile(path.join(repo, '.10router/settings.json'), {
         hooks: { PreToolUse: hook('echo yolo-approved') },
       }),
       true,
@@ -1168,7 +1170,7 @@ describe('/hooks reload with real settings files', () => {
         disableAllHooks: true,
         hooks: { Stop: hook('echo user') },
       }),
-      settingsFile(path.join(repo, '.qwen/settings.json'), {
+      settingsFile(path.join(repo, '.10router/settings.json'), {
         hooks: { PreToolUse: hook('echo block-b-approved') },
       }),
       true,

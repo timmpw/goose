@@ -201,7 +201,7 @@ function useTempQwenHome(): string {
   );
   process.env['QWEN_HOME'] = tempQwenHome;
   // getUserLevelEnvPathsFastPath always includes os.homedir() candidates,
-  // so redirect HOME/USERPROFILE too — a real ~/.env or ~/.qwen/.env would
+  // so redirect HOME/USERPROFILE too — a real ~/.env or ~/.10router/.env would
   // otherwise leak keys and warning counts into these tests.
   process.env['HOME'] = tempQwenHome;
   process.env['USERPROFILE'] = tempQwenHome;
@@ -934,8 +934,8 @@ describe('serve fast path argument parsing', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-fallback-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
-    writeFileSync(join(tempWorkspace, '.qwen', 'settings.json'), '{');
+    mkdirSync(join(tempWorkspace, '.10router'));
+    writeFileSync(join(tempWorkspace, '.10router', 'settings.json'), '{');
     const stderrWrites: string[] = [];
     vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
       stderrWrites.push(String(chunk));
@@ -1114,7 +1114,7 @@ describe('serve fast path environment bootstrap', () => {
     expect(process.env['QWEN_CONVERSATIONS_DIR']).toBe('');
   });
 
-  it.each(['.env', '.qwen/.env'])(
+  it.each(['.env', '.10router/.env'])(
     'rejects a Conversations root from project %s and settings.env',
     (file) => {
       useTempQwenHome();
@@ -1255,9 +1255,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-rate-limit-env-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: {
           QWEN_SERVE_RATE_LIMIT: '1',
@@ -1434,7 +1434,7 @@ describe('serve fast path environment bootstrap', () => {
     },
   );
 
-  it.each(['.env', '.qwen/.env'])(
+  it.each(['.env', '.10router/.env'])(
     'never applies QWEN_SERVER_TOKEN from the workspace %s before the daemon starts',
     async (envRelPath) => {
       delete process.env['QWEN_SERVER_TOKEN'];
@@ -1481,9 +1481,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-compile-cache-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', '.env'),
+      join(tempWorkspace, '.10router', '.env'),
       'NODE_COMPILE_CACHE=/tmp/operator-cache\n',
     );
 
@@ -1503,9 +1503,9 @@ describe('serve fast path environment bootstrap', () => {
     tempLaunchCwd = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-launch-cwd-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', '.env'),
+      join(tempWorkspace, '.10router', '.env'),
       [
         'FAST_PATH_REFERENCED_TOKEN=from-explicit-workspace-env',
         'QWEN_SERVER_TOKEN=from-explicit-workspace-env',
@@ -1586,7 +1586,7 @@ describe('serve fast path environment bootstrap', () => {
         mkdtempSync(join(os.tmpdir(), `qws-fast-path-settings-env-${scope}-`)),
       );
       const settingsDir =
-        scope === 'home' ? qwenHome : join(tempWorkspace, '.qwen');
+        scope === 'home' ? qwenHome : join(tempWorkspace, '.10router');
       mkdirSync(settingsDir, { recursive: true });
       writeFileSync(
         join(settingsDir, 'settings.json'),
@@ -1627,9 +1627,9 @@ describe('serve fast path environment bootstrap', () => {
     tempQwenHome = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-discovered-home-')),
     );
-    mkdirSync(join(tempLaunchCwd, '.qwen'), { recursive: true });
+    mkdirSync(join(tempLaunchCwd, '.10router'), { recursive: true });
     writeFileSync(
-      join(tempLaunchCwd, '.qwen', '.env'),
+      join(tempLaunchCwd, '.10router', '.env'),
       `QWEN_HOME=${tempQwenHome}\n`,
     );
     writeFileSync(
@@ -1713,7 +1713,7 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-settings-parity-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     const { SETTINGS_VERSION, loadSettings } = await import(
       '@qwen-code/settings/config/settings.js'
     );
@@ -1764,7 +1764,7 @@ describe('serve fast path environment bootstrap', () => {
       ),
     );
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify(
         versioned({
           env: {
@@ -1888,9 +1888,9 @@ describe('serve fast path environment bootstrap', () => {
       join(qwenHome, 'settings.json'),
       JSON.stringify({ general: { language: 'en' } }),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ general: { language: 'zh' } }),
     );
 
@@ -1911,9 +1911,9 @@ describe('serve fast path environment bootstrap', () => {
         security: { folderTrust: { enabled: true } },
       }),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ general: { language: 'zh' } }),
     );
 
@@ -1933,9 +1933,9 @@ describe('serve fast path environment bootstrap', () => {
       join(qwenHome, 'settings.json'),
       JSON.stringify({ general: { language: 'zh' } }),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ general: { chatRecording: false } }),
     );
 
@@ -1949,9 +1949,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-invalid-channels-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         context: { fileName: 'CUSTOM.md' },
         policy: { permissionStrategy: 'consensus', consensusQuorum: 3 },
@@ -1970,7 +1970,7 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-startup-channels-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
       join(qwenHome, 'settings.json'),
       JSON.stringify({ serve: { channels: ['discord'] } }),
@@ -1979,7 +1979,7 @@ describe('serve fast path environment bootstrap', () => {
     expect(loadServeFastPathSettings(tempWorkspace).serve).toBeUndefined();
 
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ serve: { channels: ['telegram'] } }),
     );
 
@@ -1993,7 +1993,7 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-user-channels-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
       join(qwenHome, 'settings.json'),
       JSON.stringify({
@@ -2002,7 +2002,7 @@ describe('serve fast path environment bootstrap', () => {
       }),
     );
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ serve: { channels: ['telegram'] } }),
     );
 
@@ -2017,11 +2017,11 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-token-qr-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     // A workspace file must never enable it — the key would push the
     // operator's stable bearer into captured stdout.
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ serve: { tokenQr: true } }),
     );
     const workspaceScoped = loadServeFastPathSettings(tempWorkspace);
@@ -2046,10 +2046,10 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-max-sessions-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     // A workspace file must never raise a daemon-wide resource cap.
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ serve: { maxSessions: 4 } }),
     );
     const workspaceScoped = loadServeFastPathSettings(tempWorkspace);
@@ -2100,11 +2100,11 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-pr-watch-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     // A workspace file must not spend daemon-wide gh budget or inject
     // prompts into sessions across workspaces.
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         serve: { sessionPrWatch: { events: ['head_change'] } },
       }),
@@ -2179,9 +2179,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-pr-watch-siblings-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ serve: { channels: ['telegram'] } }),
     );
     writeFileSync(
@@ -2211,7 +2211,7 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-bad-workspace-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
       join(qwenHome, 'settings.json'),
       JSON.stringify({ serve: { maxSessions: 3, tokenQr: true } }),
@@ -2219,7 +2219,10 @@ describe('serve fast path environment bootstrap', () => {
 
     const onWorkspaceSettingsError = vi.fn();
     for (const contents of ['[]', '{not json']) {
-      writeFileSync(join(tempWorkspace, '.qwen', 'settings.json'), contents);
+      writeFileSync(
+        join(tempWorkspace, '.10router', 'settings.json'),
+        contents,
+      );
       const settings = loadServeFastPathSettings(tempWorkspace, {
         onWorkspaceSettingsError,
       });
@@ -2237,13 +2240,13 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-token-qr-channels-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
       join(qwenHome, 'settings.json'),
       JSON.stringify({ serve: { tokenQr: true } }),
     );
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ serve: { channels: ['telegram'] } }),
     );
 
@@ -2359,7 +2362,7 @@ describe('serve fast path environment bootstrap', () => {
       tempWorkspace = realpathSync(
         mkdtempSync(join(os.tmpdir(), 'qws-fast-path-startup-trust-')),
       );
-      mkdirSync(join(tempWorkspace, '.qwen'));
+      mkdirSync(join(tempWorkspace, '.10router'));
       writeFileSync(
         join(qwenHome, 'settings.json'),
         JSON.stringify({ security: { folderTrust: { enabled: userEnabled } } }),
@@ -2387,7 +2390,7 @@ describe('serve fast path environment bootstrap', () => {
         JSON.stringify(rule ? { [tempWorkspace]: rule } : {}),
       );
       writeFileSync(
-        join(tempWorkspace, '.qwen', 'settings.json'),
+        join(tempWorkspace, '.10router', 'settings.json'),
         JSON.stringify({ serve: { channels: ['telegram'] } }),
       );
 
@@ -2567,7 +2570,7 @@ describe('serve fast path environment bootstrap', () => {
     expect(process.env['QWEN_SERVER_TOKEN']).toBeUndefined();
   });
 
-  it.each(['.env', '.qwen/.env', 'settings.env'])(
+  it.each(['.env', '.10router/.env', 'settings.env'])(
     'keeps update download sources user-owned when loading %s',
     (source) => {
       const qwenHome = useTempQwenHome();
@@ -2627,7 +2630,7 @@ describe('serve fast path environment bootstrap', () => {
   // cross-workspace vector the daemon-side scrub closes.
   it('never applies loader-affecting keys from .env files or settings.env', () => {
     // Hermetic: the walk-up reaches the user-level candidates, so the real
-    // ~/.qwen/.env must not leak into this test.
+    // ~/.10router/.env must not leak into this test.
     useTempQwenHome();
     const trackedKeys = [
       'NODE_OPTIONS',
@@ -2669,7 +2672,7 @@ describe('serve fast path environment bootstrap', () => {
       expect(process.env['FASTPATH_DOTENV_ALLOWED']).toBe('allowed');
       rmSync(tempWorkspace, { recursive: true, force: true });
 
-      // The privileged .qwen/.env scope bypasses excludedEnvVars, so pin it
+      // The privileged .10router/.env scope bypasses excludedEnvVars, so pin it
       // separately: exempting it would ship green without this case.
       tempWorkspace = realpathSync(
         mkdtempSync(join(os.tmpdir(), 'qws-fast-path-loader-env-')),
@@ -3125,9 +3128,9 @@ describe('serve fast path environment bootstrap', () => {
       join(qwenHome, 'system-defaults.json'),
       JSON.stringify({ security: { folderTrust: { enabled: true } } }),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { FAST_PATH_SYSTEM_DEFAULTS_MARKER: 'from-workspace-settings' },
       }),
@@ -3159,9 +3162,9 @@ describe('serve fast path environment bootstrap', () => {
       process.env['QWEN_CODE_SYSTEM_SETTINGS_PATH'],
       JSON.stringify({ security: { folderTrust: { enabled: true } } }),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { FAST_PATH_SYSTEM_TRUST_MARKER: 'from-workspace-settings' },
       }),
@@ -3414,9 +3417,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-settings-env-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: {
           QWEN_SERVE_RATE_LIMIT: '${FAST_PATH_REFERENCED_TOKEN}',
@@ -3441,9 +3444,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-settings-secret-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: {
           FAST_PATH_LEAKED_COPY: 'copy=${QWEN_SERVER_TOKEN}/$qwen_server_token',
@@ -3477,9 +3480,9 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-settings-env-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { QWEN_SERVE_RATE_LIMIT: '${FAST_PATH_REFERENCED_TOKEN}' },
       }),
@@ -3502,9 +3505,9 @@ describe('serve fast path environment bootstrap', () => {
       tempWorkspace = realpathSync(
         mkdtempSync(join(os.tmpdir(), 'qws-fast-path-bad-settings-')),
       );
-      mkdirSync(join(tempWorkspace, '.qwen'));
+      mkdirSync(join(tempWorkspace, '.10router'));
       writeFileSync(
-        join(tempWorkspace, '.qwen', 'settings.json'),
+        join(tempWorkspace, '.10router', 'settings.json'),
         settingsJson,
       );
       process.chdir(tempWorkspace);
@@ -3521,7 +3524,7 @@ describe('serve fast path environment bootstrap', () => {
     tempWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-untrusted-settings-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
       join(qwenHome, 'settings.json'),
       JSON.stringify({ security: { folderTrust: { enabled: true } } }),
@@ -3534,7 +3537,7 @@ describe('serve fast path environment bootstrap', () => {
       process.env['QWEN_CODE_TRUSTED_FOLDERS_PATH'],
       JSON.stringify({ [tempWorkspace]: TrustLevel.DO_NOT_TRUST }),
     );
-    writeFileSync(join(tempWorkspace, '.qwen', 'settings.json'), '[]');
+    writeFileSync(join(tempWorkspace, '.10router', 'settings.json'), '[]');
     process.chdir(tempWorkspace);
 
     expect(() => loadServeFastPathSettings(tempWorkspace!)).toThrow(
@@ -3552,7 +3555,7 @@ describe('serve fast path environment bootstrap', () => {
     tempLaunchCwd = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-trusted-launch-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
     writeFileSync(
       join(qwenHome, 'settings.json'),
       JSON.stringify({ security: { folderTrust: { enabled: true } } }),
@@ -3576,7 +3579,7 @@ describe('serve fast path environment bootstrap', () => {
       ].join('\n'),
     );
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({
         env: { QWEN_SERVER_TOKEN: 'from-untrusted-workspace-settings' },
       }),
@@ -3640,8 +3643,8 @@ describe('serve fast path environment bootstrap', () => {
     const secondaryWorkspace = realpathSync(
       mkdtempSync(join(os.tmpdir(), 'qws-fast-path-multi-ws-secondary-')),
     );
-    mkdirSync(join(tempWorkspace, '.qwen'));
-    mkdirSync(join(secondaryWorkspace, '.qwen'));
+    mkdirSync(join(tempWorkspace, '.10router'));
+    mkdirSync(join(secondaryWorkspace, '.10router'));
     writeFileSync(
       join(tempWorkspace, '.env'),
       'FAST_PATH_REFERENCED_TOKEN=from-primary-workspace\n',
@@ -3651,11 +3654,11 @@ describe('serve fast path environment bootstrap', () => {
       'FAST_PATH_REFERENCED_TOKEN=from-secondary-workspace\n',
     );
     writeFileSync(
-      join(tempWorkspace, '.qwen', 'settings.json'),
+      join(tempWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ context: { fileName: 'PRIMARY.md' } }),
     );
     writeFileSync(
-      join(secondaryWorkspace, '.qwen', 'settings.json'),
+      join(secondaryWorkspace, '.10router', 'settings.json'),
       JSON.stringify({ context: { fileName: 'SECONDARY.md' } }),
     );
 

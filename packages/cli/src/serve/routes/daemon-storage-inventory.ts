@@ -86,7 +86,7 @@ function parseInventoryQuery(
  * Registers the read-only daemon storage inventory route:
  * - `GET /daemon/storage/inventory`: bounded inventory of reclaimable storage.
  *
- * Ownership: process-global (scans global `~/.qwen` storage and all registered
+ * Ownership: process-global (scans global `~/.10router` storage and all registered
  * workspaces). Restricted to the primary listener and runtime credential.
  */
 export function registerDaemonStorageInventoryRoute(

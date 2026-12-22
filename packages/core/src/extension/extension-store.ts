@@ -49,7 +49,7 @@ export interface ExtensionPolicy {
   artifactGeneration?: number;
   declarationOnly?: true;
   /**
-   * The slot is owned by a workspace `.qwen/extensions.json` declaration rather
+   * The slot is owned by a workspace `.10router/extensions.json` declaration rather
    * than by host-global workspace references. Pruning must not reclaim it from
    * reference counting, because the store cannot enumerate every workspace that
    * may still reference the declaration.
@@ -2113,7 +2113,7 @@ export class ExtensionStore {
   }
 
   /**
-   * Marks an installed slot as owned by a workspace `.qwen/extensions.json`
+   * Marks an installed slot as owned by a workspace `.10router/extensions.json`
    * declaration so `pruneUnusedVersions` never reclaims it from reference
    * counting. Used when a declaration adopts an already-cached artifact.
    *

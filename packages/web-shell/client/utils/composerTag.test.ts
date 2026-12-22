@@ -91,11 +91,11 @@ describe('getComposerTagViewModel', () => {
       id: 'file:@.qwen/',
       kind: 'file',
       label: 'File',
-      value: '.qwen/',
+      value: '.10router/',
     });
 
     expect(model.tagLabel).toBe('');
-    expect(model.tagValue).toBe('.qwen/');
+    expect(model.tagValue).toBe('.10router/');
     expect(model.fallback).toBe('file:@.qwen/');
     expect(model.iconUrl).toBeTruthy();
   });

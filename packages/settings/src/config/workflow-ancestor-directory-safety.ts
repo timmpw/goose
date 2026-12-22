@@ -12,8 +12,8 @@ export function isWorkflowAncestorDirectorySafe(directory: string): boolean {
   if (process.platform === 'win32') return true;
   for (const location of [
     directory,
-    path.join(directory, '.qwen'),
-    path.join(directory, '.qwen', 'workflows'),
+    path.join(directory, '.10router'),
+    path.join(directory, '.10router', 'workflows'),
   ]) {
     try {
       if ((fs.statSync(location).mode & 0o002) !== 0) return false;

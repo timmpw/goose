@@ -313,7 +313,9 @@ describe('tool hook additionalContext delivery', () => {
       output.includes('Type your message'),
     );
     await waitFor('the withheld-hooks warning', () =>
-      output.includes('Project hooks in .qwen/settings.json were not loaded'),
+      output.includes(
+        'Project hooks in .10router/settings.json were not loaded',
+      ),
     );
 
     const prompt = 'read the note';

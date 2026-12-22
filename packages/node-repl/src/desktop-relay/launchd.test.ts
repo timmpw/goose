@@ -38,7 +38,7 @@ describe('buildLaunchAgentPlist', () => {
       'agent',
     ],
     port: 47821,
-    logPath: '/Users/me/.qwen/desktop-relay/agent.log',
+    logPath: '/Users/me/.10router/desktop-relay/agent.log',
   });
 
   it('listens on loopback only and starts one process per connection', () => {
@@ -61,7 +61,7 @@ describe('buildLaunchAgentPlist', () => {
   it("sends the relay's stderr to its log, the only channel it has", () => {
     expect(plist).toContain('<key>StandardErrorPath</key>');
     expect(plist).toContain(
-      '<string>/Users/me/.qwen/desktop-relay/agent.log</string>',
+      '<string>/Users/me/.10router/desktop-relay/agent.log</string>',
     );
   });
 });

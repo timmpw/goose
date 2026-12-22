@@ -291,7 +291,10 @@ describe('workspace trust reconciler', () => {
       });
       const realRecord =
         WorkspaceRegistrationStore.prototype.recordSnapshotConsumerDirectories.bind(
-          new WorkspaceRegistrationStore(target.repo, target.home + '/.qwen'),
+          new WorkspaceRegistrationStore(
+            target.repo,
+            target.home + '/.10router',
+          ),
         );
       let historyWrites = 0;
       const record = vi
@@ -348,7 +351,7 @@ describe('workspace trust reconciler', () => {
         (
           await new WorkspaceRegistrationStore(
             target.repo,
-            path.join(target.home, '.qwen'),
+            path.join(target.home, '.10router'),
           ).readSnapshotConsumerHistory()
         ).complete,
       ).toBe(false);
@@ -599,7 +602,7 @@ describe('workspace trust reconciler', () => {
         (
           await new WorkspaceRegistrationStore(
             target.repo,
-            path.join(target.home, '.qwen'),
+            path.join(target.home, '.10router'),
           ).readSnapshotConsumerHistory()
         ).complete,
       ).toBe(false);
@@ -817,7 +820,7 @@ describe('workspace trust reconciler', () => {
       const registry = createWorkspaceRegistry([initial]);
       const store = new WorkspaceRegistrationStore(
         target.repo,
-        path.join(target.home, '.qwen'),
+        path.join(target.home, '.10router'),
       );
       await withWorkspaceSnapshotConsumerMutation(
         registry,
@@ -949,7 +952,7 @@ describe('workspace trust reconciler', () => {
       const registry = createWorkspaceRegistry([initial]);
       const store = new WorkspaceRegistrationStore(
         target.repo,
-        path.join(target.home, '.qwen'),
+        path.join(target.home, '.10router'),
       );
       await withWorkspaceSnapshotConsumerMutation(
         registry,

@@ -63,18 +63,18 @@ afterEach(() => {
 
 describe('plan-diff — the scratch directory guard', () => {
   it.skipIf(process.platform === 'win32')(
-    'refuses a symlinked .qwen/tmp before writing the plan',
+    'refuses a symlinked .10router/tmp before writing the plan',
     () => {
-      // A standalone plan-diff is a round's first writer into `.qwen/tmp`;
+      // A standalone plan-diff is a round's first writer into `.10router/tmp`;
       // the shared entry guard runs here too, so a workspace-planted link
       // refuses the command with nothing landed through it.
       const victim = realpathSync(mkdtempSync(join(tmpdir(), 'victim-')));
       try {
         writeFileSync(join(dir, 'diff.txt'), makeDiff('src/a.ts', 3));
-        mkdirSync(join(dir, '.qwen'), { recursive: true });
-        symlinkSync(victim, join(dir, '.qwen', 'tmp'));
+        mkdirSync(join(dir, '.10router'), { recursive: true });
+        symlinkSync(victim, join(dir, '.10router', 'tmp'));
         // The handler reports refusals as a non-zero exit code, not a throw.
-        run(join(dir, 'diff.txt'), join('.qwen', 'tmp', 'plan.json'));
+        run(join(dir, 'diff.txt'), join('.10router', 'tmp', 'plan.json'));
         expect(process.exitCode).toBe(1);
         expect(readdirSync(victim)).toEqual([]);
 

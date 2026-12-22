@@ -80,30 +80,30 @@ describe('globalSetup memory-file save/restore', () => {
   }
 
   it('restores the saved memory file after the run', async () => {
-    await writeFile(join(qwenHome, 'QWEN.md'), 'original content', 'utf-8');
+    await writeFile(join(qwenHome, '10ROUTER.md'), 'original content', 'utf-8');
     const { setup, teardown } = await loadGlobalSetup();
     await setup();
-    await writeFile(join(qwenHome, 'QWEN.md'), 'mutated by tests', 'utf-8');
+    await writeFile(join(qwenHome, '10ROUTER.md'), 'mutated by tests', 'utf-8');
 
     await expect(teardown()).resolves.toBeUndefined();
 
-    await expect(readFile(join(qwenHome, 'QWEN.md'), 'utf-8')).resolves.toBe(
-      'original content',
-    );
+    await expect(
+      readFile(join(qwenHome, '10ROUTER.md'), 'utf-8'),
+    ).resolves.toBe('original content');
   });
 
   it('does not exit an all-green run red when the restore cannot write', async () => {
     // The persistent pool runners can carry a readable-but-unwritable
-    // QWEN.md left behind by a privileged job; before #10325 the teardown
+    // 10ROUTER.md left behind by a privileged job; before #10325 the teardown
     // restore threw on it and exited every all-green E2E run on that host
     // red with no failing test. Swap the file for a directory after setup()
     // read it — the write then fails regardless of privilege, since root
     // bypasses permission bits.
-    await writeFile(join(qwenHome, 'QWEN.md'), 'original content', 'utf-8');
+    await writeFile(join(qwenHome, '10ROUTER.md'), 'original content', 'utf-8');
     const { setup, teardown } = await loadGlobalSetup();
     await setup();
-    await rm(join(qwenHome, 'QWEN.md'), { force: true });
-    await mkdir(join(qwenHome, 'QWEN.md'));
+    await rm(join(qwenHome, '10ROUTER.md'), { force: true });
+    await mkdir(join(qwenHome, '10ROUTER.md'));
 
     await expect(teardown()).resolves.toBeUndefined();
   });
@@ -278,14 +278,14 @@ describe('globalSetup host config carry-over', () => {
     process.env['TMPDIR'] = tmpRoot;
     process.env['KEEP_OUTPUT'] = 'false';
     process.env['QWEN_CODE_MODELS_DEV_REFRESH'] = 'on';
-    await mkdir(join(homeDir, '.qwen'), { recursive: true });
+    await mkdir(join(homeDir, '.10router'), { recursive: true });
     await writeFile(
-      join(homeDir, '.qwen', 'settings.json'),
+      join(homeDir, '.10router', 'settings.json'),
       JSON.stringify({ security: { auth: { selectedType: 'qwen-oauth' } } }),
       'utf-8',
     );
     await writeFile(
-      join(homeDir, '.qwen', 'oauth_creds.json'),
+      join(homeDir, '.10router', 'oauth_creds.json'),
       '{"access_token":"host"}',
       'utf-8',
     );

@@ -140,7 +140,7 @@ export interface SetupStartupWorktreeOptions {
   symlinkDirectories?: readonly string[];
   /**
    * Mirrors `worktree.root` (P7). Repository-relative directory where
-   * managed worktrees are created (default: `.qwen/worktrees`).
+   * managed worktrees are created (default: `.10router/worktrees`).
    */
   worktreeRoot?: string;
 }

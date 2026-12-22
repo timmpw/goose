@@ -34,7 +34,7 @@ it.each(['error', 'cancelled'] as const)(
       request: {
         callId: 'same',
         name: 'write_file',
-        args: { file_path: '/workspace/QWEN.md' },
+        args: { file_path: '/workspace/10ROUTER.md' },
         isClientInitiated: false,
         prompt_id: 'turn',
       },

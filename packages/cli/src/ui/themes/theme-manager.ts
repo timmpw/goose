@@ -131,7 +131,7 @@ class ThemeManager {
    * Sets the active theme.
    * @param themeName The name of the theme to set as active.
    *   If themeName is 'auto', detects the terminal theme and selects
-   *   Qwen Dark or Qwen Light accordingly.
+   *   10Router Dark or 10Router Light accordingly.
    * @returns True if the theme was successfully set, false otherwise.
    */
   setActiveTheme(themeName: string | undefined): boolean {

@@ -274,17 +274,17 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       {
         name: 'deep-review',
         source: 'project',
-        scriptPath: '/tmp/.qwen/workflows/deep-review.js',
+        scriptPath: '/tmp/.10router/workflows/deep-review.js',
       },
       {
         name: 'release-check',
         source: 'user',
-        scriptPath: '/home/test/.qwen/workflows/release-check.js',
+        scriptPath: '/home/test/.10router/workflows/release-check.js',
       },
       {
         name: 'gcp:audit',
         source: 'extension',
-        scriptPath: '/home/test/.qwen/extensions/gcp/workflows/audit.js',
+        scriptPath: '/home/test/.10router/extensions/gcp/workflows/audit.js',
         extensionName: 'gcp',
         description: 'Audits the project',
       },
@@ -465,7 +465,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
         modelName: 'm',
         showDetails: true,
         breakdown: { instructionFiles: 30, memoryFiles: 20 },
-        instructionFiles: [{ path: 'QWEN.md', tokens: 30 }],
+        instructionFiles: [{ path: '10ROUTER.md', tokens: 30 }],
       },
       formattedText: expect.stringContaining('## Context Usage'),
     });

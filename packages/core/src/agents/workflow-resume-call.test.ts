@@ -45,7 +45,7 @@ describe('workflow resume call', () => {
   it('names the workflow in a name-only session, and offers nothing without a name', () => {
     const target = {
       runId: 'wf_0123',
-      scriptPath: '/proj/.qwen/workflows/audit.js',
+      scriptPath: '/proj/.10router/workflows/audit.js',
       resumeName: 'gcp:audit',
       args: { scope: 'src' },
     };
@@ -59,7 +59,7 @@ describe('workflow resume call', () => {
     // Outside the lock the name is not used, even when the run has one: a
     // grant written for the path keeps matching the resume.
     expect(buildResumeCall(target)).toBe(
-      'Workflow({ scriptPath: "/proj/.qwen/workflows/audit.js", resumeFromRunId: "wf_0123", args: {"scope":"src"} })',
+      'Workflow({ scriptPath: "/proj/.10router/workflows/audit.js", resumeFromRunId: "wf_0123", args: {"scope":"src"} })',
     );
   });
 

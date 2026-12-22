@@ -53,7 +53,12 @@ afterEach(() => {
 
 describe('composite shell-rule equivalence', () => {
   it('refuses a composite whose in-process helper a shell rule denies, and asks where one asks', async () => {
-    const plan = path.join(fx.dir, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+    const plan = path.join(
+      fx.dir,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-plan.json',
+    );
     const build = (
       params: Parameters<AutofixPrTool['build']>[0],
       rules: { deny?: string[]; ask?: string[] },
@@ -107,7 +112,12 @@ describe('composite shell-rule equivalence', () => {
   });
 
   it('matches both sync variants for round-begin and skips sync on reply-only round-finish', async () => {
-    const plan = path.join(fx.dir, '.qwen', 'tmp', 'autofix-pr-12-plan.json');
+    const plan = path.join(
+      fx.dir,
+      '.10router',
+      'tmp',
+      'autofix-pr-12-plan.json',
+    );
     const build = (
       params: Parameters<AutofixPrTool['build']>[0],
       rules: { deny?: string[]; ask?: string[] },

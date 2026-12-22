@@ -2644,7 +2644,7 @@ describe('SessionDetailsTooltip', () => {
       workspaceCwd: '/work/qwen-code',
       worktree: {
         slug: 'old',
-        path: '/work/qwen-code/.qwen/worktrees/old',
+        path: '/work/qwen-code/.10router/worktrees/old',
         branch: '',
         worktreeRemoved: { archiveKey: 'snap.tar.gz' },
       },

@@ -13,7 +13,7 @@ exports[`SettingsDialog > Snapshot Tests > should render default state correctly
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                 false │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -38,7 +38,7 @@ exports[`SettingsDialog > Snapshot Tests > should render focused on scope select
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                 false │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -63,7 +63,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with accessibility sett
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                 true* │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -88,7 +88,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with all boolean settin
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                false* │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -113,7 +113,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with different scope se
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode (Modified in System)                                                            false │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -138,7 +138,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with different scope se
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode (Modified in Workspace)                                                         false │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -163,7 +163,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with file filtering set
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                 false │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -188,7 +188,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with mixed boolean and 
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                false* │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -213,7 +213,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with tools and security
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                 false │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │
@@ -238,7 +238,7 @@ exports[`SettingsDialog > Snapshot Tests > should render with various boolean se
 │   Tool Mode                                                                               Direct │
 │   Language: UI                                                         Auto (detect from system) │
 │   Language: Model                                                       Auto (follow user input) │
-│   Theme                                                                              Qwen Dark ▸ │
+│   Theme                                                                              10Router Dark ▸ │
 │   Vim Mode                                                                                 true* │
 │   Interactive Shell (PTY)                                                              (not set) │
 │   Preferred Editor                                                                             ▸ │

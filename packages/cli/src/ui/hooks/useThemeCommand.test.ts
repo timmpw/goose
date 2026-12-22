@@ -21,7 +21,7 @@ describe('useThemeCommand', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    themeManager.setActiveTheme('Qwen Dark');
+    themeManager.setActiveTheme('10Router Dark');
     delete process.env['NO_COLOR'];
   });
 
@@ -66,7 +66,7 @@ describe('useThemeCommand', () => {
     const setValue =
       vi.fn<(scope: SettingScope, key: string, value: unknown) => void>();
     const settings = {
-      merged: { ui: { theme: 'Qwen Dark' } },
+      merged: { ui: { theme: '10Router Dark' } },
       user: { settings: { ui: {} } },
       workspace: { settings: { ui: {} } },
       setValue,

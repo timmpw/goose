@@ -75,7 +75,7 @@ interface RegistrySnapshot {
 }
 
 function findRegistrySnapshot(home: string): RegistrySnapshot {
-  const root = path.join(home, '.qwen', 'serve', 'sub-session-tasks');
+  const root = path.join(home, '.10router', 'serve', 'sub-session-tasks');
   const visit = (dir: string): string | undefined => {
     let entries: fs.Dirent[];
     try {
@@ -265,7 +265,7 @@ describe('qwen serve sub-session task registry (real daemon, isolated HOME)', ()
           envDrop: [/^(QWEN|OPENAI)_/, /^(HTTPS?_PROXY|ALL_PROXY)$/i],
           env: {
             HOME: home,
-            QWEN_HOME: path.join(home, '.qwen'),
+            QWEN_HOME: path.join(home, '.10router'),
             QWEN_SANDBOX: 'false',
             QWEN_CODE_NO_RELAUNCH: 'true',
             QWEN_CODE_MODELS_DEV_REFRESH: 'off',
@@ -522,7 +522,7 @@ describe('qwen serve sub-session task registry (real daemon, isolated HOME)', ()
           'parent transcript records one delivery',
           () => {
             const transcriptPath = findNamedFile(
-              path.join(home, '.qwen'),
+              path.join(home, '.10router'),
               parentSessionId,
               '.jsonl',
             );
@@ -570,7 +570,7 @@ describe('qwen serve sub-session task registry (real daemon, isolated HOME)', ()
         await sleep(1500);
         expect(notifications).toHaveLength(1);
         const transcriptPath = findNamedFile(
-          path.join(home, '.qwen'),
+          path.join(home, '.10router'),
           parentSessionId,
           '.jsonl',
         );

@@ -145,7 +145,7 @@ echo ""
 echo -e "${CYAN}🔍 调试位置：${NC}"
 echo -e "   • 插件日志: Chrome DevTools Console"
 echo -e "   • 后台脚本: chrome://extensions → Service Worker"
-echo -e "   • Native Host: $HOME/.qwen/chrome-bridge/qwen-bridge-host.log (fallback: /tmp/qwen-bridge-host.log)"
+echo -e "   • Native Host: $HOME/.10router/chrome-bridge/qwen-bridge-host.log (fallback: /tmp/qwen-bridge-host.log)"
 
 echo ""
 echo -e "${YELLOW}按 Ctrl+C 停止所有服务${NC}"

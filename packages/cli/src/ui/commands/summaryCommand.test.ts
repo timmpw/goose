@@ -87,15 +87,15 @@ describe('summaryCommand custom export path', () => {
     }
   };
 
-  it('defaults to .qwen/PROJECT_SUMMARY.md with no argument', async () => {
+  it('defaults to .10router/PROJECT_SUMMARY.md with no argument', async () => {
     const result = await run('');
-    const fullPath = path.join(projectRoot, '.qwen', 'PROJECT_SUMMARY.md');
+    const fullPath = path.join(projectRoot, '.10router', 'PROJECT_SUMMARY.md');
     expect(await fileExists(fullPath)).toBe(true);
     const written = await fs.readFile(fullPath, 'utf8');
     expect(written).toContain('SUMMARY BODY');
     expect(written).toContain('## Summary Metadata');
     expect(result).toMatchObject({ type: 'message', messageType: 'info' });
-    expect(result.content).toContain('.qwen/PROJECT_SUMMARY.md');
+    expect(result.content).toContain('.10router/PROJECT_SUMMARY.md');
     if (process.platform !== 'win32') {
       const stat = await fs.stat(path.dirname(fullPath));
       expect(stat.mode & 0o777).toBe(0o700);
@@ -164,7 +164,7 @@ describe('summaryCommand custom export path', () => {
   });
 
   it('overwrites a hand-written file at the default path', async () => {
-    const qwenDir = path.join(projectRoot, '.qwen');
+    const qwenDir = path.join(projectRoot, '.10router');
     await fs.mkdir(qwenDir, { recursive: true });
     await fs.writeFile(
       path.join(qwenDir, 'PROJECT_SUMMARY.md'),
@@ -486,13 +486,13 @@ describe('summaryCommand custom export path', () => {
   });
 
   it.skipIf(process.platform === 'win32')(
-    'allows the default target when .qwen is a symlink',
+    'allows the default target when .10router is a symlink',
     async () => {
       const outside = await fs.mkdtemp(
         path.join(os.tmpdir(), 'summary-shared-'),
       );
       try {
-        await fs.symlink(outside, path.join(projectRoot, '.qwen'));
+        await fs.symlink(outside, path.join(projectRoot, '.10router'));
         const result = await run('');
         expect(result).toMatchObject({
           type: 'message',
@@ -548,11 +548,11 @@ describe('summaryCommand custom export path', () => {
   );
 
   it.skipIf(process.platform === 'win32')(
-    'applies 0o700 to .qwen/ when spelled explicitly',
+    'applies 0o700 to .10router/ when spelled explicitly',
     async () => {
-      const result = await run('.qwen/');
+      const result = await run('.10router/');
       expect(result).toMatchObject({ type: 'message', messageType: 'info' });
-      const stat = await fs.stat(path.join(projectRoot, '.qwen'));
+      const stat = await fs.stat(path.join(projectRoot, '.10router'));
       expect(stat.mode & 0o777).toBe(0o700);
     },
   );
@@ -574,14 +574,14 @@ describe('summaryCommand custom export path', () => {
   );
 
   it('overwrites a hand-written file when the default path is spelled explicitly', async () => {
-    const qwenDir = path.join(projectRoot, '.qwen');
+    const qwenDir = path.join(projectRoot, '.10router');
     await fs.mkdir(qwenDir, { recursive: true });
     await fs.writeFile(
       path.join(qwenDir, 'PROJECT_SUMMARY.md'),
       'hand-written notes',
       'utf8',
     );
-    const result = await run('.qwen/PROJECT_SUMMARY.md');
+    const result = await run('.10router/PROJECT_SUMMARY.md');
     expect(result).toMatchObject({ type: 'message', messageType: 'info' });
     const written = await fs.readFile(
       path.join(qwenDir, 'PROJECT_SUMMARY.md'),

@@ -111,7 +111,7 @@ async function scenario(
   if (expectedHead) expect(head).toBe(expectedHead);
   const out =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/tui-editor-parity');
+    join(root, '.10router/e2e-tests/tui-editor-parity');
   mkdirSync(out, { recursive: true });
   const evidence = mkdtempSync(
     join(out, `editor-${runtime}-${renderer}-${name}-`),
@@ -321,7 +321,7 @@ async function scenario(
       [
         'copy project settings',
         () => {
-          const file = join(workspace, '.qwen', 'settings.json');
+          const file = join(workspace, '.10router', 'settings.json');
           if (existsSync(file))
             copyFileSync(file, join(evidence, 'project-settings.json'));
         },
@@ -917,7 +917,7 @@ it(
         paste,
         frame,
       }) => {
-        const settingsFile = join(workspace, '.qwen', 'settings.json');
+        const settingsFile = join(workspace, '.10router', 'settings.json');
         const settings = () =>
           JSON.parse(readFileSync(settingsFile, 'utf8')) as {
             permissions?: { allow?: string[] };
@@ -1042,7 +1042,7 @@ it(
     scenario(
       'permissions-clear-undo-replace-without-model',
       async ({ session, server, workspace, type, press, paste, frame }) => {
-        const settingsFile = join(workspace, '.qwen', 'settings.json');
+        const settingsFile = join(workspace, '.10router', 'settings.json');
         const settings = () =>
           JSON.parse(readFileSync(settingsFile, 'utf8')) as {
             permissions?: { allow?: string[] };

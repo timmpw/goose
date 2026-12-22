@@ -100,7 +100,7 @@ export class LiveDiscoveryPublicationError extends Error {
 export function getStableLiveDiscoveryBaseDir(
   homeDirectory = homedir(),
 ): string {
-  return path.join(homeDirectory, '.qwen');
+  return path.join(homeDirectory, '.10router');
 }
 
 export function getLiveDiscoveryPath(runtimeBaseDir: string): string {

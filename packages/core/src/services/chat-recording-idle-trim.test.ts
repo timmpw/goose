@@ -24,7 +24,7 @@ function createRecorderFixture(sessionId: string): {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-rec-idle-trim-'));
   const projectDir = path.join(dir, 'project');
   fs.mkdirSync(projectDir, { recursive: true });
-  Storage.setRuntimeBaseDir(path.join(dir, '.qwen'));
+  Storage.setRuntimeBaseDir(path.join(dir, '.10router'));
   const storage = new Storage(projectDir);
   const sessionService = new SessionService(projectDir);
   const mockConfig = {

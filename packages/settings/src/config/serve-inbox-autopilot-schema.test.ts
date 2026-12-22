@@ -64,7 +64,7 @@ describe('serve.inboxAutopilot setting schema', () => {
     const homeDir = join(root, 'home');
     const workspaceDir = join(root, 'workspace');
     fs.mkdirSync(homeDir, { recursive: true });
-    fs.mkdirSync(join(workspaceDir, '.qwen'), { recursive: true });
+    fs.mkdirSync(join(workspaceDir, '.10router'), { recursive: true });
     fs.writeFileSync(
       join(homeDir, 'settings.json'),
       JSON.stringify({
@@ -73,7 +73,7 @@ describe('serve.inboxAutopilot setting schema', () => {
       }),
     );
     fs.writeFileSync(
-      join(workspaceDir, '.qwen', 'settings.json'),
+      join(workspaceDir, '.10router', 'settings.json'),
       JSON.stringify({
         $version: 4,
         serve: {

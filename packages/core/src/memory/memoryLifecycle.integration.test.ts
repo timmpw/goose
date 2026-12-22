@@ -436,7 +436,7 @@ describe('managed auto-memory lifecycle integration', () => {
 
   it('forgets a topic beyond the general 200-document scan cap', async () => {
     // Hermetic: forget deletes files, so the user-level scan must never reach
-    // the real `~/.qwen/memories`.
+    // the real `~/.10router/memories`.
     const originalMemoryBase = process.env['QWEN_CODE_MEMORY_BASE_DIR'];
     process.env['QWEN_CODE_MEMORY_BASE_DIR'] = path.join(tempDir, 'memory');
     clearAutoMemoryRootCache();

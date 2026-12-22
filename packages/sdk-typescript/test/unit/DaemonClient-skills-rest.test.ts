@@ -48,7 +48,7 @@ describe.each(['acp-http', 'acp-ws'] as const)(
       const result = {
         skillName: request.name,
         scope: request.scope,
-        installedPath: '/repo/.qwen/skills/local-skill',
+        installedPath: '/repo/.10router/skills/local-skill',
       };
       restFetch.mockResolvedValue(Response.json(result));
 

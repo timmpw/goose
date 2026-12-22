@@ -1147,7 +1147,7 @@ describe('sessionLanguage multi-session propagation', () => {
               name: skillName,
               description: 'Workspace skill',
               level: 'project',
-              filePath: '/skills/.qwen/skills/workspace-skill/SKILL.md',
+              filePath: '/skills/.10router/skills/workspace-skill/SKILL.md',
             },
           ],
         }),

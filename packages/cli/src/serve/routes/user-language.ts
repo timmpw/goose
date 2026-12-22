@@ -52,7 +52,7 @@ export interface UserLanguageRouteDeps {
  * #10234) for hosts that need to switch language before any session exists.
  *
  * Ownership classification: process-global. The route mutates user-global
- * state (`~/.qwen/settings.json`, the global `output-language.md`, every
+ * state (`~/.10router/settings.json`, the global `output-language.md`, every
  * runtime's process i18n and sessions), so it takes neither a workspace
  * selector nor a session id.
  *

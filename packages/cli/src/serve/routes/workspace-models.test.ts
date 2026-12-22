@@ -27,7 +27,7 @@ import {
 import * as jsoncEditor from '@qwen-code/settings/utils/jsonc-editor.js';
 
 // The DELETE route resolves the User-scope selection env from the real home
-// (`~/.env`, plus the legacy `~/.qwen/.env` whenever `QWEN_HOME` points
+// (`~/.env`, plus the legacy `~/.10router/.env` whenever `QWEN_HOME` points
 // elsewhere), so a contributor's own credentials there would reach
 // `selectionEnv` and flip the active-selection decision. Pin `os.homedir()`
 // to the per-test home instead; `os.tmpdir()` and the rest stay real.
@@ -54,7 +54,7 @@ function readUserSettings(): Record<string, unknown> {
 }
 
 function writeWorkspaceSettings(settings: Record<string, unknown>): void {
-  const dir = path.join(workspace, '.qwen');
+  const dir = path.join(workspace, '.10router');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'settings.json'),
@@ -64,7 +64,7 @@ function writeWorkspaceSettings(settings: Record<string, unknown>): void {
 
 function readWorkspaceSettings(): Record<string, unknown> {
   return JSON.parse(
-    fs.readFileSync(path.join(workspace, '.qwen', 'settings.json'), 'utf8'),
+    fs.readFileSync(path.join(workspace, '.10router', 'settings.json'), 'utf8'),
   );
 }
 
@@ -777,7 +777,7 @@ describe('DELETE /workspace/models', () => {
     expect(broadcastSettingsChanged).not.toHaveBeenCalled();
   });
 
-  it('removes a model from ~/.qwen/settings.json and keeps siblings', async () => {
+  it('removes a model from ~/.10router/settings.json and keeps siblings', async () => {
     writeUserSettings({
       modelProviders: {
         openai: [{ id: 'gpt-4o' }, { id: 'deepseek-v4' }],
@@ -1659,7 +1659,7 @@ describe('DELETE /workspace/models', () => {
     // Same shape as 'does not use workspace-only env to preserve a deleted
     // User selection', but the stored baseUrl carries userinfo. The pin must
     // keep the name and tombstone the baseUrl rather than copy the credential
-    // out of ~/.qwen/settings.json into the shareable .qwen/settings.json.
+    // out of ~/.10router/settings.json into the shareable .10router/settings.json.
     const storedBaseUrl = 'https://key@api.example.com';
     writeUserSettings({
       modelProviders: { openai: [{ id: 'gpt-4o', baseUrl: storedBaseUrl }] },
@@ -1754,9 +1754,9 @@ describe('DELETE /workspace/models', () => {
     expect(res.status).toBe(200);
     expect(res.body.clearedActiveModel).toBe(true);
     expect(readUserSettings()['model']).toEqual({ name: '', baseUrl: '' });
-    expect(fs.existsSync(path.join(workspace, '.qwen', 'settings.json'))).toBe(
-      false,
-    );
+    expect(
+      fs.existsSync(path.join(workspace, '.10router', 'settings.json')),
+    ).toBe(false);
     expect(
       broadcastSettingsChanged.mock.calls.filter(
         ([, , scope]) => scope === 'workspace',
@@ -2117,9 +2117,9 @@ describe('image model catalog', () => {
   afterEach(() => vi.restoreAllMocks());
   it('uses the selected workspace and rejects unknown or untrusted targets', async () => {
     const secondaryCwd = path.join(home, 'secondary');
-    fs.mkdirSync(path.join(secondaryCwd, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(secondaryCwd, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(secondaryCwd, '.qwen/settings.json'),
+      path.join(secondaryCwd, '.10router/settings.json'),
       JSON.stringify({
         modelProviders: {
           openai: [

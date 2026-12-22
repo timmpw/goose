@@ -240,8 +240,8 @@ describe('workspace settings restriction for serve.oauth', () => {
   it('ignores serve.oauth from workspace settings and honors user scope', () => {
     const homeDir = makeTempDir('qwen-oauth-home-');
     const workspaceDir = makeTempDir('qwen-oauth-ws-');
-    const userQwenDir = join(homeDir, '.qwen');
-    const wsQwenDir = join(workspaceDir, '.qwen');
+    const userQwenDir = join(homeDir, '.10router');
+    const wsQwenDir = join(workspaceDir, '.10router');
     mkdirSync(userQwenDir, { recursive: true });
     mkdirSync(wsQwenDir, { recursive: true });
 

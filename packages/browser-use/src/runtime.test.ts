@@ -12,7 +12,7 @@ import { arePermissionBitsEnforced } from './test-utils/permission-bits.js';
 
 const installer = vi.hoisted(() => ({
   ensure: vi.fn(async () => ({
-    launcherPath: '/tmp/qwen-home/.qwen/browser-use/host.sh',
+    launcherPath: '/tmp/qwen-home/.10router/browser-use/host.sh',
     manifestPaths: [] as string[],
     installedPaths: [] as string[],
     ready: true,

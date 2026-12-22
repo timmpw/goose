@@ -78,7 +78,7 @@ function pruneMalformedRecords(snapshot: MediaMemorySnapshot): void {
 
 /**
  * v1 JSON persistence for the media-memory graph: ONE document
- * (`.qwen/omni/memory.json`) holding every file/version/execution/entry
+ * (`.10router/omni/memory.json`) holding every file/version/execution/entry
  * record. Deliberately the same discipline as omni's JSON entry caches
  * (S4 decision D2 — the backend is an internal detail; the collector and
  * recall service only ever see {@link MediaMemorySnapshot}):

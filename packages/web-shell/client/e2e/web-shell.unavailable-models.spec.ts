@@ -75,7 +75,7 @@ async function evidence(
   locators: readonly Locator[],
 ) {
   const directory = resolve(
-    '../../.qwen/e2e-tests/unavailable-models-evidence',
+    '../../.10router/e2e-tests/unavailable-models-evidence',
   );
   await mkdir(directory, { recursive: true });
   await page.screenshot({

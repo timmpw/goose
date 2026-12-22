@@ -191,7 +191,7 @@ describe('handleList', () => {
         kind: 'missing',
         name: 'repo-ext',
         message:
-          'Extension "repo-ext" is declared in .qwen/extensions.json but not installed locally. Run "qwen extensions sync" to install.',
+          'Extension "repo-ext" is declared in .10router/extensions.json but not installed locally. Run "qwen extensions sync" to install.',
       },
     ]);
 

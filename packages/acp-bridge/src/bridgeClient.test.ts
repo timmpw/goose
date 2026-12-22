@@ -1690,7 +1690,7 @@ describe('BridgeClient — create-sub-session extMethod dispatch', () => {
     const result = {
       sessionId: 'sub',
       workspaceCwd: '/repo',
-      worktreePath: '/repo/.qwen/worktrees/task',
+      worktreePath: '/repo/.10router/worktrees/task',
     };
     const create = vi.fn(async () => result);
     const client = makeClientWithCreateSubSession(create);

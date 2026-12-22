@@ -1165,14 +1165,20 @@ describe('WorkspaceFileSystem - glob', () => {
 
   it('prunes gitignored subtrees at walk time without descending into ignored directories', async () => {
     const ignore = new Ignore().add([
-      '.qwen/worktrees/',
+      '.10router/worktrees/',
       'dist/',
       'coverage/',
       'my.assets',
     ]);
     await teardown(h);
     h = await makeHarness({ ignore });
-    const wtDir = path.join(h.workspace, '.qwen', 'worktrees', 'wt1', 'src');
+    const wtDir = path.join(
+      h.workspace,
+      '.10router',
+      'worktrees',
+      'wt1',
+      'src',
+    );
     const distDir = path.join(h.workspace, 'dist', 'nested');
     const dottedDir = path.join(h.workspace, 'my.assets', 'nested');
     const outsideTarget = path.join(h.scratch, 'outside-under-ignored.ts');
@@ -1206,7 +1212,7 @@ describe('WorkspaceFileSystem - glob', () => {
     } finally {
       realpathSpy.mockRestore();
     }
-    expect(calledPaths.some((p) => p.includes('.qwen'))).toBe(false);
+    expect(calledPaths.some((p) => p.includes('.10router'))).toBe(false);
     expect(calledPaths.some((p) => p.includes(`${path.sep}dist`))).toBe(false);
     expect(calledPaths.some((p) => p.includes('my.assets'))).toBe(false);
     expect(

@@ -52,7 +52,7 @@ function inventory(
       modelInvocable: true,
       installedPath: path.join(
         workspaceCwd,
-        '.qwen',
+        '.10router',
         'skills',
         name,
         'SKILL.md',
@@ -65,7 +65,7 @@ function service(overrides: Partial<DaemonWorkspaceServiceDeps> = {}) {
   return createDaemonWorkspaceService({
     boundWorkspace: '/workspace',
     isWorkspaceTrusted: () => true,
-    contextFilename: 'QWEN.md',
+    contextFilename: '10ROUTER.md',
     persistDisabledTools: vi.fn().mockResolvedValue(undefined),
     persistDisabledSkills: vi
       .fn()
@@ -488,7 +488,7 @@ describe('Skill snapshot correctness regressions', () => {
           );
           const skillPath = path.join(
             workspaceCwd,
-            '.qwen',
+            '.10router',
             'skills',
             'later-installed',
             'SKILL.md',

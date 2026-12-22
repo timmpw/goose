@@ -154,7 +154,7 @@ function fixture() {
     safe: false,
   };
   const settings = {
-    workspace: { path: '/owned/project/.qwen/settings.json' },
+    workspace: { path: '/owned/project/.10router/settings.json' },
     merged: {
       memory: {
         enableManagedAutoMemory: true,

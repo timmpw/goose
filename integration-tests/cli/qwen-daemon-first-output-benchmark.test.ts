@@ -118,7 +118,7 @@ const EXPECTED_ANSWER = 'benchmark response complete';
 const REPOSITORY_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const OUTPUT_DIR = path.join(
   REPOSITORY_ROOT,
-  '.qwen',
+  '.10router',
   'investigations',
   'daemon-first-output-benchmark',
   new Date().toISOString().replace(/[:.]/g, '').replace(/Z$/, ''),
@@ -790,7 +790,7 @@ function prepareIsolatedDirectories(sampleId: string): {
   activeTempDirs.add(root);
   const workspace = path.join(root, 'workspace');
   const home = path.join(root, 'home');
-  const qwenHome = path.join(home, '.qwen');
+  const qwenHome = path.join(home, '.10router');
   const tempDir = path.join(root, 'tmp');
   fs.mkdirSync(workspace, { recursive: true });
   fs.mkdirSync(qwenHome, { recursive: true });

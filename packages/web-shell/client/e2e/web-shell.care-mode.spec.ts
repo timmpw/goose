@@ -24,8 +24,8 @@ function buildCareModeSettings(): DaemonSettingDescriptor[] {
       label: 'Theme',
       category: 'UI',
       requiresRestart: false,
-      default: 'Qwen Light',
-      values: { effective: 'Qwen Light' },
+      default: '10Router Light',
+      values: { effective: '10Router Light' },
     },
     {
       key: 'general.language',

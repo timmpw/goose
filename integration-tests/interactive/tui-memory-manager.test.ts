@@ -37,7 +37,7 @@ const profile = override
 // collection-time failure that reddens the whole lane.
 const outputRoot =
   process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-  path.join(root, '.qwen/e2e-tests/tui-memory-manager');
+  path.join(root, '.10router/e2e-tests/tui-memory-manager');
 const names = ['OWNED-CONTEXT-A.md', 'OWNED-CONTEXT-B.md'];
 const editMarker = '\nOWNED_MEMORY_EDITOR_PROOF\n';
 const toggleKeys = [
@@ -217,7 +217,7 @@ async function fixture(
     memoryBase = path.join(output, 'memory-base');
   for (const dir of [home, runtime, tmp, workspace, bin, memoryBase])
     fs.mkdirSync(dir);
-  fs.mkdirSync(path.join(workspace, '.qwen'));
+  fs.mkdirSync(path.join(workspace, '.10router'));
   const save = (name: string, value: unknown) =>
     fs.writeFileSync(
       path.join(output, name),
@@ -228,7 +228,7 @@ async function fixture(
   const json = (file: string) =>
     JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
   const userSettings = path.join(home, 'settings.json'),
-    workspaceSettings = path.join(workspace, '.qwen/settings.json');
+    workspaceSettings = path.join(workspace, '.10router/settings.json');
   const system = path.join(output, 'system.json'),
     defaults = path.join(output, 'defaults.json'),
     trust = path.join(output, 'trustedFolders.json');

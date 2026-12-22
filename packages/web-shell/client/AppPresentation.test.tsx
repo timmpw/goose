@@ -526,7 +526,7 @@ describe('settings-derived theme and language (#11955)', () => {
       label: 'Theme',
       category: 'UI',
       requiresRestart: false,
-      default: 'Qwen Dark',
+      default: '10Router Dark',
       values: { effective, user: effective },
     };
   }
@@ -547,7 +547,7 @@ describe('settings-derived theme and language (#11955)', () => {
     // The standalone entry now passes "no opinion" when neither the URL nor
     // localStorage holds a value; the settings branch must both apply the
     // theme and report it so document chrome can follow (#11955).
-    testState.settings = [themeSetting('Qwen Light')];
+    testState.settings = [themeSetting('10Router Light')];
     const onThemeResolved = vi.fn();
     const { container } = renderApp({ onThemeResolved });
     await flush();
@@ -563,7 +563,7 @@ describe('settings-derived theme and language (#11955)', () => {
   it('lets an explicit theme prop win over ui.theme and skips the resolution callback', async () => {
     // Host-override contract: an opinionated host (?theme=, stored choice,
     // embedder) must not be disturbed by settings.
-    testState.settings = [themeSetting('Qwen Light')];
+    testState.settings = [themeSetting('10Router Light')];
     const onThemeResolved = vi.fn();
     renderApp({ theme: 'dark', onThemeResolved });
     await flush();
@@ -4947,7 +4947,7 @@ describe('overload pause guards in App', () => {
         {
           deviceKey: 'dev:1',
           probePath: '/home/dev',
-          paths: ['/home/dev/.qwen'],
+          paths: ['/home/dev/.10router'],
           roles: ['qwen_home'],
           level: 'warning',
           reason: 'bytes',

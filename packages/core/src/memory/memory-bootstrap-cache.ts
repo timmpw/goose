@@ -436,8 +436,8 @@ function repoPathSignaturesMatch(
 ): boolean {
   if (expected.kind === 'other' || actual.kind === 'other') return false;
   if (expected.kind !== actual.kind) {
-    // Non-rules directories such as `<repo>/.qwen` can exist solely to host
-    // `.qwen/worktrees/` in the primary checkout while remaining absent in a
+    // Non-rules directories such as `<repo>/.10router` can exist solely to host
+    // `.10router/worktrees/` in the primary checkout while remaining absent in a
     // linked worktree; concrete files and rules directories have their own
     // watched entries with file/entries hashes.
     return (

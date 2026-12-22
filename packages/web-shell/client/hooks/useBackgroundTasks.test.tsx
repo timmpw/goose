@@ -912,7 +912,7 @@ describe('useBackgroundTasks', () => {
       status: 'running',
       startTime: Date.now(),
       runtimeMs: 12_000,
-      command: 'node ~/.qwen/scripts/gh-pr-watch.mjs 20427',
+      command: 'node ~/.10router/scripts/gh-pr-watch.mjs 20427',
       cwd: '/work/qwen-code',
     };
     sdkMock.actions.getTasks.mockResolvedValue(

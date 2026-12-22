@@ -222,7 +222,7 @@ describe('session-list stack metadata and PR branch refs', () => {
       );
       const worktreeDir = path.join(
         workspaceCwd,
-        '.qwen',
+        '.10router',
         'worktrees',
         'stacked-task',
       );
@@ -312,7 +312,12 @@ describe('session-list stack metadata and PR branch refs', () => {
         dependsOnSessionIds: ['live-only'],
         worktree: {
           slug: 'stacked-task',
-          path: path.join(workspaceCwd, '.qwen', 'worktrees', 'stacked-task'),
+          path: path.join(
+            workspaceCwd,
+            '.10router',
+            'worktrees',
+            'stacked-task',
+          ),
           branch: '',
           dependsOnSessionIds: ['live-only'],
         },
@@ -345,7 +350,12 @@ describe('session-list stack metadata and PR branch refs', () => {
         dependsOnSessionIds: ['live-only'],
         worktree: {
           slug: 'stacked-task',
-          path: path.join(workspaceCwd, '.qwen', 'worktrees', 'stacked-task'),
+          path: path.join(
+            workspaceCwd,
+            '.10router',
+            'worktrees',
+            'stacked-task',
+          ),
           branch: '',
           dependsOnSessionIds: ['live-only'],
         },
@@ -379,7 +389,12 @@ describe('session-list stack metadata and PR branch refs', () => {
         dependsOnSessionIds: [upstreamId],
         worktree: {
           slug: 'stacked-task',
-          path: path.join(workspaceCwd, '.qwen', 'worktrees', 'stacked-task'),
+          path: path.join(
+            workspaceCwd,
+            '.10router',
+            'worktrees',
+            'stacked-task',
+          ),
           branch: '',
           dependsOnSessionIds: [upstreamId],
         },

@@ -164,7 +164,7 @@ async function buildExistingMemoryContext(
   // every doc is rendered into the extraction agent's task prompt below, so
   // an uncapped scan would grow that prompt without bound. Anything past the
   // cap stays reachable — the agent holds read_file/grep/glob/ls.
-  // User-level scan is best-effort: a read failure on `~/.qwen/memories/`
+  // User-level scan is best-effort: a read failure on `~/.10router/memories/`
   // must not deny the extraction agent its view of existing project-level
   // memories (which it uses to avoid creating duplicates).
   const [projectDocs, userDocs] = await Promise.all([

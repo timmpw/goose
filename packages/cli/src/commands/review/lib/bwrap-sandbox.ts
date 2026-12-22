@@ -9,7 +9,7 @@
  * `trusted-shared-kernel` executions.
  *
  * Unlike `packages/core/src/sandbox/bwrap-execution.ts` (which uses
- * `--ro-bind / /` and therefore leaves `$HOME/.ssh`, `$HOME/.qwen`, and
+ * `--ro-bind / /` and therefore leaves `$HOME/.ssh`, `$HOME/.10router`, and
  * `<repo>/.git` readable), this backend constructs a minimal empty tmpfs root
  * (`--tmpfs /` ... `--remount-ro /`) and bind-mounts ONLY:
  *
@@ -150,7 +150,7 @@ const SENSITIVE_HOME_ENTRIES = [
   '.ssh',
   '.aws',
   '.gnupg',
-  '.qwen',
+  '.10router',
   '.claude',
   '.config',
   '.kube',
@@ -419,7 +419,7 @@ export interface ToolchainMountResolution {
 }
 
 export interface ResolveToolchainMountsOptions {
-  /** Canonical review temp dir (`<repo>/.qwen/tmp`), mounted RW separately. */
+  /** Canonical review temp dir (`<repo>/.10router/tmp`), mounted RW separately. */
   tmpDir: string;
   env?: NodeJS.ProcessEnv;
   fileSourced?: (key: string) => boolean;
@@ -478,7 +478,7 @@ function buildForbiddenChecker(
       }
     }
     // Never mount `tmpDir`, any ancestor of `tmpDir` (such as `<repo>` or
-    // `<repo>/.qwen`), or anything inside `tmpDir` as a read-only toolchain.
+    // `<repo>/.10router`), or anything inside `tmpDir` as a read-only toolchain.
     if (
       isSameOrWithin(norm, canonicalTmp) ||
       isSameOrWithin(canonicalTmp, norm)
@@ -820,7 +820,7 @@ export function resolveBwrapToolchainMounts(
 export interface BwrapCommandOptions {
   /** Canonical working directory inside `tmpDir`. */
   cwd: string;
-  /** Canonical review temp dir (`<repo>/.qwen/tmp`). */
+  /** Canonical review temp dir (`<repo>/.10router/tmp`). */
   tmpDir: string;
   kind: BwrapCommandKind;
   /** Absolute path to the verified `bwrap` binary. */

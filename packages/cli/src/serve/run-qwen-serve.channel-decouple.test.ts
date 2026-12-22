@@ -140,9 +140,9 @@ describe('runQwenServe deferred serve.channels restore', () => {
   }
 
   function writeSettings(settings: Record<string, unknown>) {
-    fs.mkdirSync(path.join(tmpDir!, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir!, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(tmpDir!, '.qwen', 'settings.json'),
+      path.join(tmpDir!, '.10router', 'settings.json'),
       JSON.stringify(settings),
     );
   }
@@ -842,8 +842,8 @@ describe('runQwenServe deferred serve.channels restore', () => {
     const root = newTmpDir('qws-channel-decouple-multi-');
     const primary = path.join(root, 'primary');
     const secondary = path.join(root, 'secondary');
-    fs.mkdirSync(path.join(primary, '.qwen'), { recursive: true });
-    fs.mkdirSync(path.join(secondary, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(primary, '.10router'), { recursive: true });
+    fs.mkdirSync(path.join(secondary, '.10router'), { recursive: true });
     fs.writeFileSync(
       path.join(qwenHome!, 'trustedFolders.json'),
       JSON.stringify({
@@ -852,14 +852,14 @@ describe('runQwenServe deferred serve.channels restore', () => {
       }),
     );
     fs.writeFileSync(
-      path.join(primary, '.qwen', 'settings.json'),
+      path.join(primary, '.10router', 'settings.json'),
       JSON.stringify({
         channels: { telegram: { type: 'telegram' } },
         serve: { channels: ['telegram'] },
       }),
     );
     fs.writeFileSync(
-      path.join(secondary, '.qwen', 'settings.json'),
+      path.join(secondary, '.10router', 'settings.json'),
       JSON.stringify({
         channels: { feishu: { type: 'feishu' } },
         serve: { channels: ['feishu'] },

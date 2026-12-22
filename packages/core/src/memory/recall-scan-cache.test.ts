@@ -351,7 +351,7 @@ describe('auto-memory recall scan cache & optimizations', () => {
       expect(docsA[0]?.filePath.startsWith(rootA)).toBe(true);
       expect(docsB[0]?.filePath.startsWith(rootB)).toBe(true);
 
-      // Replacing repo-local .qwen/memory with an outside symlink is still refused.
+      // Replacing repo-local .10router/memory with an outside symlink is still refused.
       const outside = path.join(tempDir, 'outside-secret');
       await fs.mkdir(outside, { recursive: true });
       await fs.writeFile(
@@ -359,10 +359,10 @@ describe('auto-memory recall scan cache & optimizations', () => {
         legacyTopic('Outside Secret'),
         'utf-8',
       );
-      await fs.mkdir(path.join(projectRoot, '.qwen'), { recursive: true });
+      await fs.mkdir(path.join(projectRoot, '.10router'), { recursive: true });
       await fs.symlink(
         outside,
-        path.join(projectRoot, '.qwen', 'memory'),
+        path.join(projectRoot, '.10router', 'memory'),
         'dir',
       );
       const snapshot = await scanAutoMemorySnapshot(projectRoot, {
@@ -926,7 +926,7 @@ describe('auto-memory recall scan cache & optimizations', () => {
       expect(cachedLegacy.files).toBe(1);
       expect(getAutoMemoryScanCacheStats().corpusStatuses).toBe(1);
 
-      const repoLocalRoot = path.join(projectRoot, '.qwen', 'memory');
+      const repoLocalRoot = path.join(projectRoot, '.10router', 'memory');
       await fs.mkdir(repoLocalRoot, { recursive: true });
       await fs.writeFile(
         path.join(repoLocalRoot, 'local-legacy.md'),
@@ -998,7 +998,7 @@ describe('auto-memory recall scan cache & optimizations', () => {
     });
 
     it('rejects a cached root replaced by a symlink instead of serving stale corpus status', async () => {
-      const repoLocalRoot = path.join(projectRoot, '.qwen', 'memory');
+      const repoLocalRoot = path.join(projectRoot, '.10router', 'memory');
       await fs.mkdir(repoLocalRoot, { recursive: true });
       await fs.writeFile(
         path.join(repoLocalRoot, 'local-legacy.md'),
@@ -1429,7 +1429,7 @@ describe('auto-memory recall scan cache & optimizations', () => {
 
       // 8. Previously-missing corpus root appearing invalidates cached corpus status WITHOUT re-aging existing roots (M22).
       clearAutoMemoryScanCaches();
-      const missingRepoLocal = path.join(projectRoot, '.qwen', 'memory');
+      const missingRepoLocal = path.join(projectRoot, '.10router', 'memory');
       await fs.rm(missingRepoLocal, { recursive: true, force: true });
       await ageTreeBackAndSettle(tempDir);
       const beforeMissingAppears = await scanMemoryMetadataCorpusStatus({

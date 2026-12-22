@@ -711,10 +711,10 @@ async function cpuProfileDoctorAction(
       const infoMsg =
         process.platform === 'win32'
           ? t(
-              'CPU profile was stopped externally. Check ~/.qwen/cpu-profiles/ for the output.',
+              'CPU profile was stopped externally. Check ~/.10router/cpu-profiles/ for the output.',
             )
           : t(
-              'CPU profile was stopped externally (e.g., via SIGUSR1). Check ~/.qwen/cpu-profiles/ for the output.',
+              'CPU profile was stopped externally (e.g., via SIGUSR1). Check ~/.10router/cpu-profiles/ for the output.',
             );
       if (executionMode === 'interactive') {
         context.ui.addItem({ type: 'info', text: infoMsg }, Date.now());

@@ -61,8 +61,8 @@ const child = spawn(executable, [], {
     // global dir — the daemon log teardown reads pids from — would land in the
     // real profile, out of reach of the workspace cleanup. QWEN_HOME pins it
     // inside the workspace on every platform (it resolves to the same
-    // `<home>/.qwen` the HOME-derived default already picks elsewhere).
-    QWEN_HOME: path.join(isolatedHome, '.qwen'),
+    // `<home>/.10router` the HOME-derived default already picks elsewhere).
+    QWEN_HOME: path.join(isolatedHome, '.10router'),
     XDG_STATE_HOME: isolatedState,
     XDG_DATA_HOME: isolatedState,
     ...(process.platform === 'linux'
@@ -266,7 +266,7 @@ async function teardown(child, removeWorkspace) {
 // `<debug dir>/daemon/daemon.log` family, or in a `runs/<id>/` fallback one
 // when a second daemon contends for the log.
 function readDaemonPids() {
-  const daemonDir = path.join(isolatedHome, '.qwen', 'debug', 'daemon');
+  const daemonDir = path.join(isolatedHome, '.10router', 'debug', 'daemon');
   const runsDir = path.join(daemonDir, 'runs');
   const logs = [path.join(daemonDir, 'daemon.log')];
   try {

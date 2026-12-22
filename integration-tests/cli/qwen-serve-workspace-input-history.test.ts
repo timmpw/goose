@@ -157,9 +157,9 @@ describe.skipIf(SKIP)('daemon workspace input history', () => {
         fs.mkdir(dir, { recursive: true }),
       ),
     );
-    await fs.mkdir(path.join(workspace, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(workspace, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ security: { folderTrust: { enabled: true } } }),
     );
     await fs.writeFile(
@@ -561,8 +561,8 @@ describe.skipIf(process.platform === 'win32')(
       secondaryRuntime = path.join(root, 'secondary-runtime');
       await Promise.all([
         fs.mkdir(home, { recursive: true }),
-        fs.mkdir(path.join(primary, '.qwen'), { recursive: true }),
-        fs.mkdir(path.join(secondary, '.qwen'), { recursive: true }),
+        fs.mkdir(path.join(primary, '.10router'), { recursive: true }),
+        fs.mkdir(path.join(secondary, '.10router'), { recursive: true }),
       ]);
       await Promise.all([
         fs.writeFile(
@@ -577,11 +577,11 @@ describe.skipIf(process.platform === 'win32')(
           }),
         ),
         fs.writeFile(
-          path.join(primary, '.qwen', 'settings.json'),
+          path.join(primary, '.10router', 'settings.json'),
           JSON.stringify({ advanced: { runtimeOutputDir: primaryRuntime } }),
         ),
         fs.writeFile(
-          path.join(secondary, '.qwen', 'settings.json'),
+          path.join(secondary, '.10router', 'settings.json'),
           JSON.stringify({ advanced: { runtimeOutputDir: secondaryRuntime } }),
         ),
       ]);

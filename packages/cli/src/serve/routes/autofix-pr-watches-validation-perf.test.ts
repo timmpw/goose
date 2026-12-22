@@ -162,7 +162,7 @@ describe('autofix-pr watches validation optimizations', () => {
     rmSync(testHome, { recursive: true, force: true });
   });
 
-  it('skips readdir on settled .qwen/tmp dirs via stat-first, yet invalidates immediately on watch writes', async () => {
+  it('skips readdir on settled .10router/tmp dirs via stat-first, yet invalidates immediately on watch writes', async () => {
     const linked = join(root, '..', `${basename(root)}-settled`);
     extraDirs.push(linked);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
@@ -173,11 +173,11 @@ describe('autofix-pr watches validation optimizations', () => {
       primaryPaths.statePath,
       watchState({ prNumber: 7, worktreePath: root }),
     );
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     writeFileSync(join(linkedTmp, 'scratch.log'), 'noise');
 
-    // Backdate both `.qwen/tmp` directories past the racy-mtime window.
+    // Backdate both `.10router/tmp` directories past the racy-mtime window.
     const oldTime = new Date(Date.now() - RACY_TMP_DIR_WINDOW_MS - 10_000);
     utimesSync(dirname(primaryPaths.statePath), oldTime, oldTime);
     utimesSync(linkedTmp, oldTime, oldTime);
@@ -186,12 +186,14 @@ describe('autofix-pr watches validation optimizations', () => {
       const cold = await listAutofixPrWatches(root);
       expect(cold.watches.map((w) => w.pr)).toEqual([7]);
 
-      // Warm cache hit on settled dirs: zero readdir calls on `.qwen/tmp`.
+      // Warm cache hit on settled dirs: zero readdir calls on `.10router/tmp`.
       fsProbe.readdirCalls = [];
       const warm = await listAutofixPrWatches(root);
       expect(warm.watches.map((w) => w.pr)).toEqual([7]);
       expect(
-        fsProbe.readdirCalls.filter((p) => p.endsWith(join('.qwen', 'tmp'))),
+        fsProbe.readdirCalls.filter((p) =>
+          p.endsWith(join('.10router', 'tmp')),
+        ),
       ).toEqual([]);
 
       // Unrelated scratch write changes dirSig -> falls back to readdir,
@@ -259,7 +261,7 @@ describe('autofix-pr watches validation optimizations', () => {
     extraDirs.push(linked);
     git(root, 'worktree', 'add', '-q', '--detach', linked);
 
-    const linkedTmp = join(linked, '.qwen', 'tmp');
+    const linkedTmp = join(linked, '.10router', 'tmp');
     mkdirSync(linkedTmp, { recursive: true });
     const oldTime = new Date(Date.now() - RACY_TMP_DIR_WINDOW_MS - 10_000);
     utimesSync(linkedTmp, oldTime, oldTime);

@@ -333,7 +333,7 @@ function pushLocked(
     trustRoot,
     state.inPlace === true,
   );
-  // An in-place checkout holds the watch's own files under .qwen/tmp:
+  // An in-place checkout holds the watch's own files under .10router/tmp:
   // they are not the user's work.
   const dirty =
     state.inPlace === true

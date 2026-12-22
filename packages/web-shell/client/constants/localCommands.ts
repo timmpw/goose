@@ -193,7 +193,7 @@ const BUILTIN_COMMAND_ARGUMENT_HINT_KEYS: Record<string, string> = {
 
 /**
  * Skills whose author-written descriptions ship in English — the 10Router
- * bundled skills plus this repo's `.qwen/skills` project skills. We re-localize
+ * bundled skills plus this repo's `.10router/skills` project skills. We re-localize
  * their menu descriptions by name so a zh-CN slash menu isn't a mix of languages.
  * The caller checks the command's Skill category first, including workspace
  * Skills shown before a session starts. Display-only — the model still receives
@@ -212,7 +212,7 @@ const SKILL_DESCRIPTION_KEYS: Record<string, string> = {
   review: 'skilldesc.review',
   simplify: 'skilldesc.simplify',
   stuck: 'skilldesc.stuck',
-  // This repo's project skills (.qwen/skills).
+  // This repo's project skills (.10router/skills).
   'agent-reproduce-align': 'skilldesc.agentReproduceAlign',
   'agent-reproduce-feature': 'skilldesc.agentReproduceFeature',
   autofix: 'skilldesc.autofix',

@@ -49,7 +49,7 @@ describe('GitModePopover worktree baseRef and branch options', () => {
             showDetails
             intent={intent}
             onIntentChange={onIntentChange}
-            worktreeRoot=".qwen/worktrees"
+            worktreeRoot=".10router/worktrees"
           />
         </I18nProvider>,
       );
@@ -122,7 +122,7 @@ describe('GitModePopover worktree baseRef and branch options', () => {
       setInputValue(branchInput(), 'feat/from-main');
     });
     expect(document.body.textContent).toContain(
-      '$ git worktree add -b feat/from-main .qwen/worktrees/<slug> origin/main',
+      '$ git worktree add -b feat/from-main .10router/worktrees/<slug> origin/main',
     );
 
     await act(async () => confirmWorktree()!.click());
@@ -142,12 +142,12 @@ describe('GitModePopover worktree baseRef and branch options', () => {
     await openPopover();
     await act(async () => option('Worktree').click());
     expect(document.body.textContent).toContain(
-      '$ git worktree add --detach .qwen/worktrees/<slug>',
+      '$ git worktree add --detach .10router/worktrees/<slug>',
     );
 
     await act(async () => setInputValue(baseRefInput(), 'main'));
     expect(document.body.textContent).toContain(
-      '$ git worktree add --detach .qwen/worktrees/<slug> main',
+      '$ git worktree add --detach .10router/worktrees/<slug> main',
     );
     await act(async () => confirmWorktree()!.click());
     expect(onIntentChange).toHaveBeenCalledExactlyOnceWith({
@@ -182,7 +182,7 @@ describe('GitModePopover worktree baseRef and branch options', () => {
     expect(baseRefInput().value).toBe('origin/main');
     expect(branchInput().value).toBe('feat/restored');
     expect(document.body.textContent).toContain(
-      '$ git worktree add -b feat/restored .qwen/worktrees/<slug> origin/main',
+      '$ git worktree add -b feat/restored .10router/worktrees/<slug> origin/main',
     );
   });
 

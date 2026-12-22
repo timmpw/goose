@@ -70,7 +70,7 @@ describe('sub-session-fleet-model', () => {
           sessionId: 'sess-run-a',
           workspaceCwd: '/work/qwen-code',
           worktree: {
-            path: '/work/qwen-code/.qwen/worktrees/wt-a',
+            path: '/work/qwen-code/.10router/worktrees/wt-a',
             branch: 'feat/slice-a',
             slug: 'wt-a',
           },

@@ -146,9 +146,9 @@ describe('runReply resolve transient stamp', () => {
       handledCommentIds: [],
       postedCommentIds: [],
     };
-    execFileSync('mkdir', ['-p', join(repo, '.qwen', 'tmp')]);
+    execFileSync('mkdir', ['-p', join(repo, '.10router', 'tmp')]);
     writeState(paths.statePath, initial);
-    planPath = join(repo, '.qwen', 'tmp', 'autofix-pr-7-plan.json');
+    planPath = join(repo, '.10router', 'tmp', 'autofix-pr-7-plan.json');
     nextId = 1;
     mocks.gh.mockReset();
     mocks.ghWithInput.mockReset();

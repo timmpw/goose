@@ -229,7 +229,7 @@ describe('managed memory write and edit guards', () => {
   });
 
   it('refuses topics in the repo-local project memory root and nested MEMORY.md files', () => {
-    const localRoot = path.join(rootDir, '.qwen', 'memory');
+    const localRoot = path.join(rootDir, '.10router', 'memory');
     expect(
       managedMemoryTopicWriteError(
         path.join(localRoot, 'plain.md'),
@@ -335,13 +335,13 @@ describe('managed memory write and edit guards', () => {
     const virtualWorkspace = path.join(tempDir, 'nested', 'workspace');
     const teamIndex = path.join(
       virtualWorkspace,
-      '.qwen',
+      '.10router',
       'team-memory',
       'MEMORY.md',
     );
     const teamTopic = path.join(
       virtualWorkspace,
-      '.qwen',
+      '.10router',
       'team-memory',
       'common_pitfall',
       'note.md',

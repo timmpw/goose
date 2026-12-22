@@ -11,7 +11,7 @@ import {
   type CompactTurnHookProjection,
 } from './session-transcript-turn-projection.js';
 
-const filePath = '/project/.qwen/projects/p/chats/s1.jsonl';
+const filePath = '/project/.10router/projects/p/chats/s1.jsonl';
 
 function projection(
   patch: Partial<CompactTurnHookProjection> = {},

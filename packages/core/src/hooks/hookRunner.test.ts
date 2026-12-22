@@ -1070,11 +1070,11 @@ describe('HookRunner', () => {
 
     it('runs the command alone when args is empty', async () => {
       const { call } = await runExecForm(
-        cmd('${QWEN_PROJECT_DIR}/.qwen/hooks/check.sh', { args: [] }),
+        cmd('${QWEN_PROJECT_DIR}/.10router/hooks/check.sh', { args: [] }),
         '/p',
       );
 
-      expect(call[0]).toBe('/p/.qwen/hooks/check.sh');
+      expect(call[0]).toBe('/p/.10router/hooks/check.sh');
       expect(call[1]).toEqual([]);
     });
 

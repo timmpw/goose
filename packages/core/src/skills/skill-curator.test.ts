@@ -28,7 +28,7 @@ describe('auto-skill curator', () => {
   const plusDays = (days: number, base = now) =>
     new Date(base.getTime() + days * DAY_MS);
   const qwenPath = (...segments: string[]) =>
-    path.join(projectRoot, '.qwen', ...segments);
+    path.join(projectRoot, '.10router', ...segments);
   const statePath = () => qwenPath('skill-curator.json');
   const readState = async () =>
     JSON.parse(await fs.readFile(statePath(), 'utf8')) as {

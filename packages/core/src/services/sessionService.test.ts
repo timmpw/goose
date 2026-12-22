@@ -664,7 +664,7 @@ describe('SessionService', () => {
         typeof import('../utils/jsonl-utils.js')
       >('../utils/jsonl-utils.js');
       // Storage.resolveRuntimeBaseDir uses isAbsolute/resolve; automocked, they
-      // return undefined and fall back to `~/.qwen`, outside the tmp sandbox.
+      // return undefined and fall back to `~/.10router`, outside the tmp sandbox.
       const pathFns = ['join', 'dirname', 'isAbsolute', 'resolve'] as const;
       for (const name of mode === 'fork'
         ? [...pathFns, 'basename' as const]
@@ -5876,7 +5876,7 @@ describe('SessionService', () => {
     };
 
     it('includes a session whose transcript cwd is a worktree under this project', async () => {
-      listFromWorktree('/test/project/root/.qwen/worktrees/my-task');
+      listFromWorktree('/test/project/root/.10router/worktrees/my-task');
       // The worktree cwd hashes differently from the repo root, so the first
       // getProjectHash(recordCwd) check fails and marker inference runs.
       vi.mocked(getProjectHash).mockImplementation((p: string) =>
@@ -5890,7 +5890,7 @@ describe('SessionService', () => {
     });
 
     it('excludes a session whose worktree belongs to a different project', async () => {
-      listFromWorktree('/other/repo/.qwen/worktrees/my-task');
+      listFromWorktree('/other/repo/.10router/worktrees/my-task');
       vi.mocked(getProjectHash).mockImplementation((p: string) =>
         p.startsWith('/other/repo') ? 'other-hash' : 'test-project-hash',
       );

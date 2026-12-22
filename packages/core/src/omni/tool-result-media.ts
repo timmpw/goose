@@ -169,7 +169,7 @@ export async function processToolResultOmniMedia(
     }
 
     // Everything from staging-dir setup onward sits inside the try: mkdir
-    // itself can fail (ENOSPC, EACCES on ~/.qwen, ~/.qwen/omni existing as a
+    // itself can fail (ENOSPC, EACCES on ~/.10router, ~/.10router/omni existing as a
     // regular file → ENOTDIR), and the contract is that failure of any single
     // part leaves THAT part inline — not that the whole tool result rejects,
     // which would report a tool that succeeded as failed.

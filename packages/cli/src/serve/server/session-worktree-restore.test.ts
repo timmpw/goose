@@ -795,10 +795,10 @@ describe('session worktree snapshot restore', () => {
     configureRetention(target, 0);
     const externalWorktrees = path.join(root, 'real-worktrees-dir');
     fs.mkdirSync(externalWorktrees, { recursive: true });
-    fs.mkdirSync(path.join(target.repo, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(target.repo, '.10router'), { recursive: true });
     fs.symlinkSync(
       externalWorktrees,
-      path.join(target.repo, '.qwen', 'worktrees'),
+      path.join(target.repo, '.10router', 'worktrees'),
       'dir',
     );
     const state = await snapshotAndRemove(
@@ -834,10 +834,10 @@ describe('session worktree snapshot restore', () => {
     configureRetention(target, 0);
     const externalWorktrees = path.join(root, 'real-worktrees-prod-shape');
     fs.mkdirSync(externalWorktrees, { recursive: true });
-    fs.mkdirSync(path.join(target.repo, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(target.repo, '.10router'), { recursive: true });
     fs.symlinkSync(
       externalWorktrees,
-      path.join(target.repo, '.qwen', 'worktrees'),
+      path.join(target.repo, '.10router', 'worktrees'),
       'dir',
     );
     const created = await makeRetainedSession(target, {
@@ -937,10 +937,10 @@ describe('session worktree snapshot restore', () => {
     configureRetention(target, 0);
     const externalWorktrees = path.join(root, 'real-worktrees-rollback');
     fs.mkdirSync(externalWorktrees, { recursive: true });
-    fs.mkdirSync(path.join(target.repo, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(target.repo, '.10router'), { recursive: true });
     fs.symlinkSync(
       externalWorktrees,
-      path.join(target.repo, '.qwen', 'worktrees'),
+      path.join(target.repo, '.10router', 'worktrees'),
       'dir',
     );
     const state = await snapshotAndRemove(

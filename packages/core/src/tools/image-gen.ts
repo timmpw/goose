@@ -47,7 +47,7 @@ class ImageGenInvocation extends BaseToolInvocation<
     const sessionDir = Storage.sanitizePlanSessionId(config.getSessionId());
     this.outputPath = path.join(
       config.getTargetDir(),
-      '.qwen',
+      '.10router',
       'generated-images',
       sessionDir,
       `${randomUUID()}.png`,

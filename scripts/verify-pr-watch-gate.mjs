@@ -329,7 +329,7 @@ export function deliverGateOutput(
   return kept;
 }
 
-/** File names `autofix-pr` uses under `.qwen/tmp` for one PR. */
+/** File names `autofix-pr` uses under `.10router/tmp` for one PR. */
 export function ownedStateFiles(prNumber) {
   return [
     `autofix-pr-${prNumber}-gate.json`,
@@ -376,10 +376,10 @@ function isLiveAutofixStateFile(candidate) {
 
 /**
  * Returns the files that show another consumer already watches this PR, under
- * `<stateRoot>/.qwen/tmp`. An empty array means the watch may install.
+ * `<stateRoot>/.10router/tmp`. An empty array means the watch may install.
  */
 export function conflictingStateFiles(stateRoot, prNumber) {
-  const tmp = join(stateRoot, '.qwen', 'tmp');
+  const tmp = join(stateRoot, '.10router', 'tmp');
   const [gateName, stateName] = ownedStateFiles(prNumber);
   const found = [];
   const gateFile = join(tmp, gateName);
@@ -417,7 +417,7 @@ function normalizeRootKey(path) {
 function filterNonNestedWorktrees(worktrees) {
   const tmpRoots = new Set();
   for (const other of worktrees) {
-    tmpRoots.add(normalizeRootKey(join(other, '.qwen', 'tmp')));
+    tmpRoots.add(normalizeRootKey(join(other, '.10router', 'tmp')));
   }
   return worktrees.filter((root) => {
     let cur = normalizeRootKey(root);
@@ -514,7 +514,7 @@ export function cloneAutofixStateFiles(worktrees, prNumber) {
   const [, stateName] = ownedStateFiles(prNumber);
   const found = [];
   for (const root of vouchWorktrees(worktrees)) {
-    const candidate = join(root, '.qwen', 'tmp', stateName);
+    const candidate = join(root, '.10router', 'tmp', stateName);
     if (isLiveAutofixStateFile(candidate)) found.push(candidate);
   }
   return mergeConflictPaths([], found);
@@ -524,7 +524,7 @@ export function cloneAutofixStateFiles(worktrees, prNumber) {
 export function ownershipPath(stateRoot, prNumber) {
   return join(
     stateRoot,
-    '.qwen',
+    '.10router',
     'tmp',
     `verify-pr-watch-${prNumber}.owner.json`,
   );
@@ -547,7 +547,7 @@ export function readOwnership(stateRoot, prNumber) {
  */
 export function claimOwnership(stateRoot, prNumber, now = Date.now()) {
   const path = ownershipPath(stateRoot, prNumber);
-  mkdirSync(join(stateRoot, '.qwen', 'tmp'), { recursive: true });
+  mkdirSync(join(stateRoot, '.10router', 'tmp'), { recursive: true });
   const payload = `${JSON.stringify(
     {
       version: 1,
@@ -591,7 +591,7 @@ export function releaseOwnership(stateRoot, prNumber) {
  * with no `--repo` while a cursor is present).
  */
 export function resetWatchCursor(stateRoot, prNumber, repo = null) {
-  const tmp = join(stateRoot, '.qwen', 'tmp');
+  const tmp = join(stateRoot, '.10router', 'tmp');
   const [gateName, stateName] = ownedStateFiles(prNumber);
   const gateFile = join(tmp, gateName);
   const stateFile = join(tmp, stateName);

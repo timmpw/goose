@@ -43,7 +43,7 @@ function makeBgShellTool(overrides: Partial<ACPToolCall> = {}): ACPToolCall {
     status: 'completed',
     args: {
       command:
-        'export PATH="/opt/node/bin:$PATH" && node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+        'export PATH="/opt/node/bin:$PATH" && node ~/.10router/scripts/gh-pr-watch.mjs 20346',
       description: 'Watch PR #20346 CI',
       is_background: true,
     },
@@ -60,7 +60,7 @@ function makeLiveShellTask(
     id: 'bg_watch01',
     label: 'gh-pr-watch',
     description: 'Watch PR #20346 CI',
-    command: 'node ~/.qwen/scripts/gh-pr-watch.mjs 20346',
+    command: 'node ~/.10router/scripts/gh-pr-watch.mjs 20346',
     cwd: '/tmp/repo',
     status: 'running',
     startTime: 10_000,

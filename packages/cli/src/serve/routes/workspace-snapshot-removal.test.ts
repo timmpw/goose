@@ -33,7 +33,7 @@ async function setupStoreWithCompleteHistory(
 ): Promise<WorkspaceRegistrationStore> {
   const store = new WorkspaceRegistrationStore(
     primary.repo,
-    path.join(primary.home, '.qwen'),
+    path.join(primary.home, '.10router'),
   );
   await withWorkspaceSnapshotConsumerMutation(
     registry,

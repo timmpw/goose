@@ -35,7 +35,7 @@ function makeEntry(
 ): WorktreeGovernanceEntry {
   const slug = worktreeOverrides.slug ?? 'wt-1';
   const wt: DaemonGitWorktree = {
-    path: `/repo/.qwen/worktrees/${slug}`,
+    path: `/repo/.10router/worktrees/${slug}`,
     head: 'a'.repeat(40),
     branch: `qwen/${slug}`,
     detached: false,

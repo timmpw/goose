@@ -234,7 +234,7 @@ export function performVariableReplacement(
           '!{$1}',
         );
 
-        // Replace references to ".claude" directory with ".qwen" in markdown files
+        // Replace references to ".claude" directory with ".10router" in markdown files
         // Only match path references (e.g., ~/.claude/, $HOME/.claude, ./.claude/)
         // Avoid matching URLs, comments, or string literals containing .claude
         const updatedMdContent = syntaxUpdatedContent.replace(
@@ -290,7 +290,7 @@ export function performVariableReplacement(
           '.message.parts | map(select(has("text")))',
         );
 
-        // Replace references to ".claude" directory with ".qwen" in shell scripts
+        // Replace references to ".claude" directory with ".10router" in shell scripts
         // Only match path references (e.g., ~/.claude/, $HOME/.claude, ./.claude/)
         // Avoid matching URLs, comments, or string literals containing .claude
         const finalScriptContent = adaptedScriptContent.replace(
@@ -302,7 +302,7 @@ export function performVariableReplacement(
         if (finalScriptContent !== content) {
           fs.writeFileSync(filePath, finalScriptContent, 'utf8');
           debugLogger.debug(
-            `Updated transcript format and replaced .claude with .qwen in shell script: ${filePath}`,
+            `Updated transcript format and replaced .claude with .10router in shell script: ${filePath}`,
           );
         }
       } catch (error) {

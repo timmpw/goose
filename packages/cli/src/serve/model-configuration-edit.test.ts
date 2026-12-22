@@ -151,9 +151,9 @@ describe('planModelConfigurationPatch & listModelConfigurations metadata', () =>
   };
 
   const writeWorkspace = (data: Record<string, unknown>) => {
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(workspace, '.qwen', 'settings.json'),
+      path.join(workspace, '.10router', 'settings.json'),
       JSON.stringify({ $version: 4, ...data }),
     );
   };
@@ -510,7 +510,10 @@ describe('planModelConfigurationPatch & listModelConfigurations metadata', () =>
     loaded.setValues(plan.writes);
 
     const savedWorkspace = JSON.parse(
-      fs.readFileSync(path.join(workspace, '.qwen', 'settings.json'), 'utf8'),
+      fs.readFileSync(
+        path.join(workspace, '.10router', 'settings.json'),
+        'utf8',
+      ),
     );
     expect(savedWorkspace.model.preferences[oldPrefKey]).toBeUndefined();
     expect(savedWorkspace.model.preferences[newPrefKey]).toEqual({
@@ -639,7 +642,10 @@ describe('planModelConfigurationPatch & listModelConfigurations metadata', () =>
 
     expect(readSaved().model.baseUrl).toBe(newUrl);
     const savedWorkspace = JSON.parse(
-      fs.readFileSync(path.join(workspace, '.qwen', 'settings.json'), 'utf8'),
+      fs.readFileSync(
+        path.join(workspace, '.10router', 'settings.json'),
+        'utf8',
+      ),
     );
     expect(savedWorkspace.model.baseUrl).toBe(newUrl);
     expect(savedWorkspace.model.name).toBe('gpt-4o');
@@ -671,7 +677,10 @@ describe('planModelConfigurationPatch & listModelConfigurations metadata', () =>
     // selecting an endpoint the edited route no longer serves.
     expect(load().merged.model?.baseUrl).toBe(newUrl);
     const savedWorkspace = JSON.parse(
-      fs.readFileSync(path.join(workspace, '.qwen', 'settings.json'), 'utf8'),
+      fs.readFileSync(
+        path.join(workspace, '.10router', 'settings.json'),
+        'utf8',
+      ),
     );
     expect(savedWorkspace.model.baseUrl).toBe(newUrl);
     expect(savedWorkspace.model.name).toBeUndefined();

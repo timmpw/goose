@@ -55,7 +55,7 @@ function makeRepo(slugs: string[]): { repo: string; worktrees: string[] } {
   git(repo, 'commit', '-q', '-m', 'init');
 
   const worktrees = slugs.map((slug) => {
-    const target = path.join(repo, '.qwen', 'worktrees', slug);
+    const target = path.join(repo, '.10router', 'worktrees', slug);
     git(repo, 'worktree', 'add', '-q', target, '-b', `qwen/${slug}`);
     return target;
   });

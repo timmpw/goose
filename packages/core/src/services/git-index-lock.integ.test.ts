@@ -111,9 +111,9 @@ describe('GitWorktreeService — git index.lock handling and lock-free dirty car
     const wtLockPath = path.join(sourceWtGitDir, 'index.lock');
     await fs.writeFile(wtLockPath, '');
 
-    const fastFailRoot = path.join(repoRoot, '.qwen', 'wt-fastfail-root');
+    const fastFailRoot = path.join(repoRoot, '.10router', 'wt-fastfail-root');
     const fastFailService = new GitWorktreeService(repoRoot, {
-      worktreeRoot: '.qwen/wt-fastfail-root',
+      worktreeRoot: '.10router/wt-fastfail-root',
     });
     const blocked = await fastFailService.createUserWorktree(
       'child-wt',

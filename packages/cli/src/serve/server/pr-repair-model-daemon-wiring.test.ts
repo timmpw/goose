@@ -183,7 +183,7 @@ describe('createServeApp & createPrWatchDeps repair model production wiring', ()
       }),
     );
 
-    writeQwenSettings(path.join(fakeHome, '.qwen'), {
+    writeQwenSettings(path.join(fakeHome, '.10router'), {
       modelProviders: {
         openai: [
           {
@@ -374,7 +374,7 @@ describe('createServeApp & createPrWatchDeps repair model production wiring', ()
   it('holds switchingPrKeys across Phase-2 pidfile lock and pins runQwenServe boot wiring', async () => {
     const ws = makeTmpDir('repair-p2-ws-');
     const fakeHome = makeTmpDir('repair-p2-home-');
-    const fakeQwenHome = path.join(fakeHome, '.qwen');
+    const fakeQwenHome = path.join(fakeHome, '.10router');
     writeQwenSettings(fakeQwenHome, {});
 
     // Part A: Phase-2 guard blocks concurrent start with different model while req1 waits on pidfile lock.

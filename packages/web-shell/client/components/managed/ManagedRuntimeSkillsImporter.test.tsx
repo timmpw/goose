@@ -85,7 +85,7 @@ function api() {
         {
           name: 'pdf',
           description: 'PDF tools',
-          path: '.qwen/skills/pdf',
+          path: '.10router/skills/pdf',
           digest: 'c'.repeat(64),
           shadowed: false,
           compatible: true,
@@ -166,7 +166,7 @@ it('keeps discovery passive and confirms an exact owner-bound snapshot before im
   await act(async () => button('Review package').click());
   expect(client.runtimeSkillSnapshot).toHaveBeenCalledWith(
     'session',
-    { owner, path: '.qwen/skills/pdf', digest: 'c'.repeat(64), target },
+    { owner, path: '.10router/skills/pdf', digest: 'c'.repeat(64), target },
     expect.any(Object),
   );
   expect(container.textContent).toContain('skills/pdf/SKILL.md');

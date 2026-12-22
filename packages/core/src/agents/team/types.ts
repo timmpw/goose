@@ -18,7 +18,7 @@ import type { PermissionMode } from '../../hooks/types.js';
 // ─── Team File ──────────────────────────────────────────────
 
 /**
- * Persisted at `~/.qwen/teams/{team-name}/config.json`.
+ * Persisted at `~/.10router/teams/{team-name}/config.json`.
  */
 export interface TeamFile {
   /** Team name (sanitized, used as directory name). */
@@ -105,7 +105,7 @@ export type SwarmTaskStatus = 'pending' | 'in_progress' | 'completed';
 
 /**
  * A single task in the distributed task system.
- * Persisted as `~/.qwen/tasks/{teamName}/{id}.json`.
+ * Persisted as `~/.10router/tasks/{teamName}/{id}.json`.
  */
 export interface SwarmTask {
   /** Auto-incremented task ID. */
@@ -200,10 +200,10 @@ export const DEFAULT_SHUTDOWN_FORCE_TIMEOUT_MS = 30_000;
 /** Reserved name for the team leader (case-insensitive in messaging). */
 export const LEADER_NAME = 'leader';
 
-/** Directory name under ~/.qwen for team configs. */
+/** Directory name under ~/.10router for team configs. */
 export const TEAMS_DIR = 'teams';
 
-/** Directory name under ~/.qwen for task files. */
+/** Directory name under ~/.10router for task files. */
 export const TASKS_DIR = 'tasks';
 
 /** Filename for the team config within a team directory. */

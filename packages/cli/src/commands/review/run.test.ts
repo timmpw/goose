@@ -266,7 +266,7 @@ describe('target-pinned artifact patterns', () => {
   });
 
   it('pins each target class to its exact composed filename', () => {
-    // Two concurrent `review run`s share `.qwen/tmp`; the generic
+    // Two concurrent `review run`s share `.10router/tmp`; the generic
     // newest-composed scan republished the OTHER run's verdict on two of
     // three live parallel reviews. Exact names, not shape heuristics.
     const pr = composedPatternFor({ kind: 'pr', number: '9014' });
@@ -1090,7 +1090,7 @@ describe('review run (handler)', () => {
 
   it('names the artifact it waited for when no verdict appears', async () => {
     // The pin is an exact-filename contract with the skill's naming
-    // template. When the two drift, Step 9 has already swept `.qwen/tmp` by
+    // template. When the two drift, Step 9 has already swept `.10router/tmp` by
     // the time anyone investigates — so the expectation has to be in the
     // failure report itself, in both output modes.
     armChild(0);

@@ -568,9 +568,9 @@ function QwenMdAdditionsSection({
 
   return (
     <div className="qwen-md-section">
-      <h3>Suggested QWEN.md Additions</h3>
+      <h3>Suggested 10ROUTER.md Additions</h3>
       <p className="text-xs text-slate-500 mb-3">
-        Just copy this into 10Router to add it to your QWEN.md.
+        Just copy this into 10Router to add it to your 10ROUTER.md.
       </p>
 
       <div className="qwen-md-actions" style={{ marginBottom: '12px' }}>
@@ -634,7 +634,7 @@ export function Improvements({
             Existing 10Router Features to Try
           </h2>
 
-          {/* QWEN.md Additions */}
+          {/* 10ROUTER.md Additions */}
           {Array.isArray(improvements.Qwen_md_additions) &&
             improvements.Qwen_md_additions.length > 0 && (
               <QwenMdAdditionsSection

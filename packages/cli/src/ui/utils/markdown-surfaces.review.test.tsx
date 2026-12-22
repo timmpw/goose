@@ -49,7 +49,7 @@ it.each([1, 3])(
     chalk.level = 3;
     // Isolate the code block's own budget from Markdown's earlier pre-slice.
     codeBranch.isolate = true;
-    themeManager.setActiveTheme('Qwen Dark');
+    themeManager.setActiveTheme('10Router Dark');
     const tree = (isPending: boolean) => (
       <MarkdownDisplay
         text={
@@ -75,7 +75,7 @@ it.each([1, 3])(
 
 it('paints the real public pending pre-slice and then the complete committed block', () => {
   chalk.level = 3;
-  themeManager.setActiveTheme('Qwen Dark');
+  themeManager.setActiveTheme('10Router Dark');
   const text =
     '```text\n' +
     Array.from({ length: 30 }, (_, index) => `PUBLIC_LINE_${index}`).join('\n');
@@ -99,7 +99,7 @@ it('paints the real public pending pre-slice and then the complete committed blo
 
 it('PR17541 R1-11 paints the configured user-message surface', () => {
   chalk.level = 3;
-  themeManager.setActiveTheme('Qwen Dark');
+  themeManager.setActiveTheme('10Router Dark');
   const view = renderWithProviders(<UserMessage text="SURFACE_USER_WITNESS" />);
   expect(view.lastFrame()).toContain('\x1b[48;2;36;36;36m');
   view.unmount();

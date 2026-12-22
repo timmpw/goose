@@ -320,7 +320,7 @@ async function main() {
             fixture = JSON.parse(workload);
             run.cwd = path.join(dir, 'workspace');
             run.env.HOME = path.join(dir, 'home');
-            run.env.QWEN_HOME = path.join(run.env.HOME, '.qwen');
+            run.env.QWEN_HOME = path.join(run.env.HOME, '.10router');
           }
           return await measure(target, run, scenario, modelServer);
         } finally {

@@ -243,7 +243,7 @@ describe('persistSessionUsageOnClose', () => {
 
   it('persists the owning storage project root instead of a worktree targetDir across close, exit, and swap paths', () => {
     const worktreeConfig = {
-      getProjectRoot: () => '/repo/.qwen/worktrees/bold-owl-123456',
+      getProjectRoot: () => '/repo/.10router/worktrees/bold-owl-123456',
       getSessionId: () => 'sess-exit',
       storage: {
         getProjectRoot: () => '/repo',

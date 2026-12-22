@@ -314,7 +314,7 @@ describe('ExitWorktreeTool — WorktreeSession sidecar cleanup', () => {
     if (details.type === 'exec') {
       expect(details.command).toContain(`git worktree remove ${wtPath}`);
       expect(details.command).not.toContain(
-        path.join(nestedCwd, '.qwen', 'worktrees', 'cwd-stale'),
+        path.join(nestedCwd, '.10router', 'worktrees', 'cwd-stale'),
       );
     }
 
@@ -345,10 +345,10 @@ describe('ExitWorktreeTool — WorktreeSession sidecar cleanup', () => {
     const wtPath = await enterAsOldSession('reattached-relative-active');
     const packageDir = path.join(repoRoot, 'packages', 'app');
     await fs.mkdir(packageDir, { recursive: true });
-    Storage.setRuntimeBaseDir('.qwen', packageDir);
+    Storage.setRuntimeBaseDir('.10router', packageDir);
     await writeOldSessionStatus(packageDir, process.pid);
 
-    Storage.setRuntimeBaseDir('.qwen', wtPath);
+    Storage.setRuntimeBaseDir('.10router', wtPath);
     const currentSessionService = new SessionService(wtPath);
     await reattach('reattached-relative-active', wtPath, currentSessionService);
 

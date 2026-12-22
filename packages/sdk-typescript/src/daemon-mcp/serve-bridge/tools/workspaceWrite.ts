@@ -148,12 +148,12 @@ export function workspaceWriteTools(state: BridgeState): any[] {
 
     tool(
       'workspace_init',
-      'Scaffold an empty QWEN.md at the workspace root. No LLM invocation.',
+      'Scaffold an empty 10ROUTER.md at the workspace root. No LLM invocation.',
       {
         force: z
           .boolean()
           .optional()
-          .describe('Overwrite existing QWEN.md if present.'),
+          .describe('Overwrite existing 10ROUTER.md if present.'),
       },
       handler(async (args) =>
         formatJsonResult(
@@ -182,7 +182,7 @@ export function workspaceWriteTools(state: BridgeState): any[] {
 
     tool(
       'workspace_memory_read',
-      'Read workspace memory (QWEN.md hierarchy).',
+      'Read workspace memory (10ROUTER.md hierarchy).',
       {},
       handler(async () =>
         formatJsonResult(await state.client.workspaceMemory()),
@@ -191,7 +191,7 @@ export function workspaceWriteTools(state: BridgeState): any[] {
 
     tool(
       'workspace_memory_write',
-      'Write to workspace memory (QWEN.md). Supports append or replace mode.',
+      'Write to workspace memory (10ROUTER.md). Supports append or replace mode.',
       {
         scope: z.enum(['workspace', 'global']).describe('Memory scope.'),
         content: z.string().describe('Content to write.'),

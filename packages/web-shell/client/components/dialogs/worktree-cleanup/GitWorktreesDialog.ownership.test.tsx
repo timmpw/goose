@@ -119,7 +119,7 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
         },
       },
       {
-        path: '/repo-a/.qwen/worktrees/wt-archived',
+        path: '/repo-a/.10router/worktrees/wt-archived',
         head: 'b'.repeat(40),
         branch: 'qwen/wt-archived',
         detached: false,
@@ -202,7 +202,7 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
       },
     };
     const OWN_SAFE: DaemonGitWorktree = {
-      path: '/repo-a/.qwen/worktrees/own-safe',
+      path: '/repo-a/.10router/worktrees/own-safe',
       head: 'b'.repeat(40),
       branch: 'qwen/own-safe',
       detached: false,
@@ -224,7 +224,7 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
       },
     };
     const SIBLING_WS: DaemonGitWorktree = {
-      path: '/repo-a/.qwen/worktrees/ws-b',
+      path: '/repo-a/.10router/worktrees/ws-b',
       head: 'c'.repeat(40),
       branch: 'feat/ws-b',
       detached: false,
@@ -232,7 +232,7 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
       isMain: false,
       isWorkspace: true,
       slug: 'ws-b',
-      ownerWorkspaceCwd: '/repo-a/.qwen/worktrees/ws-b',
+      ownerWorkspaceCwd: '/repo-a/.10router/worktrees/ws-b',
       sessionSummary: {
         totalCount: 0,
         activeCount: 0,
@@ -241,7 +241,7 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
       },
     };
     const SIBLING_ACTIVE_WT: DaemonGitWorktree = {
-      path: '/repo-a/.qwen/worktrees/ws-b/.qwen/worktrees/b-active',
+      path: '/repo-a/.10router/worktrees/ws-b/.10router/worktrees/b-active',
       head: 'd'.repeat(40),
       branch: 'qwen/b-active',
       detached: false,
@@ -249,21 +249,21 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
       isMain: false,
       isWorkspace: false,
       slug: 'b-active',
-      ownerWorkspaceCwd: '/repo-a/.qwen/worktrees/ws-b',
+      ownerWorkspaceCwd: '/repo-a/.10router/worktrees/ws-b',
       sessionSummary: {
         totalCount: 1,
         activeCount: 1,
         archivedCount: 0,
         runningCount: 0,
-        activeWorkspaceCwds: ['/repo-a/.qwen/worktrees/ws-b'],
+        activeWorkspaceCwds: ['/repo-a/.10router/worktrees/ws-b'],
         primarySessionId: 's-b-active',
-        primarySessionWorkspaceCwd: '/repo-a/.qwen/worktrees/ws-b',
+        primarySessionWorkspaceCwd: '/repo-a/.10router/worktrees/ws-b',
         primarySessionTitle: 'Sibling idle active session',
         latestActivityAt: '2026-12-16T00:00:00.000Z',
       },
     };
     const SIBLING_RUNNING_WT: DaemonGitWorktree = {
-      path: '/repo-a/.qwen/worktrees/ws-b/.qwen/worktrees/b-running',
+      path: '/repo-a/.10router/worktrees/ws-b/.10router/worktrees/b-running',
       head: 'e'.repeat(40),
       branch: 'qwen/b-running',
       detached: false,
@@ -271,15 +271,15 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
       isMain: false,
       isWorkspace: false,
       slug: 'b-running',
-      ownerWorkspaceCwd: '/repo-a/.qwen/worktrees/ws-b',
+      ownerWorkspaceCwd: '/repo-a/.10router/worktrees/ws-b',
       sessionSummary: {
         totalCount: 1,
         activeCount: 1,
         archivedCount: 0,
         runningCount: 1,
-        activeWorkspaceCwds: ['/repo-a/.qwen/worktrees/ws-b'],
+        activeWorkspaceCwds: ['/repo-a/.10router/worktrees/ws-b'],
         primarySessionId: 's-b-running',
-        primarySessionWorkspaceCwd: '/repo-a/.qwen/worktrees/ws-b',
+        primarySessionWorkspaceCwd: '/repo-a/.10router/worktrees/ws-b',
         primarySessionTitle: 'Sibling live turn',
         latestActivityAt: '2026-12-17T00:00:00.000Z',
       },
@@ -367,7 +367,7 @@ describe('GitWorktreesDialog multi-workspace scope & server sessionSummary owner
     act(() => siblingSessionChip.click());
     expect(onOpenSession).toHaveBeenCalledWith(
       's-b-active',
-      '/repo-a/.qwen/worktrees/ws-b',
+      '/repo-a/.10router/worktrees/ws-b',
     );
   });
 });

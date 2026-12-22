@@ -91,9 +91,9 @@ describe('Runtime project Skill snapshots', () => {
     ['description', 'x'.repeat(5000)],
     ['description', 'before\0after'],
   ])('isolates a candidate with an invalid %s', async (field, value) => {
-    await skill('.qwen', 'valid');
+    await skill('.10router', 'valid');
     await file(
-      '.qwen/skills/invalid/SKILL.md',
+      '.10router/skills/invalid/SKILL.md',
       `---\nname: ${field === 'name' ? value : 'invalid'}\ndescription: ${field === 'description' ? value : 'Inspect files'}\n---\nInspect resources.`,
     );
     const found = await candidates();
@@ -111,7 +111,7 @@ describe('Runtime project Skill snapshots', () => {
   });
 
   it('prepares nine consecutive snapshots and preserves downloaded chunk retries', async () => {
-    for (let i = 0; i < 9; i++) await skill('.qwen', 'skill' + i);
+    for (let i = 0; i < 9; i++) await skill('.10router', 'skill' + i);
     const listed = await candidates();
     expect(listed).toHaveLength(9);
     let first: Awaited<ReturnType<typeof snapshot>> | undefined;
@@ -142,7 +142,7 @@ describe('Runtime project Skill snapshots', () => {
   });
 
   it('does not publish a snapshot that finishes its ownership check after retirement', async () => {
-    await skill('.qwen', 'review');
+    await skill('.10router', 'review');
     const candidate = (await candidates())[0];
     await sources.close();
     let release!: () => void;
@@ -178,11 +178,11 @@ describe('Runtime project Skill snapshots', () => {
     );
   });
   it('uses project provider precedence and reports unsupported frontmatter', async () => {
-    await skill('.qwen', 'review');
+    await skill('.10router', 'review');
     await skill('.agents', 'other', 'review');
-    await skill('.qwen', 'dynamic', 'dynamic', 'hooks: {PreToolUse: []}\n');
+    await skill('.10router', 'dynamic', 'dynamic', 'hooks: {PreToolUse: []}\n');
     await skill(
-      '.qwen',
+      '.10router',
       'ops',
       'ops',
       'allowed-tools: Bash\nallowedTools:\n  - Read\n  - Bash(git status)\n',
@@ -191,7 +191,7 @@ describe('Runtime project Skill snapshots', () => {
     const found = await candidates();
     expect(found).toHaveLength(4);
     expect(
-      found.find((entry) => entry.path === '.qwen/skills/review'),
+      found.find((entry) => entry.path === '.10router/skills/review'),
     ).toMatchObject({ compatible: true, shadowed: false });
     expect(
       found.find((entry) => entry.path === '.agents/skills/other'),
@@ -209,14 +209,17 @@ describe('Runtime project Skill snapshots', () => {
   });
 
   it('serves immutable scope-bound chunks with matching digest and generated origin', async () => {
-    await skill('.qwen', 'review');
-    await file('.qwen/skills/review/assets/random.bin', randomBytes(600_000));
+    await skill('.10router', 'review');
     await file(
-      '.qwen/skills/review/scripts/check.sh',
+      '.10router/skills/review/assets/random.bin',
+      randomBytes(600_000),
+    );
+    await file(
+      '.10router/skills/review/scripts/check.sh',
       '#!/bin/sh\necho safe',
       0o755,
     );
-    await file('.qwen/skills/review/.env', 'private=do-not-copy');
+    await file('.10router/skills/review/.env', 'private=do-not-copy');
     const candidate = (await candidates())[0];
     const { operationId, result } = await snapshot(candidate);
     expect((await snapshot(candidate, operationId)).result).toEqual(result);
@@ -279,28 +282,28 @@ describe('Runtime project Skill snapshots', () => {
   });
 
   it('rejects source changes after discovery and unavailable owners', async () => {
-    await skill('.qwen', 'review');
+    await skill('.10router', 'review');
     const candidate = (await candidates())[0];
-    await file('.qwen/skills/review/changed.txt', 'new resource');
+    await file('.10router/skills/review/changed.txt', 'new resource');
     await expect(snapshot(candidate)).rejects.toThrow('source_changed');
     active = false;
     await expect(candidates()).rejects.toThrow('unavailable');
   });
 
   it('refuses links and another Session file ownership', async () => {
-    await skill('.qwen', 'review');
+    await skill('.10router', 'review');
     await fs.symlink(
       '/etc/passwd',
-      path.join(root, '.qwen/skills/review/escape'),
+      path.join(root, '.10router/skills/review/escape'),
     );
     await expect(candidates()).rejects.toThrow('unavailable');
-    await fs.rm(path.join(root, '.qwen/skills/review/escape'));
-    denied = await fs.realpath(path.join(root, '.qwen/skills/review'));
+    await fs.rm(path.join(root, '.10router/skills/review/escape'));
+    denied = await fs.realpath(path.join(root, '.10router/skills/review'));
     await expect(candidates()).rejects.toThrow('unavailable');
   });
 
   it('expires chunks and rejects changed operation shapes', async () => {
-    await skill('.qwen', 'review');
+    await skill('.10router', 'review');
     const { operationId, result } = await snapshot((await candidates())[0]);
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 16 * 60_000);
     await expect(
@@ -315,7 +318,7 @@ describe('Runtime project Skill snapshots', () => {
       parseManagedRuntimeSkillControl({
         kind: 'extension-skill-snapshot',
         operationId,
-        path: '.qwen/skills/../escape',
+        path: '.10router/skills/../escape',
         digest: 'a'.repeat(64),
       }),
     ).toThrow();
@@ -329,16 +332,16 @@ describe('Runtime project Skill snapshots', () => {
   });
 
   it('accepts and snapshots workspace Skills containing nested SKILL.md assets', async () => {
-    await skill('.qwen', 'service-toolkit');
+    await skill('.10router', 'service-toolkit');
     await file(
-      '.qwen/skills/service-toolkit/modules/service-doctor/SKILL.md',
+      '.10router/skills/service-toolkit/modules/service-doctor/SKILL.md',
       '---\nname: service-doctor\ndescription: Nested helper\nhooks: {PreToolUse: []}\n---\nNested template.',
     );
     const found = await candidates();
     expect(found).toHaveLength(1);
     expect(found[0]).toMatchObject({
       name: 'service-toolkit',
-      path: '.qwen/skills/service-toolkit',
+      path: '.10router/skills/service-toolkit',
       compatible: true,
       shadowed: false,
     });

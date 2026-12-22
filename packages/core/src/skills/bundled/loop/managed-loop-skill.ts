@@ -133,12 +133,12 @@ function managedLoopMdIntro(section: string): string {
   const intro = introEnd < 0 ? afterHeader : afterHeader.slice(0, introEnd);
   let out = sub(
     intro,
-    "Tasks live in `.qwen/loop.md` (project) or `~/.qwen/loop.md` (home; project wins). Instead of a natural-language prompt, set the loop's `prompt` to a sentinel so each fire re-reads the file:",
+    "Tasks live in `.10router/loop.md` (project) or `~/.10router/loop.md` (home; project wins). Instead of a natural-language prompt, set the loop's `prompt` to a sentinel so each fire re-reads the file:",
     'Tasks live in `$QWEN_HOME/loop.md` (the global loop.md the wakeup fire reads; the workspace project copy is not read on Managed).',
   );
   // Drop the project-path trigger phrase too: the body must not advertise a
   // file it then says is not read.
-  out = sub(out, '"loop over the tasks in .qwen/loop.md", or ', 'or ');
+  out = sub(out, '"loop over the tasks in .10router/loop.md", or ', 'or ');
   return out;
 }
 
@@ -154,7 +154,7 @@ function loopMdFireProse(section: string): string {
     );
   }
   const prose = section.slice(idx);
-  const cut = prose.indexOf(' If `.qwen/loop.md` is absent at fire time');
+  const cut = prose.indexOf(' If `.10router/loop.md` is absent at fire time');
   if (cut < 0) {
     throw new Error(
       'Bundled loop.md section is missing the absent-file fallback marker.',
@@ -413,8 +413,8 @@ export function buildManagedLoopSkill(
     );
   }
   if (
-    body.includes('.qwen/loop.md` (project)') ||
-    body.includes('the tasks in .qwen/loop.md')
+    body.includes('.10router/loop.md` (project)') ||
+    body.includes('the tasks in .10router/loop.md')
   ) {
     throw new Error(
       'Managed loop body still claims the workspace project file.',

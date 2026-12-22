@@ -4352,7 +4352,7 @@ describe('App session callbacks', () => {
     mockSessionActions.createWorktreeBranch.mockResolvedValue({
       worktree: {
         slug: 'feat-a',
-        path: '/workspace/.qwen/worktrees/feat-a',
+        path: '/workspace/.10router/worktrees/feat-a',
         branch: 'feat/new',
       },
     });
@@ -4361,7 +4361,7 @@ describe('App session callbacks', () => {
       worktree: null,
       currentCwd: '/workspace',
     });
-    const worktreePath = '/workspace/.qwen/worktrees/feat-a';
+    const worktreePath = '/workspace/.10router/worktrees/feat-a';
     mockWorkspace.client.sessionStatus.mockResolvedValue({
       worktree: { slug: 'feat-a', path: worktreePath, branch: '' },
     });

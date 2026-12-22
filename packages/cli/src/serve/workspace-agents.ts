@@ -183,7 +183,7 @@ export function mountWorkspaceAgentsRoutes(
     const assertGenerationOpen = captureTrustedGeneration(deps, res);
     if (!assertGenerationOpen) return;
     try {
-      // `force: true` re-walks `.qwen/agents/` on every call so out-of-
+      // `force: true` re-walks `.10router/agents/` on every call so out-of-
       // band edits (a developer editing an agent file in their IDE
       // while the daemon is running) appear immediately. Without it
       // `SubagentManager.listSubagents()` serves a stale cache and
@@ -310,7 +310,7 @@ export function mountWorkspaceAgentsRoutes(
           if (err.code === SubagentErrorCode.FILE_ERROR) {
             // `SubagentError(FILE_ERROR)` wraps Node fs error
             // messages like `"ENOENT: no such file or directory, open
-            // '/Users/<x>/.qwen/agents/foo.md'"` — leaking the
+            // '/Users/<x>/.10router/agents/foo.md'"` — leaking the
             // operator's absolute filesystem layout through an
             // authenticated route response. Gate the message behind
             // `QWEN_SERVE_DEBUG` so default production responses

@@ -2159,7 +2159,7 @@ describe('WebShellSidebar bind PR', () => {
         ],
         worktree: {
           slug: 'reclaimed',
-          path: '/tmp/project/.qwen/worktrees/reclaimed',
+          path: '/tmp/project/.10router/worktrees/reclaimed',
           branch: '',
           worktreeRemoved: { archiveKey: 'snap.tar.gz' },
         },

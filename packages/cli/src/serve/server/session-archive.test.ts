@@ -3902,13 +3902,13 @@ describe('deleteDaemonSessions worktree cleanup', () => {
   it('preserves the work of a checkout whose only work sits under a git-ignored path (P6 U3 snapshot or keep)', async () => {
     const sessionId = '550e8400-e29b-41d4-a716-4466554400b2';
     const { service, worktreePath } = setupWorktreeSession(sessionId);
-    fs.writeFileSync(path.join(worktreePath, '.gitignore'), '.qwen/\n');
+    fs.writeFileSync(path.join(worktreePath, '.gitignore'), '.10router/\n');
     execFileSync('git', ['add', '.gitignore'], { cwd: worktreePath });
     execFileSync('git', ['commit', '-m', 'ignore agent artifacts'], {
       cwd: worktreePath,
       stdio: 'ignore',
     });
-    const draft = path.join(worktreePath, '.qwen', 'pr-drafts', 'draft.md');
+    const draft = path.join(worktreePath, '.10router', 'pr-drafts', 'draft.md');
     fs.mkdirSync(path.dirname(draft), { recursive: true });
     fs.writeFileSync(draft, '# draft\n');
 
@@ -3924,7 +3924,7 @@ describe('deleteDaemonSessions worktree cleanup', () => {
       service,
       sessionId,
       worktreePath,
-      '.qwen/pr-drafts/draft.md',
+      '.10router/pr-drafts/draft.md',
       '# draft\n',
     );
   });
@@ -4228,7 +4228,7 @@ function initGitRepo(dir: string): void {
 }
 
 function gitAddWorktree(repoDir: string, slug: string): string {
-  const worktreePath = path.join(repoDir, '.qwen', 'worktrees', slug);
+  const worktreePath = path.join(repoDir, '.10router', 'worktrees', slug);
   fs.mkdirSync(path.dirname(worktreePath), { recursive: true });
   execFileSync(
     'git',

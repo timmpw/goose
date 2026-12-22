@@ -28,7 +28,7 @@ describe('readSettingsSnapshot', () => {
       fs.mkdtempSync(path.join(os.tmpdir(), 'qwen-settings-snapshot-')),
     );
     workspace = path.join(root, 'workspace');
-    fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
     environment = {
       QWEN_HOME: path.join(root, 'qwen-home'),
       QWEN_CODE_SYSTEM_SETTINGS_PATH: path.join(
@@ -45,7 +45,7 @@ describe('readSettingsSnapshot', () => {
     fs.mkdirSync(environment['QWEN_HOME']!, { recursive: true });
     fs.mkdirSync(path.join(root, 'system'), { recursive: true });
     userFile = path.join(environment['QWEN_HOME']!, 'settings.json');
-    workspaceFile = path.join(workspace, '.qwen', 'settings.json');
+    workspaceFile = path.join(workspace, '.10router', 'settings.json');
     systemFile = environment['QWEN_CODE_SYSTEM_SETTINGS_PATH']!;
     // Point the process at the same tree, with a home .env that sets a
     // bootstrap key, so a step that writes through process-level paths or the
@@ -170,9 +170,9 @@ describe('readSettingsSnapshot', () => {
     // A process whose QWEN_HOME has moved away from a home that still holds
     // settings warns about the move after swapping QWEN_HOME to find them.
     const home = path.join(root, 'home');
-    fs.mkdirSync(path.join(home, '.qwen'), { recursive: true });
+    fs.mkdirSync(path.join(home, '.10router'), { recursive: true });
     fs.writeFileSync(
-      path.join(home, '.qwen', 'settings.json'),
+      path.join(home, '.10router', 'settings.json'),
       JSON.stringify({ $version: 4, ui: { theme: 'Old Home' } }),
     );
     vi.stubEnv('HOME', home);

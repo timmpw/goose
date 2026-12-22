@@ -89,7 +89,7 @@ describe('DaemonCleanupSection worktrees boundary & shortcut', () => {
     ['ru', 'Автоочистка охватывает только временные agent-worktrees'],
     ['ar', 'يشمل التنظيف التلقائي مجلدات agent-worktrees المؤقتة فقط'],
   ])(
-    'renders the agent-worktrees vs .qwen/worktrees boundary note in %s',
+    'renders the agent-worktrees vs .10router/worktrees boundary note in %s',
     (language, expectedPrefix) => {
       root = createRoot(container);
       act(() => {
@@ -101,7 +101,7 @@ describe('DaemonCleanupSection worktrees boundary & shortcut', () => {
       });
       const note = container.querySelector('[data-daemon-cleanup-scope-note]');
       expect(note?.textContent).toContain(expectedPrefix);
-      expect(note?.textContent).toContain('.qwen/worktrees');
+      expect(note?.textContent).toContain('.10router/worktrees');
     },
   );
 
@@ -200,7 +200,7 @@ describe('DaemonStatusDialog forwards onOpenWorktrees to cleanup and disk cards'
     expect(diskBtn).not.toBeNull();
     expect(cleanupBtn).not.toBeNull();
     expect(scopeNote?.textContent).toContain('agent-worktrees');
-    expect(scopeNote?.textContent).toContain('.qwen/worktrees');
+    expect(scopeNote?.textContent).toContain('.10router/worktrees');
 
     act(() => {
       diskBtn!.click();

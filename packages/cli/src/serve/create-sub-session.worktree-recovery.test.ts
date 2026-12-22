@@ -101,7 +101,12 @@ async function worktreeFixture(options?: {
   );
   const workspaceCwd = path.join(root, 'workspace');
   const runtimeBaseDir = path.join(root, 'runtime');
-  const worktreePath = path.join(workspaceCwd, '.qwen', 'worktrees', 'task');
+  const worktreePath = path.join(
+    workspaceCwd,
+    '.10router',
+    'worktrees',
+    'task',
+  );
   await mkdir(worktreePath, { recursive: true });
   const sessionId = randomUUID();
   const service = new SessionService(workspaceCwd, { runtimeBaseDir });
@@ -334,7 +339,7 @@ it('refuses a missing sidecar when recorded cwd is under the default root but wo
   try {
     const recordedCwd = path.join(
       fixture.workspaceCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'task',
     );
@@ -446,7 +451,7 @@ it('allows an ordinary cold session /cd into another repository linked worktree 
     const otherWorktree = path.join(
       fixture.root,
       'other-clone',
-      '.qwen',
+      '.10router',
       'worktrees',
       'other-wt',
     );
@@ -521,7 +526,7 @@ it('allows an ordinary cold session /cd into another repository linked worktree 
     const otherWorktree = path.join(
       fixture.root,
       'other-clone',
-      '.qwen',
+      '.10router',
       'worktrees',
       'other-wt',
     );
@@ -715,7 +720,7 @@ it('refuses a missing sidecar when the recorded cwd is under another repository 
     const recordedCwd = path.join(
       fixture.root,
       'sibling-repo',
-      '.qwen',
+      '.10router',
       'worktrees',
       'task',
     );
@@ -1127,7 +1132,7 @@ it('refuses ambiguous worktree sidecar entries', async () => {
     await mkdir(path.dirname(sidecarPath(storedId)), { recursive: true });
     const secondWorktreePath = path.join(
       fixture.workspaceCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'other',
     );

@@ -264,7 +264,7 @@ describe('managed-local-assets-bridge', () => {
     // Existing non-bridge project skill in target workspace triggers conflict unless overwrite: true
     const projectSkillDir = path.join(
       trustedWorkspaceDir,
-      '.qwen',
+      '.10router',
       'skills',
       'review-helper',
     );
@@ -286,13 +286,13 @@ describe('managed-local-assets-bridge', () => {
       'project custom',
     );
 
-    // Host ~/.qwen remains completely untouched
+    // Host ~/.10router remains completely untouched
     expect(
       await readFile(path.join(userQwenDir, 'settings.json'), 'utf8'),
     ).toBe(hostSettingsBefore);
   });
 
-  it('rejects symlinked destination parents so workspace skill sync cannot escape into host ~/.qwen', async () => {
+  it('rejects symlinked destination parents so workspace skill sync cannot escape into host ~/.10router', async () => {
     await seedHostAssets();
     const externalSourceDir = path.join(root, 'external-skills');
     const externalSkillDir = path.join(externalSourceDir, 'escape-skill');
@@ -305,7 +305,7 @@ describe('managed-local-assets-bridge', () => {
     await mkdir(hostLinkTarget, { recursive: true });
     const linkedWorkspace = path.join(root, 'linked-workspace');
     await mkdir(linkedWorkspace, { recursive: true });
-    await symlink(hostLinkTarget, path.join(linkedWorkspace, '.qwen'));
+    await symlink(hostLinkTarget, path.join(linkedWorkspace, '.10router'));
 
     const bridgeOpts = {
       dataDirectory: dataDir,

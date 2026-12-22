@@ -5265,7 +5265,7 @@ describe('App session callbacks', () => {
     const initialPrompt = tab?.kind === 'side_task' ? tab.initialPrompt : '';
     expect(initialPrompt).toContain('Pick one');
     expect(initialPrompt).toContain('ASD-STE100');
-    expect(initialPrompt).toContain('.qwen/tmp/');
+    expect(initialPrompt).toContain('.10router/tmp/');
   });
 
   it('does not offer the details action without the side-task capability', async () => {

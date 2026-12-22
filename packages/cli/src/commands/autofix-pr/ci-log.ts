@@ -583,7 +583,7 @@ export async function fetchCiLog(
     .map((job) => job.name);
   const path = join(
     root,
-    '.qwen',
+    '.10router',
     'tmp',
     `autofix-pr-${prNumber}-ci-${runId}.log`,
   );

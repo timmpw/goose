@@ -1581,7 +1581,7 @@ export interface ServeWorkspaceMemoryFile {
   path: string;
   /**
    * 'workspace' for files under the bound workspace tree, 'global' for
-   * `~/.qwen/QWEN.md` style entries. Helps adapters render scope chips.
+   * `~/.10router/10ROUTER.md` style entries. Helps adapters render scope chips.
    */
   scope: ServeContextFileScope;
   /** Size in bytes of the file's serialized contents on disk. */
@@ -1612,11 +1612,11 @@ export interface ServeWorkspaceMemoryStatus {
   /** Total bytes across all hierarchical files (sum of `files[].bytes`). */
   totalBytes: number;
   /**
-   * Number of merged QWEN.md / AGENTS.md files the loader pulled in.
+   * Number of merged 10ROUTER.md / AGENTS.md files the loader pulled in.
    * Mirrors `LoadServerHierarchicalMemoryResponse.fileCount`.
    */
   fileCount: number;
-  /** Baseline path-rule count from `.qwen/rules/`. */
+  /** Baseline path-rule count from `.10router/rules/`. */
   ruleCount: number;
   errors?: ServeStatusCell[];
 }

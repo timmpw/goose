@@ -244,8 +244,8 @@ describe('<ToolGroupMessage />', () => {
         createToolCall({
           callId: 'm1',
           name: 'WriteFile',
-          description: 'QWEN.md',
-          args: { file_path: 'QWEN.md', content: 'remember this' },
+          description: '10ROUTER.md',
+          args: { file_path: '10ROUTER.md', content: 'remember this' },
           isMemoryOp: 'write',
         }),
       ];
@@ -267,8 +267,8 @@ describe('<ToolGroupMessage />', () => {
         createToolCall({
           callId: 'm1',
           name: 'WriteFile',
-          description: 'QWEN.md',
-          args: { file_path: 'QWEN.md' },
+          description: '10ROUTER.md',
+          args: { file_path: '10ROUTER.md' },
           isMemoryOp: 'write',
         }),
       ];

@@ -139,7 +139,7 @@ describe('startup runtime removal response', () => {
     ]);
     const store = new WorkspaceRegistrationStore(
       primary.repo,
-      path.join(primary.home, '.qwen'),
+      path.join(primary.home, '.10router'),
     );
     await withWorkspaceSnapshotConsumerMutation(
       registry,

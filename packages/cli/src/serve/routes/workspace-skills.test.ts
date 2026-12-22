@@ -97,7 +97,7 @@ function createHarness(
       const result = {
         skillName: input.name,
         scope: input.scope,
-        installedPath: '/workspace/.qwen/skills/demo-skill/SKILL.md',
+        installedPath: '/workspace/.10router/skills/demo-skill/SKILL.md',
       };
       options?.onCommitted?.(result);
       return result;
@@ -984,7 +984,7 @@ describe('workspace Skill management routes', () => {
   it('serializes aliased workspace and global installs on one directory', async () => {
     const harness = createHarness();
     const previousQwenHome = process.env['QWEN_HOME'];
-    process.env['QWEN_HOME'] = '/workspace/.qwen';
+    process.env['QWEN_HOME'] = '/workspace/.10router';
     let release!: () => void;
     const pause = new Promise<void>((resolve) => {
       release = resolve;
@@ -1008,7 +1008,7 @@ describe('workspace Skill management routes', () => {
         return {
           skillName: install.name,
           scope: install.scope,
-          installedPath: '/workspace/.qwen/skills/demo-skill/SKILL.md',
+          installedPath: '/workspace/.10router/skills/demo-skill/SKILL.md',
         };
       },
     );
@@ -1553,7 +1553,7 @@ describe('native Skill archive routes', () => {
         const result = {
           skillName: input.name,
           scope: input.scope,
-          installedPath: '/workspace/.qwen/skills/demo-skill/SKILL.md',
+          installedPath: '/workspace/.10router/skills/demo-skill/SKILL.md',
         };
         options?.onCommitted?.(result);
         return result;

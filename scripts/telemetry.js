@@ -19,9 +19,9 @@ bootstrapHomeEnv();
 
 const USER_SETTINGS_DIR = process.env.QWEN_HOME
   ? resolvePath(process.env.QWEN_HOME)
-  : join(os.homedir(), '.qwen');
+  : join(os.homedir(), '.10router');
 const USER_SETTINGS_PATH = join(USER_SETTINGS_DIR, 'settings.json');
-const WORKSPACE_SETTINGS_PATH = join(projectRoot, '.qwen', 'settings.json');
+const WORKSPACE_SETTINGS_PATH = join(projectRoot, '.10router', 'settings.json');
 
 let settingsTarget = undefined;
 

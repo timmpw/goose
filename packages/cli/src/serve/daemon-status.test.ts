@@ -1244,7 +1244,7 @@ describe('buildDaemonStatusResponse', () => {
     const baseMount = {
       deviceKey: 'dev:1',
       probePath: '/home/dev',
-      paths: ['/home/dev/.qwen', '/home/dev/repo'],
+      paths: ['/home/dev/.10router', '/home/dev/repo'],
       roles: ['qwen_home', 'workspace'] as const,
       freeBytes: 2 * GIB,
       totalBytes: 200 * GIB,

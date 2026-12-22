@@ -177,7 +177,7 @@ beforeEach(() => {
     delete process.env[key];
   }
   // Hermetic against the runner's real user-level .env files: findEnvFiles()
-  // always discovers ~/.env and ~/.qwen/.env, and home scope deliberately
+  // always discovers ~/.env and ~/.10router/.env, and home scope deliberately
   // bypasses the hardcoded exclusions — so a dev machine with
   // QWEN_CLI_ENTRY/NODE_OPTIONS in its home .env would both add warnings the
   // source-scoped counts never expect and apply keys the process.env
@@ -213,7 +213,11 @@ describe('operator container requirement across environment reload', () => {
       resetEnvironmentTrackingForTesting();
       const workspace = makeWorkspace();
       const key = AGENT_EXECUTION_BACKEND_ENV;
-      const settingsFile = path.join(os.homedir(), '.qwen', 'settings.json');
+      const settingsFile = path.join(
+        os.homedir(),
+        '.10router',
+        'settings.json',
+      );
       fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
       fs.writeFileSync(
         settingsFile,
@@ -262,7 +266,11 @@ describe('operator container requirement across environment reload', () => {
       // dropped it while the exact-spelling lookup reported nothing.
       resetEnvironmentTrackingForTesting();
       const workspace = makeWorkspace();
-      const settingsFile = path.join(os.homedir(), '.qwen', 'settings.json');
+      const settingsFile = path.join(
+        os.homedir(),
+        '.10router',
+        'settings.json',
+      );
       fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
       fs.writeFileSync(
         settingsFile,
@@ -298,7 +306,11 @@ describe('operator container requirement across environment reload', () => {
       // case) and the channel that works.
       resetEnvironmentTrackingForTesting();
       const workspace = makeWorkspace();
-      const settingsFile = path.join(os.homedir(), '.qwen', 'settings.json');
+      const settingsFile = path.join(
+        os.homedir(),
+        '.10router',
+        'settings.json',
+      );
       fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
       fs.writeFileSync(
         settingsFile,
@@ -323,7 +335,7 @@ describe('operator container requirement across environment reload', () => {
   );
 
   it.each(
-    ['.env', '.qwen/.env', 'settings.env'].flatMap((source) =>
+    ['.env', '.10router/.env', 'settings.env'].flatMap((source) =>
       ['', 'docker', 'podman'].map((value) => ({ source, value })),
     ),
   )(
@@ -372,7 +384,7 @@ describe('operator container requirement across environment reload', () => {
     },
   );
 
-  it.each(['.env', '.qwen/.env'])(
+  it.each(['.env', '.10router/.env'])(
     'rejects the home %s requirement across reload and relaunch',
     async (source) => {
       resetEnvironmentTrackingForTesting();
@@ -409,7 +421,7 @@ describe('operator container requirement across environment reload', () => {
     },
   );
 
-  it.each(['.env', '.qwen/.env', 'settings.env'])(
+  it.each(['.env', '.10router/.env', 'settings.env'])(
     'does not acquire a requirement from project %s',
     (source) => {
       resetEnvironmentTrackingForTesting();
@@ -629,7 +641,7 @@ describe('update download source environment', () => {
     resetEnvironmentTrackingForTesting();
   });
 
-  it.each(['.env', '.qwen/.env', 'settings.env'])(
+  it.each(['.env', '.10router/.env', 'settings.env'])(
     'rejects update sources from %s on load, reload, and runtime snapshots',
     (source) => {
       const workspace = makeWorkspace();
@@ -673,7 +685,7 @@ describe('update download source environment', () => {
     },
   );
 
-  it.each(['shell', '.env', '.qwen/.env'])(
+  it.each(['shell', '.env', '.10router/.env'])(
     'preserves the update source from %s against project configuration',
     (source) => {
       const workspace = makeWorkspace();
@@ -685,9 +697,9 @@ describe('update download source environment', () => {
         fs.mkdirSync(path.dirname(homeEnvPath), { recursive: true });
         fs.writeFileSync(homeEnvPath, `QWEN_UPDATE_BASE_URL=${trustedUrl}\n`);
       }
-      fs.mkdirSync(path.join(workspace, '.qwen'));
+      fs.mkdirSync(path.join(workspace, '.10router'));
       fs.writeFileSync(
-        path.join(workspace, '.qwen', '.env'),
+        path.join(workspace, '.10router', '.env'),
         'QWEN_UPDATE_BASE_URL=https://project.example.com\n',
       );
       const settings = testSettings({
@@ -722,7 +734,7 @@ describe('model catalog download source environment', () => {
     resetEnvironmentTrackingForTesting();
   });
 
-  it.each(['.env', '.qwen/.env', 'settings.env'])(
+  it.each(['.env', '.10router/.env', 'settings.env'])(
     'rejects the project-scoped catalog keys from %s',
     (source) => {
       const workspace = makeWorkspace();
@@ -823,7 +835,7 @@ describe('PR watch operator-only environment overrides', () => {
   it.each([
     'QWEN_SESSION_PR_WATCH_EVENTS',
     'QWEN_SESSION_PR_WATCH_WAKE_DORMANT',
-  ])('refuses %s from a project .env and .qwen/.env', (key) => {
+  ])('refuses %s from a project .env and .10router/.env', (key) => {
     const workspace = makeWorkspace();
     fs.writeFileSync(path.join(workspace, '.env'), `${key}=from-project\n`);
     fs.mkdirSync(path.join(workspace, SETTINGS_DIRECTORY_NAME), {
@@ -869,7 +881,7 @@ describe('Conversations root environment', () => {
     resetEnvironmentTrackingForTesting();
   });
 
-  it.each(['.env', '.qwen/.env'])(
+  it.each(['.env', '.10router/.env'])(
     'rejects root selection from project %s and settings.env',
     (file) => {
       const workspace = makeWorkspace();
@@ -901,7 +913,7 @@ describe('Conversations root environment', () => {
     'preserves a user .env root %j despite a project .env',
     (root) => {
       const workspace = makeWorkspace();
-      const qwenHome = path.join(os.homedir(), '.qwen');
+      const qwenHome = path.join(os.homedir(), '.10router');
       fs.mkdirSync(qwenHome, { recursive: true });
       fs.writeFileSync(
         path.join(qwenHome, '.env'),
@@ -1259,7 +1271,7 @@ describe('loadEnvironment', () => {
   // initial .env load afterwards. That load must not refill the scrubbed
   // slots, or one workspace's .env loader hook reaches every other
   // workspace's session subprocesses through the shared daemon env.
-  it.each(['project .env', '.qwen/.env', 'home .env', 'settings.env'])(
+  it.each(['project .env', '.10router/.env', 'home .env', 'settings.env'])(
     'rejects Bun preload options from %s on load, reload and runtime snapshots',
     (source) => {
       const workspace = makeWorkspace();
@@ -1273,7 +1285,7 @@ describe('loadEnvironment', () => {
         const directory =
           source === 'home .env'
             ? os.homedir()
-            : source === '.qwen/.env'
+            : source === '.10router/.env'
               ? path.join(workspace, SETTINGS_DIRECTORY_NAME)
               : workspace;
         fs.mkdirSync(directory, { recursive: true });
@@ -1536,10 +1548,10 @@ describe('loadEnvironment', () => {
     );
   });
 
-  // The privileged <workspace>/.qwen/.env scope deliberately bypasses
+  // The privileged <workspace>/.10router/.env scope deliberately bypasses
   // excludedEnvVars and is discovered before the plain .env, so exempting it
   // from the loader denylist must not ship green.
-  it('never applies loader-affecting keys from the .qwen/.env scope either', () => {
+  it('never applies loader-affecting keys from the .10router/.env scope either', () => {
     const workspace = makeWorkspace();
     fs.mkdirSync(path.join(workspace, SETTINGS_DIRECTORY_NAME));
     fs.writeFileSync(
@@ -2264,7 +2276,7 @@ describe('loadEnvironment', () => {
 describe('hasLoadedEnvironmentValues', () => {
   it.each(
     REMOVED_LOOP_KEYS.flatMap((key) =>
-      ['.env', '~/.env', '~/.qwen/.env', 'settings.env'].map((source) => ({
+      ['.env', '~/.env', '~/.10router/.env', 'settings.env'].map((source) => ({
         key,
         source,
       })),
@@ -2307,10 +2319,10 @@ describe('hasLoadedEnvironmentValues', () => {
     expect(hasLoadedEnvironmentValues()).toBe(false);
   });
 
-  it('ignores the documented OpenAI variables that ~/.qwen/.env supplies', () => {
+  it('ignores the documented OpenAI variables that ~/.10router/.env supplies', () => {
     resetEnvironmentTrackingForTesting();
     const workspace = makeWorkspace();
-    const envFile = path.join(os.homedir(), '.qwen', '.env');
+    const envFile = path.join(os.homedir(), '.10router', '.env');
     fs.mkdirSync(path.dirname(envFile), { recursive: true });
     fs.writeFileSync(
       envFile,
@@ -2326,7 +2338,7 @@ describe('hasLoadedEnvironmentValues', () => {
   it('never exempts a boot-time key that a provider entry names', () => {
     resetEnvironmentTrackingForTesting();
     const workspace = makeWorkspace();
-    const envFile = path.join(os.homedir(), '.qwen', '.env');
+    const envFile = path.join(os.homedir(), '.10router', '.env');
     fs.mkdirSync(path.dirname(envFile), { recursive: true });
     fs.writeFileSync(envFile, 'NODE_EXTRA_CA_CERTS=/certs/ca.pem\n');
     loadEnvironment(

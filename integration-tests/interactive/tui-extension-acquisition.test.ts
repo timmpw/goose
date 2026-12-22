@@ -54,7 +54,7 @@ type Policy = {
 it(`acquires a real source through Discover and cold reload on ${runtime}+${renderer}`, async () => {
   const output =
     process.env['QWEN_TUI_ACCEPTANCE_OUT'] ??
-    join(root, '.qwen/e2e-tests/tui-extension-acquisition');
+    join(root, '.10router/e2e-tests/tui-extension-acquisition');
   mkdirSync(output, { recursive: true });
   const evidence = mkdtempSync(
     join(output, `extensions-${runtime}-${renderer}-`),

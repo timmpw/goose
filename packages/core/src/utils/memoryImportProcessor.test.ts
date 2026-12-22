@@ -78,9 +78,9 @@ describe('memoryImportProcessor', () => {
   });
 
   describe('processImports', () => {
-    const PARENT = path.resolve(BASE, 'QWEN.md');
+    const PARENT = path.resolve(BASE, '10ROUTER.md');
 
-    // Imports ./test.md into QWEN.md with an import-notification hook.
+    // Imports ./test.md into 10ROUTER.md with an import-notification hook.
     const importFromParent = (
       format: 'flat' | 'tree',
       onFileImported: ProcessImportsOptions['onFileImported'],

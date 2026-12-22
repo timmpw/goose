@@ -495,8 +495,8 @@ export function DesktopRelayPanel({
             dir="ltr"
             className="block break-all rounded bg-muted px-2 py-1 font-mono text-xs"
           >
-            ~/.qwen/desktop-relay/node_modules/.bin/node-repl-mcp desktop-relay
-            disconnect
+            ~/.10router/desktop-relay/node_modules/.bin/node-repl-mcp
+            desktop-relay disconnect
           </code>
           {phase === 'unknown' ? (
             <Button

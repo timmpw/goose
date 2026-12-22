@@ -78,7 +78,7 @@ function gitOpts() {
  *
  * The memo's key is the LEXICAL marker scan, never `mountRootFor`'s answer.
  * That null is overloaded (see `insideReviewTmpLexically`), and the rename
- * attack turns on the difference: `mv .qwen .qwen-real` from inside the outer
+ * attack turns on the difference: `mv .10router .qwen-real` from inside the outer
  * mount leaves the live cwd's stale spelling matching the marker while the
  * mount stops answering, so a memo keyed on "no mount root" recorded TRUSTED
  * for a spelling inside the review temp dir — and served it to whatever tree
@@ -433,10 +433,10 @@ export function worktreeReleaseResult(
  * `reason` when it is still there.
  *
  * `git worktree remove` needs the directory. A user reclaiming disk with
- * `rm -rf .qwen/tmp` leaves the worktree *registered but missing*, and from then
+ * `rm -rf .10router/tmp` leaves the worktree *registered but missing*, and from then
  * on git refuses both of the things the next review needs:
  *
- *     $ git worktree add .qwen/tmp/review-pr-6457 qwen-review/pr-6457
+ *     $ git worktree add .10router/tmp/review-pr-6457 qwen-review/pr-6457
  *     fatal: '...' is a missing but already registered worktree;
  *     use 'add -f' to override, or 'prune' or 'remove' to clear
  *
@@ -449,7 +449,7 @@ export function worktreeReleaseResult(
 export function releaseWorktree(worktreePath: string): WorktreeRelease {
   // An ANCESTOR symlink first, because the leaf guard below cannot see one:
   // `lstatSync` dereferences every component except the last, so a link at
-  // `.qwen/tmp` makes every path under it lstat as an ordinary directory while
+  // `.10router/tmp` makes every path under it lstat as an ordinary directory while
   // `git worktree remove --force` and the `rmSync` fallback both land in
   // whatever checkout it points at. `runCleanup` refuses its whole sweep for
   // this reason; `cleanStale` releases with no guard of its own, so the
@@ -460,7 +460,7 @@ export function releaseWorktree(worktreePath: string): WorktreeRelease {
   //
   // In its own try, because the never-throws contract starts HERE, before any
   // `gitProbe` call: `resolve` reads the cwd for the RELATIVE path production
-  // callers pass (`worktreePath()` returns `.qwen/tmp/review-pr-<n>`), and so
+  // callers pass (`worktreePath()` returns `.10router/tmp/review-pr-<n>`), and so
   // does `redirectedAncestor`'s default `stopAt = process.cwd()` — evaluated
   // at the call, outside that function's own try. A cwd deleted out from
   // under the process (an operator `rm -rf` mid-run, the nested geometry's

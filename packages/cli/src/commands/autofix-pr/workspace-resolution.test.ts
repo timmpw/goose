@@ -184,7 +184,7 @@ describe('autofix-pr workspace-resolution & --auto-workspace / --autonomous', ()
     rootTmp = realpathSync(mkdtempSync(join(tmpdir(), 'autofix-auto-ws-')));
     const fakeHome = join(rootTmp, 'home');
     process.env['HOME'] = fakeHome;
-    process.env['QWEN_RUNTIME_DIR'] = join(fakeHome, '.qwen');
+    process.env['QWEN_RUNTIME_DIR'] = join(fakeHome, '.10router');
     process.env['QWEN_CODE_SESSION_ID'] = 'session-auto-ws';
     delete process.env['QWEN_CODE_SERVE'];
     delete process.env['GH_HOST'];
@@ -703,7 +703,7 @@ describe('autofix-pr workspace-resolution & --auto-workspace / --autonomous', ()
   it('Case C (symlinked watch dir): falls back with symlinked_watch_dir', () => {
     const outside = join(rootTmp, 'outside-qwen');
     mkdirSync(outside, { recursive: true });
-    symlinkSync(outside, join(linkedWt, '.qwen'));
+    symlinkSync(outside, join(linkedWt, '.10router'));
     expect(
       resolveAutoWorkspace({
         prNumber: 7,
@@ -718,12 +718,12 @@ describe('autofix-pr workspace-resolution & --auto-workspace / --autonomous', ()
   });
 
   it('Case C (tracked watch files): falls back with tracked_watch_files', () => {
-    mkdirSync(join(linkedWt, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(linkedWt, '.10router', 'tmp'), { recursive: true });
     writeFileSync(
-      join(linkedWt, '.qwen', 'tmp', 'autofix-pr-7-state.json'),
+      join(linkedWt, '.10router', 'tmp', 'autofix-pr-7-state.json'),
       '{}\n',
     );
-    run(linkedWt, 'add', '-f', '.qwen/tmp/autofix-pr-7-state.json');
+    run(linkedWt, 'add', '-f', '.10router/tmp/autofix-pr-7-state.json');
     run(linkedWt, 'commit', '-q', '-m', 'track forged watch state');
     expect(
       resolveAutoWorkspace({
@@ -812,7 +812,7 @@ describe('autofix-pr workspace-resolution & --auto-workspace / --autonomous', ()
     ).toThrow(/--autonomous requires a PR author who can push/);
     expect(existsSync(autofixPrPaths(linkedWt, 7).statePath)).toBe(false);
     expect(existsSync(autofixPrPaths(linkedWt, 7).worktreePath)).toBe(false);
-    expect(existsSync(join(linkedWt, '.qwen'))).toBe(false);
+    expect(existsSync(join(linkedWt, '.10router'))).toBe(false);
   });
 
   it('red line (fallback path): refuses external author --autonomous on dirty main checkout and writes nothing anywhere', () => {
@@ -830,7 +830,7 @@ describe('autofix-pr workspace-resolution & --auto-workspace / --autonomous', ()
     ).toThrow(/--autonomous requires a PR author who can push/);
     expect(existsSync(autofixPrPaths(mainClone, 7).statePath)).toBe(false);
     expect(existsSync(autofixPrPaths(mainClone, 7).worktreePath)).toBe(false);
-    expect(existsSync(join(mainClone, '.qwen'))).toBe(false);
+    expect(existsSync(join(mainClone, '.10router'))).toBe(false);
     expect(readFileSync(join(mainClone, 'wip.txt'), 'utf8')).toBe('user wip\n');
   });
 

@@ -49,7 +49,7 @@ describe('serve worktree-root settings reader and containment', () => {
         ...process.env,
         HOME: home,
         USERPROFILE: home,
-        QWEN_HOME: path.join(home, '.qwen'),
+        QWEN_HOME: path.join(home, '.10router'),
         QWEN_CODE_SYSTEM_SETTINGS_PATH: path.join(
           root,
           'missing-system-settings.json',
@@ -62,7 +62,7 @@ describe('serve worktree-root settings reader and containment', () => {
     };
   }
 
-  it('defaults to .qwen/worktrees when unset', async () => {
+  it('defaults to .10router/worktrees when unset', async () => {
     const { repo, env } = await makeFixture();
     const parsed = readWorkspaceWorktreeRoot(repo, {
       environment: env,
@@ -74,9 +74,9 @@ describe('serve worktree-root settings reader and containment', () => {
 
   it('honors worktree.root from trusted workspace settings and ignores it when untrusted', async () => {
     const { repo, env } = await makeFixture();
-    await fs.mkdir(path.join(repo, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'settings.json'),
+      path.join(repo, '.10router', 'settings.json'),
       JSON.stringify({ worktree: { root: '.worktrees' } }),
     );
 
@@ -97,9 +97,9 @@ describe('serve worktree-root settings reader and containment', () => {
 
   it('fails closed on invalid worktree.root instead of falling back to default', async () => {
     const { repo, env } = await makeFixture();
-    await fs.mkdir(path.join(repo, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'settings.json'),
+      path.join(repo, '.10router', 'settings.json'),
       JSON.stringify({ worktree: { root: '../escape' } }),
     );
 
@@ -119,9 +119,9 @@ describe('serve worktree-root settings reader and containment', () => {
 
   it('rejects a non-object worktree section', async () => {
     const { repo, env } = await makeFixture();
-    await fs.mkdir(path.join(repo, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(repo, '.10router'), { recursive: true });
     await fs.writeFile(
-      path.join(repo, '.qwen', 'settings.json'),
+      path.join(repo, '.10router', 'settings.json'),
       JSON.stringify({ worktree: 'bad' }),
     );
     expect(() =>

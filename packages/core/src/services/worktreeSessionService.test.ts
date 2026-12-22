@@ -68,7 +68,7 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 
 const sample: WorktreeSession = {
   slug: 'my-feature',
-  worktreePath: '/repo/.qwen/worktrees/my-feature',
+  worktreePath: '/repo/.10router/worktrees/my-feature',
   worktreeBranch: 'worktree-my-feature',
   originalCwd: '/repo',
   originalBranch: 'main',
@@ -825,7 +825,12 @@ describe('isSessionRuntimeActive', () => {
 
   it('lets active runtime status win over a dead status found in an earlier root', async () => {
     const repoRoot = path.join(tmpDir, 'repo');
-    const worktreePath = path.join(repoRoot, '.qwen', 'worktrees', 'feature');
+    const worktreePath = path.join(
+      repoRoot,
+      '.10router',
+      'worktrees',
+      'feature',
+    );
     await fs.mkdir(worktreePath, { recursive: true });
 
     Storage.setRuntimeBaseDir(path.join(tmpDir, 'runtime'));
@@ -1002,7 +1007,12 @@ describe('isSessionRuntimeActive', () => {
   it('finds active owners across symlinked repo roots inside a pinned runtime storage scope', async () => {
     const realRepo = path.join(tmpDir, 'real-repo');
     const linkRepo = path.join(tmpDir, 'link-repo');
-    const worktreeRoot = path.join(realRepo, '.qwen', 'worktrees', 'wt-linked');
+    const worktreeRoot = path.join(
+      realRepo,
+      '.10router',
+      'worktrees',
+      'wt-linked',
+    );
     await fs.mkdir(worktreeRoot, { recursive: true });
     await fs.symlink(realRepo, linkRepo);
 
@@ -1372,7 +1382,7 @@ describe('isSessionRuntimeActive', () => {
 });
 
 describe('restoreWorktreeContext', () => {
-  /** `sample` relocated under `<tmpDir>/<cwdName>/.qwen/worktrees/`, with its worktree dir created. */
+  /** `sample` relocated under `<tmpDir>/<cwdName>/.10router/worktrees/`, with its worktree dir created. */
   async function liveSession(
     cwdName: string,
     extra: Partial<WorktreeSession> = {},
@@ -1380,7 +1390,7 @@ describe('restoreWorktreeContext', () => {
     const originalCwd = path.join(tmpDir, cwdName);
     const worktreePath = path.join(
       originalCwd,
-      '.qwen',
+      '.10router',
       'worktrees',
       'my-feature',
     );
@@ -1404,7 +1414,7 @@ describe('restoreWorktreeContext', () => {
 
   it('returns context message + session when worktree dir is alive', async () => {
     // Build a sidecar where worktreePath sits under the structural
-    // invariant `<originalCwd>/.qwen/worktrees/<slug>` enforced by
+    // invariant `<originalCwd>/.10router/worktrees/<slug>` enforced by
     // restoreWorktreeContext (Phase C review #3256839787).
     const live = await liveSession('repo');
     await writeWorktreeSession(filePath, live);
@@ -1452,7 +1462,12 @@ describe('restoreWorktreeContext', () => {
     // (or a concurrent reader) can observe nlink === 2. That state carries
     // complete, fsync'd content — it must restore, not be deleted as stale.
     const liveCwd = path.join(tmpDir, 'repo-inflight');
-    const liveWorktree = path.join(liveCwd, '.qwen', 'worktrees', 'inflight');
+    const liveWorktree = path.join(
+      liveCwd,
+      '.10router',
+      'worktrees',
+      'inflight',
+    );
     await fs.mkdir(liveWorktree, { recursive: true });
     const live: WorktreeSession = {
       ...sample,
@@ -1488,7 +1503,12 @@ describe('restoreWorktreeContext', () => {
     // so restore must refuse inconclusively and leave it for the next resume
     // instead of deleting it as stale.
     const liveCwd = path.join(tmpDir, 'repo-unstable');
-    const liveWorktree = path.join(liveCwd, '.qwen', 'worktrees', 'unstable');
+    const liveWorktree = path.join(
+      liveCwd,
+      '.10router',
+      'worktrees',
+      'unstable',
+    );
     await fs.mkdir(liveWorktree, { recursive: true });
     const live: WorktreeSession = {
       ...sample,
@@ -1532,7 +1552,12 @@ describe('restoreWorktreeContext', () => {
     // the resume path must read it leniently or the legitimate owner loses
     // its worktree binding on every --resume.
     const liveCwd = path.join(tmpDir, 'repo-residue');
-    const liveWorktree = path.join(liveCwd, '.qwen', 'worktrees', 'residue');
+    const liveWorktree = path.join(
+      liveCwd,
+      '.10router',
+      'worktrees',
+      'residue',
+    );
     await fs.mkdir(liveWorktree, { recursive: true });
     const live: WorktreeSession = {
       ...sample,
@@ -1561,7 +1586,12 @@ describe('restoreWorktreeContext', () => {
 
   it('rejects and preserves a sidecar when the marker has another owner', async () => {
     const liveCwd = path.join(tmpDir, 'repo');
-    const liveWorktree = path.join(liveCwd, '.qwen', 'worktrees', 'reowned');
+    const liveWorktree = path.join(
+      liveCwd,
+      '.10router',
+      'worktrees',
+      'reowned',
+    );
     await fs.mkdir(liveWorktree, { recursive: true });
     const live: WorktreeSession = {
       ...sample,
@@ -1598,7 +1628,12 @@ describe('restoreWorktreeContext', () => {
     // already passed the containment check, so the marker is re-created
     // for the resuming session and the restore proceeds.
     const liveCwd = path.join(tmpDir, 'repo-missing');
-    const liveWorktree = path.join(liveCwd, '.qwen', 'worktrees', 'missing');
+    const liveWorktree = path.join(
+      liveCwd,
+      '.10router',
+      'worktrees',
+      'missing',
+    );
     await fs.mkdir(liveWorktree, { recursive: true });
     const live: WorktreeSession = {
       ...sample,
@@ -1626,7 +1661,12 @@ describe('restoreWorktreeContext', () => {
 
   it('rejects and preserves a sidecar when the marker is invalid', async () => {
     const liveCwd = path.join(tmpDir, 'repo-invalid');
-    const liveWorktree = path.join(liveCwd, '.qwen', 'worktrees', 'invalid');
+    const liveWorktree = path.join(
+      liveCwd,
+      '.10router',
+      'worktrees',
+      'invalid',
+    );
     await fs.mkdir(liveWorktree, { recursive: true });
     const live: WorktreeSession = {
       ...sample,
@@ -1668,14 +1708,14 @@ describe('restoreWorktreeContext', () => {
     expect(warnings).toHaveLength(1);
   });
 
-  it('restores context when .qwen/worktrees is a symlink and sidecar stores its realpath', async () => {
+  it('restores context when .10router/worktrees is a symlink and sidecar stores its realpath', async () => {
     const repoDir = path.join(tmpDir, 'repo-symlink');
     const externalWorktrees = path.join(tmpDir, 'external-wt-store');
-    await fs.mkdir(path.join(repoDir, '.qwen'), { recursive: true });
+    await fs.mkdir(path.join(repoDir, '.10router'), { recursive: true });
     await fs.mkdir(externalWorktrees, { recursive: true });
     await fs.symlink(
       externalWorktrees,
-      path.join(repoDir, '.qwen', 'worktrees'),
+      path.join(repoDir, '.10router', 'worktrees'),
     );
     const realWorktreePath = path.join(externalWorktrees, 'my-feature');
     await fs.mkdir(realWorktreePath, { recursive: true });
@@ -1701,11 +1741,16 @@ describe('restoreWorktreeContext', () => {
   it('rejects and clears a sidecar whose worktreePath leaf is a symlink escaping outside the managed subtree', async () => {
     const repoDir = path.join(tmpDir, 'repo-leaf-escape');
     const outsideDir = path.join(tmpDir, 'outside-secret-dir');
-    await fs.mkdir(path.join(repoDir, '.qwen', 'worktrees'), {
+    await fs.mkdir(path.join(repoDir, '.10router', 'worktrees'), {
       recursive: true,
     });
     await fs.mkdir(outsideDir, { recursive: true });
-    const symlinkLeaf = path.join(repoDir, '.qwen', 'worktrees', 'my-feature');
+    const symlinkLeaf = path.join(
+      repoDir,
+      '.10router',
+      'worktrees',
+      'my-feature',
+    );
     await fs.symlink(outsideDir, symlinkLeaf);
     await writeWorktreeSession(filePath, {
       ...sample,
@@ -1732,7 +1777,7 @@ describe('restoreWorktreeContext', () => {
     await writeWorktreeSession(filePath, {
       ...sample,
       originalCwd: '.',
-      worktreePath: path.resolve('.', '.qwen', 'worktrees', 'my-feature'),
+      worktreePath: path.resolve('.', '.10router', 'worktrees', 'my-feature'),
     });
 
     const { result, warnings } = await restoreWithWarnings();
@@ -1747,16 +1792,16 @@ describe('restoreWorktreeContext', () => {
     const outsideRoot = path.join(tmpDir, 'outside-victim');
     const outsideSub = path.join(outsideRoot, 'sub');
     const outsideTarget = path.join(outsideRoot, 'target');
-    await fs.mkdir(path.join(repoDir, '.qwen', 'worktrees', 'target'), {
+    await fs.mkdir(path.join(repoDir, '.10router', 'worktrees', 'target'), {
       recursive: true,
     });
     await fs.mkdir(outsideSub, { recursive: true });
     await fs.mkdir(outsideTarget, { recursive: true });
     await fs.symlink(
       outsideSub,
-      path.join(repoDir, '.qwen', 'worktrees', 'link'),
+      path.join(repoDir, '.10router', 'worktrees', 'link'),
     );
-    const traversalPath = `${path.join(repoDir, '.qwen', 'worktrees', 'link')}/../target`;
+    const traversalPath = `${path.join(repoDir, '.10router', 'worktrees', 'link')}/../target`;
     await writeWorktreeSession(filePath, {
       ...sample,
       originalCwd: repoDir,
@@ -1780,12 +1825,12 @@ describe('restoreWorktreeContext', () => {
 
   it('rejects and clears a sidecar whose worktreePath escapes the managed subtree', async () => {
     // A tampered sidecar pointing at /tmp itself (a real dir) but not
-    // under `<originalCwd>/.qwen/worktrees/` must be treated as
+    // under `<originalCwd>/.10router/worktrees/` must be treated as
     // untrusted, regardless of fs.stat success.
     const escape: WorktreeSession = {
       ...sample,
       originalCwd: tmpDir,
-      worktreePath: tmpDir, // outside .qwen/worktrees/
+      worktreePath: tmpDir, // outside .10router/worktrees/
     };
     await writeWorktreeSession(filePath, escape);
 
@@ -1798,7 +1843,7 @@ describe('restoreWorktreeContext', () => {
   });
 
   it('rejects and clears a sidecar that names the managed root itself', async () => {
-    const managedRoot = path.join(tmpDir, '.qwen', 'worktrees');
+    const managedRoot = path.join(tmpDir, '.10router', 'worktrees');
     await fs.mkdir(managedRoot, { recursive: true });
     await writeWorktreeSession(filePath, {
       ...sample,
@@ -1815,7 +1860,7 @@ describe('restoreWorktreeContext', () => {
   });
 
   it('cleans up stale sidecar when worktree dir is gone', async () => {
-    // sample.worktreePath points at /repo/.qwen/... which does not exist.
+    // sample.worktreePath points at /repo/.10router/... which does not exist.
     await writeWorktreeSession(filePath, sample);
     expect(await readWorktreeSession(filePath)).toEqual(sample);
 
@@ -1829,7 +1874,12 @@ describe('restoreWorktreeContext', () => {
   it.each([false, true])(
     'preserves a retained snapshot binding when its directory is present: %s',
     async (directoryPresent) => {
-      const worktreePath = path.join(tmpDir, '.qwen', 'worktrees', 'removed');
+      const worktreePath = path.join(
+        tmpDir,
+        '.10router',
+        'worktrees',
+        'removed',
+      );
       if (directoryPresent) {
         await fs.mkdir(worktreePath, { recursive: true });
         await fs.writeFile(

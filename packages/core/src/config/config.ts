@@ -919,9 +919,9 @@ export interface SandboxConfig {
 export interface WorktreeSettings {
   /**
    * Repository-relative directory where general-purpose and Web Shell
-   * managed worktrees are created (default: `.qwen/worktrees`).
+   * managed worktrees are created (default: `.10router/worktrees`).
    * Must stay inside the repository: absolute paths, `..`, `.git`,
-   * and `.qwen` directly are rejected.
+   * and `.10router` directly are rejected.
    */
   root?: string;
   /**
@@ -931,7 +931,7 @@ export interface WorktreeSettings {
    *
    * Paths must be relative to the repo root; absolute paths and any
    * entry containing `..` are rejected by the service. Entries that
-   * resolve to git-internal paths (`.git`, `.qwen`) or overlap the
+   * resolve to git-internal paths (`.git`, `.10router`) or overlap the
    * configured `worktree.root` are also rejected — symlinking those
    * would either break git inside the worktree or create a
    * worktrees-inside-worktrees loop. Missing source dirs and
@@ -976,7 +976,7 @@ export interface AgentsCollabSettings {
   displayMode?: string;
   /** Arena-specific settings */
   arena?: {
-    /** Custom base directory for Arena worktrees (default: ~/.qwen/arena) */
+    /** Custom base directory for Arena worktrees (default: ~/.10router/arena) */
     worktreeBaseDir?: string;
     /** Preserve worktrees and state files after session ends */
     preserveArtifacts?: boolean;
@@ -1710,7 +1710,7 @@ export interface ConfigParameters {
    * settings). It carries no scope, so it never counts as system hooks.
    */
   hooks?: Record<string, unknown>;
-  /** Glob patterns to exclude from .qwen/rules/ loading. */
+  /** Glob patterns to exclude from .10router/rules/ loading. */
   contextRuleExcludes?: string[];
   /** Warnings generated during configuration resolution */
   warnings?: string[];
@@ -4465,7 +4465,7 @@ export class Config {
     // directory the worktree creators (`enter_worktree` and
     // `agent isolation:'worktree'`) write to. Using `this.targetDir`
     // directly would cause launches from a monorepo subdirectory to
-    // scan `<subdir>/.qwen/worktrees/` — which never exists — and the
+    // scan `<subdir>/.10router/worktrees/` — which never exists — and the
     // sweep would silently be a no-op forever.
     if (
       !this.shellExecutionSandbox &&
@@ -4476,7 +4476,7 @@ export class Config {
       void (async () => {
         try {
           // Resolve the repo top-level FIRST. The previous code bailed
-          // on `fs.access(<targetDir>/.qwen/worktrees)` before resolving,
+          // on `fs.access(<targetDir>/.10router/worktrees)` before resolving,
           // so a monorepo subdir launch (where `targetDir` is the
           // subdir, not the repo root) always early-returned and the
           // sweep was permanently a no-op. Fast-bail still happens, just
@@ -5128,7 +5128,7 @@ export class Config {
     signal?: AbortSignal,
   ): Promise<void> {
     if (this.executionEnvironment) return;
-    // Safe mode: skip all context file loading (QWEN.md, AGENTS.md, rules)
+    // Safe mode: skip all context file loading (10ROUTER.md, AGENTS.md, rules)
     if (this.isSafeMode()) {
       this.setUserMemory('');
       this.autoMemoryPrompt = '';
@@ -5176,7 +5176,7 @@ export class Config {
     this.ignoredExtensionRules = ignoredExtensionRules ?? [];
     if (this.isManagedMemoryAvailable()) {
       // User-level read is best-effort — an EACCES on
-      // `~/.qwen/memories/MEMORY.md` must not strip the whole managed-memory
+      // `~/.10router/memories/MEMORY.md` must not strip the whole managed-memory
       // section out of the system prompt. Project-level read still bubbles
       // (its failure is a real config-load problem).
       const teamMemoryEnabled =
@@ -5410,7 +5410,7 @@ export class Config {
         ? windowClause
         : `${MEMORY_CONTEXT_WARNING_MAX_TOKENS.toLocaleString()} tokens — the smaller of that and ${windowClause}`;
     return (
-      `Warning: Loaded always-on context (QWEN.md context files + auto-memory) uses about ` +
+      `Warning: Loaded always-on context (10ROUTER.md context files + auto-memory) uses about ` +
       `${estimatedTokens.toLocaleString()} tokens, more than ${bound}. ` +
       `Consider trimming long always-loaded context or moving details into ` +
       `on-demand files.`
@@ -9836,7 +9836,7 @@ export class Config {
 
   /**
    * Configured `worktree.root` relative path (undefined when using default
-   * `.qwen/worktrees`).
+   * `.10router/worktrees`).
    */
   getWorktreeRoot(): string | undefined {
     return this.getWorktreeSettings().root;

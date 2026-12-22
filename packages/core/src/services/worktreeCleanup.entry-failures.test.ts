@@ -54,7 +54,7 @@ describe('cleanupStaleAgentWorktreesWithStats per-entry failures', () => {
     expect(created.success).toBe(true);
     worktreePath = created.worktree!.path;
     await fs.utimes(worktreePath, AGED, AGED);
-    worktreesDir = path.join(repoRoot, '.qwen', 'worktrees');
+    worktreesDir = path.join(repoRoot, '.10router', 'worktrees');
   });
 
   afterEach(async () => {

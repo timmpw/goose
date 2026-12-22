@@ -893,7 +893,7 @@ function shouldSkipRuntimeStatusScanDir(name: string, parent: string): boolean {
   if (RUNTIME_STATUS_SCAN_SKIP_DIRS.has(name)) {
     return true;
   }
-  return name === 'worktrees' && path.basename(parent) === '.qwen';
+  return name === 'worktrees' && path.basename(parent) === '.10router';
 }
 
 async function getRuntimeStatusPathState(
@@ -1085,7 +1085,7 @@ export async function restoreWorktreeContext(
   }
 
   // Structural sanity check: the worktreePath MUST live under
-  // `<originalCwd>/<worktree.root>` (default `<originalCwd>/.qwen/worktrees`).
+  // `<originalCwd>/<worktree.root>` (default `<originalCwd>/.10router/worktrees`).
   // Schema validation (readWorktreeSession) already ensures the fields are
   // strings, but a manually-edited or copy-pasted sidecar could still point
   // worktreePath at an arbitrary existing directory — the model would then be
@@ -1173,7 +1173,7 @@ export async function restoreWorktreeContext(
       return { contextMessage: null, session: null };
     }
     // Check whether the sidecar belongs to a previous managed root (the
-    // default `.qwen/worktrees` or a real linked git worktree inside
+    // default `.10router/worktrees` or a real linked git worktree inside
     // `originalCwd`). Changing `worktree.root` must fail closed WITHOUT
     // destroying the sidecar so reverting `worktree.root` can still recover
     // the binding.

@@ -14,7 +14,7 @@ import { Storage } from '@qwen-code/qwen-code-core/config/storage.js';
 describe('FileCommandLoader - Extension Commands Support', () => {
   const projectRoot = '/test/project';
   const userCommandsDir = Storage.getUserCommandsDir();
-  const projectCommandsDir = path.join(projectRoot, '.qwen', 'commands');
+  const projectCommandsDir = path.join(projectRoot, '.10router', 'commands');
 
   afterEach(() => {
     mock.restore();
@@ -23,7 +23,7 @@ describe('FileCommandLoader - Extension Commands Support', () => {
   it('should load commands from extension with config.commands path', async () => {
     const extensionDir = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'extensions',
       'test-ext',
     );
@@ -80,7 +80,7 @@ describe('FileCommandLoader - Extension Commands Support', () => {
   it('should load commands from extension with multiple commands paths', async () => {
     const extensionDir = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'extensions',
       'multi-ext',
     );
@@ -135,7 +135,7 @@ describe('FileCommandLoader - Extension Commands Support', () => {
   it('should fallback to default "commands" directory when config.commands not specified', async () => {
     const extensionDir = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'extensions',
       'default-ext',
     );
@@ -185,7 +185,7 @@ describe('FileCommandLoader - Extension Commands Support', () => {
   it('should handle extension without commands directory gracefully', async () => {
     const extensionDir = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'extensions',
       'no-cmds-ext',
     );
@@ -232,7 +232,7 @@ describe('FileCommandLoader - Extension Commands Support', () => {
   it('should set extensionName property for extension commands', async () => {
     const extensionDir = path.join(
       projectRoot,
-      '.qwen',
+      '.10router',
       'extensions',
       'prefix-ext',
     );
@@ -281,8 +281,8 @@ describe('FileCommandLoader - Extension Commands Support', () => {
   });
 
   it('should load commands from multiple extensions in alphabetical order', async () => {
-    const ext1Dir = path.join(projectRoot, '.qwen', 'extensions', 'ext-b');
-    const ext2Dir = path.join(projectRoot, '.qwen', 'extensions', 'ext-a');
+    const ext1Dir = path.join(projectRoot, '.10router', 'extensions', 'ext-b');
+    const ext2Dir = path.join(projectRoot, '.10router', 'extensions', 'ext-a');
 
     mock({
       [userCommandsDir]: {},

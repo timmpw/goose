@@ -168,7 +168,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
         ? new Date(Date.now() - options.ageMs)
         : undefined;
     if (options?.withTmp) {
-      const tmpDir = join(wt, '.qwen', 'tmp');
+      const tmpDir = join(wt, '.10router', 'tmp');
       mkdirSync(tmpDir, { recursive: true });
       if (oldDate) {
         utimesSync(tmpDir, oldDate, oldDate);
@@ -247,15 +247,15 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     for (const wt of coldWorktrees) {
       expect(fsProbe.realpathCalls.filter((p) => p === wt)).toEqual([]);
       expect(
-        fsProbe.statCalls.filter((p) => p === join(wt, '.qwen', 'tmp')),
+        fsProbe.statCalls.filter((p) => p === join(wt, '.10router', 'tmp')),
       ).toEqual([]);
       expect(
-        fsProbe.readdirCalls.filter((p) => p === join(wt, '.qwen', 'tmp')),
+        fsProbe.readdirCalls.filter((p) => p === join(wt, '.10router', 'tmp')),
       ).toEqual([]);
     }
 
     // The newly added worktree is hot: writing a watch inside it is detected immediately.
-    const addedTmp = join(addedWt, '.qwen', 'tmp');
+    const addedTmp = join(addedWt, '.10router', 'tmp');
     mkdirSync(addedTmp, { recursive: true });
     writeState(
       join(addedTmp, 'autofix-pr-42-state.json'),
@@ -318,7 +318,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     expect(first.body.clones[root].watches).toEqual([]);
 
     const addedWt = addLinkedWorktree('batch-added');
-    const addedTmp = join(addedWt, '.qwen', 'tmp');
+    const addedTmp = join(addedWt, '.10router', 'tmp');
     mkdirSync(addedTmp, { recursive: true });
     writeState(
       join(addedTmp, 'autofix-pr-55-state.json'),
@@ -377,13 +377,13 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     const warm1 = await listAutofixPrWatches(root);
     expect(warm1.watches.map((w) => w.pr)).toEqual([11]);
     expect(
-      fsProbe.statCalls.filter((p) => p === join(hotWt, '.qwen', 'tmp')),
+      fsProbe.statCalls.filter((p) => p === join(hotWt, '.10router', 'tmp')),
     ).toHaveLength(1);
     expect(
-      fsProbe.statCalls.filter((p) => p === join(coldA, '.qwen', 'tmp')),
+      fsProbe.statCalls.filter((p) => p === join(coldA, '.10router', 'tmp')),
     ).toEqual([]);
     expect(
-      fsProbe.statCalls.filter((p) => p === join(coldB, '.qwen', 'tmp')),
+      fsProbe.statCalls.filter((p) => p === join(coldB, '.10router', 'tmp')),
     ).toEqual([]);
 
     // Editing the hot worktree's watch is observed immediately even inside the cold window.
@@ -403,7 +403,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     // Write a new watch into coldA at the exact same timestamp as the initial scan
     // (0ms elapsed): querying from coldA itself must still validate coldA immediately
     // rather than relying on timestamp inequality.
-    const coldATmp = join(coldA, '.qwen', 'tmp');
+    const coldATmp = join(coldA, '.10router', 'tmp');
     mkdirSync(coldATmp, { recursive: true });
     writeState(
       join(coldATmp, 'autofix-pr-22-state.json'),
@@ -420,7 +420,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     expect(fromColdA.watches.map((w) => w.pr)).toEqual([11, 22]);
 
     // Write a new watch into coldB (whose lastValidatedAtMs is still t0 — not extended by hits).
-    const coldBTmp = join(coldB, '.qwen', 'tmp');
+    const coldBTmp = join(coldB, '.10router', 'tmp');
     writeState(
       join(coldBTmp, 'autofix-pr-33-state.json'),
       watchState({
@@ -452,7 +452,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     const recentWt = addLinkedWorktree('hot-grace-5s', {
       ageMs: RACY_TMP_DIR_WINDOW_MS + 3_000,
     });
-    const recentTmp = join(recentWt, '.qwen', 'tmp');
+    const recentTmp = join(recentWt, '.10router', 'tmp');
 
     await listAutofixPrWatches(root);
 
@@ -473,7 +473,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     // revalidation once grace elapses, then skips redundant stats inside the
     // cold reuse window — unless the clock regresses (fail-closed).
     const freshWt = addLinkedWorktree('grace-to-cold');
-    const freshTmp = join(freshWt, '.qwen', 'tmp');
+    const freshTmp = join(freshWt, '.10router', 'tmp');
     await listAutofixPrWatches(root);
 
     // Past HOT_WORKTREE_GRACE_MS and COLD_WORKTREE_REVALIDATE_INTERVAL_MS:
@@ -526,10 +526,10 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     // Recreate the directory with a valid `.git` link and a watch, then expire
     // the cold window so incremental refresh observes it and re-resolves realPath.
     const wtGitDir = join(root, '.git', 'worktrees', basename(prunableWt));
-    mkdirSync(join(prunableWt, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(prunableWt, '.10router', 'tmp'), { recursive: true });
     writeFileSync(join(prunableWt, '.git'), `gitdir: ${wtGitDir}\n`);
     writeState(
-      join(prunableWt, '.qwen', 'tmp', 'autofix-pr-91-state.json'),
+      join(prunableWt, '.10router', 'tmp', 'autofix-pr-91-state.json'),
       watchState({
         prNumber: 91,
         branch: 'autofix-pr-91',
@@ -567,10 +567,10 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     // Recreate it with a watch and query directly from it inside the cold
     // window (< COLD_WORKTREE_REVALIDATE_INTERVAL_MS since that validation).
     const wtGitDir = join(root, '.git', 'worktrees', basename(prunableWt));
-    mkdirSync(join(prunableWt, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(prunableWt, '.10router', 'tmp'), { recursive: true });
     writeFileSync(join(prunableWt, '.git'), `gitdir: ${wtGitDir}\n`);
     writeState(
-      join(prunableWt, '.qwen', 'tmp', 'autofix-pr-95-state.json'),
+      join(prunableWt, '.10router', 'tmp', 'autofix-pr-95-state.json'),
       watchState({
         prNumber: 95,
         branch: 'autofix-pr-95',
@@ -602,7 +602,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     expect((await listAutofixPrWatches(root)).watches).toEqual([]);
 
     const wtGitDir = join(root, '.git', 'worktrees', basename(prunableWt));
-    mkdirSync(join(prunableWt, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(prunableWt, '.10router', 'tmp'), { recursive: true });
     writeFileSync(join(prunableWt, '.git'), `gitdir: ${wtGitDir}\n`);
 
     clock += 1_000;
@@ -619,9 +619,9 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     let clock = t0;
     vi.spyOn(Date, 'now').mockImplementation(() => clock);
 
-    mkdirSync(join(root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(root, '.10router', 'tmp'), { recursive: true });
     writeState(
-      join(root, '.qwen', 'tmp', 'autofix-pr-7-state.json'),
+      join(root, '.10router', 'tmp', 'autofix-pr-7-state.json'),
       watchState({ prNumber: 7, branch: 'autofix-pr-7', worktreePath: root }),
     );
     const prunableWt = addLinkedWorktree('prunable-batch');
@@ -652,10 +652,10 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
       ).toEqual([7]);
 
       const wtGitDir = join(root, '.git', 'worktrees', basename(prunableWt));
-      mkdirSync(join(prunableWt, '.qwen', 'tmp'), { recursive: true });
+      mkdirSync(join(prunableWt, '.10router', 'tmp'), { recursive: true });
       writeFileSync(join(prunableWt, '.git'), `gitdir: ${wtGitDir}\n`);
       writeState(
-        join(prunableWt, '.qwen', 'tmp', 'autofix-pr-95-state.json'),
+        join(prunableWt, '.10router', 'tmp', 'autofix-pr-95-state.json'),
         watchState({
           prNumber: 95,
           branch: 'autofix-pr-95',
@@ -707,10 +707,10 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     );
     await listAutofixPrWatches(root);
 
-    // 1. Added worktree with self-referential `.qwen/tmp` symlink (ELOOP) -> uncacheable & evicts stale entry.
+    // 1. Added worktree with self-referential `.10router/tmp` symlink (ELOOP) -> uncacheable & evicts stale entry.
     const badWt = addLinkedWorktree('bad-symlink');
-    mkdirSync(join(badWt, '.qwen'), { recursive: true });
-    const badTmp = join(badWt, '.qwen', 'tmp');
+    mkdirSync(join(badWt, '.10router'), { recursive: true });
+    const badTmp = join(badWt, '.10router', 'tmp');
     symlinkSync(badTmp, badTmp);
 
     const parseSpy = vi.spyOn(autofixPrState, 'parseWorktreePaths');
@@ -873,7 +873,7 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
       ageMs: HOT_WORKTREE_GRACE_MS + 60_000,
       withTmp: true,
     });
-    const tmp = join(wt, '.qwen', 'tmp');
+    const tmp = join(wt, '.10router', 'tmp');
     const racy = new Date(t0 - (RACY_TMP_DIR_WINDOW_MS - 1_000));
     utimesSync(tmp, racy, racy);
 
@@ -924,9 +924,9 @@ describe('autofix-pr watches scale optimizations (incremental refresh, hot/cold 
     let clock = t0;
     vi.spyOn(Date, 'now').mockImplementation(() => clock);
 
-    mkdirSync(join(root, '.qwen', 'tmp'), { recursive: true });
+    mkdirSync(join(root, '.10router', 'tmp'), { recursive: true });
     writeState(
-      join(root, '.qwen', 'tmp', 'autofix-pr-7-state.json'),
+      join(root, '.10router', 'tmp', 'autofix-pr-7-state.json'),
       watchState({ prNumber: 7, worktreePath: root }),
     );
     const dormantAgeMs = HOT_WORKTREE_GRACE_MS + 60_000;

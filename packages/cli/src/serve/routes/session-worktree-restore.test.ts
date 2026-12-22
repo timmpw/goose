@@ -197,7 +197,7 @@ function makeFixture(
       ? { getLoadAdmissionSnapshot: options.getLoadAdmissionSnapshot }
       : {}),
   });
-  const worktreeDir = path.join(workspaceDir, '.qwen', 'worktrees', 'task');
+  const worktreeDir = path.join(workspaceDir, '.10router', 'worktrees', 'task');
 
   return {
     app,

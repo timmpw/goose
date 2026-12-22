@@ -202,7 +202,7 @@ describe('pathRulesFor — scoped, or it is noise', () => {
     // `qwen-serve-protocol.md` two rows up.
     ['docs/developers/contributing.md', false],
     ['docs/developers/roadmap.md', false],
-    ['packages/sdk-java/client/QWEN.md', false],
+    ['packages/sdk-java/client/10ROUTER.md', false],
     ['docs/api/AGENTS.md', false],
     // Accepted residue, pinned so the decision is visible rather than assumed:
     // non-contract prose inside a reference tree that no closed set describes.
@@ -1084,9 +1084,9 @@ describe('pathRulesFor — the consumer-facing contract documentation rule', () 
     // and it is load-bearing now, so it gets a pin rather than a comment.
     const governed = 'Consumer-facing contract documentation';
     expect(pathRulesFor(['docs/api/CONTRIBUTING.md'])).not.toContain(governed);
-    expect(pathRulesFor(['packages/sdk-java/client/QWEN.md'])).not.toContain(
-      governed,
-    );
+    expect(
+      pathRulesFor(['packages/sdk-java/client/10ROUTER.md']),
+    ).not.toContain(governed);
     // The control that makes the exactness meaningful: a longer name that
     // merely begins with a meta word is still governed.
     expect(pathRulesFor(['docs/developers/qwen-serve-protocol.md'])).toContain(

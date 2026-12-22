@@ -157,7 +157,7 @@ describe('configureHooksPath fast path and standby prefix helpers', () => {
       stdio: 'ignore',
     });
 
-    const wtPath = path.join(repo, '.qwen', 'worktrees', 'fast-check');
+    const wtPath = path.join(repo, '.10router', 'worktrees', 'fast-check');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', wtPath, 'HEAD'], {
       cwd: repo,
@@ -187,7 +187,7 @@ describe('configureHooksPath fast path and standby prefix helpers', () => {
       stdio: 'ignore',
     });
 
-    const wtPath = path.join(repo, '.qwen', 'worktrees', 'quoted-ws-check');
+    const wtPath = path.join(repo, '.10router', 'worktrees', 'quoted-ws-check');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', wtPath, 'HEAD'], {
       cwd: repo,
@@ -226,7 +226,7 @@ describe('configureHooksPath fast path and standby prefix helpers', () => {
       'utf8',
     );
 
-    const wtPath = path.join(repo, '.qwen', 'worktrees', 'include-check');
+    const wtPath = path.join(repo, '.10router', 'worktrees', 'include-check');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', wtPath, 'HEAD'], {
       cwd: repo,
@@ -258,7 +258,12 @@ describe('configureHooksPath fast path and standby prefix helpers', () => {
     const aliasRepo = path.join(aliasParent, 'repo-link');
     await fs.symlink(repo, aliasRepo, 'dir');
 
-    const wtPath = path.join(repo, '.qwen', 'worktrees', 'symlink-spelling');
+    const wtPath = path.join(
+      repo,
+      '.10router',
+      'worktrees',
+      'symlink-spelling',
+    );
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', wtPath, 'HEAD'], {
       cwd: repo,
@@ -281,7 +286,7 @@ describe('configureHooksPath fast path and standby prefix helpers', () => {
     const huskyDir = path.join(repo, '.husky');
     await fs.mkdir(huskyDir, { recursive: true });
 
-    const wtPath = path.join(repo, '.qwen', 'worktrees', 'unset-check');
+    const wtPath = path.join(repo, '.10router', 'worktrees', 'unset-check');
     await fs.mkdir(path.dirname(wtPath), { recursive: true });
     execFileSync('git', ['worktree', 'add', '--detach', wtPath, 'HEAD'], {
       cwd: repo,

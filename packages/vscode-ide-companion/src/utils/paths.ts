@@ -38,7 +38,7 @@ function resolvePath(dir: string): string {
 let envBootstrapped = false;
 
 /**
- * Pre-resolves QWEN_HOME / QWEN_RUNTIME_DIR from `<homedir>/.qwen/.env` and
+ * Pre-resolves QWEN_HOME / QWEN_RUNTIME_DIR from `<homedir>/.10router/.env` and
  * `<homedir>/.env`. Mirrors the CLI's `preResolveHomeEnvOverrides` so the
  * companion's lock-file location agrees with the CLI even when these vars
  * are only configured via `.env`. Idempotent.
@@ -61,7 +61,7 @@ function bootstrapHomeEnvOverrides(): void {
   const initialQwenHome = process.env['QWEN_HOME'];
   const currentQwenDir = initialQwenHome
     ? resolvePath(initialQwenHome)
-    : path.join(homeDir, '.qwen');
+    : path.join(homeDir, '.10router');
 
   const KEYS = ['QWEN_HOME', 'QWEN_RUNTIME_DIR'] as const;
   const readInto = (file: string) => {
@@ -102,7 +102,7 @@ export function resetEnvBootstrapForTesting(): void {
 /**
  * Returns the global Qwen home directory (config, credentials, etc.).
  *
- * Priority: QWEN_HOME env var > ~/.qwen
+ * Priority: QWEN_HOME env var > ~/.10router
  */
 export function getGlobalQwenDir(): string {
   bootstrapHomeEnvOverrides();
@@ -112,15 +112,15 @@ export function getGlobalQwenDir(): string {
   }
   const homeDir = os.homedir();
   return homeDir
-    ? path.join(homeDir, '.qwen')
-    : path.join(os.tmpdir(), '.qwen');
+    ? path.join(homeDir, '.10router')
+    : path.join(os.tmpdir(), '.10router');
 }
 
 /**
  * Returns the runtime base directory for ephemeral data (tmp, debug, IDE
  * lock files, sessions, etc.).
  *
- * Priority: QWEN_RUNTIME_DIR env var > QWEN_HOME env var > ~/.qwen
+ * Priority: QWEN_RUNTIME_DIR env var > QWEN_HOME env var > ~/.10router
  *
  * This mirrors the fallback chain in packages/core Storage.getRuntimeBaseDir()
  * without importing from core to avoid cross-package dependencies.

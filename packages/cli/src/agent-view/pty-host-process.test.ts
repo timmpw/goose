@@ -897,7 +897,7 @@ describe('Agent View PTY host process server', () => {
     );
     expect(
       getAgentViewPtyHostSocketPath('session-1', {
-        globalDir: 'C:\\Users\\test\\.qwen',
+        globalDir: 'C:\\Users\\test\\.10router',
         platform: 'win32',
       }),
     ).toMatch(/^\\\\\.\\pipe\\qwen-agent-pty-[a-f0-9]{12}$/);
@@ -918,7 +918,7 @@ describe('Agent View PTY host process server', () => {
 
   it('returns a short fallback path when the temp directory is long', () => {
     const fallbackPath = getAgentViewPtyHostSocketPath('session-1', {
-      globalDir: path.join('/very-long-path'.repeat(20), '.qwen'),
+      globalDir: path.join('/very-long-path'.repeat(20), '.10router'),
       platform: 'linux',
     });
 
@@ -937,7 +937,7 @@ describe('Agent View PTY host process server', () => {
       process.env['TMPDIR'] = tmpFile;
       try {
         const fallbackPath = getAgentViewPtyHostSocketPath('session-1', {
-          globalDir: path.join('/very-long-path'.repeat(20), '.qwen'),
+          globalDir: path.join('/very-long-path'.repeat(20), '.10router'),
           platform: 'linux',
         });
         const uid =

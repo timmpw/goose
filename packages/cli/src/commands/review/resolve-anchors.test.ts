@@ -171,7 +171,7 @@ describe('resolve-anchors (command boundary)', () => {
   });
 
   it('creates the output directory the caller chose', () => {
-    // `mkdirSync` created `.qwen/tmp` — our directory — and then wrote to the
+    // `mkdirSync` created `.10router/tmp` — our directory — and then wrote to the
     // caller's, which may be somewhere else entirely. `--out reports/x.json` is
     // a legal request and it answered with ENOENT. The sibling `compose-review`
     // had it right all along; this one did not copy it.

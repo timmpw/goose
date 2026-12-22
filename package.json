@@ -127,6 +127,7 @@
     "react-markdown": "^9.0.0"
   },
   "bin": {
+    "10router": "scripts/cli-entry.js",
     "qwen": "scripts/cli-entry.js"
   },
   "files": [

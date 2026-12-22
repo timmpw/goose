@@ -98,7 +98,7 @@ function hasUnparsedBody(req: Request): boolean {
  * - `GET /daemon/cleanup`: current cleanup controller status.
  * - `POST /daemon/cleanup`: runs a manual cleanup pass or dry-run preview.
  *
- * Ownership: process-global (sweeps global `~/.qwen` storage and all registered
+ * Ownership: process-global (sweeps global `~/.10router` storage and all registered
  * workspaces). Restricted to the primary listener and runtime credential,
  * matching `/daemon/update`.
  */

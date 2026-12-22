@@ -330,7 +330,7 @@ async function main(): Promise<void> {
   );
   console.error('[fake-openai] baseUrl =', fakeServer.baseUrl);
 
-  // Sandbox HOME to keep ~/.qwen settings out of the run.
+  // Sandbox HOME to keep ~/.10router settings out of the run.
   const homeDir = join(outputDir, 'home');
   mkdirSync(homeDir, { recursive: true });
 

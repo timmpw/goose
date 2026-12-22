@@ -92,11 +92,11 @@ describe('bwrap-sandbox unit contracts', () => {
     const directHomeToolRoot = join(fakeHome, 'my-tools');
     const directHomeToolBin = join(directHomeToolRoot, 'bin');
     const sshBin = join(fakeHome, '.ssh', 'bin');
-    const qwenBin = join(fakeHome, '.qwen', 'bin');
+    const qwenBin = join(fakeHome, '.10router', 'bin');
     const repoRoot = join(fakeHome, 'git', 'repo');
     const repoGit = join(repoRoot, '.git');
     const repoScriptsBin = join(repoRoot, 'bin');
-    const tmpDir = join(repoRoot, '.qwen', 'tmp');
+    const tmpDir = join(repoRoot, '.10router', 'tmp');
     const gitToolRoot = join(fakeHome, 'opt', 'git-tool');
     const gitToolBin = join(gitToolRoot, 'bin');
     const extraSdk = join(fakeHome, 'opt', 'custom-sdk');
@@ -213,7 +213,7 @@ describe('bwrap-sandbox unit contracts', () => {
   it('ignores repository file-sourced PATH and QWEN_REVIEW_BWRAP_RO_PATHS', () => {
     const base = makeTemp('bwrap-filesourced-');
     const fakeHome = join(base, 'home');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
     const plantedBin = join(fakeHome, 'opt', 'planted-tool', 'bin');
     const plantedExtra = join(fakeHome, 'opt', 'planted-extra');
     mkdirSync(tmpDir, { recursive: true });
@@ -242,7 +242,7 @@ describe('bwrap-sandbox unit contracts', () => {
     const goodToolBin = join(fakeHome, 'opt', 'good-tool', 'bin');
     const blockedSshBin = join(fakeHome, '.ssh', 'bin');
     const hostCorepackDir = join(base, 'host-corepack-run');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
     const cwd = join(tmpDir, 'review-pr-1');
     for (const d of [goodToolBin, blockedSshBin, hostCorepackDir, cwd]) {
       mkdirSync(d, { recursive: true });
@@ -545,7 +545,7 @@ describe('bwrap-sandbox unit contracts', () => {
     const fakeSystemLocalBin = join(base, 'sys-local-bin');
     const optPnpmRoot = join(base, 'opt-tools', 'pnpm-11');
     const optPnpmBin = join(optPnpmRoot, 'bin');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
 
     for (const d of [
       fakeHome,
@@ -597,7 +597,7 @@ describe('bwrap-sandbox unit contracts', () => {
     const optKubeBin = join(optKubeDir, 'bin');
     const optNpmCfgDir = join(base, 'opt-prefix', 'npm-creds');
     const optNpmCfgBin = join(optNpmCfgDir, 'bin');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
 
     for (const d of [
       fakeHome,
@@ -665,7 +665,7 @@ describe('bwrap-sandbox unit contracts', () => {
     const extRustupTc = join(extRustupHome, 'toolchains', 'stable');
     const extRustupTcBin = join(extRustupTc, 'bin');
     const optMavenLib = join(optMavenRoot, 'lib');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
 
     for (const d of [
       localBin,
@@ -787,7 +787,7 @@ describe('bwrap-sandbox unit contracts', () => {
     const m2Lib = join(m2Home, 'lib');
     const gradleHome = join(base, 'toolchains', 'gradle-8.5');
     const gradleBin = join(gradleHome, 'bin');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
 
     for (const d of [
       localBin,
@@ -886,7 +886,7 @@ describe('bwrap-sandbox unit contracts', () => {
     const realHomeBin = join(realHome, 'bin');
     const realHomeSsh = join(realHome, '.ssh');
     const repoHomeSpoof = join(base, 'repo-spoof-home');
-    const tmpDir = join(base, 'repo', '.qwen', 'tmp');
+    const tmpDir = join(base, 'repo', '.10router', 'tmp');
     for (const d of [realHomeBin, realHomeSsh, repoHomeSpoof, tmpDir]) {
       mkdirSync(d, { recursive: true });
     }
@@ -1001,20 +1001,20 @@ describe.skipIf(!LIVE_BWRAP)(
       return dir;
     };
 
-    it('blocks host secrets, /proc/1/environ & host ancestor /proc, $HOME/.ssh & .qwen, host /tmp & /var/tmp residue, and cloud IMDS while keeping 127.0.0.1 loopback', () => {
+    it('blocks host secrets, /proc/1/environ & host ancestor /proc, $HOME/.ssh & .10router, host /tmp & /var/tmp residue, and cloud IMDS while keeping 127.0.0.1 loopback', () => {
       const base = makeTemp('bwrap-live-sec-');
       const fakeHome = join(base, 'home');
       const repoRoot = join(fakeHome, 'repo');
-      const tmpDir = join(repoRoot, '.qwen', 'tmp');
+      const tmpDir = join(repoRoot, '.10router', 'tmp');
       const workdir = join(tmpDir, 'review-pr-16801');
       mkdirSync(join(fakeHome, '.ssh'), { recursive: true });
-      mkdirSync(join(fakeHome, '.qwen'), { recursive: true });
+      mkdirSync(join(fakeHome, '.10router'), { recursive: true });
       mkdirSync(join(repoRoot, '.git'), { recursive: true });
       mkdirSync(workdir, { recursive: true });
 
       writeFileSync(join(fakeHome, '.ssh', 'id_rsa'), 'PRIVATE_KEY_CANARY');
       writeFileSync(
-        join(fakeHome, '.qwen', 'settings.json'),
+        join(fakeHome, '.10router', 'settings.json'),
         '{"apiKey":"SETTINGS_CANARY"}',
       );
       writeFileSync(join(repoRoot, '.git', 'config'), '[core]\n');
@@ -1033,7 +1033,7 @@ describe.skipIf(!LIVE_BWRAP)(
           repoRoot,
           process.env['PATH'] ?? '',
         ].join(delimiter),
-        [BWRAP_RO_PATHS_ENV]: [join(fakeHome, '.qwen'), fakeHome].join(
+        [BWRAP_RO_PATHS_ENV]: [join(fakeHome, '.10router'), fakeHome].join(
           delimiter,
         ),
         OPENAI_API_KEY: secretValue,
@@ -1100,7 +1100,7 @@ async function probeUrl(url) {
   out.procNumericPidCount = fs.readdirSync('/proc').filter((n) => /^\\d+$/.test(n)).length;
   out.hostPidVisible = fs.existsSync('/proc/${process.pid}');
   out.sshExists = fs.existsSync(${JSON.stringify(join(fakeHome, '.ssh', 'id_rsa'))});
-  out.qwenSettingsExists = fs.existsSync(${JSON.stringify(join(fakeHome, '.qwen', 'settings.json'))});
+  out.qwenSettingsExists = fs.existsSync(${JSON.stringify(join(fakeHome, '.10router', 'settings.json'))});
   out.repoGitExists = fs.existsSync(${JSON.stringify(join(repoRoot, '.git', 'config'))});
   out.realHostHomeLeaks = ${JSON.stringify(hostHomeUnmountedEntries)}.filter((p) => fs.existsSync(p));
   out.realHostHomeDirReadable = ${hostHomeUnmountedEntries.length === 0 ? 'true' : 'false'}
@@ -1135,7 +1135,7 @@ async function probeUrl(url) {
 `,
       );
 
-      // Explicitly place fakeHome/.ssh and fakeHome/.qwen on PATH and
+      // Explicitly place fakeHome/.ssh and fakeHome/.10router on PATH and
       // QWEN_REVIEW_BWRAP_RO_PATHS so a broken denylist WOULD bind them in.
       const spec = bwrapCommand(`node ${JSON.stringify(probeScript)}`, {
         cwd: workdir,
@@ -1160,8 +1160,8 @@ async function probeUrl(url) {
       expect(
         hasArgSequence(spec.args, [
           '--ro-bind',
-          join(fakeHome, '.qwen'),
-          join(fakeHome, '.qwen'),
+          join(fakeHome, '.10router'),
+          join(fakeHome, '.10router'),
         ]),
       ).toBe(false);
 
@@ -1230,7 +1230,7 @@ async function probeUrl(url) {
 
     it('reaps TERM-immune background grandchildren via kernel PID namespace on SIGKILL timeout (POSIX /bin/sh & dash compatible)', async () => {
       const base = makeTemp('bwrap-live-reap-');
-      const tmpDir = join(base, '.qwen', 'tmp');
+      const tmpDir = join(base, '.10router', 'tmp');
       const workdir = join(tmpDir, 'review-pr-reap');
       mkdirSync(workdir, { recursive: true });
 
@@ -1295,7 +1295,7 @@ setInterval(() => {}, 60000);
     it('runs runBuildTest end-to-end under tiered + QWEN_REVIEW_SANDBOX_BACKEND=bwrap for a trusted PR and refuses an external fork PR', () => {
       settingsGuard = isolateOperatorReviewSettings();
       const base = makeTemp('bwrap-e2e-bt-');
-      const tmpDir = join(base, '.qwen', 'tmp');
+      const tmpDir = join(base, '.10router', 'tmp');
       const worktree = join(tmpDir, 'review-pr-88');
       mkdirSync(join(worktree, 'src'), { recursive: true });
 
@@ -1400,7 +1400,7 @@ setInterval(() => {}, 60000);
     it('isolates workspace prepare and root lifecycle scripts offline during two-phase bwrap install, blocking cloud IMDS and RO COREPACK_HOME writes (PR #16801, R3-6)', () => {
       settingsGuard = isolateOperatorReviewSettings();
       const base = makeTemp('bwrap-e2e-twophase-');
-      const tmpDir = join(base, '.qwen', 'tmp');
+      const tmpDir = join(base, '.10router', 'tmp');
       const worktree = join(tmpDir, 'review-pr-16801-install');
       const wsDir = join(worktree, 'packages', 'app');
       mkdirSync(join(wsDir, 'src'), { recursive: true });
@@ -1552,7 +1552,7 @@ setInterval(() => {}, 60000);
     it('reports bwrap backend and unmountable-baseline note in runTestDelta (R1-12)', () => {
       settingsGuard = isolateOperatorReviewSettings();
       const base = makeTemp('bwrap-delta-report-');
-      const tmpDir = join(base, '.qwen', 'tmp');
+      const tmpDir = join(base, '.10router', 'tmp');
       const mountableBase = join(tmpDir, 'review-pr-12-base');
       const unmountableBase = join(base, 'local-base');
       mkdirSync(mountableBase, { recursive: true });

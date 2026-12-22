@@ -240,9 +240,9 @@ describe('Daemon session hooks privacy projection', () => {
       type: 'command',
       command: 'echo hi',
     });
-    await fsp.mkdir(path.join(primaryCwd, '.qwen'), { recursive: true });
+    await fsp.mkdir(path.join(primaryCwd, '.10router'), { recursive: true });
     await fsp.writeFile(
-      path.join(primaryCwd, '.qwen', 'settings.json'),
+      path.join(primaryCwd, '.10router', 'settings.json'),
       JSON.stringify({
         hooks: {
           PreToolUse: [
@@ -254,7 +254,7 @@ describe('Daemon session hooks privacy projection', () => {
         },
       }),
     );
-    vi.stubEnv('QWEN_HOME', path.join(primaryCwd, '.qwen'));
+    vi.stubEnv('QWEN_HOME', path.join(primaryCwd, '.10router'));
     const settings = loadSettings(primaryCwd);
     const hooks: ServeWorkspaceHooksStatus = {
       v: 1,

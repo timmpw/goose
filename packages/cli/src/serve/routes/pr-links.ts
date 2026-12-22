@@ -196,7 +196,7 @@ export async function readVerifyLinks(runtime: WorkspaceRuntime) {
     const watches = listing.watches.filter(
       (item) => item.pr === parsed.pr && item.repo.toLowerCase() === repo,
     );
-    const tmp = join(root, '.qwen', 'tmp');
+    const tmp = join(root, '.10router', 'tmp');
     if ((await realpath(tmp).catch(() => undefined)) !== tmp) {
       partial = true;
       continue;

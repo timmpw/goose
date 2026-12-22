@@ -93,7 +93,7 @@ export interface PeerEndpointOptions {
   sessionId?: string;
   /** Free text recorded as the writer's version. */
   version?: string;
-  /** The Qwen home to join. Default `QWEN_HOME`, else `~/.qwen`. */
+  /** The Qwen home to join. Default `QWEN_HOME`, else `~/.10router`. */
   qwenHome?: string;
   /**
    * Bind the inbox here instead of choosing a path. If something live

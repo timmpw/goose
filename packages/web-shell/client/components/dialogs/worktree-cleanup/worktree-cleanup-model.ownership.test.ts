@@ -29,7 +29,7 @@ function makeWorktree(
   overrides: Partial<DaemonGitWorktree> = {},
 ): DaemonGitWorktree {
   return {
-    path: '/repo/.qwen/worktrees/wt-1',
+    path: '/repo/.10router/worktrees/wt-1',
     head: 'a'.repeat(40),
     branch: 'qwen/wt-1',
     detached: false,
@@ -157,10 +157,10 @@ describe('worktree-cleanup-model multi-workspace & server sessionSummary ownersh
 
   it('never marks a registered sibling workspace (isWorkspace:true) as safe to clean', () => {
     const siblingWs = makeWorktree({
-      path: '/repo/.qwen/worktrees/ws-b',
+      path: '/repo/.10router/worktrees/ws-b',
       slug: 'ws-b',
       isWorkspace: true,
-      ownerWorkspaceCwd: '/repo/.qwen/worktrees/ws-b',
+      ownerWorkspaceCwd: '/repo/.10router/worktrees/ws-b',
       sessionSummary: {
         totalCount: 0,
         activeCount: 0,
@@ -186,7 +186,7 @@ describe('worktree-cleanup-model multi-workspace & server sessionSummary ownersh
 
   it('never marks a clean worktree with an active session in another workspace as safe to clean', () => {
     const otherActiveWt = makeWorktree({
-      path: '/repo-b/.qwen/worktrees/wt-b',
+      path: '/repo-b/.10router/worktrees/wt-b',
       slug: 'wt-b',
       ownerWorkspaceCwd: '/repo-b',
       sessionSummary: {

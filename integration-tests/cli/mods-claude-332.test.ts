@@ -61,7 +61,7 @@ describe('a Mod written for Claude Code 2.1.332 in headless runs', () => {
     scratch = mkdtempSync(join(tmpdir(), 'qwen-mods-claude-332-'));
     workspace = join(scratch, 'workspace');
     const home = join(scratch, 'home');
-    const qwenHome = join(home, '.qwen');
+    const qwenHome = join(home, '.10router');
     const plugin = join(scratch, 'claude-332-mod');
     for (const directory of [
       workspace,

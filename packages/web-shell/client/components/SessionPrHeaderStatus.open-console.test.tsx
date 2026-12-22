@@ -361,7 +361,7 @@ describe('SessionPrHeaderStatus in-app console entry', () => {
     const contextOpener = vi.fn(() => true);
     const worktreeSession = {
       ...session,
-      worktree: { path: '/repo/demo/.qwen/worktrees/bold-pine-e7c34d' },
+      worktree: { path: '/repo/demo/.10router/worktrees/bold-pine-e7c34d' },
     } as DaemonSessionSummary;
     const { container } = renderStatus(
       { session: worktreeSession },

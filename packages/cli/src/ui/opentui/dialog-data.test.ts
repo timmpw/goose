@@ -581,7 +581,7 @@ describe('applyModelSelection', () => {
         persistScope: 'workspace',
       });
 
-      // The shareable .qwen/settings.json only gets the bare selector.
+      // The shareable .10router/settings.json only gets the bare selector.
       expect(written).toContainEqual({
         scope: SettingScope.Workspace,
         key: 'fastModel',

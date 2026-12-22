@@ -126,8 +126,8 @@ test('real daemon hooks management and multilingual screenshots @smoke', async (
   const root = mkdtempSync(path.join(tmpdir(), 'hk-r8-ui-'));
   const home = path.join(root, 'home');
   const workspace = path.join(root, 'workspace');
-  mkdirSync(path.join(home, '.qwen'), { recursive: true });
-  mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+  mkdirSync(path.join(home, '.10router'), { recursive: true });
+  mkdirSync(path.join(workspace, '.10router'), { recursive: true });
   mkdirSync(path.join(workspace, 'scripts'), { recursive: true });
   writeFileSync(
     path.join(workspace, 'scripts', 'lint.sh'),
@@ -135,7 +135,7 @@ test('real daemon hooks management and multilingual screenshots @smoke', async (
   );
   chmodSync(path.join(workspace, 'scripts', 'lint.sh'), 0o755);
   writeFileSync(
-    path.join(home, '.qwen', 'settings.json'),
+    path.join(home, '.10router', 'settings.json'),
     JSON.stringify({
       security: {
         auth: { selectedType: 'openai' },
@@ -169,7 +169,7 @@ test('real daemon hooks management and multilingual screenshots @smoke', async (
     }),
   );
   writeFileSync(
-    path.join(home, '.qwen', 'trustedFolders.json'),
+    path.join(home, '.10router', 'trustedFolders.json'),
     JSON.stringify({ [workspace]: 'TRUST_FOLDER' }),
   );
   let child: ChildProcess | undefined;
@@ -192,7 +192,7 @@ test('real daemon hooks management and multilingual screenshots @smoke', async (
         env: {
           PATH: process.env.PATH,
           HOME: home,
-          QWEN_HOME: path.join(home, '.qwen'),
+          QWEN_HOME: path.join(home, '.10router'),
           OPENAI_API_KEY: 'test-only-no-model-request',
         },
       },
@@ -280,7 +280,7 @@ test('real daemon hooks management and multilingual screenshots @smoke', async (
     expect(broken?.disabledScopes).toContain('user');
     expect(broken?.hookKey).toBe(brokenKey);
     const persisted = readFileSync(
-      path.join(home, '.qwen', 'settings.json'),
+      path.join(home, '.10router', 'settings.json'),
       'utf8',
     );
     expect(JSON.parse(persisted).hooks.disabled).toEqual([brokenKey]);

@@ -220,7 +220,7 @@ async function writeWorkspaceVoiceEnabled(
   h: Harness,
   enabled: boolean,
 ): Promise<void> {
-  await writeJson(path.join(h.workspace, '.qwen', 'settings.json'), {
+  await writeJson(path.join(h.workspace, '.10router', 'settings.json'), {
     general: { voice: { enabled } },
   });
 }
@@ -919,7 +919,7 @@ describe('workspace voice routes', () => {
     // A cloned repo must not be able to self-grant HTTP/private-network voice
     // egress: security.allowedInsecureVoiceBaseUrls is stripped from workspace
     // scope, so the resolver still rejects the cleartext endpoint.
-    await writeJson(path.join(h.workspace, '.qwen', 'settings.json'), {
+    await writeJson(path.join(h.workspace, '.10router', 'settings.json'), {
       modelProviders: {
         openai: [
           {
@@ -1682,7 +1682,7 @@ describe('workspace voice routes', () => {
     ]);
 
     // External workspace override is picked up immediately via stat fingerprint.
-    await writeJson(path.join(h.workspace, '.qwen', 'settings.json'), {
+    await writeJson(path.join(h.workspace, '.10router', 'settings.json'), {
       general: { voice: { enabled: false, mode: 'hold' } },
     });
     const afterDiskEdit = await request(app).get(

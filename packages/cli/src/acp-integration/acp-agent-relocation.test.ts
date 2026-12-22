@@ -324,7 +324,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     const tmpRoot = await fs.realpath(
       await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-acp-init-cwd-')),
     );
-    const wtRoot = path.join(tmpRoot, '.qwen', 'worktrees');
+    const wtRoot = path.join(tmpRoot, '.10router', 'worktrees');
     const wtDir = path.join(wtRoot, 'one-step');
     await fs.mkdir(wtDir, { recursive: true });
     try {
@@ -401,7 +401,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
       const tmpRoot = await fs.realpath(
         await fs.mkdtemp(path.join(os.tmpdir(), 'qwen-acp-init-deny-')),
       );
-      const wtRoot = path.join(tmpRoot, '.qwen', 'worktrees');
+      const wtRoot = path.join(tmpRoot, '.10router', 'worktrees');
       const wtDir = path.join(wtRoot, 'blocked');
       await fs.mkdir(wtDir, { recursive: true });
       try {
@@ -1494,7 +1494,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
   it('keeps the cd trust gate armed after the cwd drifts into a settings-less subdirectory', async () => {
     // The gate must bind folder-trust to the ADMISSION workspace, not re-read
     // it from the current cwd: a prior cd moves targetDir into a subdirectory
-    // that carries no `.qwen/settings.json`, so a cwd-keyed read would resolve
+    // that carries no `.10router/settings.json`, so a cwd-keyed read would resolve
     // disabled (isFolderTrustEnabled defaults to false) and disarm the gate
     // for the rest of the session. config.getFolderTrust() stays true, so an
     // untrusted cd is still rejected.

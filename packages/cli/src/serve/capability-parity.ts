@@ -894,7 +894,7 @@ export const MANAGED_ONLY_NOT_A_GAP = new Set([
  * `SESSION_RECOVERY_RECHECK` re-runs its recovery checks.
  * Personal MemoryStore create/list differs from Workspace memory-file CRUD.
  * Workspace and user instructions are stored records pinned per Session, not
- * the daemon's QWEN.md files.
+ * the daemon's 10ROUTER.md files.
  */
 export const MANAGED_ONLY_REPORTED: readonly string[] = [
   'CLIENT_FILES_REGISTER',

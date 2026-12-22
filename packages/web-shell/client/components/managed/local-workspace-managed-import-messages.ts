@@ -47,17 +47,17 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_EN: Record<
   'managedImport.assets.skillTarget.workerHome':
     'Isolated worker home (all Managed sessions)',
   'managedImport.assets.skillTarget.workspace':
-    'Selected local workspace (.qwen/skills)',
+    'Selected local workspace (.10router/skills)',
   'managedImport.assets.refresh': 'Refresh',
   'managedImport.assets.loading': 'Scanning local user assets…',
   'managedImport.assets.unavailable':
     'Local asset bridge is unavailable for this Managed gateway.',
   'managedImport.assets.isolationNote':
-    'Host ~/.qwen/ is read-only here. Skills are copied without symlinks; MCP and hooks write to isolated Managed manifests without modifying host settings.',
+    'Host ~/.10router/ is read-only here. Skills are copied without symlinks; MCP and hooks write to isolated Managed manifests without modifying host settings.',
   'managedImport.assets.section.skills': 'User Skills',
   'managedImport.assets.section.mcp': 'MCP Servers (Executable)',
   'managedImport.assets.section.hooks': 'Hooks (Executable)',
-  'managedImport.assets.emptySection': 'None found in host ~/.qwen/.',
+  'managedImport.assets.emptySection': 'None found in host ~/.10router/.',
   'managedImport.assets.status.synced': 'Synced',
   'managedImport.assets.status.outdated': 'Update available',
   'managedImport.assets.status.conflict': 'Conflict',
@@ -85,7 +85,7 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_ZH: Record<
   'managedImport.sidebar.openDialog': '导入本地工作区与资产',
   'managedImport.dialog.title': '将本地工作区与资产导入到托管模式',
   'managedImport.dialog.description':
-    '将受信任的本地 Daemon 工作区共享给托管模式，或显式将宿主 ~/.qwen/ 中的 skills、MCP 服务器与 hooks 同步到隔离的托管存储。',
+    '将受信任的本地 Daemon 工作区共享给托管模式，或显式将宿主 ~/.10router/ 中的 skills、MCP 服务器与 hooks 同步到隔离的托管存储。',
   'managedImport.tab.workspaces': '工作区',
   'managedImport.tab.assets': '本地资产',
   'managedImport.workspaces.empty': '没有可导入的受信任本地工作区。',
@@ -118,11 +118,11 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_ZH: Record<
   'managedImport.assets.loading': '正在扫描宿主用户资产…',
   'managedImport.assets.unavailable': '当前托管网关未启用本地资产桥接。',
   'managedImport.assets.isolationNote':
-    '此处对宿主 ~/.qwen/ 严格只读。Skills 采用无符号链接常规文件复制；MCP 与 Hooks 写入隔离的托管清单，绝不修改宿主配置。',
+    '此处对宿主 ~/.10router/ 严格只读。Skills 采用无符号链接常规文件复制；MCP 与 Hooks 写入隔离的托管清单，绝不修改宿主配置。',
   'managedImport.assets.section.skills': '用户级 Skills',
   'managedImport.assets.section.mcp': 'MCP 服务器（可执行）',
   'managedImport.assets.section.hooks': 'Hooks（可执行）',
-  'managedImport.assets.emptySection': '宿主 ~/.qwen/ 中未发现相关配置。',
+  'managedImport.assets.emptySection': '宿主 ~/.10router/ 中未发现相关配置。',
   'managedImport.assets.status.synced': '已同步',
   'managedImport.assets.status.outdated': '可更新',
   'managedImport.assets.status.conflict': '存在冲突',
@@ -149,7 +149,7 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_ZH_TW: Record<
   'managedImport.sidebar.openDialog': '匯入本機工作區與資產',
   'managedImport.dialog.title': '將本機工作區與資產匯入至託管模式',
   'managedImport.dialog.description':
-    '將受信任的本機 Daemon 工作區共享給託管模式，或明確將宿主 ~/.qwen/ 中的 skills、MCP 伺服器與 hooks 同步至隔離的託管儲存空間。',
+    '將受信任的本機 Daemon 工作區共享給託管模式，或明確將宿主 ~/.10router/ 中的 skills、MCP 伺服器與 hooks 同步至隔離的託管儲存空間。',
   'managedImport.tab.workspaces': '工作區',
   'managedImport.tab.assets': '本機資產',
   'managedImport.workspaces.empty': '沒有可匯入的受信任本機工作區。',
@@ -182,11 +182,11 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_ZH_TW: Record<
   'managedImport.assets.loading': '正在掃描宿主使用者資產…',
   'managedImport.assets.unavailable': '目前託管閘道未啟用本機資產橋接。',
   'managedImport.assets.isolationNote':
-    '此處對宿主 ~/.qwen/ 嚴格唯讀。Skills 採用無符號連結一般檔案複製；MCP 與 Hooks 寫入隔離的託管清單，絕不修改宿主設定。',
+    '此處對宿主 ~/.10router/ 嚴格唯讀。Skills 採用無符號連結一般檔案複製；MCP 與 Hooks 寫入隔離的託管清單，絕不修改宿主設定。',
   'managedImport.assets.section.skills': '使用者層級 Skills',
   'managedImport.assets.section.mcp': 'MCP 伺服器（可執行）',
   'managedImport.assets.section.hooks': 'Hooks（可執行）',
-  'managedImport.assets.emptySection': '宿主 ~/.qwen/ 中未找到相關設定。',
+  'managedImport.assets.emptySection': '宿主 ~/.10router/ 中未找到相關設定。',
   'managedImport.assets.status.synced': '已同步',
   'managedImport.assets.status.outdated': '可更新',
   'managedImport.assets.status.conflict': '存在衝突',
@@ -214,7 +214,7 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_RU: Record<
   'managedImport.dialog.title':
     'Импорт локальных рабочих пространств и активов в Managed',
   'managedImport.dialog.description':
-    'Подключите доверенные локальные рабочие пространства Daemon к режиму Managed или явно синхронизируйте skills, MCP-серверы и hooks из ~/.qwen/ в изолированное хранилище Managed.',
+    'Подключите доверенные локальные рабочие пространства Daemon к режиму Managed или явно синхронизируйте skills, MCP-серверы и hooks из ~/.10router/ в изолированное хранилище Managed.',
   'managedImport.tab.workspaces': 'Рабочие пространства',
   'managedImport.tab.assets': 'Локальные активы',
   'managedImport.workspaces.empty':
@@ -243,17 +243,17 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_RU: Record<
   'managedImport.assets.skillTarget.workerHome':
     'Изолированный каталог worker-home (для всех сессий Managed)',
   'managedImport.assets.skillTarget.workspace':
-    'Выбранное локальное пространство (.qwen/skills)',
+    'Выбранное локальное пространство (.10router/skills)',
   'managedImport.assets.refresh': 'Обновить',
   'managedImport.assets.loading': 'Сканирование пользовательских активов…',
   'managedImport.assets.unavailable':
     'Мост локальных активов недоступен для этого шлюза Managed.',
   'managedImport.assets.isolationNote':
-    'Каталог ~/.qwen/ хоста используется только для чтения. Skills копируются без симлинков; MCP и hooks записываются в изолированные манифесты Managed без изменения настроек хоста.',
+    'Каталог ~/.10router/ хоста используется только для чтения. Skills копируются без симлинков; MCP и hooks записываются в изолированные манифесты Managed без изменения настроек хоста.',
   'managedImport.assets.section.skills': 'Пользовательские Skills',
   'managedImport.assets.section.mcp': 'MCP-серверы (исполняемые)',
   'managedImport.assets.section.hooks': 'Hooks (исполняемые)',
-  'managedImport.assets.emptySection': 'В ~/.qwen/ ничего не найдено.',
+  'managedImport.assets.emptySection': 'В ~/.10router/ ничего не найдено.',
   'managedImport.assets.status.synced': 'Синхронизировано',
   'managedImport.assets.status.outdated': 'Есть обновление',
   'managedImport.assets.status.conflict': 'Конфликт',
@@ -282,7 +282,7 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_AR: Record<
   'managedImport.dialog.title':
     'استيراد مساحات العمل والأصول المحلية إلى الوضع المُدار',
   'managedImport.dialog.description':
-    'شارك مساحات عمل Daemon المحلية الموثوقة مع الوضع المُدار أو زامن المهارات وخوادم MCP والخطافات من ~/.qwen/ بشكل صريح إلى التخزين المُدار المعزول.',
+    'شارك مساحات عمل Daemon المحلية الموثوقة مع الوضع المُدار أو زامن المهارات وخوادم MCP والخطافات من ~/.10router/ بشكل صريح إلى التخزين المُدار المعزول.',
   'managedImport.tab.workspaces': 'مساحات العمل',
   'managedImport.tab.assets': 'الأصول المحلية',
   'managedImport.workspaces.empty':
@@ -311,17 +311,17 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_AR: Record<
   'managedImport.assets.skillTarget.workerHome':
     'دليل worker-home المعزول (لجميع الجلسات المُدارة)',
   'managedImport.assets.skillTarget.workspace':
-    'مساحة العمل المحلية المحددة (.qwen/skills)',
+    'مساحة العمل المحلية المحددة (.10router/skills)',
   'managedImport.assets.refresh': 'تحديث',
   'managedImport.assets.loading': 'جارٍ فحص أصول المستخدم المحلية…',
   'managedImport.assets.unavailable':
     'جسر الأصول المحلية غير متاح لهذه البوابة المُدارة.',
   'managedImport.assets.isolationNote':
-    'يُقرأ ~/.qwen/ على المضيف للقراءة فقط. تُنسخ المهارات دون روابط رمزية؛ وتُكتب قوائم MCP والخطافات في ملفات مُدارة معزولة دون تعديل إعدادات المضيف.',
+    'يُقرأ ~/.10router/ على المضيف للقراءة فقط. تُنسخ المهارات دون روابط رمزية؛ وتُكتب قوائم MCP والخطافات في ملفات مُدارة معزولة دون تعديل إعدادات المضيف.',
   'managedImport.assets.section.skills': 'مهارات المستخدم',
   'managedImport.assets.section.mcp': 'خوادم MCP (قابلة للتنفيذ)',
   'managedImport.assets.section.hooks': 'الخطافات (قابلة للتنفيذ)',
-  'managedImport.assets.emptySection': 'لم يُعثر على عناصر في ~/.qwen/.',
+  'managedImport.assets.emptySection': 'لم يُعثر على عناصر في ~/.10router/.',
   'managedImport.assets.status.synced': 'متزامن',
   'managedImport.assets.status.outdated': 'يتوفر تحديث',
   'managedImport.assets.status.conflict': 'تعارض',

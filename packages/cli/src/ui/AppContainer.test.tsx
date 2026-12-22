@@ -417,7 +417,7 @@ describe('AppContainer State Management', () => {
   vi.setConfig({ testTimeout: 30000, hookTimeout: 30000 });
 
   // That same initialize() creates a real ExtensionStore under the resolved
-  // QWEN_HOME (~/.qwen when unset); some runners — including the
+  // QWEN_HOME (~/.10router when unset); some runners — including the
   // review-address verification gate's clean child — inherit a HOME the test
   // process cannot write to. Ordinary CI already overrides HOME, so point
   // both HOME and QWEN_HOME at a scratch directory for this suite, and leave
@@ -1475,7 +1475,7 @@ describe('AppContainer State Management', () => {
     it('queries the branch from the worktree path during a worktree session', () => {
       mockedUseWorktreeSession.mockReturnValue({
         slug: 'feature',
-        worktreePath: '/repo/.qwen/worktrees/feature',
+        worktreePath: '/repo/.10router/worktrees/feature',
         worktreeBranch: 'worktree-feature',
         originalCwd: '/repo',
         originalBranch: 'main',
@@ -1492,7 +1492,7 @@ describe('AppContainer State Management', () => {
       );
 
       expect(mockedUseGitBranchName).toHaveBeenCalledWith(
-        '/repo/.qwen/worktrees/feature',
+        '/repo/.10router/worktrees/feature',
       );
     });
 
@@ -1699,7 +1699,7 @@ describe('AppContainer State Management', () => {
         expect(addItem).not.toHaveBeenCalledWith(
           expect.objectContaining({
             text: expect.stringContaining(
-              'Project hooks in .qwen/settings.json',
+              'Project hooks in .10router/settings.json',
             ),
           }),
           expect.any(Number),
@@ -1756,7 +1756,7 @@ describe('AppContainer State Management', () => {
         expect.objectContaining({
           type: MessageType.WARNING,
           text: expect.stringContaining(
-            'Project hooks in .qwen/settings.json were not loaded',
+            'Project hooks in .10router/settings.json were not loaded',
           ),
         }),
         expect.any(Number),
@@ -1803,7 +1803,9 @@ describe('AppContainer State Management', () => {
       expect(addItem).toHaveBeenCalledWith(
         expect.objectContaining({
           type: MessageType.WARNING,
-          text: expect.stringContaining('Project hooks in .qwen/settings.json'),
+          text: expect.stringContaining(
+            'Project hooks in .10router/settings.json',
+          ),
         }),
         expect.any(Number),
       );
@@ -9904,12 +9906,12 @@ describe('AppContainer State Management', () => {
         {
           id: 4,
           type: MessageType.INFO,
-          text: `${CONTEXT_FILES_ANNOUNCEMENT_PREFIX} QWEN.md`,
+          text: `${CONTEXT_FILES_ANNOUNCEMENT_PREFIX} 10ROUTER.md`,
         },
       ];
       const harness = renderRewindHarness({
         history,
-        contextFilePaths: ['QWEN.md'],
+        contextFilePaths: ['10ROUTER.md'],
       });
 
       // Consume the latch so the rewind's re-arm is a real transition.
@@ -9941,14 +9943,14 @@ describe('AppContainer State Management', () => {
         {
           id: 2,
           type: MessageType.INFO,
-          text: `${CONTEXT_FILES_ANNOUNCEMENT_PREFIX} QWEN.md`,
+          text: `${CONTEXT_FILES_ANNOUNCEMENT_PREFIX} 10ROUTER.md`,
         },
         rewindUserItem(3, 'second prompt', 'prompt-2'),
         { id: 4, type: 'gemini', text: 'second response' },
       ];
       const harness = renderRewindHarness({
         history,
-        contextFilePaths: ['QWEN.md'],
+        contextFilePaths: ['10ROUTER.md'],
       });
 
       await runRewind(harness.target, 'both');
@@ -10466,8 +10468,8 @@ describe('AppContainer State Management', () => {
 
     it('announces loaded context files above the first real prompt, once', () => {
       const { addItem, enqueueMessage } = renderAnnouncementHarness([
-        'QWEN.md',
-        '~/.qwen/QWEN.md',
+        '10ROUTER.md',
+        '~/.10router/10ROUTER.md',
       ]);
 
       capturedUIActions.handleFinalSubmit('hello', {
@@ -10477,7 +10479,7 @@ describe('AppContainer State Management', () => {
       expect(addItem).toHaveBeenCalledWith(
         expect.objectContaining({
           type: MessageType.INFO,
-          text: `${CONTEXT_FILES_ANNOUNCEMENT_PREFIX} QWEN.md, ~/.qwen/QWEN.md`,
+          text: `${CONTEXT_FILES_ANNOUNCEMENT_PREFIX} 10ROUTER.md, ~/.10router/10ROUTER.md`,
         }),
         expect.any(Number),
       );
@@ -10498,7 +10500,7 @@ describe('AppContainer State Management', () => {
     });
 
     it('does not consume the latch on a leading slash command', () => {
-      const { addItem } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem } = renderAnnouncementHarness(['10ROUTER.md']);
 
       capturedUIActions.handleFinalSubmit('/help', {
         submittedPrompt: '/help',
@@ -10512,7 +10514,7 @@ describe('AppContainer State Management', () => {
     });
 
     it('does not consume the latch on a leading /btw command', () => {
-      const { addItem } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem } = renderAnnouncementHarness(['10ROUTER.md']);
 
       capturedUIActions.handleFinalSubmit('/btw side note', {
         submittedPrompt: '/btw side note',
@@ -10536,7 +10538,9 @@ describe('AppContainer State Management', () => {
       // Files attached later in the session (e.g. /directory add) must still
       // get their one-shot notice: the latch is only consumed when something
       // was actually announced.
-      vi.mocked(mockConfig.getContextFilePaths).mockReturnValue(['QWEN.md']);
+      vi.mocked(mockConfig.getContextFilePaths).mockReturnValue([
+        '10ROUTER.md',
+      ]);
       capturedUIActions.handleFinalSubmit('again', {
         submittedPrompt: 'again',
       });
@@ -10544,7 +10548,7 @@ describe('AppContainer State Management', () => {
     });
 
     it('re-arms the latch after Ctrl-L (handleClearScreen) wipes the INFO', () => {
-      const { addItem } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem } = renderAnnouncementHarness(['10ROUTER.md']);
 
       capturedUIActions.handleFinalSubmit('hello', {
         submittedPrompt: 'hello',
@@ -10573,7 +10577,7 @@ describe('AppContainer State Management', () => {
         stats: { sessionId: 'session-a' },
         seedPromptCount: vi.fn(),
       });
-      const { addItem, view } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem, view } = renderAnnouncementHarness(['10ROUTER.md']);
 
       capturedUIActions.handleFinalSubmit('hello', {
         submittedPrompt: 'hello',
@@ -10629,7 +10633,9 @@ describe('AppContainer State Management', () => {
         lastCompletedUuid: 'u1',
       } as ReturnType<typeof mockConfig.getResumedSessionData>);
       vi.spyOn(mockConfig, 'loadPausedBackgroundAgents').mockResolvedValue([]);
-      const { addItem, loadHistory } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem, loadHistory } = renderAnnouncementHarness([
+        '10ROUTER.md',
+      ]);
 
       // The startup resume path must route through the reconciling
       // wrapper: the rebuilt history has no announcement (the INFO is
@@ -10700,7 +10706,7 @@ describe('AppContainer State Management', () => {
     });
 
     it('does not consume the latch on a whitespace-only prompt', () => {
-      const { addItem } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem } = renderAnnouncementHarness(['10ROUTER.md']);
 
       // Blank submissions are dropped downstream and never reach the model.
       capturedUIActions.handleFinalSubmit('   ', {
@@ -10734,7 +10740,7 @@ describe('AppContainer State Management', () => {
         shellConfirmationRequest: null,
         confirmationRequest: null,
       });
-      const { addItem } = renderAnnouncementHarness(['QWEN.md']);
+      const { addItem } = renderAnnouncementHarness(['10ROUTER.md']);
 
       // Skills are expanded into a submit_prompt that reaches the model, so
       // the announcement must attach to this turn, not a later plain prompt.
@@ -10753,7 +10759,7 @@ describe('AppContainer State Management', () => {
       mockLoadHierarchicalMemory.mockResolvedValue({
         memoryContent: 'content',
         fileCount: 1,
-        contextFilePaths: ['/custom/QWEN.md'],
+        contextFilePaths: ['/custom/10ROUTER.md'],
         conditionalRules: [],
         projectRoot: '/custom',
       });
@@ -10811,7 +10817,9 @@ describe('AppContainer State Management', () => {
         ['exclude-rule'],
         expect.objectContaining({ extensionRuleSources }),
       );
-      expect(setContextFilePathsSpy).toHaveBeenCalledWith(['/custom/QWEN.md']);
+      expect(setContextFilePathsSpy).toHaveBeenCalledWith([
+        '/custom/10ROUTER.md',
+      ]);
     });
   });
 

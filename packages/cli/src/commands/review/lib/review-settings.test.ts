@@ -140,7 +140,9 @@ describe('operatorReviewSettings', () => {
     // read or parse, and this is now read while the plan is being captured —
     // the review's first step. A stray comma must not end the review.
     loadSettingsMock.mockImplementation(() => {
-      throw new Error('Error in /home/u/.qwen/settings.json: Unexpected token');
+      throw new Error(
+        'Error in /home/u/.10router/settings.json: Unexpected token',
+      );
     });
     expect(operatorReviewSettings()).toEqual({
       attribution: true,
@@ -164,7 +166,9 @@ describe('operatorReviewSettings', () => {
     // daemon redirects its stderr. Both failures at once is exactly the case
     // this path was written for.
     loadSettingsMock.mockImplementation(() => {
-      throw new Error('Error in /home/u/.qwen/settings.json: Unexpected token');
+      throw new Error(
+        'Error in /home/u/.10router/settings.json: Unexpected token',
+      );
     });
     stderr.mockImplementation(() => {
       throw Object.assign(new Error('write EPIPE'), { code: 'EPIPE' });

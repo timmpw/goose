@@ -38,9 +38,9 @@ function writeUserSettings(settings: Record<string, unknown>): void {
 }
 
 function writeWorkspaceSettings(settings: Record<string, unknown>): void {
-  fs.mkdirSync(path.join(workspace, '.qwen'), { recursive: true });
+  fs.mkdirSync(path.join(workspace, '.10router'), { recursive: true });
   fs.writeFileSync(
-    path.join(workspace, '.qwen', 'settings.json'),
+    path.join(workspace, '.10router', 'settings.json'),
     JSON.stringify(settings, null, 2),
   );
 }
@@ -54,7 +54,7 @@ function load() {
 
 function readWorkspaceSettings(): Record<string, unknown> {
   return JSON.parse(
-    fs.readFileSync(path.join(workspace, '.qwen', 'settings.json'), 'utf8'),
+    fs.readFileSync(path.join(workspace, '.10router', 'settings.json'), 'utf8'),
   );
 }
 

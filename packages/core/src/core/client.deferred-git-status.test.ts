@@ -91,7 +91,7 @@ describe('LlmClient non-blocking startup git status', () => {
       path.join(os.tmpdir(), 'client-deferred-git-status-'),
     );
     tempDirs.push(root);
-    Storage.setRuntimeBaseDir(path.join(root, '.qwen'));
+    Storage.setRuntimeBaseDir(path.join(root, '.10router'));
 
     const config = new Config({
       sessionId: `deferred-git-${tempDirs.length}`,

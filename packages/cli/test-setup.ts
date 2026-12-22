@@ -71,7 +71,7 @@ delete process.env['QWEN_SERVER_TOKEN'];
 
 // QWEN_HOME is the OPERATOR's settings home, and this suite must not read it:
 // the verification gate runs with the host's real HOME on a machine shared
-// with other jobs, and a malformed $HOME/.qwen/settings.json there fails
+// with other jobs, and a malformed $HOME/.10router/settings.json there fails
 // every operator-settings reader at once — readOperatorSettingsScopes fails
 // closed by design (one polluted file failed 408 tests across 15 files in a
 // measured gate run). The pin is unconditional: this repo's own agent gates
@@ -105,7 +105,7 @@ afterAll(() => {
 
 // Give every test its own autofix anchor dir path inside suiteQwenHome (the
 // pinned QWEN_HOME) so anchors never leak between tests or onto the host's
-// real ~/.qwen without
+// real ~/.10router without
 // creating/deleting an empty temp directory on disk for every single test case.
 // `writeAnchor` creates the directory lazily via mkdirSync(..., { recursive: true })
 // only for tests that actually write anchors; `suiteQwenHome` is already

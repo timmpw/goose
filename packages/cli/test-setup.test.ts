@@ -15,14 +15,14 @@ import reapStaleQwenHomePins, {
 } from '../../scripts/vitest-qwen-home-pin.js';
 
 // Witness for the QWEN_HOME pin in test-setup.ts: the suite must never
-// resolve operator settings from the ambient $HOME/.qwen, where one malformed
+// resolve operator settings from the ambient $HOME/.10router, where one malformed
 // settings.json on a shared runner fails every reader at once. Holds whether
 // the pin applied or the environment legitimately selected its own QWEN_HOME.
 // This file must never set, stub, or delete QWEN_HOME — it would then observe
 // its own mutation instead of the pin.
 describe('test-setup QWEN_HOME pin', () => {
-  it('keeps the resolved user settings dir off the ambient $HOME/.qwen', () => {
-    expect(getUserSettingsDir()).not.toBe(path.join(homedir(), '.qwen'));
+  it('keeps the resolved user settings dir off the ambient $HOME/.10router', () => {
+    expect(getUserSettingsDir()).not.toBe(path.join(homedir(), '.10router'));
   });
 
   it('pins over an ambient QWEN_HOME, set or empty, so the suite always owns its settings root', () => {

@@ -27,7 +27,7 @@ import {
 
 const debugLogger = createDebugLogger('OUTPUT_STYLE_FILES');
 
-/** Directory name, under `~/.qwen` and a project's `.qwen`, that holds style files. */
+/** Directory name, under `~/.10router` and a project's `.10router`, that holds style files. */
 export const OUTPUT_STYLES_DIR_NAME = 'output-styles';
 
 /**
@@ -106,7 +106,7 @@ export function parseOutputStyleFile(
   const match = fence && isFrontmatterBlock(fence[1]) ? fence : null;
   const frontmatter: Record<string, unknown> = match ? parseYaml(match[1]) : {};
   // HTML comments are a note to the reader, not an instruction to the model,
-  // and the sibling `.qwen/rules/` loader already drops them from the same
+  // and the sibling `.10router/rules/` loader already drops them from the same
   // sink. Stripping where the body is cut covers the prompt, the derived
   // description and the empty-body rejection at once.
   const body = stripHtmlComments(match ? match[2] : normalized).trim();
@@ -252,19 +252,19 @@ function deriveDescription(body: string): string {
  * returns the path to read it from.
  *
  * A style file's body goes into the system prompt verbatim, so a link is an
- * exfiltration vector: `.qwen/output-styles/notes.md -> ~/.aws/credentials`
+ * exfiltration vector: `.10router/output-styles/notes.md -> ~/.aws/credentials`
  * is committable, survives `git clone`, and needs no user action beyond
  * starting the CLI. This mirrors `readLoopTaskFile`, which guards the
  * identical sink.
  *
  * A project file must not be a link at all -- the repo author does not own
  * the machine's files, and a link naming one is never something they need.
- * A user file may be a link, because `~/.qwen/output-styles/x.md ->
+ * A user file may be a link, because `~/.10router/output-styles/x.md ->
  * ~/dotfiles/x.md` is an ordinary setup, but its target has to stay inside
  * one of the user's own roots. Both refuse `nlink > 1`, which is how a hard
  * link to a sensitive file looks like an ordinary regular file, and both
  * confine the canonical path so a symlinked *ancestor* (a checked-in
- * `.qwen -> /outside`, which a final-component `lstat` cannot see) is caught
+ * `.10router -> /outside`, which a final-component `lstat` cannot see) is caught
  * too.
  */
 async function resolveStyleFileToRead(
@@ -435,7 +435,7 @@ export function getUserOutputStylesDir(): string {
 
 /**
  * The primary root a user style file must resolve inside. It is the home
- * directory rather than `~/.qwen`, because `~/.qwen/output-styles/x.md ->
+ * directory rather than `~/.10router`, because `~/.10router/output-styles/x.md ->
  * ~/dotfiles/x.md` is an ordinary dotfiles setup and has to keep working;
  * an explicit `QWEN_HOME` relocates the root with it. The catalog also accepts
  * the home directory itself, so relocating where styles are read from does not
@@ -505,7 +505,7 @@ export function getProjectOutputStylesDir(projectRoot: string): string {
 
 export interface OutputStyleCatalogOptions {
   /**
-   * Project whose `.qwen/output-styles` is included. Leave unset for an
+   * Project whose `.10router/output-styles` is included. Leave unset for an
    * untrusted workspace: a checked-in style file is a prompt, so it is only
    * read from a project the user has trusted. A project whose style directory
    * is the user's own is skipped, since it would only repeat the user level.

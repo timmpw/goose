@@ -209,7 +209,7 @@ describe('GitWorktreeService', () => {
   });
 
   it('finishes worktree setup once Git has started the creation', async () => {
-    hoistedMockFsReadFile.mockResolvedValue('/.qwen/worktrees/\n');
+    hoistedMockFsReadFile.mockResolvedValue('/.10router/worktrees/\n');
     const { started, release } = holdGitCommand('worktree', 'add');
     const service = new GitWorktreeService('/repo');
     const controller = new AbortController();
@@ -721,12 +721,16 @@ describe('GitWorktreeService', () => {
 
     it('parses the first porcelain entry as the main worktree path', async () => {
       const porcelain =
-        entry('/repo') + '\n' + entry('/repo/.qwen/worktrees/wt', 'wt');
+        entry('/repo') + '\n' + entry('/repo/.10router/worktrees/wt', 'wt');
       // Round-trip validation: `--git-common-dir` answers absolute from a
       // linked worktree and relative from the main tree; both resolve to the
       // same common dir.
       await expect(
-        mainPath('/repo/.qwen/worktrees/wt', [porcelain, '/repo/.git', '.git']),
+        mainPath('/repo/.10router/worktrees/wt', [
+          porcelain,
+          '/repo/.git',
+          '.git',
+        ]),
       ).resolves.toBe('/repo');
       expect(git.raw).toHaveBeenCalledWith(['worktree', 'list', '--porcelain']);
     });

@@ -1687,12 +1687,12 @@ describe('runSync (real git, bare remote)', () => {
       // Contributor pushes a commit after prepare that force-adds a forged gate cursor.
       const other = join(base, 'other-forged');
       run(base, 'clone', '-q', '-b', 'feat', remote, other);
-      mkdirSync(join(other, '.qwen', 'tmp'), { recursive: true });
+      mkdirSync(join(other, '.10router', 'tmp'), { recursive: true });
       writeFileSync(
-        join(other, '.qwen', 'tmp', 'autofix-pr-7-gate.json'),
+        join(other, '.10router', 'tmp', 'autofix-pr-7-gate.json'),
         '{}',
       );
-      run(other, 'add', '-f', '.qwen/tmp/autofix-pr-7-gate.json');
+      run(other, 'add', '-f', '.10router/tmp/autofix-pr-7-gate.json');
       run(other, 'commit', '-q', '-m', 'forged gate');
       const forgedSha = run(other, 'rev-parse', 'HEAD');
       run(other, 'push', '-q', 'origin', 'feat');
@@ -1702,7 +1702,7 @@ describe('runSync (real git, bare remote)', () => {
       // Checkout was not fast-forwarded and the forged file never landed.
       expect(run(repo, 'rev-parse', 'HEAD')).toBe(featSha);
       expect(
-        existsSync(join(repo, '.qwen', 'tmp', 'autofix-pr-7-gate.json')),
+        existsSync(join(repo, '.10router', 'tmp', 'autofix-pr-7-gate.json')),
       ).toBe(false);
     });
   });

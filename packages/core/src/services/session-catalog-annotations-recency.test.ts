@@ -45,7 +45,7 @@ describe.skipIf(!hasLocalScanner)(
     beforeEach(() => {
       root = fs.mkdtempSync(path.join(tmpdir(), 'qwen-catalog-annotations-'));
       service = new SessionService(root, {
-        runtimeBaseDir: path.join(root, '.qwen'),
+        runtimeBaseDir: path.join(root, '.10router'),
       });
     });
 
