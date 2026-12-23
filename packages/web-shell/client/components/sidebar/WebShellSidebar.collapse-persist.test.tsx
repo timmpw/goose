@@ -3304,6 +3304,22 @@ describe('Recent sessions shared rows', () => {
     ).not.toContain('API review');
   });
 
+  it('adds an inline Delete beside Pin and Archive on Recent rows when delete is inline', async () => {
+    enableRecentSessions();
+    workspace.client.listWorkspaceSessionsPage.mockResolvedValue({
+      sessions: [active.sessions[0]],
+    });
+    renderSidebar(false, { sessionActions: { inlineItems: ['delete'] } });
+    await flushSidebar();
+    const recent = container.querySelector('[data-testid="recent-sessions"]')!;
+    const labels = [
+      ...recent.querySelectorAll<HTMLButtonElement>(
+        `.${sidebarStyles.sessionActionButton}`,
+      ),
+    ].map((button) => button.getAttribute('aria-label'));
+    expect(labels.slice(0, 3)).toEqual(['Pin', 'Archive', 'Delete']);
+  });
+
   it('refreshes Recent immediately after unpinning without waiting for polling', async () => {
     enableRecentSessions();
     active.sessions = [

@@ -43,6 +43,7 @@ import { ManualRecap } from './manual-recap';
 import { UserMessage } from './UserMessage';
 import { Button } from '../ui/button';
 import styles from './SystemMessage.module.css';
+import { ProviderErrorBanner } from '../../tenrouter/ProviderErrorBanner';
 
 declare const __QWEN_HTML_EXPORT__: true | undefined;
 
@@ -676,6 +677,26 @@ export const SystemMessage = memo(function SystemMessage({
             {t('background.pending')}
           </span>
         )}
+      </div>
+    );
+  }
+
+  const turnErrorKind =
+    data && typeof data === 'object' && 'errorKind' in data
+      ? String(data.errorKind)
+      : undefined;
+  if (
+    source === 'turn_error' &&
+    variant === 'error' &&
+    turnErrorKind !== 'loop_detected'
+  ) {
+    return (
+      <div className={styles.message}>
+        <ProviderErrorBanner
+          content={displayContent}
+          errorKind={turnErrorKind}
+          onRetry={showRetryHint ? onRetryClick : undefined}
+        />
       </div>
     );
   }

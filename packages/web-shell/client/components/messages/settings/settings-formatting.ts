@@ -240,6 +240,7 @@ export type SettingsPageItem =
   | { type: 'live' }
   | { type: 'connections' }
   | { type: 'archived-sessions' }
+  | { type: 'session-history' }
   | { type: 'workspace-directories' }
   | { type: 'desktop-conversations' }
   | { type: 'model-management' };

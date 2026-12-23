@@ -464,14 +464,6 @@ describe('SettingsMessage search, modified filter, reset, scope clarity, and res
     expect(container.querySelector('section')?.textContent).toContain(
       'This browser',
     );
-
-    // Experimental category shows Daemon badge on Live Voice card inside the content pane
-    // (scoped to <section> so the sidebar's Daemon category button cannot satisfy it).
-    const expNav = Array.from(
-      container.querySelectorAll<HTMLButtonElement>('nav button'),
-    ).find((b) => b.textContent?.includes('Experimental'));
-    act(() => expNav?.click());
-    expect(container.querySelector('section')?.textContent).toContain('Daemon');
   });
 
   it('lists every pending restart setting by name in the top banner and keeps it visible across categories', async () => {
@@ -709,26 +701,6 @@ describe('SettingsMessage search, modified filter, reset, scope clarity, and res
         '[data-reset-setting="general.cleanupPeriodDays"]',
       ),
     ).not.toBeNull();
-  });
-
-  it('matches Local Control and Live Voice cards in cross-category search and announces result counts in a live status region', () => {
-    const container = renderPanel(
-      makeState(multiCategorySettings(), vi.fn(), liveSetup(true)),
-    );
-
-    setSearchValue(container, 'local control');
-    const section = container.querySelector('section');
-    const statusRegion = section?.querySelector('[role="status"]');
-    expect(statusRegion).not.toBeNull();
-    expect(statusRegion?.textContent).toBe('1 matching setting');
-    expect(section?.textContent).toContain('Local Control');
-    expect(section?.textContent).not.toContain('No settings match');
-
-    setSearchValue(container, 'Qwen Live');
-    expect(section?.querySelector('[role="status"]')?.textContent).toBe(
-      '1 matching setting',
-    );
-    expect(section?.textContent).toContain('Qwen Live');
   });
 
   it('tracks concurrent in-flight resets independently via per-key busyKeys', async () => {

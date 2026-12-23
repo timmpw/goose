@@ -936,6 +936,9 @@ import {
 } from './utils/todos';
 import { ThemeProvider, type ThemePresetOptions } from './themeContext';
 import { createSettingsResetHandler } from './settings-reset-effects';
+import { rememberLastModel, useRestoreLastModel } from './tenrouter/lastModel';
+import { useLastWorkspace } from './tenrouter/lastWorkspace';
+import { SessionHistorySection } from './tenrouter/SessionHistorySection';
 import { resolvePreset, editStyle, syncPortalPreset } from './themes/presets';
 import { BrowserAppearanceContext } from './themes/useBrowserAppearance';
 import {
@@ -13421,6 +13424,13 @@ export function App({
     },
     [selectWelcomeModel],
   );
+  useRestoreLastModel({
+    sessionId: connection.sessionId,
+    models: connection.models,
+    currentModel,
+    explicitSelectionRef: explicitWelcomeSelection,
+    selectModel: selectWelcomeModel,
+  });
   /**
    * Whether a local action must be held back because a Goal owns the session.
    * Reads the latest connection through the ref so callers get the gate as of
@@ -18991,6 +19001,22 @@ export function App({
     },
     [createNewSession, setPendingSessionContext],
   );
+  useLastWorkspace({
+    ready:
+      connection.status === 'connected' &&
+      !connection.loadingTranscript &&
+      !connection.missingSession,
+    sessionId: connection.sessionId,
+    sessionWorkspaceCwd: connection.workspaceCwd,
+    draftWorkspaceCwd:
+      selectedWorkspaceCwd ??
+      (pendingSessionContext?.kind === 'workspace'
+        ? pendingSessionContext.cwd
+        : undefined),
+    pinnedWorkspaceCwd: lockedWorkspaceCwd ?? initialSelectedWorkspaceCwd,
+    workspaces: ordinaryWorkspaces,
+    switchWorkspace,
+  });
 
   /** Refreshes once and switches only from the accepted capability snapshot. */
   const reconcileAddedWorkspace = useCallback(
@@ -25430,6 +25456,7 @@ export function App({
       if (sessionWriteBlockedRef.current) return false;
       if (!connectionRef.current.sessionId) {
         selectWelcomeModel(modelId);
+        rememberLastModel(modelId);
         return true;
       }
       // Drive the shared busy flag so the model-management rows disable while a
@@ -25449,6 +25476,7 @@ export function App({
             return false;
           }
           recordModelSwitch(modelShortcutsKey, modelId, modelRoutes);
+          rememberLastModel(modelId);
           setPendingModel(modelId);
           return true;
         })
@@ -27846,6 +27874,20 @@ export function App({
                 <div
                   ref={setArchivedSessionsTarget}
                   data-web-shell-archived-sessions
+                />
+              ) : undefined
+            }
+            sessionHistory={
+              projectFeaturesAvailable ? (
+                <SessionHistorySection
+                  currentSessionId={connection.sessionId}
+                  onOpenSession={handleOpenSessionFromOverview}
+                  onCurrentSessionRemoved={handleCurrentSessionRemoved}
+                  onOpenOverview={
+                    canOpenSessionsOverview
+                      ? openSessionsOverviewFromSidebar
+                      : undefined
+                  }
                 />
               ) : undefined
             }

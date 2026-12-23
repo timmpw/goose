@@ -123,6 +123,8 @@ interface SettingsMessageProps {
   /** Browser-local remote computer catalog and connection controls. */
   connections?: ReactNode;
   archivedSessions?: ReactNode;
+  /** The full conversation list, shown as the Session history category. */
+  sessionHistory?: ReactNode;
   /**
    * Extra-directory management for the selected workspace. Rendered only on
    * the Workspace scope tab; omitted when the daemon cannot manage them.
@@ -188,6 +190,7 @@ export function SettingsMessage({
   modelPreferencesWorkspaceCwd,
   connections,
   archivedSessions,
+  sessionHistory,
   workspaceDirectoriesSection,
   desktopConversationsSection,
   workspaceControl,
@@ -279,6 +282,7 @@ export function SettingsMessage({
   const hasModelManagement = Boolean(modelManagementSectionProps);
   const hasConnections = Boolean(connections);
   const hasArchivedSessions = Boolean(archivedSessions);
+  const hasSessionHistory = Boolean(sessionHistory);
   const hasWorkspaceDirectories = Boolean(workspaceDirectoriesSection);
   const hasDesktopConversations = Boolean(desktopConversationsSection);
   const buildCategories = useCallback(
@@ -294,6 +298,7 @@ export function SettingsMessage({
         hasModelManagement,
         hasConnections,
         hasArchivedSessions,
+        hasSessionHistory,
         hasWorkspaceDirectories,
         hasDesktopConversations,
         presentation,
@@ -310,6 +315,7 @@ export function SettingsMessage({
       hasModelManagement,
       hasConnections,
       hasArchivedSessions,
+      hasSessionHistory,
       hasWorkspaceDirectories,
       hasDesktopConversations,
       presentation,
@@ -690,6 +696,7 @@ export function SettingsMessage({
     advancedRows,
     showModelManagement,
     showArchivedSessions,
+    showSessionHistory,
     showConnections,
     showWorkspaceDirectories,
     showDesktopConversations,
@@ -700,7 +707,9 @@ export function SettingsMessage({
   );
 
   const showScopeTabs =
-    activeGroup?.id !== 'Connections' && !showArchivedSessions;
+    activeGroup?.id !== 'Connections' &&
+    !showArchivedSessions &&
+    !showSessionHistory;
   const showFilterToolbar =
     Boolean(activeGroup) && showScopeTabs && !showInitialLoading;
 
@@ -749,6 +758,7 @@ export function SettingsMessage({
     Boolean(showModelManagement && modelManagementSectionProps) ||
     Boolean(showConnections && connections) ||
     Boolean(showArchivedSessions) ||
+    Boolean(showSessionHistory && sessionHistory) ||
     Boolean(showWorkspaceDirectories && workspaceDirectoriesSection) ||
     Boolean(showDesktopConversations && desktopConversationsSection);
 
@@ -1132,6 +1142,7 @@ export function SettingsMessage({
                     {archivedSessions}
                   </div>
                 )}
+                {showSessionHistory && sessionHistory}
                 {showWorkspaceDirectories && workspaceDirectoriesSection}
                 {showDesktopConversations && desktopConversationsSection}
                 {!hasVisibleCategoryContent && (

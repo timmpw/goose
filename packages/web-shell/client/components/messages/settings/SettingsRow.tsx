@@ -12,6 +12,7 @@ import {
   DatabaseIcon,
   FileSearchIcon,
   FlaskConicalIcon,
+  HistoryIcon,
   MonitorIcon,
   PaletteIcon,
   ServerIcon,
@@ -33,29 +34,31 @@ export function CategoryIcon({ category }: { category: string }) {
   const Icon =
     normalized === 'archived'
       ? ArchiveIcon
-      : normalized === 'desktop'
-        ? MonitorIcon
-        : normalized === 'review'
-          ? FileSearchIcon
-          : normalized.includes('ui')
-            ? PaletteIcon
-            : normalized.includes('tool')
-              ? WrenchIcon
-              : normalized.includes('context')
-                ? DatabaseIcon
-                : normalized.includes('privacy')
-                  ? ShieldIcon
-                  : normalized.includes('model')
-                    ? BotIcon
-                    : normalized.includes('connection')
-                      ? CableIcon
-                      : normalized.includes('daemon')
-                        ? ServerIcon
-                        : normalized.includes('advanced')
-                          ? SlidersHorizontalIcon
-                          : normalized.includes('experimental')
-                            ? FlaskConicalIcon
-                            : Settings2Icon;
+      : normalized === 'history'
+        ? HistoryIcon
+        : normalized === 'desktop'
+          ? MonitorIcon
+          : normalized === 'review'
+            ? FileSearchIcon
+            : normalized.includes('ui')
+              ? PaletteIcon
+              : normalized.includes('tool')
+                ? WrenchIcon
+                : normalized.includes('context')
+                  ? DatabaseIcon
+                  : normalized.includes('privacy')
+                    ? ShieldIcon
+                    : normalized.includes('model')
+                      ? BotIcon
+                      : normalized.includes('connection')
+                        ? CableIcon
+                        : normalized.includes('daemon')
+                          ? ServerIcon
+                          : normalized.includes('advanced')
+                            ? SlidersHorizontalIcon
+                            : normalized.includes('experimental')
+                              ? FlaskConicalIcon
+                              : Settings2Icon;
   return <Icon data-icon="inline-start" aria-hidden="true" />;
 }
 

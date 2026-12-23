@@ -73,7 +73,7 @@ describe('remote connection diagnostics i18n', () => {
     expect(en('remoteAccess.certificateTrust')).toContain('rootCA.pem');
     expect(zh('remoteAccess.certificateTrust')).toContain('rootCA.pem');
     expect(getTranslator('ru')('remoteAccess.certificateFingerprint')).toBe(
-      'SHA-256 fingerprint',
+      'Отпечаток SHA-256',
     );
   });
 });

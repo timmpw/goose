@@ -1,0 +1,113 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--web-shell-text-base, 16px);
+  font-weight: 600;
+}
+
+.description {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--web-shell-text-sm, 14px);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status,
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  color: var(--muted-foreground);
+  font-size: var(--web-shell-text-sm, 14px);
+}
+
+.error {
+  padding: 0;
+  color: var(--destructive);
+}
+
+.count {
+  color: var(--muted-foreground);
+  font-size: var(--web-shell-text-xs, 12px);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  list-style: none;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 6px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--border);
+}
+
+.row:hover,
+.row[data-current] {
+  background: var(--muted);
+}
+
+.open {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.title {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: var(--web-shell-text-sm, 14px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: var(--web-shell-text-xs, 12px);
+}
+
+.delete {
+  opacity: 0;
+  color: var(--destructive);
+}
+
+.row:hover .delete,
+.delete:focus-visible {
+  opacity: 1;
+}

@@ -4616,6 +4616,8 @@ beforeEach(() => {
   localStorage.removeItem('qwen-code-web-shell-environment-panel-open');
   localStorage.removeItem('qwen-code-web-shell-right-panel-state');
   localStorage.removeItem('qwen-code-web-shell-details-children');
+  localStorage.removeItem('tenrouter:last-model');
+  localStorage.removeItem('tenrouter:last-workspace');
   Object.defineProperty(document, 'hidden', {
     configurable: true,
     get: () => false,

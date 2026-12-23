@@ -1,0 +1,6 @@
+.row {
+  flex: none;
+  margin-top: 4px;
+  padding: 6px 4px 2px;
+  border-top: 1px solid var(--border);
+}

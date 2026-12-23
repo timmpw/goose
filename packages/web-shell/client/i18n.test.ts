@@ -2031,7 +2031,7 @@ describe('autofix-pr entry points catalog parity', () => {
 });
 
 // The zh coverage sweep (docs/design/web-shell-zh-coverage.md): new keys ship
-// in EN + zh-CN + zh-TW; ru keeps the partial-catalog EN fallback (#13391).
+// in EN + zh-CN + zh-TW; the 10Router fork also ships them in ru.
 const ZH_COVERAGE_NEW_KEYS = [
   'artifact.detailTitle',
   'artifact.automationSnapshot',
@@ -2120,12 +2120,12 @@ const INVARIANT_PROTOCOL_KEYS = new Set<string>([
 ]);
 
 describe('zh coverage sweep catalog parity', () => {
-  it('carries every new key in EN, zh-CN, and zh-TW, with ru falling back to EN', () => {
+  it('carries every new key in EN, zh-CN, zh-TW, and ru', () => {
     const vars = { title: 'Files', name: 'a.png', path: '/w/a.md', error: 'x' };
     for (const key of ZH_COVERAGE_NEW_KEYS) {
       const en = getTranslator('en')(key, vars);
       expect(en).not.toBe(key);
-      for (const language of ['zh-CN', 'zh-TW'] as const) {
+      for (const language of ['zh-CN', 'zh-TW', 'ru'] as const) {
         const translated = getTranslator(language)(key, vars);
         expect(translated).not.toBe(key);
         if (INVARIANT_PROTOCOL_KEYS.has(key)) {
@@ -2137,7 +2137,6 @@ describe('zh coverage sweep catalog parity', () => {
           expect(`${key}: ${translated}`).not.toMatch(SIMPLIFIED_ONLY_GLYPHS);
         }
       }
-      expect(getTranslator('ru')(key, vars)).toBe(en);
     }
   });
 

@@ -66,6 +66,7 @@ import {
   ModelPickerContent,
   useModelPickerOverlays,
 } from './ModelPickerContent';
+import { PickerEffortRow } from '../tenrouter/PickerEffortRow';
 import type { WebShellModelRouteHealth } from './model-health';
 import {
   buildModelTriggerTooltip,
@@ -1341,6 +1342,9 @@ function ToolbarPopover({
         }}
       >
         {list}
+        {pickerContext && (
+          <PickerEffortRow>{reasoningControls}</PickerEffortRow>
+        )}
         {hoverCard.hoverCard}
       </PopoverContent>
     </Popover>

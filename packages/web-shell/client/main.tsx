@@ -262,7 +262,12 @@ export function StandaloneApp({
   managedAgentProvider?: ManagedAgentProvider;
 }) {
   const macosOverlayTitlebar = hasMacOSOverlayTitlebar();
-  const defaultFooterItems = useMemo(() => resolveDefaultFooterItems(), []);
+  // Session history lives in Settings, so the sidebar drops its overview entry.
+  const defaultFooterItems = useMemo(
+    () =>
+      resolveDefaultFooterItems().filter((item) => item !== 'sessionsOverview'),
+    [],
+  );
   // The entry's own opinion — an explicit URL param or a stored in-app
   // choice. Passed down as the `theme`/`language` host props; `undefined`
   // lets App resolve the daemon's effective settings instead (#11955).
@@ -427,6 +432,10 @@ export function StandaloneApp({
                       },
                       footer: {
                         items: defaultFooterItems,
+                      },
+                      // Delete sits beside Pin and Archive on row hover.
+                      sessionActions: {
+                        inlineItems: ['delete'],
                       },
                     },
                     showToolCalls: true,

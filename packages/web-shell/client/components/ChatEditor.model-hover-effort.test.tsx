@@ -481,11 +481,18 @@ describe('ChatEditor model hover card and mobile slider', () => {
     expect(
       document.querySelectorAll('[data-web-shell-toolbar-popover]'),
     ).toHaveLength(1);
+    // The only effort control in the popover is the slider pinned under the
+    // model list.
     expect(
-      document.querySelector(
+      document.querySelectorAll(
         '[data-web-shell-toolbar-popover] [data-web-shell-model-reasoning]',
       ),
-    ).toBeNull();
+    ).toHaveLength(1);
+    expect(
+      document.querySelector(
+        '[data-web-shell-toolbar-popover] [data-tenrouter-picker-effort] [data-web-shell-model-reasoning]',
+      ),
+    ).not.toBeNull();
   });
 
   it('ignores a second effort change while the first is pending in the hover card', async () => {

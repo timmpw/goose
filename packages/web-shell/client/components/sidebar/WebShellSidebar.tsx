@@ -7611,8 +7611,12 @@ export function WebShellSidebar({
         (item) => !inlineActions.includes(item),
       );
       const showMoreActions = menuActions.length > 0;
+      const recentInlineIds = inlineActionItems.has('delete')
+        ? (['pin', 'archive', 'delete'] as const)
+        : (['pin', 'archive'] as const);
       const sessionActionCount =
-        (recent ? 2 : inlineActions.length) + Number(showMoreActions);
+        (recent ? recentInlineIds.length : inlineActions.length) +
+        Number(showMoreActions);
       const touchActionSheetAvailable =
         actions.length > 0 || sessionActionItems.has('details');
       const openRowActionSheet = (triggerEl?: HTMLElement | null) => {
@@ -7833,11 +7837,17 @@ export function WebShellSidebar({
                     {!useActionSheet && sessionActionCount > 0 && (
                       <SessionActionsSlot>
                         {recent &&
-                          (['pin', 'archive'] as const).map((id) => {
+                          recentInlineIds.map((id) => {
                             const action = actions.find(
                               (item) => item.id === id,
                             );
-                            const Icon = id === 'pin' ? PinIcon : ArchiveIcon;
+                            if (id === 'delete' && !action) return null;
+                            const Icon =
+                              id === 'pin'
+                                ? PinIcon
+                                : id === 'delete'
+                                  ? Trash2Icon
+                                  : ArchiveIcon;
                             const label = action?.label ?? t(`sidebar.${id}`);
                             const disabledTitle =
                               standalone && id === 'pin'
@@ -7860,6 +7870,11 @@ export function WebShellSidebar({
                                 aria-label={label}
                                 title={disabledTitle}
                                 onClick={action?.onSelect}
+                                style={
+                                  id === 'delete' && !action?.disabled
+                                    ? { color: 'var(--destructive, #dc2626)' }
+                                    : undefined
+                                }
                               >
                                 <Icon size={16} strokeWidth={1.2} />
                               </button>

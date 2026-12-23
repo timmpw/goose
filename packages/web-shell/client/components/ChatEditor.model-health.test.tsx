@@ -282,9 +282,8 @@ describe('ChatEditor model route health UI', () => {
       'button[data-model-id="ds-slow-403"]',
     );
     expect(slowRow).not.toBeNull();
-    expect(slowRow?.getAttribute('aria-label')).toBe(
-      '[IdeaLab] deepseek-v4.1-flash',
-    );
+    // The provider-name prefix is dropped from picker labels.
+    expect(slowRow?.getAttribute('aria-label')).toBe('deepseek-v4.1-flash');
     expect(slowRow?.textContent).toContain('403×3');
 
     // Toggle sort to Health & speed -> healthy provider-fast moves to top, unhealthy 403 moves to bottom.

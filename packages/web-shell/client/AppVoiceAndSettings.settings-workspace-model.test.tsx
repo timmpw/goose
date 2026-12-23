@@ -137,9 +137,9 @@ describe('App Settings workspace model management', () => {
       secondaryConfigs,
     );
     expect(testState.latestModelManagement?.currentModelId).toBeUndefined();
-    // Catalog mutations stay enabled and reach this workspace through the
-    // workspace-qualified routes; only the session's chat model is suppressed.
-    expect(testState.latestModelManagement?.allowAdd).toBe(true);
+    // 10Router is the only provider, so Settings never offers adding one;
+    // deletion still reaches this workspace through workspace-qualified routes.
+    expect(testState.latestModelManagement?.allowAdd).toBe(false);
     expect(testState.latestModelManagement?.allowDelete).toBe(true);
     expect(testState.latestModelManagement?.allowSelect).toBe(false);
     expect(testState.latestModelManagement?.selectionDisabled).toBe(true);

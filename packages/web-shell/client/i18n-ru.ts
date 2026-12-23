@@ -28,6 +28,8 @@ import { ARTIFACT_LIBRARY_MESSAGES_RU } from './components/managed/managed-artif
 import { WORKSPACE_ARTIFACT_LIBRARY_MESSAGES_RU } from './components/artifacts/workspace-artifact-library-messages.js';
 import { CONTEXT_COMPRESSION_UX_MESSAGES_RU } from './components/context-compression-ux-messages.js';
 import { ARCHIVED_SESSIONS_MESSAGES_RU } from './components/sidebar/archived-sessions-messages.js';
+import { TENROUTER_MESSAGES_RU } from './tenrouter/messages.js';
+import { RU_CATALOG_GAPS } from './tenrouter/i18n-ru-gaps.js';
 import { PR_ATTENTION_MESSAGES_RU } from './components/sidebar/pr-attention-messages.js';
 import { SESSION_STACK_MESSAGES_RU } from './components/sidebar/session-stack-lifecycle-messages.js';
 import { BACKGROUND_STATUS_MESSAGES_RU } from './components/background-status-messages.js';
@@ -138,4 +140,6 @@ export const RU: Messages = {
   ...WORKSPACE_REMOVAL_MESSAGES_RU,
   'sidebar.sessionPrOpenExternal': (v) =>
     `Открыть пул-реквест #${v?.number ?? ''} на GitHub`,
+  ...RU_CATALOG_GAPS,
+  ...TENROUTER_MESSAGES_RU,
 };

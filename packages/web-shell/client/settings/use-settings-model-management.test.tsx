@@ -49,7 +49,7 @@ it('keeps the active-session catalog and actions for the current workspace', () 
   expect(props.providers).toEqual([primaryProvider]);
   expect(props.configurations).toEqual([primaryConfiguration]);
   expect(props.currentModelId).toBe('a(openai)');
-  expect(props.allowAdd).toBe(true);
+  expect(props.allowAdd).toBe(false);
   expect(props.allowDelete).toBe(true);
   expect(props.selectionDisabled).toBe(false);
   expect(props.busy).toBe(true);
@@ -78,9 +78,9 @@ it('aggregates loading and surfaces the configuration error for a secondary work
   expect(args.onSelectModel).not.toHaveBeenCalled();
   expect(props.allowSelect).toBe(false);
   expect(props.suppressCurrent).toBe(true);
-  // Catalog mutations reach this workspace through the workspace-qualified
-  // routes, so adding stays available while the chat model does not.
-  expect(props.allowAdd).toBe(true);
+  // 10Router is the only provider, so Settings never offers adding one;
+  // the handler itself still opens the hub key dialog when invoked.
+  expect(props.allowAdd).toBe(false);
   props.onAddModel();
   expect(args.setShowAuthDialog).toHaveBeenCalledWith(true);
 });

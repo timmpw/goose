@@ -48,6 +48,7 @@ export interface SettingsCategoryView {
   showModelManagement: boolean;
   modelPreferencesCwd: string | undefined;
   showArchivedSessions: boolean;
+  showSessionHistory: boolean;
   showConnections: boolean;
   showWorkspaceDirectories: boolean;
   showDesktopConversations: boolean;
@@ -64,6 +65,7 @@ export function selectSettingsCategoryView(
         item.type !== 'model-management' &&
         item.type !== 'connections' &&
         item.type !== 'archived-sessions' &&
+        item.type !== 'session-history' &&
         item.type !== 'workspace-directories' &&
         item.type !== 'desktop-conversations',
     ) ?? [];
@@ -108,6 +110,9 @@ export function selectSettingsCategoryView(
     showModelManagement,
     modelPreferencesCwd,
     showArchivedSessions: activeGroup?.id === 'Archived',
+    showSessionHistory:
+      activeGroup?.items.some((item) => item.type === 'session-history') ??
+      false,
     showConnections:
       activeGroup?.items.some((item) => item.type === 'connections') ?? false,
     showWorkspaceDirectories:
@@ -132,6 +137,7 @@ export interface BuildSettingsPageCategoriesArgs {
   hasModelManagement: boolean;
   hasConnections: boolean;
   hasArchivedSessions: boolean;
+  hasSessionHistory?: boolean;
   hasWorkspaceDirectories: boolean;
   hasDesktopConversations: boolean;
   presentation?: WebShellSettingsOptions;
@@ -150,6 +156,7 @@ export function buildSettingsPageCategories({
   hasModelManagement,
   hasConnections,
   hasArchivedSessions,
+  hasSessionHistory = false,
   hasWorkspaceDirectories,
   hasDesktopConversations,
   presentation,
@@ -251,6 +258,13 @@ export function buildSettingsPageCategories({
       items: [{ type: 'connections' }],
     });
   }
+  if (hasSessionHistory) {
+    groups.push({
+      id: 'History',
+      label: formatSettingCategory('History', t),
+      items: [{ type: 'session-history' }],
+    });
+  }
   if (hasArchivedSessions) {
     groups.push({
       id: 'Archived',
@@ -293,7 +307,8 @@ export function buildSettingsPageCategories({
                   ? 'builtin:local-control'
                   : item.type === 'connections'
                     ? 'builtin:connections'
-                    : item.type === 'archived-sessions'
+                    : item.type === 'archived-sessions' ||
+                        item.type === 'session-history'
                       ? 'builtin:archived-sessions'
                       : item.type === 'workspace-directories'
                         ? 'builtin:workspace-directories'

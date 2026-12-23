@@ -109,6 +109,9 @@ export function buildSettingsModelManagementProps(
       : undefined;
   return {
     ...args.policy,
+    // 10Router is the only provider: the hub key is managed through /auth,
+    // so Settings offers no "add provider" entry point.
+    allowAdd: false,
     providers: args.providersState.providers,
     providerWarnings: args.providersState.data?.errors,
     configurations: args.modelConfigurations.models,

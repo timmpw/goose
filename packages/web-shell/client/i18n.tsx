@@ -27,6 +27,7 @@ import { WORKSPACE_ARTIFACT_LIBRARY_MESSAGES_EN } from './components/artifacts/w
 import { CONTEXT_COMPRESSION_UX_MESSAGES_EN } from './components/context-compression-ux-messages.js';
 import { MANAGED_DELIVERABLES_MESSAGES_EN } from './components/managed/managed-deliverables-messages.js';
 import { ARCHIVED_SESSIONS_MESSAGES_EN } from './components/sidebar/archived-sessions-messages.js';
+import { TENROUTER_MESSAGES_EN } from './tenrouter/messages.js';
 import { PR_ATTENTION_MESSAGES_EN } from './components/sidebar/pr-attention-messages.js';
 import { SESSION_STACK_MESSAGES_EN } from './components/sidebar/session-stack-lifecycle-messages.js';
 import { BACKGROUND_STATUS_MESSAGES_EN } from './components/background-status-messages.js';
@@ -5997,6 +5998,7 @@ Write the explanation as a self-contained single-file HTML (inline CSS, no exter
   ...EVENT_INBOX_MESSAGES_EN,
   ...CHANNELS_HUB_MESSAGES_EN,
   ...WORKSPACE_REMOVAL_MESSAGES_EN,
+  ...TENROUTER_MESSAGES_EN,
 };
 
 /**

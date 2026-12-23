@@ -1,3 +1,5 @@
+import { describeModel } from '../tenrouter/modelDisplay';
+
 export function getModelDisplayName(modelId: string): string {
-  return modelId.replace(/\([^()]+\)$/, '');
+  return describeModel(modelId).label;
 }

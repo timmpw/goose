@@ -30,6 +30,7 @@ import { buildModelRowTitle, ModelHealthMetaRow } from './ModelHealthBadge';
 import type { ModelShortcutItem } from './model-shortcuts';
 import { ModelVendorIcon } from './ModelVendorIcon';
 import { UnavailableModelTooltip } from './UnavailableModelTooltip';
+import { ModelSubtitle } from '../tenrouter/ModelSubtitle';
 import type { ToolbarDropdownItem } from './toolbarDropdown';
 import styles from './ChatEditor.module.css';
 
@@ -231,6 +232,12 @@ export function ToolbarDropdownRow({
         {!pickerContext && item.description && (
           <span className={styles.dropdownItemDesc}>{item.description}</span>
         )}
+        {pickerContext && (
+          <ModelSubtitle
+            modelId={item.id}
+            className={styles.dropdownItemDesc}
+          />
+        )}
       </span>
       {activeHealth && !mobileSheet && activeHealthSummary && (
         <ModelHealthMetaRow health={activeHealth} language={language} />
@@ -257,6 +264,12 @@ export function ToolbarDropdownRow({
         )}
         {!pickerContext && item.description && (
           <span className={styles.dropdownItemDesc}>{item.description}</span>
+        )}
+        {pickerContext && (
+          <ModelSubtitle
+            modelId={item.id}
+            className={styles.dropdownItemDesc}
+          />
         )}
       </span>
       {activeHealth && !mobileSheet && activeHealthSummary && (

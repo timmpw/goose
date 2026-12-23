@@ -99,7 +99,8 @@ export interface ServeHost {
 
 const defaultServeHost: ServeHost = {
   getVersion: async () => process.env['CLI_VERSION'] || 'unknown',
-  getDefaultSandboxImage: async () => process.env['CLI_SANDBOX_IMAGE_URI'],
+  getDefaultSandboxImage: async () =>
+    process.env['CLI_SANDBOX_IMAGE_URI'] || undefined,
 };
 
 let activeServeHost: ServeHost = defaultServeHost;

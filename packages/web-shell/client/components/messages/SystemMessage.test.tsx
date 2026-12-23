@@ -431,10 +431,12 @@ describe('SystemMessage — terminal turn error copy', () => {
         />,
       );
       const copyButton = container.querySelector<HTMLButtonElement>(
-        'button[aria-label="Copy"]',
+        'button[data-tenrouter-error-copy]',
       );
       expect(copyButton).not.toBeNull();
-      expect(container.textContent).toContain('Press Ctrl+Y to retry');
+      expect(
+        container.querySelector('button[title^="Press Ctrl+Y to retry"]'),
+      ).not.toBeNull();
 
       await act(async () => {
         copyButton?.click();
@@ -488,7 +490,7 @@ describe('SystemMessage — terminal turn error copy', () => {
         />,
       );
       const copyButton = container.querySelector<HTMLButtonElement>(
-        'button[aria-label="Copy"]',
+        'button[data-tenrouter-error-copy]',
       );
 
       await act(async () => {
@@ -522,7 +524,9 @@ describe('SystemMessage — terminal turn error copy', () => {
       />,
     );
 
-    expect(container.querySelector('button[aria-label="Copy"]')).not.toBeNull();
+    expect(
+      container.querySelector('button[data-tenrouter-error-copy]'),
+    ).not.toBeNull();
     expect(container.textContent).not.toContain('retry');
   });
 
