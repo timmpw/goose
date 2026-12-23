@@ -268,6 +268,8 @@ describe('FileChangedWatcher with real files', { timeout: CEILING_MS }, () => {
       }, waitOptions);
       expect(notify.mock.calls).toHaveLength(2);
     },
+    // chokidar can drop an add in its readdir-then-watch window on Linux.
+    { retry: 2 },
   );
 
   it('watches both missing static files without traversing siblings and retains dynamic recursion', async () => {

@@ -53,7 +53,7 @@ for (const dir of workspaceDirs) {
     const hit = failure.exec(body);
     if (!hit) continue;
     const message = decode(hit[2] ?? hit[1])
-      .replace(/\x1b\[[0-9;]*m/g, '')
+      .replace(/\x1b?\[[0-9;]*m/g, '')
       .split('\n')[0]
       .slice(0, 300);
     failed.push(`${decode(file)} > ${decode(name)}\n    ${message}`);
@@ -62,6 +62,19 @@ for (const dir of workspaceDirs) {
   total += failed.length;
   console.log(
     `::error title=${escapeProperty(`${pkg}: ${failed.length} failed test(s)`)}::${escapeData(failed.join('\n'))}`,
+  );
+}
+// A run can fail outside any test case (unhandled errors, a crashed worker,
+// a timeout); junit has nothing then, so surface the tail of the raw output.
+const outputLog = join(root, 'test-output.log');
+if (total === 0 && existsSync(outputLog)) {
+  const tail = readFileSync(outputLog, 'utf8')
+    .replace(/\x1b\[[0-9;]*m/g, '')
+    .split('\n')
+    .slice(-80)
+    .join('\n');
+  console.log(
+    `::error title=${escapeProperty('Test output tail')}::${escapeData(tail)}`,
   );
 }
 console.log(`junit-annotations: ${total} failed test(s)`);

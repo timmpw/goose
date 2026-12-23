@@ -112,9 +112,10 @@ jobs:
         run: 'npm run build && npm run bundle'
 
       - name: 'Test'
+        shell: 'bash'
         env:
           NODE_OPTIONS: '--max-old-space-size=3072'
-        run: '${{ matrix.run }}'
+        run: 'set -o pipefail; ${{ matrix.run }} 2>&1 | tee test-output.log'
 
       - name: 'Annotate failed tests'
         if: '${{ always() }}'
