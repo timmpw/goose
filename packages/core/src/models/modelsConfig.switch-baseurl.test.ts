@@ -116,6 +116,26 @@ describe('ModelsConfig.switchModel baseUrl overrides', () => {
       initialAuthType: AuthType.USE_OPENAI,
       modelProvidersConfig: {
         openai: [{ id: 'alpha' }],
+        gemini: [{ id: 'gemini-pro' }],
+      },
+      generationConfig: { model: 'alpha', baseUrl: gateway },
+      generationConfigSources: {
+        model: { kind: 'settings', detail: 'model.name' },
+        baseUrl: { kind: 'settings', settingsPath: 'security.auth.baseUrl' },
+      },
+      baseUrlOverrideLayers: {
+        settings: { baseUrl: gateway },
+      },
+    });
+    await models.switchModel(AuthType.USE_GEMINI, 'gemini-pro');
+    expect(models.getGenerationConfig().baseUrl).toBe(gateway);
+  });
+
+  it('never applies an ambient baseUrl override to the 10Router anthropic route', async () => {
+    const models = new ModelsConfig({
+      initialAuthType: AuthType.USE_OPENAI,
+      modelProvidersConfig: {
+        openai: [{ id: 'alpha' }],
         anthropic: [{ id: 'claude' }],
       },
       generationConfig: { model: 'alpha', baseUrl: gateway },
@@ -128,7 +148,7 @@ describe('ModelsConfig.switchModel baseUrl overrides', () => {
       },
     });
     await models.switchModel(AuthType.USE_ANTHROPIC, 'claude');
-    expect(models.getGenerationConfig().baseUrl).toBe(gateway);
+    expect(models.getGenerationConfig().baseUrl).not.toBe(gateway);
   });
 
   it('refreshes live env overrides on syncAfterAuthRefresh', () => {

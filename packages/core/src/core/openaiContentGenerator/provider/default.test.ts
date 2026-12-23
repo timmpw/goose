@@ -63,7 +63,7 @@ const hello = (model: string, extra: Record<string, unknown> = {}) =>
     ...extra,
   }) as OpenAI.Chat.ChatCompletionCreateParams;
 
-const UA = `QwenCode/1.0.0 (${process.platform}; ${process.arch})`;
+const UA = `10Router/1.0.0 (${process.platform}; ${process.arch})`;
 
 describe('DefaultOpenAICompatibleProvider', () => {
   const MAX_OUTPUT_TOKENS_ENV = 'QWEN_CODE_MAX_OUTPUT_TOKENS';
@@ -183,7 +183,7 @@ describe('DefaultOpenAICompatibleProvider', () => {
       const headers = provider.buildHeaders();
 
       expect(headers).toEqual({
-        'User-Agent': `QwenCode/unknown (${process.platform}; ${process.arch})`,
+        'User-Agent': `10Router/unknown (${process.platform}; ${process.arch})`,
       });
     });
   });

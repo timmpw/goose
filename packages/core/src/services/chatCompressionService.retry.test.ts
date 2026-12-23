@@ -17,7 +17,6 @@ import type { BaseLlmClient } from '../core/baseLlmClient.js';
 import type { LlmChat } from '../core/llm-chat.js';
 import { AuthType } from '../core/contentGenerator.js';
 import * as sideQueryModule from '../utils/sideQuery.js';
-import { retryWithBackoff } from '../utils/retry.js';
 import { modelText, userText } from '../test-utils/model-fixtures.js';
 import { markApiHistoryPrompt } from '../utils/api-history-metadata.js';
 
@@ -337,38 +336,6 @@ describe('ChatCompressionService retry policy and API error detail', () => {
       CompressionStatus.COMPRESSION_FAILED_API_ERROR,
     );
     expect(result.info.apiErrorDetail).toBe('HTTP 429 (rate-limit)');
-  });
-
-  it('surfaces the Qwen OAuth free-tier quota detail through retryWithBackoff', async () => {
-    const quotaError = Object.assign(
-      new Error('Free allocated quota exceeded.'),
-      { status: 429, code: 'insufficient_quota' },
-    );
-    const retrying = {
-      generateText: vi.fn(() =>
-        retryWithBackoff(
-          async () => {
-            throw quotaError;
-          },
-          { maxAttempts: 2, authType: AuthType.QWEN_OAUTH },
-        ),
-      ),
-    } as unknown as BaseLlmClient;
-    const { run } = makeFixture({
-      promptTokens: 100,
-      window: 16_000,
-      authType: AuthType.QWEN_OAUTH,
-      baseLlmClient: retrying,
-    });
-
-    const result = await run({ force: true, originalTokenCount: 100 });
-
-    expect(result.info.compressionStatus).toBe(
-      CompressionStatus.COMPRESSION_FAILED_API_ERROR,
-    );
-    expect(result.info.apiErrorDetail).toBe(
-      'HTTP 429 (qwen-oauth-free-tier-quota)',
-    );
   });
 
   it('uses the distinct compaction model retryErrorCodes for apiErrorDetail', async () => {

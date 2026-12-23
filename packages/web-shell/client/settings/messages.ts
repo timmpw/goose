@@ -152,6 +152,7 @@ export const SETTINGS_MESSAGES_EN: Record<string, SettingsMessage> = {
 
   'settings.category.Review': 'Review',
   'settings.category.Archived': 'Archived conversations',
+  'settings.category.History': 'Session history',
   'settings.category.Desktop': 'Desktop',
   'desktopConversations.title': 'Conversations folder',
   'desktopConversations.description':
@@ -1128,6 +1129,7 @@ export const SETTINGS_MESSAGES_RU: Record<string, SettingsMessage> = {
     'Модель для голосовой транскрипции. Добавьте пользовательскую модель с назначением «голосовая транскрипция», затем выберите её здесь.',
 
   'settings.category.Archived': 'Архивные разговоры',
+  'settings.category.History': 'История сессий',
   'settings.category.Desktop': 'Десктоп',
   'desktopConversations.title': 'Папка разговоров',
   'desktopConversations.description':

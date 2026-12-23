@@ -196,7 +196,7 @@ describe('saveReviewArtifact', () => {
             target: 'local',
             effort: 'medium',
           }),
-        ).toThrow(/workspace|under .*\.qwen.*reviews/);
+        ).toThrow(/workspace|under .*\.10router.*reviews/);
         expect(existsSync(out)).toBe(false);
       }
     } finally {

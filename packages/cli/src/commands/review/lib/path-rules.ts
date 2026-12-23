@@ -220,7 +220,7 @@ const NON_CONTRACT_STEM = new RegExp(
  * agent-context file without touching `qwen-serve-protocol`.
  */
 const NON_CONTRACT_FILE =
-  /^(?:contributing|roadmap|code[-_]of[-_]conduct|license|licence|authors|governance|support|qwen|agents|claude)$/i;
+  /^(?:contributing|roadmap|code[-_]of[-_]conduct|license|licence|authors|governance|support|qwen|10router|agents|claude)$/i;
 /**
  * Trees whose prose the author of a diff does not own. A vendored library or a
  * doc-shaped fixture can carry a whole reference section, and the location

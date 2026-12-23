@@ -23,8 +23,8 @@ describe('IdeTrustChangeDialog', () => {
     expect(frameText).toContain(
       'Workspace trust has changed due to a change in the IDE connection.',
     );
-    expect(frameText).toContain("Press 'r' to restart Qwen");
-    expect(frameText).toContain('Code and apply the changes.');
+    expect(frameText).toContain("Press 'r' to restart 10Router");
+    expect(frameText).toContain('and apply the changes.');
   });
 
   it('renders the correct message for TRUST_CHANGE', () => {

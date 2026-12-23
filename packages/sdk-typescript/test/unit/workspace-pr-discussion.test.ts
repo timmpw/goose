@@ -48,7 +48,7 @@ describe('workspace-pr-discussion SDK helpers', () => {
     expect(disc.discussion.commentsBeforeCursor).toBe('CURSOR_1');
     expect(discClient.workspaceJsonRequest).toHaveBeenCalledWith(
       '%2Ftmp%2Forg%2Fmy%20repo',
-      '/github/prs/42/discussion?refresh=1&before=CURSOR_2&cwd=%2Ftmp%2Forg%2Fmy+repo%2F.qwen%2Fworktrees%2Fw1&sessionId=sess-1&repo=org%2Frepo',
+      '/github/prs/42/discussion?refresh=1&before=CURSOR_2&cwd=%2Ftmp%2Forg%2Fmy+repo%2F.10router%2Fworktrees%2Fw1&sessionId=sess-1&repo=org%2Frepo',
       'GET /workspaces/:workspace/github/prs/:number/discussion',
       { mode: 'rest', timeoutMs: 200_000, signal: ac.signal },
     );

@@ -1418,7 +1418,7 @@ describe('stampCarriedId — the write side of the readback', () => {
 
   it('a `(fix-induced)` token behind a soft-wrapped footer span is a marking on the bare leg — the stamp degrades rather than post it (#9940 review, audit 3)', () => {
     const draft =
-      '**[Critical]** _— x via Qwen\nCode /review_ (fix-induced) foo';
+      '**[Critical]** _— x via\n10Router /review_ (fix-induced) foo';
     expect(stampCarriedId(draft, 'R7-9')).toBe(draft);
     // Many tokens strip in one pass — the loop is not a pass per token.
     const many = `**[Critical]** _— x via 10Router /review_ ${'(fix-induced) '.repeat(4000)}foo`;

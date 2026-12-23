@@ -268,7 +268,7 @@ it('rejects redirects, provider errors, oversized bodies and tool responses with
   expect(existsSync(t.file)).toBe(false);
 });
 
-it('uses Anthropic native x-api-key vs proxy Bearer/x-app/claude-cli headers and enforces strict end_turn text replies', async () => {
+it('uses Bearer auth with the 10Router user agent on every Anthropic route and enforces strict end_turn text replies', async () => {
   const routes = inboxRoutes({
     modelProviders: {
       anthropic: [
@@ -366,21 +366,18 @@ it('uses Anthropic native x-api-key vs proxy Bearer/x-app/claude-cli headers and
 
   const nativeHeaders = calls[0].init.headers as Record<string, string>;
   expect(calls[0].init.redirect).toBe('error');
-  expect(nativeHeaders['x-api-key']).toBe('native-secret');
+  expect(nativeHeaders['Authorization']).toBe('Bearer native-secret');
   expect(nativeHeaders['anthropic-version']).toBe('2023-06-01');
-  expect(nativeHeaders['Authorization']).toBeUndefined();
+  expect(nativeHeaders['x-api-key']).toBeUndefined();
   expect(nativeHeaders['x-app']).toBeUndefined();
-  expect(nativeHeaders['User-Agent']).toMatch(/^QwenCode\//);
-  expect(nativeHeaders['User-Agent']).not.toContain('claude-cli');
+  expect(nativeHeaders['User-Agent']).toMatch(/^10Router\//);
 
   const proxyHeaders = calls[1].init.headers as Record<string, string>;
   expect(proxyHeaders['Authorization']).toBe('Bearer proxy-secret');
   expect(proxyHeaders['anthropic-version']).toBe('2023-06-01');
-  expect(proxyHeaders['x-app']).toBe('cli');
+  expect(proxyHeaders['x-app']).toBeUndefined();
   expect(proxyHeaders['x-api-key']).toBeUndefined();
-  expect(proxyHeaders['User-Agent']).toMatch(
-    /^claude-cli\/.* \(external, cli\)$/,
-  );
+  expect(proxyHeaders['User-Agent']).toMatch(/^10Router\//);
 
   const subdomainRoute = routes.find((r) => r.model === 'claude-subdomain')!;
   await expect(
@@ -391,10 +388,10 @@ it('uses Anthropic native x-api-key vs proxy Bearer/x-app/claude-cli headers and
     ),
   ).resolves.toBe('anthropic ok');
   const subdomainHeaders = calls[2].init.headers as Record<string, string>;
-  expect(subdomainHeaders['x-api-key']).toBe('native-secret');
-  expect(subdomainHeaders['Authorization']).toBeUndefined();
+  expect(subdomainHeaders['Authorization']).toBe('Bearer native-secret');
+  expect(subdomainHeaders['x-api-key']).toBeUndefined();
   expect(subdomainHeaders['x-app']).toBeUndefined();
-  expect(subdomainHeaders['User-Agent']).toMatch(/^QwenCode\//);
+  expect(subdomainHeaders['User-Agent']).toMatch(/^10Router\//);
 
   const sentBody = JSON.parse(String(calls[1].init.body));
   expect(sentBody).toEqual({

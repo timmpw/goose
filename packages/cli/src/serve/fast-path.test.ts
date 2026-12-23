@@ -3395,20 +3395,6 @@ describe('serve fast path environment bootstrap', () => {
     expect(process.env['QWEN_SERVER_TOKEN']).toBeUndefined();
   });
 
-  it('matches Cloud Shell default project behavior for empty env values', async () => {
-    delete process.env['GOOGLE_CLOUD_PROJECT'];
-    process.env['CLOUD_SHELL'] = 'true';
-    useTempQwenHome();
-    tempWorkspace = realpathSync(
-      mkdtempSync(join(os.tmpdir(), 'qws-fast-path-cloud-shell-')),
-    );
-    writeFileSync(join(tempWorkspace, '.env'), 'GOOGLE_CLOUD_PROJECT=\n');
-
-    await bootstrapServeFastPathEnvironment(tempWorkspace);
-
-    expect(process.env['GOOGLE_CLOUD_PROJECT']).toBe('cloudshell-gca');
-  });
-
   it('expands process environment placeholders in workspace settings.env', async () => {
     delete process.env['QWEN_SERVE_RATE_LIMIT'];
     delete process.env['QWEN_SERVER_TOKEN'];

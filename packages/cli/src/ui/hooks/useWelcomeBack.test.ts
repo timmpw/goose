@@ -117,7 +117,7 @@ describe('useWelcomeBack', () => {
 
     await waitFor(() => {
       expect(buffer.setText).toHaveBeenCalledWith(
-        "@.qwen/PROJECT_SUMMARY.md, Based on our previous conversation,Let's continue?",
+        "@.10router/PROJECT_SUMMARY.md, Based on our previous conversation,Let's continue?",
       );
     });
 

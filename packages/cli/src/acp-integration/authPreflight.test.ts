@@ -49,10 +49,10 @@ describe('AUTH_PREFLIGHT_ENV_KEYS drift detection', () => {
     expect(uncovered).toEqual([]);
   });
 
-  it('checks OPENAI_API_KEY for OpenAI Responses auth', () => {
-    expect(AUTH_PREFLIGHT_ENV_KEYS[AuthType.USE_OPENAI_RESPONSES]).toContain(
-      'OPENAI_API_KEY',
-    );
+  it('checks TENROUTER_API_KEY for the 10Router hub auth', () => {
+    expect(AUTH_PREFLIGHT_ENV_KEYS[AuthType.USE_ANTHROPIC]).toEqual([
+      'TENROUTER_API_KEY',
+    ]);
   });
 
   it('does not list waived auth types as keyed', () => {

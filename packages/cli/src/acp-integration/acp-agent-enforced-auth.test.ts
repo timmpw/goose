@@ -12,7 +12,6 @@ import {
   ApprovalMode,
   AuthType,
   Config,
-  ModelsConfig,
   type ModelProvidersConfig,
 } from '@qwen-code/qwen-code-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -282,47 +281,7 @@ describe('QwenAgent security.auth.enforcedType policy', () => {
     expect(init.authMethods).toEqual([]);
 
     await expect(
-      agent.authenticate({ methodId: AuthType.USE_OPENAI }),
-    ).rejects.toMatchObject({
-      code: -32602,
-      data: { errorKind: 'auth_type_enforced' },
-    });
-    expect(clearCachedCredentialFileMock).not.toHaveBeenCalled();
-    expect(refreshAuth).not.toHaveBeenCalled();
-    expect(settings.setValue).not.toHaveBeenCalled();
-  });
-
-  it('authenticate does not broaden enforced openai auth to openai-responses', async () => {
-    const baseUrl = 'https://api.example/v1';
-    const modelProviders: ModelProvidersConfig = {
-      openai: [
-        { id: 'responses-only', baseUrl, wireApi: 'responses' as const },
-      ],
-    };
-    const models = new ModelsConfig({
-      initialAuthType: AuthType.USE_OPENAI_RESPONSES,
-      generationConfig: { model: 'responses-only', baseUrl },
-      modelProvidersConfig: modelProviders,
-    });
-    vi.spyOn(bootstrapConfig, 'getModel').mockReturnValue(models.getModel());
-    vi.spyOn(bootstrapConfig, 'getAuthType').mockReturnValue(undefined);
-    vi.spyOn(bootstrapConfig, 'getCurrentAuthType').mockReturnValue(
-      models.getCurrentAuthType(),
-    );
-    vi.spyOn(bootstrapConfig, 'getCurrentModelRegistryBaseUrl').mockReturnValue(
-      models.getCurrentRegistryBaseUrl(),
-    );
-    const refreshAuth = vi
-      .spyOn(bootstrapConfig, 'refreshAuth')
-      .mockResolvedValue(undefined);
-    const settings = makeSettings({
-      enforcedType: AuthType.USE_OPENAI,
-      modelProviders,
-    });
-    const agent = await bootAgent(bootstrapConfig, settings);
-
-    await expect(
-      agent.authenticate({ methodId: AuthType.USE_OPENAI }),
+      agent.authenticate({ methodId: '10router-api-key' }),
     ).rejects.toMatchObject({
       code: -32602,
       data: { errorKind: 'auth_type_enforced' },
@@ -336,10 +295,7 @@ describe('QwenAgent security.auth.enforcedType policy', () => {
     const refreshAuth = vi
       .spyOn(bootstrapConfig, 'refreshAuth')
       .mockResolvedValue(undefined);
-    const settings = makeSettings({
-      enforcedType: AuthType.USE_OPENAI,
-      userSelectedType: AuthType.USE_OPENAI_RESPONSES,
-    });
+    const settings = makeSettings({ enforcedType: AuthType.USE_ANTHROPIC });
     const agent = await bootAgent(bootstrapConfig, settings);
 
     const init = await agent.initialize({
@@ -347,40 +303,15 @@ describe('QwenAgent security.auth.enforcedType policy', () => {
       clientCapabilities: {},
     });
     expect(init.authMethods).toEqual([
-      expect.objectContaining({ id: AuthType.USE_OPENAI }),
+      expect.objectContaining({ id: '10router-api-key' }),
     ]);
 
-    await agent.authenticate({ methodId: AuthType.USE_OPENAI });
-    expect(clearCachedCredentialFileMock).toHaveBeenCalledOnce();
-    expect(refreshAuth).toHaveBeenCalledWith(AuthType.USE_OPENAI, undefined);
+    await agent.authenticate({ methodId: '10router-api-key' });
+    expect(refreshAuth).toHaveBeenCalledWith(AuthType.USE_ANTHROPIC, undefined);
     expect(settings.setValue).toHaveBeenCalledWith(
       SettingScope.User,
       'security.auth.selectedType',
-      AuthType.USE_OPENAI,
-    );
-  });
-
-  it('authenticate recovers onto enforced openai auth when previous runtime auth was openai-responses', async () => {
-    vi.spyOn(bootstrapConfig, 'getAuthType').mockReturnValue(undefined);
-    vi.spyOn(bootstrapConfig, 'getCurrentAuthType').mockReturnValue(
-      AuthType.USE_OPENAI_RESPONSES,
-    );
-    const refreshAuth = vi
-      .spyOn(bootstrapConfig, 'refreshAuth')
-      .mockResolvedValue(undefined);
-    const settings = makeSettings({
-      enforcedType: AuthType.USE_OPENAI,
-      userSelectedType: AuthType.USE_OPENAI_RESPONSES,
-    });
-    const agent = await bootAgent(bootstrapConfig, settings);
-
-    await agent.authenticate({ methodId: AuthType.USE_OPENAI });
-    expect(clearCachedCredentialFileMock).toHaveBeenCalledOnce();
-    expect(refreshAuth).toHaveBeenCalledWith(AuthType.USE_OPENAI, undefined);
-    expect(settings.setValue).toHaveBeenCalledWith(
-      SettingScope.User,
-      'security.auth.selectedType',
-      AuthType.USE_OPENAI,
+      AuthType.USE_ANTHROPIC,
     );
   });
 

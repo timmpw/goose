@@ -158,6 +158,7 @@ describe('SkillManager shared watcher integration', () => {
       await cfg.shutdown({ shutdownTelemetry: false }).catch(() => {});
     }
     Storage.setRuntimeBaseDir(prevRuntimeBaseDir);
+    vi.unstubAllEnvs();
     for (const dir of tempDirs.splice(0)) {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -170,6 +171,10 @@ describe('SkillManager shared watcher integration', () => {
     tempDirs.push(root);
     const runtimeDir = path.join(root, '.qwen-home');
     Storage.setRuntimeBaseDir(runtimeDir);
+    const home = path.join(root, 'home');
+    fs.mkdirSync(path.join(home, '.10router', 'skills'), { recursive: true });
+    vi.stubEnv('HOME', home);
+    vi.stubEnv('QWEN_HOME', '');
     fs.mkdirSync(path.join(root, '.10router', 'skills', 'demo-skill'), {
       recursive: true,
     });

@@ -69,7 +69,7 @@ describe('channel registry', () => {
 
   it('keeps the legacy catalog shape when delivery metadata is omitted', async () => {
     const entry = (await supportedChannelCatalog()).find(
-      (candidate) => candidate.type === 'dingtalk',
+      (candidate) => candidate.type === 'email',
     );
     expect(Object.keys(entry!).sort()).toEqual([
       'displayName',
@@ -1153,18 +1153,8 @@ describe('channel registry', () => {
     );
     expect(builtinCatalog.map((entry) => entry.type)).toEqual([
       'telegram',
-      'weixin',
-      'dingtalk',
-      'dingtalk-webhook',
-      'dws',
       'email',
-      'wecom',
-      'wecom-callback',
-      'wecom-webhook',
-      'feishu',
-      'feishu-webhook',
       'generic-webhook',
-      'qq',
       'github',
       'gitlab',
     ]);
@@ -1172,51 +1162,7 @@ describe('channel registry', () => {
       builtinCatalog
         .filter((entry) => entry.manageable)
         .map((entry) => entry.type),
-    ).toEqual([
-      'weixin',
-      'dingtalk',
-      'dingtalk-webhook',
-      'dws',
-      'email',
-      'wecom',
-      'wecom-callback',
-      'wecom-webhook',
-      'feishu',
-      'feishu-webhook',
-      'generic-webhook',
-      'qq',
-      'github',
-      'gitlab',
-    ]);
-    expect(
-      builtinCatalog
-        .filter((entry) =>
-          entry.fields.some((field) => field.key === 'outputMode'),
-        )
-        .map((entry) => entry.type),
-    ).toEqual(['dingtalk']);
-    // WeChat's iLink Bot only produces direct messages, so its group policy
-    // must offer nothing else. Without this the shared four-option descriptor
-    // would silently come back and let an operator enable a mode the adapter
-    // can never reach.
-    expect(
-      builtinCatalog
-        .find((entry) => entry.type === 'weixin')
-        ?.fields.find((field) => field.key === 'groupPolicy'),
-    ).toMatchObject({
-      kind: 'enum',
-      required: true,
-      default: 'disabled',
-      options: [{ value: 'disabled', label: 'Disabled' }],
-    });
-    // No API-root knob: `connect()` replaces the configured root with the one
-    // stored at login, and both login paths always store one, so the field
-    // would promise an override that can never reach a request.
-    expect(
-      builtinCatalog
-        .find((entry) => entry.type === 'weixin')
-        ?.fields.some((field) => field.key === 'baseUrl'),
-    ).toBe(false);
+    ).toEqual(['email', 'generic-webhook', 'github', 'gitlab']);
     // The registry skips the shared `instructions` injection for any channel
     // that declares its own, so pin the render invariants the editor depends on
     // for every manageable inbound type: one field, plus the multiline hint
@@ -1248,52 +1194,6 @@ describe('channel registry', () => {
         );
       }
     }
-    expect(
-      catalog.find((entry) => entry.type === 'dingtalk')?.fields,
-    ).toContainEqual(
-      expect.objectContaining({
-        key: 'clientSecret',
-        kind: 'secret',
-        required: true,
-      }),
-    );
-    for (const type of ['dingtalk-webhook', 'feishu-webhook']) {
-      const webhook = catalog.find((entry) => entry.type === type);
-      expect(webhook).toMatchObject({
-        manageable: true,
-        outboundOnly: true,
-        defaultDeliveryTarget: { type: 'chat', id: 'default' },
-      });
-      expect(webhook?.fields).toEqual([
-        expect.objectContaining({
-          key: 'webhookUrl',
-          kind: 'secret',
-          required: true,
-          envResolvable: true,
-        }),
-        expect.objectContaining({
-          key: 'signingSecret',
-          kind: 'secret',
-          envResolvable: true,
-        }),
-      ]);
-    }
-    expect(
-      catalog.find((entry) => entry.type === 'wecom-webhook'),
-    ).toMatchObject({
-      manageable: true,
-      outboundOnly: true,
-      defaultDeliveryTarget: { type: 'chat', id: 'default' },
-      fields: [
-        {
-          key: 'webhookUrl',
-          label: 'Webhook URL',
-          kind: 'secret',
-          required: true,
-          envResolvable: true,
-        },
-      ],
-    });
     const genericWebhook = catalog.find(
       (entry) => entry.type === 'generic-webhook',
     );
@@ -1319,47 +1219,6 @@ describe('channel registry', () => {
         kind: 'boolean',
       }),
     ]);
-    for (const type of ['dingtalk', 'wecom', 'feishu'] as const) {
-      const fields = catalog.find((entry) => entry.type === type)?.fields;
-      expect(fields).not.toContainEqual(
-        expect.objectContaining({
-          key: 'messagePrefix',
-          kind: 'string',
-        }),
-      );
-      expect(
-        fields
-          ?.find((field) => field.key === 'privatePolicy')
-          ?.options?.map((option) => option.value),
-      ).toEqual(['disabled', 'pairing', 'allowlist', 'open']);
-      expect(
-        fields?.find((field) => field.key === 'privatePolicy'),
-      ).toMatchObject({ default: 'pairing' });
-      expect(fields).toContainEqual(
-        expect.objectContaining({
-          key: 'allowedUsers',
-          kind: 'string-list',
-        }),
-      );
-      expect(
-        fields
-          ?.find((field) => field.key === 'groupPolicy')
-          ?.options?.map((option) => option.value),
-      ).toEqual(['disabled', 'pairing', 'allowlist', 'open']);
-      expect(
-        fields?.find((field) => field.key === 'sessionScope'),
-      ).toMatchObject({
-        kind: 'enum',
-        required: true,
-        default: 'user',
-        options: [
-          { value: 'user' },
-          { value: 'thread' },
-          { value: 'chat_thread' },
-          { value: 'single' },
-        ],
-      });
-    }
     for (const type of ['github', 'gitlab'] as const) {
       const fields = catalog.find((entry) => entry.type === type)?.fields;
       expect(fields).not.toContainEqual(
@@ -1421,19 +1280,6 @@ describe('channel registry', () => {
     expect(
       catalog.find((entry) => entry.type === 'telegram')?.fields,
     ).not.toContainEqual(expect.objectContaining({ key: 'sessionScope' }));
-    expect(
-      catalog.find((entry) => entry.type === 'dingtalk')?.fields,
-    ).toContainEqual(
-      expect.objectContaining({
-        key: 'interactiveCards',
-        kind: 'object',
-        properties: expect.arrayContaining([
-          expect.objectContaining({ key: 'enabled', kind: 'boolean' }),
-          expect.objectContaining({ key: 'statusCard', kind: 'object' }),
-          expect.objectContaining({ key: 'questionCard', kind: 'object' }),
-        ]),
-      }),
-    );
     expect(
       catalog.find((entry) => entry.type === 'gitlab')?.fields,
     ).toContainEqual(

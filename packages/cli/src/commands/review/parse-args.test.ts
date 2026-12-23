@@ -2584,14 +2584,14 @@ describe('parse-args — the scratch directory guard', () => {
     // …and the refusal came BEFORE the write, or the guard is decoration.
     expect(fsState.written.has(out)).toBe(false);
     // …and the spelling a case-insensitive filesystem resolves through:
-    // `--out .QWEN/tmp/x` reaches the very directory the guard is about to
+    // `--out .10ROUTER/tmp/x` reaches the very directory the guard is about to
     // check, so the predicate folds case. Over-matching on a case-sensitive
     // filesystem is the safe direction — the answer only decides whether to
     // CHECK.
     ensureReviewTmpDirMock.mockClear();
     (parseArgsCommand.handler as (a: unknown) => void)({
       raw: '',
-      out: join('.QWEN', 'tmp', 'qwen-review-parse-args.json'),
+      out: join('.10ROUTER', 'tmp', 'qwen-review-parse-args.json'),
       _: ['review', 'parse-args'],
     });
     expect(ensureReviewTmpDirMock).toHaveBeenCalledWith('parse-args');

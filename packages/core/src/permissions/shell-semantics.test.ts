@@ -544,7 +544,7 @@ describe('extractShellOperations', () => {
       read('/tmp/settings.json'),
       write(SETTINGS),
     ]);
-    expectSorted('mv --target-directory=.qwen /tmp/a', [
+    expectSorted('mv --target-directory=.10router /tmp/a', [
       edit('/tmp/a'),
       write(`${CWD}/.10router/a`),
     ]);
@@ -573,7 +573,7 @@ describe('extractShellOperations', () => {
 
   it('patch edits output flag targets', () => {
     for (const command of [
-      'patch --output=.qwen/settings.json -i fix.patch',
+      'patch --output=.10router/settings.json -i fix.patch',
       'patch -o .10router/settings.json -i fix.patch',
     ]) {
       expect(ops(command)).toContainEqual(edit(SETTINGS));
@@ -585,7 +585,7 @@ describe('extractShellOperations', () => {
       read('/tmp/in'),
       write(SETTINGS),
     ]);
-    expectSorted('sort --output=.qwen/settings.json /tmp/in', [
+    expectSorted('sort --output=.10router/settings.json /tmp/in', [
       read('/tmp/in'),
       write(SETTINGS),
     ]);
@@ -611,8 +611,10 @@ describe('extractShellOperations', () => {
   });
 
   it('>&file and 1>&file write the named file, not "&file"', () => {
-    expect(ops('echo hi >&.qwen/settings.json')).toEqual([write(SETTINGS)]);
-    expect(ops('echo hi 1>&.qwen/settings.json')).toEqual([write(SETTINGS)]);
+    expect(ops('echo hi >&.10router/settings.json')).toEqual([write(SETTINGS)]);
+    expect(ops('echo hi 1>&.10router/settings.json')).toEqual([
+      write(SETTINGS),
+    ]);
   });
 
   // Bash writes a file named `&1` when the `&` is quoted or escaped.
@@ -977,7 +979,7 @@ describe('extractShellOperationsAcrossCommand', () => {
     ],
     [
       'reports the clobber redirect without a space before the target',
-      "echo '{}' >|.qwen/settings.json",
+      "echo '{}' >|.10router/settings.json",
       [write(REPO_SETTINGS)],
     ],
     [

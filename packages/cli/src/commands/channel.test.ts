@@ -35,12 +35,6 @@ async function registrationFailure(subcommand: string): Promise<string> {
 }
 
 describe('channel command registration (#17173 R2-10)', () => {
-  it('registers managed-dingtalk with its required-flag contract', async () => {
-    expect(await registrationFailure('managed-dingtalk')).toContain(
-      'control-plane',
-    );
-  });
-
   it('registers managed-email with its required-flag contract', async () => {
     expect(await registrationFailure('managed-email')).toContain(
       'control-plane',
@@ -49,12 +43,6 @@ describe('channel command registration (#17173 R2-10)', () => {
 
   it('registers managed-github with its required-flag contract', async () => {
     expect(await registrationFailure('managed-github')).toContain(
-      'control-plane',
-    );
-  });
-
-  it('registers managed-wecom with its required-flag contract', async () => {
-    expect(await registrationFailure('managed-wecom')).toContain(
       'control-plane',
     );
   });

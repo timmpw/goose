@@ -4007,7 +4007,7 @@ describe('git clone target reservations', () => {
     const root = await mkdtemp(join(REAL_DIR, 'qwen-clone-case-'));
     const documents = join(root, 'Documents');
     await mkdir(documents);
-    const target = join(documents, 'qwen code');
+    const target = join(documents, '10router');
     const conversations = join(documents, '10Router', 'Conversations');
     const cloner = createWorkspaceGitCloner({ runner: blockingRunner });
     try {

@@ -74,7 +74,7 @@ describe('detectReviewMandatoryEscalations', () => {
       'dependency-manifest:packages/managed-agent-server/pom.xml',
     ],
     ['.github/workflows/ci.yml', 'ci-or-agent-config:.github/workflows/ci.yml'],
-    ['.10router/settings.json', 'ci-or-agent-config:.qwen/settings.json'],
+    ['.10router/settings.json', 'ci-or-agent-config:.10router/settings.json'],
     ['.claude/agents/helper.md', 'ci-or-agent-config:.claude/agents/helper.md'],
     ['scripts/build.mjs', 'build-or-sandbox-tooling:scripts/build.mjs'],
     ['Dockerfile', 'build-or-sandbox-tooling:Dockerfile'],

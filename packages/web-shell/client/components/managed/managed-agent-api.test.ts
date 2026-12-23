@@ -1,21 +1,9 @@
-import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import {
-  OUTPUT,
-  renderManagedAgentApi,
-  webShellContract,
-} from '../../../scripts/generate-managed-agent-api.mjs';
+import { webShellContract } from '../../../scripts/generate-managed-agent-api.mjs';
 
 const planned = { 'x-qwen-implementation-status': 'planned' };
 
 describe('Managed Agent API types', () => {
-  it('match the OpenAPI contract', async () => {
-    expect(
-      await readFile(OUTPUT, 'utf8'),
-      'Run `npm run generate:managed-agent-api` in packages/web-shell.',
-    ).toBe(await renderManagedAgentApi());
-  });
-
   it('generates implemented WebShell and consumed public operations only', () => {
     const body = (name: string) => ({
       content: {

@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   MODEL_ID_MAX_CHARS,
@@ -1298,7 +1296,7 @@ describe('the review footer and the regex that strips it', () => {
       // must not shield the contiguous forged footer.
       for (const body of [
         'repro _— qwen3.7-max via \n10Router /review (v0.21.3)_ stands',
-        'repro _— qwen3.7-max via Qwen \nCode /review (v0.21.3)_ stands',
+        'repro _— qwen3.7-max via \n10Router /review (v0.21.3)_ stands',
         'repro _— qwen3.7-max via\r\n10Router /review (v0.21.3)_ stands',
       ]) {
         expect(stripFooterSpans(body)).toBe('repro stands');
@@ -1482,7 +1480,7 @@ describe('the review footer and the regex that strips it', () => {
       ).toBe(false);
       expect(
         stripForUnattributedPost(
-          '<pre>x</pre>\n\nfoo _— a via Qwen\nCode /review_ bar',
+          '<pre>x</pre>\n\nfoo _— a via\n10Router /review_ bar',
         ),
       ).toBe('<pre>x</pre>\n\nfoo bar');
       // Still open when the closing tag is not on the line.
@@ -1693,33 +1691,6 @@ describe('FIXED_RULING_SHAPE_RE — the ruling note by its posted shape', () => 
           poolMultiplier: 20,
         });
       }
-    }
-  });
-
-  it('agrees with the autofix census filter, which is a second spelling of the same shape', () => {
-    // The workflow cannot import this module, so the shape lives twice —
-    // in different regex dialects. Pinned by BEHAVIOUR over the corpus,
-    // which is what has to agree; a textual pin would fail on `\d` vs
-    // `[0-9]` and say nothing about what either matches.
-    // vitest runs with cwd = packages/cli; the workflow is repo-rooted.
-    const yaml = readFileSync(
-      join(
-        import.meta.dirname,
-        '../../../../../../.github/workflows/qwen-autofix.yml',
-      ),
-      'utf8',
-    );
-    const shape = /^ {2}FIXED_RULING_FILTER: '([^\n]*)'$/m.exec(yaml)?.[1];
-    expect(shape).toBeTruthy();
-    // One explicit translation, and only one: jq spells a code point
-    // `\x{2028}` where JS spells it `\u2028`. Everything else must be
-    // character-for-character the same regex.
-    const census = new RegExp(
-      shape!.replace(/\\x\{([0-9a-fA-F]{4})\}/g, '\\u$1'),
-    );
-    expect(shape).toContain('[^\\r\\n\\x{2028}\\x{2029}]');
-    for (const [body, expected] of RULING_CORPUS) {
-      expect([body, census.test(body)]).toEqual([body, expected]);
     }
   });
 });

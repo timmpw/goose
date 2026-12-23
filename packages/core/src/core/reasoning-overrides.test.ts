@@ -22,6 +22,11 @@ import {
 } from './reasoning-overrides.js';
 import type { AvailableModel } from '../models/types.js';
 
+vi.mock('./contentGenerator.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./contentGenerator.js')>()),
+  createContentGenerator: vi.fn(async () => ({}) as ContentGenerator),
+}));
+
 const route: ContentGeneratorConfig = {
   model: 'alias',
   authType: AuthType.USE_OPENAI,

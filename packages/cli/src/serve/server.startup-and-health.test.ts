@@ -1804,7 +1804,7 @@ describe('createServeApp', () => {
             },
           },
           auth: {
-            supportedDeviceFlowProviders: ['qwen-oauth'],
+            supportedDeviceFlowProviders: [],
             pendingDeviceFlowCount: 0,
           },
         },

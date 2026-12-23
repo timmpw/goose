@@ -168,7 +168,7 @@ describe('createNativeAudioRecorder', () => {
     });
 
     await expect(recorder.start()).rejects.toThrow(
-      /mirror or private registry/,
+      /package registry may not have synced/,
     );
     await expect(recorder.start()).rejects.toThrow(/@qwen-code\/audio-capture/);
   });
@@ -187,7 +187,7 @@ describe('createNativeAudioRecorder', () => {
       });
 
       await expect(recorder.start()).rejects.toThrow(
-        /mirror or private registry/,
+        /package registry may not have synced/,
       );
       await expect(recorder.start()).rejects.toThrow(
         /@qwen-code\/audio-capture/,

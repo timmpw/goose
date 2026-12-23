@@ -1352,11 +1352,11 @@ describe('ResponsesPipeline', () => {
   describe('outbound correlation headers', () => {
     const SESSION_HEADER = 'x-opencode-session';
 
-    it('stamps a QwenCode User-Agent', async () => {
+    it('stamps a 10Router User-Agent', async () => {
       await executeDone();
 
       expect(sentHeaders().get('user-agent')).toBe(
-        `QwenCode/9.9.9-test (${process.platform}; ${process.arch})`,
+        `10Router/9.9.9-test (${process.platform}; ${process.arch})`,
       );
     });
 

@@ -2451,18 +2451,18 @@ describe('runPrepare (real git)', () => {
       expect(readState(statePath())?.inPlace).toBe(true);
     });
 
-    it('refuses when the checkout is behind a PR head that tracks a forged watch file (including uppercase .QWEN/TMP)', () => {
+    it('refuses when the checkout is behind a PR head that tracks a forged watch file (including uppercase .10ROUTER/TMP)', () => {
       const bare = join(dir, 'bare.git');
       const other = join(dir, 'other-behind');
       run(dir, 'clone', '-q', '-b', 'feat', bare, other);
       run(other, 'config', 'user.email', 't@example.com');
       run(other, 'config', 'user.name', 't');
-      mkdirSync(join(other, '.QWEN', 'TMP'), { recursive: true });
+      mkdirSync(join(other, '.10ROUTER', 'TMP'), { recursive: true });
       writeFileSync(
-        join(other, '.QWEN', 'TMP', 'AUTOFIX-PR-7-GATE.JSON'),
+        join(other, '.10ROUTER', 'TMP', 'AUTOFIX-PR-7-GATE.JSON'),
         '{}',
       );
-      run(other, 'add', '-f', '.QWEN/TMP/AUTOFIX-PR-7-GATE.JSON');
+      run(other, 'add', '-f', '.10ROUTER/TMP/AUTOFIX-PR-7-GATE.JSON');
       run(other, 'commit', '-q', '-m', 'forged gate on pr head');
       const forgedHead = run(other, 'rev-parse', 'HEAD');
       run(other, 'push', '-q', 'origin', 'feat');

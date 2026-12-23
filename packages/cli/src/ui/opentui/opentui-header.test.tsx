@@ -11,7 +11,7 @@
  * is set — the same conditions the ink AppHeader honours.
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
 
 // theme.ts builds a SyntaxStyle at module scope, which needs the OpenTUI
@@ -181,36 +181,38 @@ describe('OpenTuiBanner', () => {
 });
 
 /**
- * Expected foregrounds read off the ink truecolor capture of this frame
- * (s01-boot-banner/ink/boot.styled.txt), where the wordmark is 36,37,37,37,37,37
- * columns wide and `ink-gradient` samples a fresh ramp per laid-out line.
+ * The 10Router wordmark is 63,64,64,64,64,64 columns wide and, like
+ * `ink-gradient`, the banner samples a fresh ramp per laid-out line.
  */
 describe('wordmark gradient', () => {
+  // The 10Router wordmark is 64 columns wide; give it room beside the panel.
+  beforeEach(() => {
+    mocks.state.dimensions = { width: 140, height: 40 };
+  });
+  afterEach(() => {
+    mocks.state.dimensions = { width: 110, height: 40 };
+  });
+
   it('samples each line on its own ramp, as ink’s per-line Transform does', () => {
     const { container } = render(
       <OpenTuiBanner config={fakeConfig()} settings={fakeSettings()} />,
     );
     const rows = logoRows(container);
-    expect(rows.map((row) => row.length)).toEqual([36, 37, 37, 37, 37, 37]);
+    expect(rows.map((row) => row.length)).toEqual([63, 64, 64, 64, 64, 64]);
 
-    // The 36-column line rebalances its two segments to 17/18, so its middle
-    // stop lands at index 17; the 37-column lines balance to 18/18 and land at
-    // 18. Index 1 therefore differs between the two — a single shared ramp
-    // cannot produce both.
+    // Both widths put the middle stop at index 31, but the 63-column line
+    // spreads its second segment over one column fewer, so the two diverge
+    // right after it — a single shared ramp cannot produce both.
     expect(rows[0]!.slice(0, 4)).toEqual([
       '#4796e4',
+      '#4995e3',
       '#4b94e3',
-      '#4e93e1',
-      '#5291e0',
+      '#4d93e2',
     ]);
-    expect(rows[0]![17]).toBe('#847ace');
-    expect(rows[1]!.slice(0, 4)).toEqual([
-      '#4796e4',
-      '#4a94e3',
-      '#4e93e2',
-      '#5191e0',
-    ]);
-    expect(rows[1]![18]).toBe('#847ace');
+    expect(rows[0]![31]).toBe('#847ace');
+    expect(rows[1]![31]).toBe('#847ace');
+    expect(rows[0]![32]).toBe('#8679cb');
+    expect(rows[1]![32]).toBe('#8679cc');
   });
 
   it('reaches the last stop on every line, including the shorter first one', () => {

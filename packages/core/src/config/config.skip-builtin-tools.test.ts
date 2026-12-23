@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 
 describe('Config.initialize({ skipBuiltinTools: true })', () => {
-  it('skips ripgrep probing, built-in tool registration, tool warmup, and refreshAuth web_search sync', async () => {
+  it('skips ripgrep probing, built-in tool registration, and tool warmup', async () => {
     const cwd = await fs.mkdtemp(
       path.join(os.tmpdir(), 'qwen-config-skip-tools-'),
     );
@@ -52,7 +52,7 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       chatRecording: false,
       telemetry: { enabled: false },
       modelProvidersConfig: {
-        [AuthType.USE_OPENAI]: [
+        [AuthType.USE_ANTHROPIC]: [
           {
             id: 'test-model',
             baseUrl: 'https://api.example.invalid/v1',
@@ -64,14 +64,6 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
         ],
       },
     });
-    const syncWebSearchSpy = vi.spyOn(
-      config as unknown as {
-        syncWebSearchToolRegistration: (
-          registry: ToolRegistry,
-        ) => Promise<void>;
-      },
-      'syncWebSearchToolRegistration',
-    );
 
     try {
       await config.initialize({
@@ -91,8 +83,7 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       expect(registerToolSpy).not.toHaveBeenCalled();
       expect(ensureToolSpy).not.toHaveBeenCalled();
 
-      await config.refreshAuth(AuthType.USE_OPENAI, true);
-      expect(syncWebSearchSpy).not.toHaveBeenCalled();
+      await config.refreshAuth(AuthType.USE_ANTHROPIC, true);
       expect(registry.getAllToolNames()).toEqual([]);
       expect(registry.getFunctionDeclarations()).toEqual([]);
     } finally {
@@ -103,7 +94,7 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
     }
   });
 
-  it('honors isOmniEnabled() consistently across ripgrep, tool registry, warmup, and refreshAuth', async () => {
+  it('honors isOmniEnabled() consistently across ripgrep, tool registry, and warmup', async () => {
     const cwd = await fs.mkdtemp(
       path.join(os.tmpdir(), 'qwen-config-skip-tools-omni-'),
     );
@@ -128,7 +119,7 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       chatRecording: false,
       telemetry: { enabled: false },
       modelProvidersConfig: {
-        [AuthType.USE_OPENAI]: [
+        [AuthType.USE_ANTHROPIC]: [
           {
             id: 'test-model',
             baseUrl: 'https://api.example.invalid/v1',
@@ -141,14 +132,6 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       },
     });
     vi.spyOn(config, 'isOmniEnabled').mockReturnValue(true);
-    const syncWebSearchSpy = vi.spyOn(
-      config as unknown as {
-        syncWebSearchToolRegistration: (
-          registry: ToolRegistry,
-        ) => Promise<void>;
-      },
-      'syncWebSearchToolRegistration',
-    );
 
     try {
       await config.initialize({
@@ -164,10 +147,6 @@ describe('Config.initialize({ skipBuiltinTools: true })', () => {
       expect(config.getToolRegistry().getAllToolNames().length).toBeGreaterThan(
         0,
       );
-
-      syncWebSearchSpy.mockClear();
-      await config.refreshAuth(AuthType.USE_OPENAI, true);
-      expect(syncWebSearchSpy).toHaveBeenCalledTimes(1);
     } finally {
       await config.shutdown({
         shutdownTelemetry: false,

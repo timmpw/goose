@@ -200,10 +200,11 @@ export function isPromptPath(path: string): boolean {
   // ecosystem's reserved name — they carry operational recipes, and an
   // AGENTS.md-only diff whose new instructions get readings but no execution
   // is the motivating incident's shape verbatim.
-  if (/^(AGENTS|CLAUDE|QWEN|GEMINI)\.md$/.test(base)) return true;
+  if (/^(AGENTS|CLAUDE|QWEN|10ROUTER|GEMINI)\.md$/.test(base)) return true;
   if (base === 'copilot-instructions.md') return true;
   // Agent and slash-command definitions, and prompts/ directories.
-  if (/(^|\/)\.(claude|qwen)\/(agents|commands)\//.test(path)) return true;
+  if (/(^|\/)\.(claude|qwen|10router)\/(agents|commands)\//.test(path))
+    return true;
   if (/(^|\/)prompts\//.test(path)) return true;
   // The pipeline's own review rules: load-rules reads them FIRST and bakes
   // them into every brief — instruction prose it provably follows, matching

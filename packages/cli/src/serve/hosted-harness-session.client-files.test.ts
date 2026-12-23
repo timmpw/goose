@@ -14,13 +14,22 @@ import {
   store,
 } from './hosted-harness-session.test-helper.js';
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import supertest from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HostedToolRecoveryRequiredError } from './hosted-workspace-tool-turn.js';
+
+const DISPATCH_REGISTER = {
+  action: 'register',
+  serverId: 'local-files',
+  generation: 1,
+  url: 'http://127.0.0.1:4170/internal/managed-client-files/v1/sessions/session/mcp',
+  token: 'fixture-token',
+  tokenNonce: 'fixture-nonce',
+};
 
 describe('client files registration route', () => {
   // This describe is top-level, so it does not inherit the no-tool-session
@@ -123,15 +132,10 @@ describe('client files registration route', () => {
     expect(created.status).toBe(200);
     const clientId = created.body.clientId as string;
     try {
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const registered = await headers(
         supertest(server).post(`/session/${sessionId}/client-files`),
       )
@@ -174,15 +178,10 @@ describe('client files registration route', () => {
     expect(created.status).toBe(200);
     const clientId = created.body.clientId as string;
     try {
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const registered = await headers(
         supertest(server).post(`/session/${sessionId}/client-files`),
       )
@@ -229,15 +228,10 @@ describe('client files registration route', () => {
     expect(created.status).toBe(200);
     const clientId = created.body.clientId as string;
     try {
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const registered = await headers(
         supertest(server).post(`/session/${sessionId}/client-files`),
       )
@@ -271,15 +265,10 @@ describe('client files registration route', () => {
     try {
       // The Java relay service test asserts its dispatch against this same
       // fixture; only the live peer URL is substituted here.
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const registered = await headers(
         supertest(server).post(`/session/${sessionId}/client-files`),
       )
@@ -335,15 +324,10 @@ describe('client files registration route', () => {
     const urlTwo = `http://127.0.0.1:${(peerTwo.address() as { port: number }).port}/mcp`;
     const { server, sessionId, clientId } = await sessionWithClient();
     try {
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const register = (generation: number, url: string) =>
         headers(supertest(server).post(`/session/${sessionId}/client-files`))
           .set('X-Qwen-Client-Id', clientId)
@@ -471,15 +455,10 @@ describe('client files registration route', () => {
     expect(created.status).toBe(200);
     const clientId = created.body.clientId as string;
     try {
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const registered = await headers(
         supertest(server).post(`/session/${SESSION_ID}/client-files`),
       )
@@ -553,15 +532,10 @@ describe('client files registration route', () => {
       expect(reattached.status).toBe(200);
       const managementClientId = reattached.body.clientId as string;
 
-      const dispatch = JSON.parse(
-        await readFile(
-          new URL(
-            '../../../managed-agent-server/verification/src/test/resources/clientfiles/dispatch-register.json',
-            import.meta.url,
-          ),
-          'utf8',
-        ),
-      ) as Record<string, unknown>;
+      const dispatch = structuredClone(DISPATCH_REGISTER) as Record<
+        string,
+        unknown
+      >;
       const registered = await headers(
         supertest(server).post(`/session/${sessionId}/client-files`),
       )

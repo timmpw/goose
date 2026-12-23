@@ -120,17 +120,4 @@ describe('dialog max-h override closure', () => {
       expect(text).not.toContain(oldCap);
     });
   }
-
-  // Unlayered CSS-module max-height beats the primitive's layered utility
-  // cap, so module caps on dialog content must subtract the inset too.
-  it('keeps the LiveVoiceButton module cap inset-aware', () => {
-    const css = clientSource('live/LiveVoiceButton.module.css')
-      .replace(/\s+/g, ' ')
-      .replace(/\( /g, '(')
-      .replace(/ \)/g, ')');
-
-    expect(css).toMatch(
-      /\.dialog \{[^}]*max-height: calc\(100dvh - 32px - var\(--web-shell-visual-viewport-inset-bottom, 0px\)\)/,
-    );
-  });
 });

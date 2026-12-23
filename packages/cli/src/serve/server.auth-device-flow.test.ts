@@ -17,8 +17,6 @@ import { promises as fsp } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
-import { ProviderInstallError } from '@qwen-code/qwen-code-core/providers/install.js';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import { type ServeOptions } from './types.js';
 import type { DaemonWorkspaceService } from './workspace-service/types.js';
 import {
@@ -412,7 +410,6 @@ describe('auth device-flow routes', () => {
     { protocol: 'openai', wireApi: 'unknown' },
     { protocol: 'openai', wireApi: null },
     { protocol: 'anthropic', wireApi: 'responses' },
-    { protocol: 'gemini', wireApi: 'chat-completions' },
   ])(
     'POST /workspace/auth/provider rejects incompatible api before installation: %j',
     async (selection) => {
@@ -426,40 +423,13 @@ describe('auth device-flow routes', () => {
         .set('Authorization', 'Bearer tkn')
         .set('Host', `127.0.0.1:${baseOpts.port}`)
         .send({
-          providerId: 'custom-openai-compatible',
-          apiKey: 'sk-test',
+          providerId: 'tenrouter',
+          apiKey: '10r_testkey0123456789abcd',
           ...selection,
         });
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('invalid_api');
       expect(installAuthProvider).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each([{ protocol: 'openai', wireApi: 'responses' }])(
-    'POST /workspace/auth/provider accepts OpenAI API selection: %j',
-    async (selection) => {
-      const installAuthProvider = vi
-        .fn()
-        .mockResolvedValue({ v: 1, message: 'Saved' });
-      const app = createServeApp({ ...baseOpts, token: 'tkn' }, undefined, {
-        bridge: fakeBridge(),
-        installAuthProvider,
-      });
-      const res = await request(app)
-        .post('/workspace/auth/provider')
-        .set('Authorization', 'Bearer tkn')
-        .set('Host', `127.0.0.1:${baseOpts.port}`)
-        .send({
-          providerId: 'custom-openai-compatible',
-          apiKey: 'sk-test',
-          ...selection,
-        });
-      expect(res.status).toBe(200);
-      expect(installAuthProvider).toHaveBeenCalledWith(
-        expect.objectContaining(selection),
-        expect.any(Function),
-      );
     },
   );
 
@@ -474,8 +444,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'deepseek',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         protocol: 'openai-responses',
       });
     expect(res.status).toBe(400);
@@ -496,8 +466,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         protocol: 'qwen-oauth',
       });
 
@@ -519,8 +489,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'http://127.0.0.1:11434/v1',
       });
 
@@ -542,8 +512,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'http://[::1]:11434/v1',
       });
 
@@ -565,8 +535,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'http://[::ffff:127.0.0.1]:11434/v1',
       });
 
@@ -595,8 +565,8 @@ describe('auth device-flow routes', () => {
         .set('Authorization', 'Bearer tkn')
         .set('Host', `127.0.0.1:${baseOpts.port}`)
         .send({
-          providerId: 'custom-openai-compatible',
-          apiKey: 'sk-test',
+          providerId: 'tenrouter',
+          apiKey: '10r_testkey0123456789abcd',
           baseUrl,
         });
 
@@ -609,7 +579,7 @@ describe('auth device-flow routes', () => {
   it('POST /workspace/auth/provider allows private baseUrl values when explicitly enabled', async () => {
     const installAuthProvider = vi.fn().mockResolvedValue({
       v: 1,
-      providerId: 'custom-openai-compatible',
+      providerId: 'tenrouter',
       providerLabel: 'Custom OpenAI',
       authType: 'openai',
       baseUrl: 'http://127.0.0.1:11434/v1',
@@ -635,16 +605,16 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'http://127.0.0.1:11434/v1/',
       });
 
     expect(res.status).toBe(200);
     expect(installAuthProvider).toHaveBeenCalledWith(
       {
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'http://127.0.0.1:11434/v1',
       },
       expect.any(Function),
@@ -674,7 +644,7 @@ describe('auth device-flow routes', () => {
     const registry = createWorkspaceRegistry([initialRuntime]);
     const installAuthProvider = vi.fn().mockResolvedValue({
       v: 1,
-      providerId: 'custom-openai-compatible',
+      providerId: 'tenrouter',
       providerLabel: 'Custom OpenAI',
       authType: 'openai',
       message: 'ok',
@@ -710,8 +680,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'https://api.example.com/v1',
       });
 
@@ -767,7 +737,7 @@ describe('auth device-flow routes', () => {
           workspaceRegistry: registry,
           installAuthProvider: vi.fn().mockResolvedValue({
             v: 1,
-            providerId: 'custom-openai-compatible',
+            providerId: 'tenrouter',
             providerLabel: 'Custom OpenAI',
             authType: 'openai',
             message: 'ok',
@@ -780,8 +750,8 @@ describe('auth device-flow routes', () => {
         .set('Authorization', 'Bearer tkn')
         .set('Host', `127.0.0.1:${baseOpts.port}`)
         .send({
-          providerId: 'custom-openai-compatible',
-          apiKey: 'sk-test',
+          providerId: 'tenrouter',
+          apiKey: '10r_testkey0123456789abcd',
           baseUrl: 'https://api.example.com/v1',
         });
 
@@ -850,7 +820,7 @@ describe('auth device-flow routes', () => {
           workspaceRegistry: registry,
           installAuthProvider: vi.fn().mockResolvedValue({
             v: 1,
-            providerId: 'custom-openai-compatible',
+            providerId: 'tenrouter',
             providerLabel: 'Custom OpenAI',
             authType: 'openai',
             message: 'ok',
@@ -863,8 +833,8 @@ describe('auth device-flow routes', () => {
         .set('Authorization', 'Bearer tkn')
         .set('Host', `127.0.0.1:${baseOpts.port}`)
         .send({
-          providerId: 'custom-openai-compatible',
-          apiKey: 'sk-test',
+          providerId: 'tenrouter',
+          apiKey: '10r_testkey0123456789abcd',
           baseUrl: 'https://api.example.com/v1',
         });
 
@@ -970,45 +940,6 @@ describe('auth device-flow routes', () => {
     }
   });
 
-  it('POST /workspace/auth/provider reports model purpose conflicts as a client error', async () => {
-    const installAuthProvider = vi
-      .fn()
-      .mockRejectedValue(
-        new ProviderInstallError(
-          'This install would replace a model configured for another purpose.',
-          'modelPurpose',
-          AuthType.USE_OPENAI,
-        ),
-      );
-    const bridge = fakeBridge();
-    const invokeWorkspaceCommand = vi.spyOn(bridge, 'invokeWorkspaceCommand');
-    const app = createServeApp({ ...baseOpts, token: 'tkn' }, undefined, {
-      bridge,
-      installAuthProvider,
-    });
-
-    const res = await request(app)
-      .post('/workspace/auth/provider')
-      .set('Authorization', 'Bearer tkn')
-      .set('Host', `127.0.0.1:${baseOpts.port}`)
-      .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
-        baseUrl: 'https://api.example.com/v1',
-        modelIds: ['image-01'],
-        advancedConfig: { purpose: 'image' },
-      });
-
-    expect(installAuthProvider).toHaveBeenCalledOnce();
-    expect(res.status).toBe(400);
-    expect(res.body).toEqual({
-      code: 'model_purpose_conflict',
-      error:
-        'This install would replace a model configured for another purpose.',
-    });
-    expect(invokeWorkspaceCommand).not.toHaveBeenCalled();
-  });
-
   it('POST /workspace/auth/provider reports invalid API key as a client error', async () => {
     const installAuthProvider = vi.fn();
     const bridge = fakeBridge();
@@ -1023,9 +954,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'qwencloud-standard',
-        apiKey: 'sk-sp-not-a-real-key',
-        baseUrl: 'https://maas.qianwenaiapi.com/compatible-mode/v1',
+        providerId: 'tenrouter',
+        apiKey: 'sk-not-a-10router-key',
       });
 
     expect(installAuthProvider).not.toHaveBeenCalled();
@@ -1033,16 +963,16 @@ describe('auth device-flow routes', () => {
     expect(res.body).toMatchObject({
       code: 'invalid_api_key',
     });
-    expect(res.body.error).toContain('Token Plan');
+    expect(res.body.error).toContain('10r_');
     expect(invokeWorkspaceCommand).not.toHaveBeenCalled();
   });
 
   it('POST /workspace/auth/provider passes padded valid keys through to installAuthProvider', async () => {
     const installAuthProvider = vi.fn().mockResolvedValue({
       v: 1,
-      providerId: 'qwencloud-standard',
-      providerLabel: 'Standard API Key',
-      authType: 'openai',
+      providerId: 'tenrouter',
+      providerLabel: '10Router',
+      authType: 'anthropic',
       message: 'ok',
     });
     const bridge = fakeBridge();
@@ -1056,22 +986,21 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'qwencloud-standard',
-        apiKey: '  sk-valid-pay-as-you-go-key  ',
-        baseUrl: 'https://maas.qianwenaiapi.com/compatible-mode/v1',
+        providerId: 'tenrouter',
+        apiKey: '  10r_testkey0123456789abcd  ',
       });
 
     expect(res.status).toBe(200);
     expect(installAuthProvider).toHaveBeenCalledOnce();
     expect(installAuthProvider.mock.calls[0][0]).toMatchObject({
-      apiKey: 'sk-valid-pay-as-you-go-key',
+      apiKey: '10r_testkey0123456789abcd',
     });
   });
 
   it('POST /workspace/auth/provider returns a warning state when runtime sync fails after persistence', async () => {
     const installAuthProvider = vi.fn().mockResolvedValue({
       v: 1,
-      providerId: 'custom-openai-compatible',
+      providerId: 'tenrouter',
       providerLabel: 'Custom OpenAI',
       authType: 'openai',
       baseUrl: 'https://api.example.com/v1',
@@ -1091,15 +1020,15 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'https://api.example.com/v1',
       });
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
       v: 1,
-      providerId: 'custom-openai-compatible',
+      providerId: 'tenrouter',
       runtimeSync: { status: 'failed' },
     });
     expect(installAuthProvider).toHaveBeenCalledOnce();
@@ -1128,7 +1057,7 @@ describe('auth device-flow routes', () => {
       workspaceRegistry: createWorkspaceRegistry([runtime]),
       installAuthProvider: vi.fn().mockResolvedValue({
         v: 1,
-        providerId: 'custom-openai-compatible',
+        providerId: 'tenrouter',
         providerLabel: 'Custom OpenAI',
         authType: 'openai',
         message: 'ok',
@@ -1140,8 +1069,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'https://api.example.com/v1',
       });
 
@@ -1152,7 +1081,7 @@ describe('auth device-flow routes', () => {
   it('POST /workspace/auth/provider filters invalid advanced numeric fields', async () => {
     const installAuthProvider = vi.fn().mockResolvedValue({
       v: 1,
-      providerId: 'custom-openai-compatible',
+      providerId: 'tenrouter',
       providerLabel: 'Custom OpenAI',
       authType: 'openai',
       baseUrl: 'https://api.example.com/v1',
@@ -1169,8 +1098,8 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'https://api.example.com/v1/',
         advancedConfig: {
           enableThinking: true,
@@ -1182,8 +1111,8 @@ describe('auth device-flow routes', () => {
     expect(res.status).toBe(200);
     expect(installAuthProvider).toHaveBeenCalledWith(
       {
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'https://api.example.com/v1',
         advancedConfig: {
           enableThinking: true,
@@ -1222,15 +1151,15 @@ describe('auth device-flow routes', () => {
       .set('Authorization', 'Bearer tkn')
       .set('Host', `127.0.0.1:${baseOpts.port}`)
       .send({
-        providerId: 'custom-openai-compatible',
-        apiKey: 'sk-test',
+        providerId: 'tenrouter',
+        apiKey: '10r_testkey0123456789abcd',
         baseUrl: 'https://api.example.com/v1/',
       });
 
     expect(res.status).toBe(503);
     expect(res.body.code).toBe('workspace_runtime_unavailable');
     expect(installAuthProvider).toHaveBeenCalledWith(
-      expect.objectContaining({ providerId: 'custom-openai-compatible' }),
+      expect.objectContaining({ providerId: 'tenrouter' }),
       expect.any(Function),
     );
   });
@@ -1305,6 +1234,7 @@ describe('auth device-flow routes', () => {
     const app = createServeApp({ ...baseOpts, token: 'tkn' }, undefined, {
       bridge,
       deviceFlowRegistry: registry,
+      deviceFlowProviders: [fakeProvider],
     });
 
     const startRes = await request(app)
@@ -1381,6 +1311,7 @@ describe('auth device-flow routes', () => {
     const app = createServeApp({ ...baseOpts, token: 'tkn' }, undefined, {
       bridge,
       deviceFlowRegistry: fakeRegistry,
+      deviceFlowProviders: [makeFakeProvider().provider],
     });
 
     const res = await request(app)

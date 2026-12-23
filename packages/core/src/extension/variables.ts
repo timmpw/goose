@@ -239,7 +239,7 @@ export function performVariableReplacement(
         // Avoid matching URLs, comments, or string literals containing .claude
         const updatedMdContent = syntaxUpdatedContent.replace(
           /(\$\{?HOME\}?\/|~\/)?\.claude(\/|$)/g,
-          '$1.qwen$2',
+          `$1${QWEN_DIR}$2`,
         );
 
         // Only write if content was actually changed
@@ -295,7 +295,7 @@ export function performVariableReplacement(
         // Avoid matching URLs, comments, or string literals containing .claude
         const finalScriptContent = adaptedScriptContent.replace(
           /(\$\{?HOME\}?\/|~\/)?\.claude(\/|$)/g,
-          '$1.qwen$2',
+          `$1${QWEN_DIR}$2`,
         );
 
         // Only write if content was actually changed

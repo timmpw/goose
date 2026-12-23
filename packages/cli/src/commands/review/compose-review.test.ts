@@ -1125,8 +1125,8 @@ describe('composeReview — the C/S table', () => {
   });
 
   it('attribution off: a footer the grammar strip would join back together strips too', () => {
-    // The converse splice: neutralization JOINS. `via Qwen<!-‹span›-Code
-    // /review` strips to `via Qwen<!--Code /review`, which neutralizes to
+    // The converse splice: neutralization JOINS. `via 10Router<!-‹span›-/review`
+    // strips to `via 10Router<!--/review`, which neutralizes to
     // the footer phrase the chain has already finished looking for. A
     // trailing grammar strip alone (the obvious one-line patch for the
     // splice above) trades the forged marker for a forged footer in the
@@ -1135,7 +1135,7 @@ describe('composeReview — the C/S table', () => {
     // the inner span first; the uncapped trailing strip catches the joined
     // footer on the pass after neutralization exposes it.
     const span = '_— qwen3-max via 10Router /review (v1.2.3)_';
-    const joined = `still leaking _— ${'x'.repeat(420)} via Qwen<!-${span}-Code /review (v1.2.3)_`;
+    const joined = `still leaking _— ${'x'.repeat(420)} via 10Router<!-${span}-/review (v1.2.3)_`;
     const r = composeReview(
       base({
         bodyCriticals: [joined],
@@ -1153,13 +1153,13 @@ describe('composeReview — the C/S table', () => {
 
   it('refuses an entry held up only by a footer that comment grammar had split', () => {
     // The gate projects through the exit's closure as well as through the
-    // chain as written: as written, `_— … via Qwen<!-‹span›-Code /review_`
-    // strips to `_— … via Qwen<!--Code /review_` and renders the visible
-    // words `_— … via Qwen`; at the exit the joined footer strips whole
+    // chain as written: as written, `_— … via 10Router<!-‹span›-/review_`
+    // strips to `_— … via 10Router<!--/review_` and renders the visible
+    // words `_— … via 10Router`; at the exit the joined footer strips whole
     // and the entry posts as nothing — an empty body Critical that still
     // counts toward REQUEST_CHANGES, the shape this gate exists to refuse.
     const span = '_— qwen3-max via 10Router /review (v1.2.3)_';
-    const joined = `_— ${'x'.repeat(420)} via Qwen<!-${span}-Code /review (v1.2.3)_`;
+    const joined = `_— ${'x'.repeat(420)} via 10Router<!-${span}-/review (v1.2.3)_`;
     for (const attribution of [true, false]) {
       expect(() =>
         composeReview(base({ bodyCriticals: [joined] }), '0.21.2', attribution),
@@ -11342,7 +11342,7 @@ describe('the ledger marker reaches the POSTED body', () => {
         planPath: plan(),
         modelId: 'm',
         bodyCriticals: [
-          '**[Critical]** race _— Model via Qwen\n\nCode /review (v0.21.2)_',
+          '**[Critical]** race _— Model via\n\n10Router /review (v0.21.2)_',
         ],
       },
       '0.21.2',

@@ -99,11 +99,11 @@ describe('worktree-root validation and parsing', () => {
     ['inside .git', '.git/worktrees'],
     ['nested .git segment', 'tmp/.git/wt'],
     ['trailing dot bypass .git.', '.git.'],
-    ['trailing dot bypass .qwen.', '.qwen.'],
+    ['trailing dot bypass .10router.', '.10router.'],
     ['segment trailing whitespace', 'tmp /wt'],
     ['segment leading whitespace', 'tmp/ wt'],
     ['.10router directly', '.10router'],
-    ['.10router uppercase directly', '.QWEN'],
+    ['.10router uppercase directly', '.10ROUTER'],
     ['.10router with trailing slash', '.10router/'],
   ])('rejects invalid worktree.root (%s)', (_label, candidate) => {
     expect(validateWorktreeRoot(candidate)).toBeTypeOf('string');

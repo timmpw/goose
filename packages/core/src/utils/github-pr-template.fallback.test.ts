@@ -7,6 +7,7 @@
 import {
   mkdirSync,
   mkdtempSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   unlinkSync,
@@ -40,7 +41,7 @@ describe('readGitHubPullRequestTemplate without O_NOFOLLOW', () => {
   itSymlink(
     'refuses a template swapped to an out-of-root symlink between lstat and open and falls back to the next candidate',
     async () => {
-      const base = mkTmp();
+      const base = realpathSync(mkTmp());
       const repo = path.join(base, 'repo');
       mkdirSync(path.join(repo, '.git'), { recursive: true });
       mkdirSync(path.join(repo, '.github'), { recursive: true });

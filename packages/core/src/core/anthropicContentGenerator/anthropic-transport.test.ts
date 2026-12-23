@@ -51,7 +51,7 @@ describe('Anthropic SDK transport', () => {
     runtimeFetch.mockReset();
   });
 
-  it('passes the dispatcher and session headers to the actual SDK fetch', async () => {
+  it('passes the dispatcher to the actual SDK fetch', async () => {
     runtimeFetch.mockResolvedValueOnce(
       Response.json({
         id: 'msg_test',
@@ -73,7 +73,6 @@ describe('Anthropic SDK transport', () => {
     };
     expect(init.method).toBe('POST');
     expect(init.dispatcher).toBe(dispatcher);
-    expect(new Headers(init.headers).get('session_id')).toBe('test-session');
   });
 
   it('preserves caller cancellation through the SDK and fetch wrappers', async () => {

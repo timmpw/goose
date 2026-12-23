@@ -27,7 +27,6 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
   'tenrouter.error.retry': 'Retry',
   'tenrouter.error.copy': 'Copy details',
   'tenrouter.error.copied': 'Copied',
-  'settings.category.History': 'Session history',
   'tenrouter.history.description':
     'All conversations in this workspace, newest first.',
   'tenrouter.history.search': 'Search conversations',
@@ -61,7 +60,6 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
   'tenrouter.error.retry': 'Повторить',
   'tenrouter.error.copy': 'Скопировать',
   'tenrouter.error.copied': 'Скопировано',
-  'settings.category.History': 'История сессий',
   'tenrouter.history.description':
     'Все разговоры в этой рабочей области, сначала новые.',
   'tenrouter.history.search': 'Поиск по разговорам',

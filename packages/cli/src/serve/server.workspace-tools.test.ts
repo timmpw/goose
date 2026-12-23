@@ -1647,6 +1647,13 @@ describe('createServeApp workspace permissions status routes', () => {
           'system-defaults.json',
         );
         resetHomeEnvBootstrapForTesting();
+        await fsp.mkdir(path.join(tempHome, 'home'), { recursive: true });
+        await fsp.writeFile(
+          path.join(tempHome, 'home', 'settings.json'),
+          JSON.stringify({
+            modelProviders: { anthropic: [{ id: 'claude-test' }] },
+          }),
+        );
 
         const bridge = fakeBridge({
           workspaceSkillsImpl: async () => skills,

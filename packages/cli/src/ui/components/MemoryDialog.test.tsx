@@ -557,7 +557,7 @@ describe('MemoryDialog', () => {
     });
 
     expect(launchEditor).toHaveBeenCalledWith(
-      expect.stringMatching(/[/\\]\.10router[/\\]QWEN\.md$/),
+      expect.stringMatching(/[/\\]\.10router[/\\]10ROUTER\.md$/),
     );
     expect(mockedSpawn).not.toHaveBeenCalled();
   });

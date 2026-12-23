@@ -151,7 +151,6 @@ describe('runDoctorChecks', () => {
     const results = await runDoctorChecks(mockContext);
     const authCheck = results.find((r) => r.name === 'API key');
 
-    expect(authCheck!.detail).toContain('Provider: OpenRouter');
     expect(authCheck!.detail).toContain(
       'Base URL: https://openrouter.ai/api/v1',
     );

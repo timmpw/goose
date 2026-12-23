@@ -532,7 +532,7 @@ describe('ensureReviewTmpDir', () => {
           'update-index',
           '--add',
           '--cacheinfo',
-          `120000,${blob},.qwen/tmp/qwen-review-local-diff.txt`,
+          `120000,${blob},.10router/tmp/qwen-review-local-diff.txt`,
         );
         expect(() => ensureReviewTmpDir('capture-local')).toThrow(
           /^capture-local: the workspace tracks a symbolic link at .*qwen-review-local-diff\.txt.*git rm -f/s,
@@ -651,7 +651,7 @@ describe('ensureReviewTmpDir', () => {
   it.skipIf(process.platform === 'win32')(
     'folds case: the spelling a case-insensitive filesystem resolves through',
     () => {
-      // `.QWEN/tmp/<name>` is the same file as `.10router/tmp/<name>` there, and
+      // `.10ROUTER/tmp/<name>` is the same file as `.10router/tmp/<name>` there, and
       // the index can carry either spelling. Matched by folding the index,
       // not by a pathspec, so the refusal is the same on a case-sensitive
       // filesystem. Staged straight into the index (`--cacheinfo`), so the
@@ -662,10 +662,10 @@ describe('ensureReviewTmpDir', () => {
           'update-index',
           '--add',
           '--cacheinfo',
-          `120000,${blob},.QWEN/tmp/qwen-review-local-plan.json`,
+          `120000,${blob},.10ROUTER/tmp/qwen-review-local-plan.json`,
         );
         expect(() => ensureReviewTmpDir('capture-local')).toThrow(
-          /tracks a symbolic link at .*\.QWEN\/tmp\/qwen-review-local-plan\.json/s,
+          /tracks a symbolic link at .*\.10ROUTER\/tmp\/qwen-review-local-plan\.json/s,
         );
       } finally {
         dispose();
@@ -684,7 +684,7 @@ describe('ensureReviewTmpDir', () => {
           'update-index',
           '--add',
           '--cacheinfo',
-          '160000,4b825dc642cb6eb9a060e54bf8d69288fbee4904,.qwen/tmp',
+          '160000,4b825dc642cb6eb9a060e54bf8d69288fbee4904,.10router/tmp',
         );
         expect(() => ensureReviewTmpDir('capture-local')).toThrow(
           /tracks a submodule at .*\.10router\/tmp/s,
@@ -753,7 +753,7 @@ describe('ensureReviewTmpDir', () => {
           'update-index',
           '--add',
           '--cacheinfo',
-          '160000,4b825dc642cb6eb9a060e54bf8d69288fbee4904,.qwen/tmp/qwen-review-local-plan-prompts',
+          '160000,4b825dc642cb6eb9a060e54bf8d69288fbee4904,.10router/tmp/qwen-review-local-plan-prompts',
         );
         expect(() => ensureReviewTmpDir('fetch-pr')).toThrow(
           /tracks a submodule at .*qwen-review-local-plan-prompts/s,
@@ -805,12 +805,17 @@ describe('ensureReviewTmpDir', () => {
       // still says plant.
       const { git, blob, dispose } = plantedRepo();
       try {
-        git('update-index', '--add', '--cacheinfo', `120000,${blob},.qwen/tmp`);
+        git(
+          'update-index',
+          '--add',
+          '--cacheinfo',
+          `120000,${blob},.10router/tmp`,
+        );
         expect(() => ensureReviewTmpDir('capture-local')).toThrow(
           /tracks a symbolic link at .*\.10router\/tmp\b/s,
         );
         git('update-index', '--force-remove', '.10router/tmp');
-        git('update-index', '--add', '--cacheinfo', `120000,${blob},.qwen`);
+        git('update-index', '--add', '--cacheinfo', `120000,${blob},.10router`);
         expect(() => ensureReviewTmpDir('capture-local')).toThrow(
           /tracks a symbolic link at .*\.10router\b/s,
         );
@@ -828,7 +833,7 @@ describe('ensureReviewTmpDir', () => {
         const bulk = Array.from(
           { length: 20000 },
           (_, i) =>
-            `100644 ${blob} 0\t.qwen/tmp/plain/${'p'.repeat(60)}-${i}.txt`,
+            `100644 ${blob} 0\t.10router/tmp/plain/${'p'.repeat(60)}-${i}.txt`,
         ).join('\n');
         execFileSync('git', ['update-index', '--add', '--index-info'], {
           cwd: root,

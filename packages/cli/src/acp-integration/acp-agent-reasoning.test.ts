@@ -429,10 +429,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     }
   });
 
-  it.each([
-    'https://api.deepseek.com/v1',
-    'https://dashscope.aliyuncs.com/compatible-mode/v1',
-  ])(
+  it.each(['https://api.deepseek.com/v1'])(
     'restores persisted DeepSeek effort over a disabled profile after authentication at %s',
     async (baseUrl) => {
       const innerConfig = await setupSessionMocks('deepseek-persisted-effort');
@@ -1310,13 +1307,6 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
   });
 
   it.each([
-    {
-      description: 'hide discontinued qwen-oauth for other auth types',
-      authType: 'openai',
-      model: 'qwen3.6-27b',
-      expectedCurrent: 'qwen3.6-27b(openai)',
-      expectedModels: ['qwen3.6-27b(openai)'],
-    },
     {
       description: 'keep qwen-oauth for existing qwen-oauth sessions',
       authType: 'qwen-oauth',

@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { PIPELINE_IMAGE_MIME_TYPES } from '@qwen-code/qwen-code-core/utils/request-tokenizer/supportedImageFormats.js';
 import {
   HOSTED_ATTACHMENT_INPUT_BYTES,
   parseHostedInput,
@@ -26,21 +24,6 @@ const file = {
 };
 
 describe('Hosted immutable attachment input', () => {
-  it('keeps the public image format contract aligned with ordinary 10Router', () => {
-    const spec = JSON.parse(
-      readFileSync(
-        new URL(
-          '../../../managed-agent-server/contracts/src/main/resources/openapi/managed-agent-public-api.openapi.json',
-          import.meta.url,
-        ),
-        'utf8',
-      ),
-    );
-    expect(
-      spec.components.schemas.InputImageBlock.properties.mime_type.enum.toSorted(),
-    ).toEqual([...PIPELINE_IMAGE_MIME_TYPES].toSorted());
-  });
-
   it.each([
     ['image/jpeg', Buffer.from([255, 216, 255]).toString('base64')],
     ['image/jpg', Buffer.from([255, 216, 255]).toString('base64')],

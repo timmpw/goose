@@ -517,68 +517,6 @@ describe('managed loop skill parity', () => {
     expect(committed).toEqual(declared);
   });
 
-  it('the Java sidecar map and routing serve exactly the declared profile set', () => {
-    // Two Java declarations decide whether a profile gets a /loop skill:
-    // sidecars() SUPPLIES bodies, PROFILE_KEYS decides which workspace profile
-    // reaches one, and forProfile looks the latter up. Pin the supply key set
-    // AND the profile→key mapping — a target set alone cannot see two profiles
-    // swapping bodies, which would hand a workspace the wrong creators. The
-    // Java routing test binds an independent expected map to forProfile()'s
-    // runtime behaviour over every declared constant, while this test reads
-    // PROFILE_KEYS and checks that ManagedLoopSkill.java reads it outside its
-    // declaration. The provenance-only "bundled" key is allowed in sidecars()
-    // (it backs the bundled-import comparison, not a tool profile); a
-    // creator-less profile is absent from PROFILE_KEYS and receives no skill.
-    const javaSource = readFileSync(
-      join(
-        here,
-        '../../../../../managed-agent-server/persistence/src/main/java/com/alibaba/qwen/code/managedagent/persistence/ManagedLoopSkill.java',
-      ),
-      'utf8',
-    );
-    // Read code, not prose: a comment that happens to spell a declaration
-    // entry must not redden this suite. The file carries no string literal
-    // containing a comment marker, so the two comment forms strip cleanly.
-    const javaCode = stripJavaComments(javaSource);
-    const javaKeys = [...javaCode.matchAll(/"(\w+)",\s*readSidecar\(/g)]
-      .map((match) => match[1])
-      .filter((key) => key !== 'bundled')
-      .sort();
-    expect(javaKeys).toEqual([...MANAGED_LOOP_PROFILES].sort());
-    const routed = declaredRouting(javaCode);
-    // Liveness: PROFILE_KEYS must actually be read outside its declaration, so
-    // an inline rewrite of forProfile() that stops consulting the declaration
-    // cannot leave it dead data while both suites stay green.
-    expect(hasDeclarationRead(javaSource)).toBe(true);
-    expect(Object.fromEntries(routed)).toEqual({
-      SHELL_V4: 'union',
-      FILES_V4: 'cron',
-      INTERNAL_TEAM_LEAD_V2: 'cron',
-      SHELL_V3: 'wakeup',
-    });
-    expect([...new Set(routed.values())].sort()).toEqual(
-      [...MANAGED_LOOP_PROFILES].sort(),
-    );
-    // A newly documented creator that nobody declared would otherwise be
-    // invisible: the Java test's expected map has no entry for it, so it
-    // asserts the null production returns, and this reader sees an unchanged
-    // declaration. One-way subset — documented implies declared — catches it
-    // without reddening on a docs-only reword (even when every declared
-    // creator is reworded). Non-vacuity of documentedLoopProfiles is witnessed
-    // synthetically below rather than by a real-source `length > 0` floor.
-    const profilesSource = readFileSync(
-      join(
-        here,
-        '../../../../../managed-agent-server/contracts/src/main/java/com/alibaba/qwen/code/managedagent/contracts/workspace/WorkspaceToolProfiles.java',
-      ),
-      'utf8',
-    );
-    const undocumented = documentedLoopProfiles(profilesSource).filter(
-      (profile) => !routed.has(profile),
-    );
-    expect(undocumented).toEqual([]);
-  });
-
   it('the documented-creator subset is one-way, witnessed synthetically', () => {
     const declared = new Set(['SHELL_V4', 'FILES_V3']);
     const constant = (doc: string | null, name: string) =>

@@ -228,6 +228,7 @@ const NOT_BUDGETED_HERE: Readonly<Record<string, string>> = {
     'code mode declares exec with every bound tool folded into its description (tool-registry.ts), not this class schema',
   [ToolNames.STRUCTURED_OUTPUT]: 'its schema is the user-supplied JSON Schema',
   [ToolNames.MEMORY]: 'legacy name, no longer registered as a tool',
+  [ToolNames.WEB_SEARCH]: 'legacy name, no longer registered as a tool',
 };
 
 /** Media-policy tools are generated from settings, so their size is not fixed. */

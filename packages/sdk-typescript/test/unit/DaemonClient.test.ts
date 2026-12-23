@@ -3225,7 +3225,7 @@ describe('DaemonClient', () => {
       expect(calls.map((call) => [call.method, call.url])).toEqual([
         [
           'GET',
-          'http://daemon/workspaces/%2Fwork%2Fsecondary/github/prs/resolve?ref=42&cwd=%2Fwork%2Fsecondary%2F.qwen%2Fworktrees%2Fwt-1&sessionId=sess-1',
+          'http://daemon/workspaces/%2Fwork%2Fsecondary/github/prs/resolve?ref=42&cwd=%2Fwork%2Fsecondary%2F.10router%2Fworktrees%2Fwt-1&sessionId=sess-1',
         ],
         [
           'GET',
@@ -3280,7 +3280,7 @@ describe('DaemonClient', () => {
         ['GET', `${base}/git/worktrees`],
         [
           'GET',
-          `${base}/git/worktrees/status?path=%2Fwork%2Fsecondary%2F.qwen%2Fwt`,
+          `${base}/git/worktrees/status?path=%2Fwork%2Fsecondary%2F.10router%2Fwt`,
         ],
         ['POST', `${base}/git/worktrees/remove`],
       ]);

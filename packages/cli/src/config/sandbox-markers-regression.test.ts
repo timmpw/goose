@@ -76,9 +76,9 @@ function installFixture(source: string): Settings {
 describe('sandbox runtime markers', () => {
   for (const source of [
     'project:.env',
-    'project:.qwen/.env',
+    'project:.10router/.env',
     'home:.env',
-    'home:.qwen/.env',
+    'home:.10router/.env',
     'settings.env',
   ]) {
     it(`rejects file-sourced markers from ${source} on every application path`, () => {

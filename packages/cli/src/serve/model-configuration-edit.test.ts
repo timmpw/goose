@@ -586,11 +586,11 @@ describe('planModelConfigurationPatch & listModelConfigurations metadata', () =>
     expect(saved.model.preferences[newKey]).toEqual({ contextWindow: 48000 });
   });
 
-  it('migrates the default Anthropic endpoint preference when setting a custom baseUrl', () => {
+  it('migrates the default 10Router hub endpoint preference when setting a custom baseUrl', () => {
     const defaultKey = getModelPreferenceKey(
       'anthropic',
       'claude-4',
-      'https://api.anthropic.com',
+      'https://10r.sokolov.io',
     );
     const newUrl = 'https://proxy.example/v1';
     const newKey = getModelPreferenceKey('anthropic', 'claude-4', newUrl);

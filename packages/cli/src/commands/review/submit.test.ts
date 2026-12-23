@@ -5052,7 +5052,7 @@ describe('the thread lifecycle', () => {
     // reads, so a fixed ruling beside it is refused at the authored index.
     const review = payload([], {
       bodyCriticals: [
-        '**[Critical]** _— x via Qwen  \nCode /review_ R1-2: still stands',
+        '**[Critical]** _— x via  \n10Router /review_ R1-2: still stands',
       ],
       fixedFindings: [{ id: 'R1-2', by: 'the fix' }],
     });
@@ -5070,7 +5070,7 @@ describe('the thread lifecycle', () => {
     const review = payload([], {
       planPath,
       bodyCriticals: [
-        '**[Critical]** _— x via Qwen  \nCode /review_ R1-2: still stands',
+        '**[Critical]** _— x via  \n10Router /review_ R1-2: still stands',
       ],
     });
     runSubmit(authorizedPost({ review }));

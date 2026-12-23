@@ -467,7 +467,7 @@ describe('GitWorktreeService custom worktree.root integration', () => {
     const { repo } = await initRepo();
     // Simulate a submodule at <repo>/worktrees/sub: a directory with a .git
     // FILE pointing to .git/modules/… (not .git/worktrees/…).
-    const subDir = path.join(repo, 'worktrees', 'sub');
+    const subDir = path.join(await fs.realpath(repo), 'worktrees', 'sub');
     await fs.mkdir(subDir, { recursive: true });
     const modulesDir = path.join(repo, '.git', 'modules', 'worktrees', 'sub');
     await fs.mkdir(modulesDir, { recursive: true });

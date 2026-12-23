@@ -109,7 +109,7 @@ describe('settingsWriter', () => {
 
     expect(readModelSettings()).toEqual({
       name: 'gpt-4o',
-      baseUrl: 'https://api.openai.com/v1',
+      baseUrl: '',
       reasoningEffort: 'high',
       maxSessionTurns: 40,
     });

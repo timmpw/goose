@@ -40,7 +40,6 @@ import type { FunctionCall, Part } from '@google/genai';
 
 import {
   ApprovalMode,
-  AuthType,
   GOAL_PAUSE_REASON_STOP_HOOK_CAP,
 } from '@qwen-code/qwen-code-core';
 import * as core from '@qwen-code/qwen-code-core';
@@ -3217,30 +3216,6 @@ describe('Session', () => {
       });
 
       describe('StopFailure hook', () => {
-        it('forwards quota display context through the ACP error envelope', async () => {
-          const subscriptionQuota = {
-            type: 'subscription_quota',
-            memberType: 'pro',
-          };
-          const error = Object.assign(new Error('quota fallback'), {
-            status: 402,
-            code: 'insufficient_quota',
-            subscriptionQuota,
-          });
-          mockChat.sendMessageStream = vi.fn().mockImplementation(async () => {
-            throw error;
-          });
-          await expect(
-            session.prompt({
-              sessionId: 'test-session-id',
-              prompt: [{ type: 'text', text: 'hello' }],
-            }),
-          ).rejects.toMatchObject({
-            code: -32603,
-            message: 'quota fallback',
-            data: { details: 'quota fallback', subscriptionQuota },
-          });
-        });
         it('adds the recovery hint to a repeated-tool-call rejection', async () => {
           const message =
             '400 Repetitive tool calls detected in the conversation history.';
@@ -3305,26 +3280,6 @@ describe('Session', () => {
             },
           });
           expect(mockChat.sendMessageStream).toHaveBeenCalledTimes(2);
-        });
-        it('preserves the subscription backend rate-limit message', async () => {
-          mockConfig.getAuthType = vi
-            .fn()
-            .mockReturnValue(AuthType.QWEN_SUBSCRIPTION);
-          const error = Object.assign(
-            new Error('Concurrent request limit exceeded (principal scope)'),
-            { status: 429 },
-          );
-          mockChat.sendMessageStream = vi.fn().mockImplementation(async () => {
-            throw error;
-          });
-          await expect(
-            session.prompt({
-              sessionId: 'test-session-id',
-              prompt: [{ type: 'text', text: 'hello' }],
-            }),
-          ).rejects.toThrow(
-            'Concurrent request limit exceeded (principal scope)',
-          );
         });
         it.each([
           {

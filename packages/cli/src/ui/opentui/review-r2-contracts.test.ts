@@ -43,9 +43,9 @@ it.each([
 
 it('R2-4 gives 10Router Light its own readable semantic text and surface colors', () => {
   expect(QwenLight.semanticColors.text).toMatchObject({
-    link: '#326dad',
-    accent: '#7655a3',
-    code: '#28778d',
+    link: '#2463F5',
+    accent: '#6D4BD1',
+    code: '#1E5AE6',
   });
   expect(QwenLight.semanticColors.background).toMatchObject({
     surface: '#ececf0',

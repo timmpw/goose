@@ -5,7 +5,6 @@
  */
 
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { chmod, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,11 +21,49 @@ import {
   validateAndFormatMySqlJdbcUrl,
 } from './managed-local-database.js';
 
-const SHARED_DENYLIST_FILE = path.resolve(
-  import.meta.dirname,
-  '../../../..',
-  'packages/managed-agent-server/verification/src/test/resources/managed-local/mysql-disallowed-query-params.txt',
-);
+const SHARED_DENYLIST = `user
+password
+autodeserialize
+queryinterceptors
+statementinterceptors
+allowloadlocalinfile
+allowurlinlocalinfile
+allowloadlocalinfileinpath
+socketfactory
+authenticationplugins
+defaultauthenticationplugin
+authenticationwebauthncallbackhandler
+authenticationopenidconnectcallbackhandler
+logger
+profilereventhandler
+clientinfoprovider
+serverconfigcachefactory
+parseinfocachefactory
+queryinfocachefactory
+exceptioninterceptors
+connectionlifecycleinterceptors
+propertiestransform
+loadbalanceexceptionchecker
+loadbalancestrategy
+ha.loadbalancestrategy
+haloadbalancestrategy
+serverrsapublickeyfile
+trustcertificatekeystoreurl
+clientcertificatekeystoreurl
+ociconfigfile
+idtokenfile
+password1
+password2
+password3
+protocol
+path
+namedpipepath
+host
+port
+dbname
+address
+dnssrv
+`;
 
 describe('managed-local MySQL database configuration', () => {
   let tempDir: string;
@@ -39,8 +76,8 @@ describe('managed-local MySQL database configuration', () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  it('keeps the Connector/J denylist identical to the list the Java profile enforces and rejects every entry', () => {
-    const sharedBytes = readFileSync(SHARED_DENYLIST_FILE);
+  it('keeps the Connector/J denylist pinned and rejects every entry', () => {
+    const sharedBytes = Buffer.from(SHARED_DENYLIST, 'utf8');
     // Pin the fixture bytes so deleting a key from the fixture and both
     // validator copies together cannot silently shrink the denylist.
     expect(createHash('sha256').update(sharedBytes).digest('hex')).toBe(

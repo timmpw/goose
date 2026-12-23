@@ -123,15 +123,6 @@ describe('channel descriptor SDK mirror', () => {
     const catalog = await supportedChannelCatalog();
     const manageable = catalog.filter((entry) => entry.manageable);
     expect(manageable).not.toHaveLength(0);
-    const dingtalk = catalog.find((entry) => entry.type === 'dingtalk');
-    expect(
-      dingtalk?.fields.some(
-        (field) =>
-          field.kind === 'object' &&
-          field.properties !== undefined &&
-          field.properties.length > 0,
-      ),
-    ).toBe(true);
     for (const entry of manageable) {
       expect(Object.keys(entry)).toEqual(
         expect.arrayContaining(['type', 'displayName', 'manageable', 'fields']),

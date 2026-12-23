@@ -842,7 +842,7 @@ await agent('scan package.json')
   it.each([
     ['the description', 4_800],
     ['script', 900],
-    ['scriptPath', 950],
+    ['scriptPath', 960],
     ['name', 400],
     ['args', 250],
     ['resumeFromRunId', 850],

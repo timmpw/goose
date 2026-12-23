@@ -134,7 +134,6 @@ import {
   getPlanModeSystemReminder,
 } from './prompts.js';
 import { getBuiltInOutputStyle } from './output-styles.js';
-import { DEFAULT_QWEN_FLASH_MODEL } from '../config/models.js';
 import { FileDiscoveryService } from '../services/fileDiscoveryService.js';
 import { promptIdContext } from '../utils/promptIdContext.js';
 import { setSimulate429 } from '../utils/testUtils.js';
@@ -178,6 +177,8 @@ import {
   clearCacheSafeParams,
   getCacheSafeParams,
 } from '../agents/forkedAgent.js';
+
+const FLASH_MODEL = 'flash-model';
 
 // Mock fs module to prevent actual file system operations during tests
 const mockFileSystem = new Map<string, string>();
@@ -795,7 +796,7 @@ describe('Gemini Client (client.ts)', () => {
   /** One stateless generateContent call over `contents` with a fresh signal. */
   const generate = (
     config: Parameters<LlmClient['generateContent']>[1] = {},
-    model: string = DEFAULT_QWEN_FLASH_MODEL,
+    model: string = FLASH_MODEL,
   ) =>
     client.generateContent(
       contents,
@@ -16112,7 +16113,7 @@ Other open files:
     ) =>
       [
         undefined,
-        DEFAULT_QWEN_FLASH_MODEL,
+        FLASH_MODEL,
         undefined,
         mode,
         outputStyle,
@@ -16191,12 +16192,12 @@ Other open files:
         contents,
         generationConfig,
         abortSignal,
-        DEFAULT_QWEN_FLASH_MODEL,
+        FLASH_MODEL,
       );
 
       expect(mockContentGenerator.generateContent).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: DEFAULT_QWEN_FLASH_MODEL,
+          model: FLASH_MODEL,
           config: expect.objectContaining({
             abortSignal,
             systemInstruction: getCoreSystemPrompt(''),
@@ -16238,7 +16239,7 @@ Other open files:
         contents,
         {},
         new AbortController().signal,
-        DEFAULT_QWEN_FLASH_MODEL,
+        FLASH_MODEL,
       );
 
       expect(mockContentGenerator.generateContent).not.toHaveBeenCalledWith({
@@ -16248,7 +16249,7 @@ Other open files:
       });
       expect(mockContentGenerator.generateContent).toHaveBeenCalledWith(
         {
-          model: DEFAULT_QWEN_FLASH_MODEL,
+          model: FLASH_MODEL,
           config: expect.any(Object),
           contents,
         },
@@ -16263,7 +16264,7 @@ Other open files:
 
       expect(mockContentGenerator.generateContent).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: DEFAULT_QWEN_FLASH_MODEL,
+          model: FLASH_MODEL,
           contents,
         }),
         'btw-prompt-id',
@@ -16278,18 +16279,12 @@ Other open files:
           client.generateContent as unknown as (
             ...args: unknown[]
           ) => Promise<GenerateContentResponse>
-        )(
-          contents,
-          {},
-          abortSignal,
-          DEFAULT_QWEN_FLASH_MODEL,
-          'override-prompt-id',
-        );
+        )(contents, {}, abortSignal, FLASH_MODEL, 'override-prompt-id');
       });
 
       expect(mockContentGenerator.generateContent).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: DEFAULT_QWEN_FLASH_MODEL,
+          model: FLASH_MODEL,
           contents,
         }),
         'override-prompt-id',
@@ -16518,7 +16513,7 @@ Other open files:
           contents,
           {},
           abortController.signal,
-          DEFAULT_QWEN_FLASH_MODEL,
+          FLASH_MODEL,
         ),
       ).rejects.toThrow('raw abort reason with sensitive details');
     });

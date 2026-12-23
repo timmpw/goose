@@ -641,6 +641,10 @@ export const TRANSCRIPT_STUBS = new Map(
       './client/i18n-ru-remainder.ts',
       './client/i18n-ru-remainder.transcript-stub.ts',
     ],
+    [
+      './client/tenrouter/i18n-ru-gaps.ts',
+      './client/tenrouter/i18n-ru-gaps.transcript-stub.ts',
+    ],
   ].map(([module, stub]) => [
     normalizePath(resolve(__dirname, module)),
     normalizePath(resolve(__dirname, stub)),

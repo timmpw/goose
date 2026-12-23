@@ -224,7 +224,7 @@ describe('buildAgentContentGeneratorConfig', () => {
 
   describe('cross-provider with env var fallback', () => {
     beforeEach(() => {
-      vi.stubEnv('ANTHROPIC_API_KEY', 'env-anthropic-key');
+      vi.stubEnv('TENROUTER_API_KEY', 'env-anthropic-key');
       vi.stubEnv('ANTHROPIC_BASE_URL', 'https://env-anthropic.example.com');
     });
 

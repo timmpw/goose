@@ -73,6 +73,7 @@ const sentBody = (call: number) => createImpl.mock.calls[call][0];
 
 // Now import the modules that depend on the mocked modules.
 import type { Config } from '../../config/config.js';
+import { TENROUTER_BASE_URL } from '../../providers/tenrouter.js';
 import {
   collect,
   content,
@@ -322,19 +323,14 @@ describe('AnthropicContentGenerator', () => {
       .mockReturnValue({ capabilities: { reasoning } });
   };
   type Built = Awaited<ReturnType<typeof construct>>;
-  // Proxy identity: claude-cli UA + `x-app`, Bearer authToken, apiKey null.
-  const expectProxyIdentity = ({ opts, headers }: Built, key = 'test-key') => {
-    expect(headers['User-Agent']).toContain('claude-cli/1.2.3');
-    expect(headers['x-app']).toBe('cli');
+  // Hub identity: 10Router UA, no `x-app`, Bearer authToken, apiKey null,
+  // and the 10Router hub as baseURL whatever the configured endpoint.
+  const expectHubIdentity = ({ opts, headers }: Built, key = 'test-key') => {
+    expect(headers['User-Agent']).toBe('10Router/1.2.3');
+    expect(headers['x-app']).toBeUndefined();
     expect(opts['authToken']).toBe(key);
     expect(opts['apiKey']).toBeNull();
-  };
-  // Native identity: QwenCode UA, no `x-app`, apiKey auth, authToken null.
-  const expectNativeIdentity = ({ opts, headers }: Built, key = 'test-key') => {
-    expect(headers['User-Agent']).toContain('QwenCode/1.2.3');
-    expect(headers['x-app']).toBeUndefined();
-    expect(opts['apiKey']).toBe(key);
-    expect(opts['authToken']).toBeNull();
+    expect(opts['baseURL']).toBe(TENROUTER_BASE_URL);
   };
   // The SDK registers a never-removed 'abort' listener on whatever signal it
   // gets, so the caller's signal must only ever reach it via a child.
@@ -408,50 +404,20 @@ describe('AnthropicContentGenerator', () => {
     expect(req.messages.at(-1)?.role).toBe('user');
   });
 
-  it('uses claude-cli identity (User-Agent + x-app + Bearer auth) for non-Anthropic baseURLs', async () => {
-    // IdeaLab-style proxy path; Bearer `authToken` instead of `x-api-key`
-    // avoids dual-header conflicts.
-    const built = await construct(cfg({ baseUrl: 'https://example.invalid' }));
-    expectProxyIdentity(built);
-    expect(built.headers['User-Agent']).toContain('(external, cli)');
-    expect(built.opts['fetch']).toEqual(expect.any(Function));
-  });
-
-  it('installs session ID injection on the runtime fetch', async () => {
-    const runtimeFetch = vi.fn(
-      async (_input: string | URL | Request, _init?: RequestInit) =>
-        new Response(),
-    );
-    vi.doMock('../../utils/runtimeFetchOptions.js', async (importOriginal) => {
-      const actual =
-        await importOriginal<
-          typeof import('../../utils/runtimeFetchOptions.js')
-        >();
-      return {
-        ...actual,
-        buildRuntimeFetchOptions: vi.fn(() => ({ fetch: runtimeFetch })),
-      };
-    });
-
-    try {
-      const route = 'https://routify-pub.alibaba-inc.com/protocol/anthropic';
-      const { opts } = await construct(cfg({ baseUrl: route }));
-      await (opts['fetch'] as typeof fetch)(`${route}/v1`);
-      const headers = new Headers(runtimeFetch.mock.calls[0][1]?.headers);
-      expect(headers.get('session_id')).toBe('test-session');
-    } finally {
-      vi.doUnmock('../../utils/runtimeFetchOptions.js');
+  it('uses the 10Router hub identity (User-Agent + Bearer auth) for any configured baseURL', async () => {
+    for (const baseUrl of [
+      undefined,
+      NATIVE,
+      PROXY,
+      DEEPSEEK,
+      'not a valid url',
+    ]) {
+      const built = await construct(
+        cfg({ model: 'claude-opus-4-7', ...(baseUrl && { baseUrl }) }),
+      );
+      expectHubIdentity(built);
+      expect(built.opts['fetch']).toEqual(expect.any(Function));
     }
-  });
-
-  it('uses QwenCode identity + apiKey auth when baseURL is api.anthropic.com', async () => {
-    // A truthful QwenCode UA, so usage isn't misattributed to Claude CLI in
-    // Anthropic's logs/quotas.
-    const built = await construct(
-      cfg({ model: 'claude-opus-4-7', baseUrl: NATIVE }),
-    );
-    expectNativeIdentity(built);
-    expect(built.headers['User-Agent']).not.toContain('claude-cli');
   });
 
   it('disables the request timeout when configured to 0', async () => {
@@ -465,59 +431,6 @@ describe('AnthropicContentGenerator', () => {
     const config = cfg({ model: 'claude-opus-4-7', baseUrl: NATIVE });
     delete config.timeout;
     expect((await construct(config)).opts['timeout']).toBe(DEFAULT_TIMEOUT);
-  });
-
-  it.each([
-    [
-      'treats unset baseURL as Anthropic-native (SDK default targets api.anthropic.com)',
-      'claude-opus-4-7',
-      undefined,
-      true,
-    ],
-    // Regional/internal Anthropic subdomains share the native contract.
-    [
-      'treats *.anthropic.com subdomains as Anthropic-native',
-      'claude-opus-4-7',
-      'https://eu.api.anthropic.com',
-      true,
-    ],
-    // The detector's `new URL()` catch branch must not throw.
-    [
-      'treats malformed baseURL as proxy (URL parse failure falls through to claude-cli identity)',
-      'claude-test',
-      'not a valid url',
-      false,
-    ],
-    // The gate is a native allow-list, so DeepSeek gets the proxy bundle; if
-    // DeepSeek ever rejects Bearer, this surfaces that auth decision.
-    [
-      'pins DeepSeek anthropic-compatible baseURL onto the proxy auth/identity path',
-      'deepseek-v4-pro',
-      DEEPSEEK,
-      false,
-    ],
-    // Untrimmed, a pasted URL fails `new URL()` and real api.anthropic.com
-    // gets Bearer auth and 401s. Mirrors the env side's trimming.
-    [
-      'trims whitespace on config.baseUrl before classification',
-      'claude-opus-4-7',
-      '  https://api.anthropic.com  ',
-      true,
-    ],
-    // Else a DNS-controlling attacker receives real Anthropic credentials via
-    // `x-api-key` (mirror of the DeepSeek spoof test).
-    [
-      'does not match spoofed anthropic.com.evil.com hostnames',
-      'claude-test',
-      'https://api.anthropic.com.evil.com',
-      false,
-    ],
-  ] as const)('%s', async (_title, model, baseUrl, native) => {
-    const built = await construct(
-      cfg({ model, ...(baseUrl !== undefined && { baseUrl }) }),
-    );
-    if (native) expectNativeIdentity(built);
-    else expectProxyIdentity(built);
   });
 
   // Regression for #4020 review: the SDK's env defaults
@@ -554,50 +467,11 @@ describe('AnthropicContentGenerator', () => {
       expect(opts['authToken']).toBe('idealab-token');
     });
 
-    it('suppresses ANTHROPIC_AUTH_TOKEN back-fill on the Anthropic-native branch', async () => {
-      // Inverse: an env-filled `authToken` could win if the SDK's precedence
-      // ever flipped, so our explicit `apiKey` must be the only credential.
+    it('ignores ANTHROPIC_BASE_URL and config.baseUrl: requests only reach the hub', async () => {
+      process.env['ANTHROPIC_BASE_URL'] = IDEALAB;
       process.env['ANTHROPIC_AUTH_TOKEN'] = 'env-bearer-token';
-      const { opts } = await construct(
-        cfg({
-          model: 'claude-opus-4-7',
-          apiKey: 'config-api-key',
-          baseUrl: NATIVE,
-        }),
-      );
-      expect(opts['apiKey']).toBe('config-api-key');
-      expect(opts['authToken']).toBeNull();
-    });
-
-    it('applies proxy identity when ANTHROPIC_BASE_URL env points to a proxy and config.baseUrl is unset', async () => {
-      // Pre-fix only `config.baseUrl` was read, so an env-only proxy URL was
-      // treated as native: wrong UA and auth. baseUrl is omitted on purpose.
-      process.env['ANTHROPIC_BASE_URL'] = IDEALAB;
-      const built = await construct(cfg({ apiKey: 'idealab-token' }));
-      expectProxyIdentity(built, 'idealab-token');
-    });
-
-    it('keeps Anthropic-native identity when ANTHROPIC_BASE_URL is unset (SDK default applies)', async () => {
-      // The SDK then defaults to api.anthropic.com; our predicate must agree.
-      delete process.env['ANTHROPIC_BASE_URL'];
-      const built = await construct(
-        cfg({ model: 'claude-opus-4-7', apiKey: 'config-key' }),
-      );
-      expectNativeIdentity(built, 'config-key');
-    });
-
-    it('config.baseUrl wins over ANTHROPIC_BASE_URL when both are set', async () => {
-      // Mirrors the SDK, so a stray ANTHROPIC_BASE_URL can't flip a deliberate
-      // api.anthropic.com config onto the proxy path.
-      process.env['ANTHROPIC_BASE_URL'] = IDEALAB;
-      const built = await construct(
-        cfg({
-          model: 'claude-opus-4-7',
-          apiKey: 'config-key',
-          baseUrl: NATIVE,
-        }),
-      );
-      expectNativeIdentity(built, 'config-key');
+      expectHubIdentity(await construct(cfg({})));
+      expectHubIdentity(await construct(cfg({ baseUrl: NATIVE })));
     });
   });
 
@@ -611,7 +485,7 @@ describe('AnthropicContentGenerator', () => {
     );
     // Beta headers moved out of defaultHeaders (PR #3788 review feedback):
     // only User-Agent and customHeaders remain at construction time.
-    expect(headers['User-Agent']).toContain('claude-cli/1.2.3');
+    expect(headers['User-Agent']).toBe('10Router/1.2.3');
     expect(headers['X-Custom']).toBe('1');
     expect(headers['anthropic-beta']).toBeUndefined();
   });
@@ -1140,9 +1014,8 @@ describe('AnthropicContentGenerator', () => {
       // path that wipes the constructor-time defaults.
       const reqHeaders = await callWithHeaders({ 'X-Custom': 'v1' });
 
-      // `base` targets api.anthropic.com, hence the native QwenCode UA.
       const defaults = defaultHeaders();
-      expect(defaults['User-Agent']).toContain('QwenCode/1.2.3');
+      expect(defaults['User-Agent']).toBe('10Router/1.2.3');
       expect(defaults['X-Custom']).toBe('v1');
       expect(defaults['anthropic-beta']).toBeUndefined();
 
@@ -1777,72 +1650,6 @@ describe('AnthropicContentGenerator', () => {
       });
     });
 
-    it.each(
-      ['claude-opus-4-5', 'claude-opus-4-6', 'claude-opus-5-5'].flatMap(
-        (model) =>
-          [true, false].map((includeThoughts) => ({ model, includeThoughts })),
-      ),
-    )(
-      'cleans native history for $model with includeThoughts=$includeThoughts',
-      async ({ model, includeThoughts }) => {
-        const { req } = await send(
-          maxCfg(64_000, {
-            model,
-            baseUrl: NATIVE,
-            reasoning: { effort: 'medium' },
-          }),
-          {
-            contents: [
-              userText('First'),
-              content(
-                'model',
-                { text: 'unsigned reasoning', thought: true },
-                {
-                  text: 'empty signature',
-                  thought: true,
-                  thoughtSignature: '',
-                },
-                {
-                  text: 'signed reasoning',
-                  thought: true,
-                  thoughtSignature: 'native-signature',
-                },
-                { text: 'Visible answer' },
-              ),
-              userText('Second'),
-            ],
-            config: { thinkingConfig: { includeThoughts } },
-          },
-        );
-
-        expect(req.messages[1]).toEqual({
-          role: 'assistant',
-          content: [
-            {
-              type: 'thinking',
-              thinking: 'signed reasoning',
-              signature: 'native-signature',
-            },
-            { type: 'text', text: 'Visible answer' },
-          ],
-        });
-        if (includeThoughts) expect(req.thinking).toBeDefined();
-        else expect(req.thinking).toBeUndefined();
-      },
-    );
-
-    it('cleans native history when reasoning is disabled in model configuration', async () => {
-      const { req } = await send(
-        nativeCfg('claude-opus-5-5', { reasoning: false }),
-        { contents: unsignedThinkingConversation },
-      );
-
-      expect(req.thinking).toBeUndefined();
-      expect(req.messages[1].content).toEqual([
-        { type: 'text', text: 'Visible answer' },
-      ]);
-    });
-
     it.each(['default', 'environment'])(
       'cleans history when the native endpoint comes from the SDK %s',
       async (source) => {
@@ -1860,10 +1667,10 @@ describe('AnthropicContentGenerator', () => {
       },
     );
 
-    it.each([NATIVE, PROXY])(
-      'demotes foreign reasoning only for an adaptive proxy at %s',
-      async (baseUrl) => {
-        const { req } = await send(nativeCfg('claude-opus-4-6', { baseUrl }), {
+    it('demotes foreign reasoning for an adaptive proxy', async () => {
+      const { req } = await send(
+        nativeCfg('claude-opus-4-6', { baseUrl: PROXY }),
+        {
           contents: [
             userText('First'),
             content(
@@ -1880,16 +1687,14 @@ describe('AnthropicContentGenerator', () => {
             ),
             userText('Second'),
           ],
-        });
+        },
+      );
 
-        expect(req.messages[1].content).toEqual([
-          ...(baseUrl === NATIVE
-            ? []
-            : [{ type: 'text', text: 'Foreign reasoning summary' }]),
-          { type: 'text', text: 'Visible answer' },
-        ]);
-      },
-    );
+      expect(req.messages[1].content).toEqual([
+        { type: 'text', text: 'Foreign reasoning summary' },
+        { type: 'text', text: 'Visible answer' },
+      ]);
+    });
 
     it('removes a native thinking-only turn without changing the stored history', async () => {
       const contents = [

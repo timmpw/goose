@@ -383,7 +383,7 @@ describe('WebFetchTool', () => {
   });
 
   describe('request headers', () => {
-    it('should send a QwenCode User-Agent alongside Accept', async () => {
+    it('should send a 10Router User-Agent alongside Accept', async () => {
       const fetchSpy = stubSummary();
 
       await run('https://example.com');
@@ -394,7 +394,7 @@ describe('WebFetchTool', () => {
           headers: {
             Accept:
               'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.1',
-            'User-Agent': `QwenCode/1.2.3 (${process.platform}; ${process.arch})`,
+            'User-Agent': `10Router/1.2.3 (${process.platform}; ${process.arch})`,
           },
         }),
       );

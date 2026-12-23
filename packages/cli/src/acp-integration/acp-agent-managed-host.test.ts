@@ -948,7 +948,7 @@ describe('QwenAgent MCP SSE/HTTP support', () => {
     ).rejects.toMatchObject({
       authMethods: [
         expect.objectContaining({
-          id: 'openai',
+          id: '10router-api-key',
         }),
       ],
     });

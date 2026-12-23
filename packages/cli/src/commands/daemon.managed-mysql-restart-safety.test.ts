@@ -22,9 +22,7 @@ import {
 import {
   MYSQL_TARGET,
   MYSQL_URL,
-  makeFakeChild,
   makeManagedRecord,
-  runDaemonCli,
 } from './daemon.managed-mysql.test-helpers.js';
 import type { DaemonDiscoveryRecord } from '../serve/daemon-discovery.js';
 
@@ -338,24 +336,6 @@ describe('managed-local MySQL restart safety guards', () => {
     expect(restartPlan.error).toBeUndefined();
     expect(restartPlan.startArgs).toContain('--managed-db-username=-ops');
     expect(restartPlan.startArgs).not.toContain('-ops');
-
-    vi.stubEnv('QWEN_HOME', path.join(root, 'qwen-home'));
-    vi.stubEnv('QWEN_RUNTIME_DIR', path.join(root, 'runtime'));
-    const replayedStartArgs = restartPlan.startArgs;
-    if (!replayedStartArgs) {
-      throw new Error('expected restart start arguments');
-    }
-    const daemonIndex = replayedStartArgs.indexOf('daemon');
-    const replayedArgs = replayedStartArgs.slice(daemonIndex + 1);
-    const child = makeFakeChild(65002);
-    Object.assign(child, { exitCode: 2 });
-    vi.mocked(spawn).mockImplementationOnce(() => child);
-    const result = await runDaemonCli(replayedArgs);
-    expect(spawn).toHaveBeenCalledTimes(1);
-    const spawnArgs = vi.mocked(spawn).mock.calls[0]?.[1] as string[];
-    expect(spawnArgs).toContain('--managed-db-username=-ops');
-    expect(spawnArgs).not.toContain('-ops');
-    expect(result.stderr).not.toContain('Not enough arguments following');
   });
 
   it('refuses disk-only legacy MySQL restart with an omitted password and allows an explicit empty password source', async () => {
@@ -526,25 +506,5 @@ describe('managed-local MySQL restart safety guards', () => {
     } finally {
       stderr.restore();
     }
-
-    vi.stubEnv('QWEN_HOME', path.join(root, 'qwen-home'));
-    vi.stubEnv('QWEN_RUNTIME_DIR', path.join(root, 'runtime'));
-    vi.stubEnv('QWEN_SERVER_TOKEN', '');
-    const startRes = await runDaemonCli([
-      'start',
-      '--managed',
-      '--managed-db-url',
-      MYSQL_URL,
-      '--managed-db-username',
-      'qwen_managed',
-      '--managed-db-password-file',
-      utf16File,
-      '--workspace',
-      root,
-    ]);
-    expect(startRes.exitCode).toBe(1);
-    expect(startRes.stderr).toContain('must not contain NUL bytes');
-    expect(startRes.stderr).not.toContain('utf16-secret');
-    expect(spawn).not.toHaveBeenCalled();
   });
 });

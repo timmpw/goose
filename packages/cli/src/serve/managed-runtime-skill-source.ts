@@ -119,7 +119,7 @@ export function parseManagedRuntimeSkillControl(
     if (
       Object.keys(op).sort().join(',') !== 'digest,kind,operationId,path' ||
       typeof op['path'] !== 'string' ||
-      !/^\.(?:qwen|agents)\/skills\/[^/\\]+$/u.test(op['path']) ||
+      !/^\.(?:10router|agents)\/skills\/[^/\\]+$/u.test(op['path']) ||
       op['path'].includes('\0') ||
       op['path'].length > 4096 ||
       op['path'].split('/').some((part) => part === '..' || part === '.') ||

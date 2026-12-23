@@ -3084,7 +3084,8 @@ describe('extension tests', () => {
 
       const snapshot = await manager.getExtensionStoreSnapshot();
       expect(snapshot.extensions[extension.id]?.workspaceOverrides).toEqual({
-        [otherWorkspace]: 'enabled',
+        [path.join(fs.realpathSync.native(os.tmpdir()), 'other-workspace')]:
+          'enabled',
         [fs.realpathSync.native(tempWorkspaceDir)]: 'disabled',
       });
     });
@@ -3099,7 +3100,8 @@ describe('extension tests', () => {
 
       const snapshot = await manager.getExtensionStoreSnapshot();
       expect(snapshot.extensions[extension.id]?.workspaceOverrides).toEqual({
-        [outsideWorkspace]: 'disabled',
+        [path.join(fs.realpathSync.native(os.tmpdir()), 'outside-workspace')]:
+          'disabled',
       });
     });
 
