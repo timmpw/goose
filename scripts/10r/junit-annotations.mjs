@@ -9,10 +9,17 @@
 // error annotations, which are readable without access to the job log.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 const root = new URL('../..', import.meta.url).pathname;
-const packagesDir = join(root, 'packages');
+const workspaceDirs = ['packages', 'packages/channels', 'integrations']
+  .map((dir) => join(root, dir))
+  .filter((dir) => existsSync(dir))
+  .flatMap((dir) =>
+    readdirSync(dir)
+      .sort()
+      .map((name) => join(dir, name)),
+  );
 
 const decode = (s) =>
   s
@@ -36,8 +43,9 @@ const testcase =
 const failure = /<(failure|error)(?: message="([^"]*)")?[^>]*>/;
 
 let total = 0;
-for (const pkg of readdirSync(packagesDir).sort()) {
-  const report = join(packagesDir, pkg, 'junit.xml');
+for (const dir of workspaceDirs) {
+  const pkg = relative(root, dir);
+  const report = join(dir, 'junit.xml');
   if (!existsSync(report)) continue;
   const xml = readFileSync(report, 'utf8');
   const failed = [];

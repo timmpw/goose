@@ -18,9 +18,9 @@ permissions:
 
 jobs:
   check:
-    name: 'Build, typecheck, test, purge gate'
+    name: 'Build, typecheck, purge gate'
     runs-on: 'ubuntu-latest'
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: 'actions/checkout@v4'
 
@@ -55,9 +55,67 @@ jobs:
       - name: 'Typecheck'
         run: 'npm run typecheck'
 
+  test:
+    name: 'Test (${{ matrix.name }})'
+    runs-on: 'ubuntu-latest'
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: 'cli 1/3'
+            run: 'npm run test:ci -w packages/cli -- --shard=1/3'
+          - name: 'cli 2/3'
+            run: 'npm run test:ci -w packages/cli -- --shard=2/3'
+          - name: 'cli 3/3'
+            run: 'npm run test:ci -w packages/cli -- --shard=3/3'
+          - name: 'core'
+            run: 'npm run test:ci -w packages/core'
+          - name: 'web-shell'
+            run: 'npm run test:ci -w packages/web-shell'
+          - name: 'other packages'
+            run: >-
+              npm run test:ci --if-present
+              -w packages/acp-bridge -w packages/audio-capture
+              -w packages/browser-use -w packages/chrome-extension
+              -w packages/network-policy -w packages/node-repl
+              -w packages/sdk-typescript -w packages/serve
+              -w packages/settings -w packages/vscode-ide-companion
+              -w packages/channels/base -w packages/channels/email
+              -w packages/channels/generic-webhook -w packages/channels/github
+              -w packages/channels/gitlab -w packages/channels/telegram
+              -w integrations/external-context -w integrations/generated-ui
+              -w integrations/test-failure-explorer
+    steps:
+      - uses: 'actions/checkout@v4'
+
+      - uses: 'actions/setup-node@v4'
+        with:
+          node-version: '22'
+
+      - name: 'Install dependencies'
+        shell: 'bash'
+        env:
+          QWEN_SKIP_PREPARE: '1'
+        run: |
+          set -euo pipefail
+          corepack enable
+          for attempt in 1 2 3; do
+            if corepack pnpm install --frozen-lockfile --prefer-offline --reporter=append-only; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 20
+          done
+
+      - name: 'Build'
+        run: 'npm run build && npm run bundle'
+
       - name: 'Test'
-        run: 'npm run test:ci'
+        env:
+          NODE_OPTIONS: '--max-old-space-size=3072'
+        run: '${{ matrix.run }}'
 
       - name: 'Annotate failed tests'
-        if: '${{ failure() }}'
+        if: '${{ always() }}'
         run: 'node scripts/10r/junit-annotations.mjs'
