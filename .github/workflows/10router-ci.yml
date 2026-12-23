@@ -57,3 +57,7 @@ jobs:
 
       - name: 'Test'
         run: 'npm run test:ci'
+
+      - name: 'Annotate failed tests'
+        if: '${{ failure() }}'
+        run: 'node scripts/10r/junit-annotations.mjs'
