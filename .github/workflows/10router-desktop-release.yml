@@ -306,7 +306,7 @@ jobs:
         working-directory: 'packages/desktop'
         shell: 'pwsh'
         run: |
-          $executable = Get-ChildItem src-tauri/target/${{ matrix.rust_target }}/release/qwen-code-desktop.exe | Select-Object -First 1
+          $executable = Get-ChildItem src-tauri/target/${{ matrix.rust_target }}/release/*.exe | Where-Object { $_.Name -in '10Router.exe', 'qwen-code-desktop.exe' } | Select-Object -First 1
           npm run smoke:packaged -- $executable.FullName
 
       - name: 'Collect artifacts'
