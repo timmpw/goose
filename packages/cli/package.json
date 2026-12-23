@@ -31,7 +31,7 @@
     "lint": "oxlint && eslint . --ext .ts,.tsx",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:ci": "vitest run --bail=1",
+    "test:ci": "vitest run",
     "typecheck": "tsc --noEmit",
     "check-i18n": "tsx ../../scripts/check-i18n.ts"
   },
