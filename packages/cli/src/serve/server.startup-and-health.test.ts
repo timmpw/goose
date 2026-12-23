@@ -1149,7 +1149,11 @@ describe('runQwenServe', () => {
 
     // Open a long-lived SSE-like connection; without force-close the
     // listener's `server.close` would hang on this socket forever.
-    const sseFetch = fetch(`http://127.0.0.1:${port}/session/dangle/events`);
+    // Handle a rejection now: force-close can tear the socket down while
+    // close() is still awaited, before the drain below attaches a handler.
+    const sseFetch = fetch(
+      `http://127.0.0.1:${port}/session/dangle/events`,
+    ).catch(() => undefined);
 
     // close() is expected to resolve in well under the 5s force-close
     // window — but well above 0ms because the timer arms after bridge
@@ -1168,12 +1172,8 @@ describe('runQwenServe', () => {
     // stretched by host contention while a real stall still fails the timeout.
     expectWithinLatencyBudget(elapsed, 5_500, { poolMultiplier: 10 });
     // Drain the fetch promise so vitest doesn't complain about open handles.
-    try {
-      const res = await sseFetch;
-      await res.body?.cancel();
-    } catch {
-      /* socket may be torn down by force-close */
-    }
+    const res = await sseFetch;
+    await res?.body?.cancel().catch(() => undefined);
   });
 
   it('detaches its SIGINT/SIGTERM listeners after close completes', async () => {

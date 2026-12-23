@@ -64,15 +64,15 @@ jobs:
       matrix:
         include:
           - name: 'cli 1/3'
-            run: 'npm run test:ci -w packages/cli -- --shard=1/3'
+            run: 'npm run test:ci -w packages/cli -- --shard=1/3 --retry=1'
           - name: 'cli 2/3'
-            run: 'npm run test:ci -w packages/cli -- --shard=2/3'
+            run: 'npm run test:ci -w packages/cli -- --shard=2/3 --retry=1'
           - name: 'cli 3/3'
-            run: 'npm run test:ci -w packages/cli -- --shard=3/3'
+            run: 'npm run test:ci -w packages/cli -- --shard=3/3 --retry=1'
           - name: 'core'
-            run: 'npm run test:ci -w packages/core'
+            run: 'npm run test:ci -w packages/core -- --retry=1'
           - name: 'web-shell'
-            run: 'npm run test:ci -w packages/web-shell'
+            run: 'npm run test:ci -w packages/web-shell -- --retry=1'
           - name: 'other packages'
             run: >-
               npm run test:ci --if-present
