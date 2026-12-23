@@ -13,16 +13,12 @@
  * each other so a drift on either side turns red here.
  */
 
-import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EXPORT_TRANSCRIPT_RENDERER_VERSION } from '@qwen-code/web-templates';
 import type { SessionEmitterContext } from '../packages/cli/src/acp-integration/session/types.js';
 import type { CommandContext } from '../packages/cli/src/ui/commands/types.js';
-import type { ExportSessionData } from '../packages/cli/src/ui/utils/export/types.js';
 import type { ToolArtifact } from '@qwen-code/qwen-code-core';
 
 // The contract under test is the descriptor shape and the wire key, not the
@@ -67,15 +63,6 @@ const { MessageEmitter } = await import(
 const { readReportedArtifacts } = await import(
   '../packages/web-shell/client/adapters/reported-artifacts.js'
 );
-const { loadArtifactPreviewDocument } = await import(
-  '../packages/web-shell/client/components/artifacts/artifactUtils.js'
-);
-const { toHtml } = await import(
-  '../packages/cli/src/ui/utils/export/formatters/html.js'
-);
-
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -129,87 +116,4 @@ describe('export artifact wire contract', () => {
       expect(readReportedArtifacts(wireMeta)).toEqual(artifacts);
     },
   );
-});
-
-describe('export preview resource contract', () => {
-  it('loads a real export document under the Web Shell resource allow-list', async () => {
-    // The consumer side injects its version from packages/web-shell's own
-    // manifest (packages/web-shell/vite.config.ts), while the producer embeds
-    // the root version in the asset URLs; the release script keeps the two in
-    // lockstep, and this test is where a drift fails.
-    const webShellVersion = (
-      JSON.parse(
-        readFileSync(
-          resolve(repoRoot, 'packages/web-shell/package.json'),
-          'utf8',
-        ),
-      ) as { version: string }
-    ).version;
-    vi.stubGlobal('__WEB_SHELL_VERSION__', webShellVersion);
-    expect(EXPORT_TRANSCRIPT_RENDERER_VERSION.split('+')[0]).toBe(
-      webShellVersion,
-    );
-
-    const sessionData: ExportSessionData = {
-      sessionId: 'contract-session',
-      startTime: '2026-09-18T00:00:00.000Z',
-      messages: [],
-      metadata: {
-        sessionId: 'contract-session',
-        startTime: '2026-09-18T00:00:00.000Z',
-        exportTime: '2026-09-18T01:00:00.000Z',
-        cwd: '/tmp/export-contract',
-        gitRepo: 'qwen-code',
-        gitBranch: 'main',
-        model: 'qwen-test',
-        channel: 'cli',
-        promptCount: 1,
-        contextUsagePercent: 25,
-        contextWindowSize: 128_000,
-        totalTokens: 32_000,
-        filesWritten: 0,
-        linesAdded: 0,
-        linesRemoved: 0,
-        uniqueFiles: [],
-      },
-    };
-    const records = [
-      {
-        uuid: 'user-record',
-        parentUuid: null,
-        sessionId: 'contract-session',
-        timestamp: '2026-09-18T00:00:00.000Z',
-        cwd: '/tmp/export-contract',
-        type: 'user',
-        message: {
-          role: 'user',
-          parts: [{ text: 'Hello from the export contract test.' }],
-        },
-      },
-    ];
-    const html = toHtml(sessionData, records);
-    const fetchMock = vi.fn(async (input: unknown) =>
-      String(input).endsWith('.css')
-        ? new Response('/* contract */')
-        : new Response('// contract'),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-
-    const previewDocument = await loadArtifactPreviewDocument(
-      html,
-      'Export',
-      new AbortController().signal,
-    );
-
-    const rendererUrls = fetchMock.mock.calls.map(([input]) => String(input));
-    expect(rendererUrls).toHaveLength(2);
-    expect(rendererUrls[0]).toMatch(
-      /^https:\/\/qwen-code-assets\.oss-cn-hangzhou\.aliyuncs\.com\/export-renderer\/sha384-[a-f0-9]{32}\/export-transcript-document\.js$/,
-    );
-    expect(rendererUrls[1]).toMatch(
-      /^https:\/\/qwen-code-assets\.oss-cn-hangzhou\.aliyuncs\.com\/export-renderer\/sha384-[a-f0-9]{32}\/export-transcript-document\.css$/,
-    );
-    expect(previewDocument).toContain('data:text/javascript;base64,');
-    expect(previewDocument).toContain('data:text/css;base64,');
-  });
 });

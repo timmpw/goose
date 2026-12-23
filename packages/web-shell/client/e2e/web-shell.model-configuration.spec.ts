@@ -123,7 +123,7 @@ async function openModelSettings(
     ],
     groups: [
       {
-        id: 'custom',
+        id: 'tenrouter',
         label: 'Custom',
         description: 'Custom providers',
         providerIds: ['custom-openai-compatible'],
