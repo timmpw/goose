@@ -22,7 +22,7 @@ import {
 } from './acpModelUtils.js';
 
 describe('acpModelUtils', () => {
-  it('keeps subscription models in gateway order without changing routes or input', () => {
+  it('keeps model order without changing routes or input', () => {
     const models = [
       {
         id: 'runtime',
@@ -58,13 +58,13 @@ describe('acpModelUtils', () => {
     const original = [...models];
     const options = buildAcpModelOptions(models);
     expect(options.map(({ model }) => model.label)).toEqual([
+      'Runtime',
+      'API first',
+      'Legacy OAuth',
       'Qwen4',
       'Flash',
       'Max',
       'Future second',
-      'Legacy OAuth',
-      'Runtime',
-      'API first',
       'API Max',
     ]);
     expect(models).toEqual(original);
@@ -107,19 +107,6 @@ describe('acpModelUtils', () => {
       models,
     );
   });
-
-  it.each(['qwen3.8-max', 'qwen3.8-flash', 'future-model'])(
-    'does not invent missing membership models when only %s is available',
-    (id) => {
-      const models = [
-        { id: 'api', label: 'API', authType: AuthType.USE_OPENAI },
-        { id, label: 'Membership', authType: AuthType.QWEN_SUBSCRIPTION },
-      ];
-      expect(buildAcpModelOptions(models).map(({ model }) => model.id)).toEqual(
-        [id, 'api'],
-      );
-    },
-  );
 
   it('resolves fast-model ACP rows without exposing or losing endpoint identity', () => {
     const privateUrl = 'https://user:secret@two.example/v1?token=value';

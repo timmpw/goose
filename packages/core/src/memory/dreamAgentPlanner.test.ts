@@ -87,7 +87,7 @@ describe('dreamAgentPlanner', () => {
       path.join(runtimeDir, 'projects'),
     );
     expect(getTranscriptDir(projectRoot)).not.toContain(
-      `${path.sep}.qwen${path.sep}tmp${path.sep}`,
+      `${path.sep}.10router${path.sep}tmp${path.sep}`,
     );
   });
 

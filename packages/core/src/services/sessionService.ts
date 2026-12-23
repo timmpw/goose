@@ -1290,7 +1290,7 @@ export class SessionService {
       }
     }
 
-    const worktreesMarker = `${path.sep}.qwen${path.sep}worktrees${path.sep}`;
+    const worktreesMarker = `${path.sep}.10router${path.sep}worktrees${path.sep}`;
     const markerIdx = recordCwd.lastIndexOf(worktreesMarker);
     if (markerIdx > 0) {
       const repoRoot = recordCwd.substring(0, markerIdx);

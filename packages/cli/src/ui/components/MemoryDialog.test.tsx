@@ -544,7 +544,7 @@ describe('MemoryDialog', () => {
 
     expect(lastFrame()).toContain('› 1. User memory');
     expect(lastFrame()).toContain(
-      `Saved in ~${path.sep}.qwen${path.sep}10ROUTER.md`,
+      `Saved in ~${path.sep}.10router${path.sep}10ROUTER.md`,
     );
     expect(lastFrame()).toContain('2. Project memory');
     expect(lastFrame()).toContain('Saved in 10ROUTER.md');
@@ -557,7 +557,7 @@ describe('MemoryDialog', () => {
     });
 
     expect(launchEditor).toHaveBeenCalledWith(
-      expect.stringMatching(/[/\\]\.qwen[/\\]QWEN\.md$/),
+      expect.stringMatching(/[/\\]\.10router[/\\]QWEN\.md$/),
     );
     expect(mockedSpawn).not.toHaveBeenCalled();
   });

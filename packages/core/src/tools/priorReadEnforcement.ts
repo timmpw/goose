@@ -115,7 +115,7 @@ export type PriorReadDecision =
 export type PriorReadVerb = 'editing' | 'overwriting';
 
 const AUTOFIX_PR_TEMP_EXCHANGE_RE =
-  /(?:^|[\\/])\.qwen[\\/]tmp[\\/]autofix-pr-\d+-(?:brief\.md|plan\.json|instructions\.txt)$/;
+  /(?:^|[\\/])\.10router[\\/]tmp[\\/]autofix-pr-\d+-(?:brief\.md|plan\.json|instructions\.txt)$/;
 
 export function isPriorReadExemptOverwritePath(filePath: string): boolean {
   return AUTOFIX_PR_TEMP_EXCHANGE_RE.test(filePath);

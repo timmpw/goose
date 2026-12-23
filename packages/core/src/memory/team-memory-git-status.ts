@@ -18,7 +18,7 @@ const debugLogger = createDebugLogger('TEAM_MEMORY_GIT_STATUS');
  * the pathname.
  *
  * We check a representative FILE we would write (the team index), not the
- * directory: a `!.qwen/team-memory/` re-include is a directory-form negation
+ * directory: a `!.10router/team-memory/` re-include is a directory-form negation
  * that git only applies to paths it knows are directories, so checking the
  * (nonexistent) directory would spuriously report it ignored. The file path is
  * what actually governs whether our writes can be tracked.
@@ -58,7 +58,7 @@ export function getTeamMemoryShareabilityWarning(
   }
   // Probe BOTH the index and a representative topic file. Judging only by the
   // index lets a config that re-includes MEMORY.md but ignores the memory files
-  // (e.g. `.10router/team-memory/*.md` + `!.qwen/team-memory/MEMORY.md`) pass while
+  // (e.g. `.10router/team-memory/*.md` + `!.10router/team-memory/MEMORY.md`) pass while
   // sharing nothing: the committed index would point at files no collaborator
   // can see. 'feedback.md' is a representative topic name; check-ignore matches
   // the pathname against the ignore rules whether or not the file exists.
@@ -78,7 +78,7 @@ export function getTeamMemoryShareabilityWarning(
       `Team memory is enabled, but ${teamRoot} is git-ignored, so saved ` +
       `memories are not shared. If your .gitignore excludes '.10router/' ` +
       `(directory form), change it to '.10router/*' and re-include ` +
-      `'.10router/team-memory/' (and its contents, e.g. '!.qwen/team-memory/**').`
+      `'.10router/team-memory/' (and its contents, e.g. '!.10router/team-memory/**').`
     );
   }
   return null;

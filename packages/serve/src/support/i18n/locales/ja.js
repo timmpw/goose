@@ -848,7 +848,7 @@ export default {
   '{{count}} tool': '{{count}} ツール',
   '{{count}} tools': '{{count}} ツール',
   'Generate a project summary and save it to .10router/PROJECT_SUMMARY.md':
-    'プロジェクトサマリーを生成し、.qwen/PROJECT_SUMMARY.md に保存',
+    'プロジェクトサマリーを生成し、.10router/PROJECT_SUMMARY.md に保存',
   'No chat client available to generate summary.':
     'サマリーを生成するためのチャットクライアントがありません',
   'Already generating summary, wait for previous request to complete':

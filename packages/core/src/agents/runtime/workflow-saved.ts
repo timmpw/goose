@@ -489,10 +489,10 @@ async function readWorkflowFile(
     };
     let spelling = lexical;
     if (snapshot.saved.some((candidate) => candidate.ancestor)) {
-      const marker = `${path.sep}.qwen${path.sep}workflows${path.sep}`;
+      const marker = `${path.sep}.10router${path.sep}workflows${path.sep}`;
       const match =
         process.platform === 'win32'
-          ? /[\\/]\.qwen[\\/]workflows[\\/]/i.exec(lexical)
+          ? /[\\/]\.10router[\\/]workflows[\\/]/i.exec(lexical)
           : undefined;
       const index =
         process.platform === 'win32'

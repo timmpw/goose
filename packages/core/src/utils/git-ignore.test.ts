@@ -95,7 +95,7 @@ describe('isGitIgnored', () => {
     expect(isGitIgnored(dir, '.10router/audits/x.md')).toBe(true);
     writeFileSync(
       join(dir, '.gitignore'),
-      '.10router/*\n!.qwen/audits/\n!.qwen/audits/**\n',
+      '.10router/*\n!.10router/audits/\n!.10router/audits/**\n',
     );
     expect(isGitIgnored(dir, '.10router/audits/x.md')).toBe(false);
   });

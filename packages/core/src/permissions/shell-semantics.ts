@@ -442,7 +442,7 @@ function isNetworkPseudoDevice(target: string): boolean {
  * that set when a quoted `|` stopped being read as the clobber operator, and
  * leaving it out here kept the opposite hole open. `"|" >file` (spaced) was
  * seen while `"|">file` was not, so bash wrote the file and no rule saw a
- * write at all — `echo '{}' "|">.qwen/settings.json` overwrites the settings
+ * write at all — `echo '{}' "|">.10router/settings.json` overwrites the settings
  * file under a `Write(.10router/settings.json)` deny, measured on base as well as
  * here. `&`, `>` and `<` never had the gap.
  */

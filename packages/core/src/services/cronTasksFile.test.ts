@@ -117,7 +117,7 @@ describe('cronTasksFile', () => {
       );
       // Crucially, not in the project working tree.
       expect(file.startsWith('/project')).toBe(false);
-      expect(file).not.toContain(`${path.sep}.qwen${path.sep}scheduled_tasks`);
+      expect(file).not.toContain(`${path.sep}.10router${path.sep}scheduled_tasks`);
     });
   });
 

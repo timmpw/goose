@@ -64,7 +64,7 @@ async function findGitRootAsync(directory: string): Promise<string | null> {
 async function redactGitPaths(detail: string, cwd: string): Promise<string> {
   const gitRoot = await findGitRootAsync(cwd);
   const roots = new Set([cwd, ...(gitRoot ? [gitRoot] : [])]);
-  const managedWorktreeSegment = `${path.sep}.qwen${path.sep}worktrees${path.sep}`;
+  const managedWorktreeSegment = `${path.sep}.10router${path.sep}worktrees${path.sep}`;
   const managedWorktreeOffset = path
     .resolve(cwd)
     .indexOf(managedWorktreeSegment);

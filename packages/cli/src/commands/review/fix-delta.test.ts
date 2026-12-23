@@ -248,7 +248,7 @@ describe('fix-delta', () => {
     ['`.10router/`, the rule /setup-github writes', '.10router/\n'],
     [
       "`.10router/*` with a re-include, qwen-code's own shape",
-      '.10router/*\n!.qwen/settings.json\n',
+      '.10router/*\n!.10router/settings.json\n',
     ],
     ['a bare `tmp/`', 'tmp/\n'],
     ['`.10router/tmp/` itself', '.10router/tmp/\n'],

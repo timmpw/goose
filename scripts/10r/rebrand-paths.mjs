@@ -35,8 +35,12 @@ const textFile =
   /\.(?:[cm]?[jt]sx?|json|jsonc|rs|toml|md|sh|ps1|py|html|css|snap|txt|ya?ml|nsh|plist)$/;
 
 const rules = [
-  // `.qwen` as a path segment: quoted, after a separator, `~` or whitespace.
-  [/(?<=['"`/~\\(\s])\.qwen(?=['"`/\\)\s,]|$)/gm, '.10router'],
+  // `.qwen` as a path segment: quoted, after a separator, `~`, whitespace,
+  // a gitignore `!`, a pathspec `)` or CJK punctuation.
+  [/(?<=['"`/~\\()!>、（\s])\.qwen(?=['"`/\\)}。\s,]|$)/gm, '.10router'],
+  [/\$\{path\.sep\}\.qwen\$\{path\.sep\}/g, '${path.sep}.10router${path.sep}'],
+  // `\.qwen[\\/]` inside regex literals.
+  [/\\\.qwen(?=\[)/g, '\\.10router'],
   [/\bQWEN\.md\b/g, '10ROUTER.md'],
   [/Application Support\/QwenCode/g, 'Application Support/10Router'],
   [/ProgramData(\\{1,2})qwen-code/g, 'ProgramData$110router'],

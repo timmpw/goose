@@ -7046,7 +7046,7 @@ export const ZH_TW: Record<string, MessageValue> = {
     '在受信任的 Git 工作區中，Web Shell 預設會在傳送第一則訊息時建立隔離的工作樹。關閉後預設使用目前的分支。不影響手動選取的模式或背景服務 API。',
   'settings.label.worktree.root': 'Worktree 根目錄',
   'settings.description.worktree.root':
-    '建立通用 CLI worktree 與 Web Shell 會話 worktree 的倉庫內相對目錄（預設 .10router/worktrees）。必須位於倉庫內部，拒絕絕對路徑、.. 穿越、.git 以及直接設為 .qwen。不影響 Arena worktree（agents.arena.worktreeBaseDir）。',
+    '建立通用 CLI worktree 與 Web Shell 會話 worktree 的倉庫內相對目錄（預設 .10router/worktrees）。必須位於倉庫內部，拒絕絕對路徑、.. 穿越、.git 以及直接設為 .10router。不影響 Arena worktree（agents.arena.worktreeBaseDir）。',
   'settings.label.worktree.maxRetained': '保留的會話 Worktree 上限',
   'settings.description.worktree.maxRetained':
     '每個歸屬唯一的管理根保留最近相應數量的合規會話 worktree，預設 15。活躍及置頂會話不佔刪除候選配額。設為 0 只關閉自動清掃，不禁止明確復原快照。歸屬不明、根重疊或設定不可讀時保留；不順帶刪除孤立快照。不影響工具/agent worktree。',

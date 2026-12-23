@@ -233,7 +233,7 @@ describe('capture-local (command boundary)', () => {
         expect(() => run(join(dir, 'plan.json'))).not.toThrow();
         expect(process.exitCode).toBe(1);
         expect(errs.join('')).toMatch(
-          /^capture-local: \.qwen[/\\]tmp is a symbolic link/,
+          /^capture-local: \.10router[/\\]tmp is a symbolic link/,
         );
         expect(errs.join('')).not.toContain('capture-local: capture-local:');
         expect(existsSync(join(dir, 'plan.json'))).toBe(false);

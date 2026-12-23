@@ -600,7 +600,7 @@ export function checkoutHoldsWork(path: string): boolean | null {
     '--exclude-standard',
     '--',
     '.10router',
-    ':(exclude).qwen/tmp',
+    ':(exclude).10router/tmp',
   );
   if (userFiles === null) return null;
   return userFiles.trim() !== '';

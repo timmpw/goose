@@ -1968,9 +1968,9 @@ function watchTrackGitEnv(): NodeJS.ProcessEnv {
 
 export function watchFilePathspecs(prNumber: number): string[] {
   return [
-    `:(icase,glob).qwen/tmp/autofix-pr-${prNumber}-*`,
-    `:(icase,glob).qwen/tmp/autofix-pr-${prNumber}.lock*`,
-    `:(icase).qwen/tmp/autofix-pr-${prNumber}`,
+    `:(icase,glob).10router/tmp/autofix-pr-${prNumber}-*`,
+    `:(icase,glob).10router/tmp/autofix-pr-${prNumber}.lock*`,
+    `:(icase).10router/tmp/autofix-pr-${prNumber}`,
   ];
 }
 

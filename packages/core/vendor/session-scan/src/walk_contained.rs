@@ -1436,7 +1436,7 @@ mod tests {
                 "node_modules\n",
                 "dist/\n",
                 ".10router/*\n",
-                "!.qwen/skills/\n",
+                "!.10router/skills/\n",
                 ".10router/skills/auto-skill-*/\n",
                 "**/.gemini/\n",
                 "!/.gemini/\n",

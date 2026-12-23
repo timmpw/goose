@@ -113,7 +113,7 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_ZH: Record<
   'managedImport.assets.skillTarget.workerHome':
     '隔离的 Worker 主目录（所有托管会话可见）',
   'managedImport.assets.skillTarget.workspace':
-    '所选本地工作区（.qwen/skills）',
+    '所选本地工作区（.10router/skills）',
   'managedImport.assets.refresh': '刷新',
   'managedImport.assets.loading': '正在扫描宿主用户资产…',
   'managedImport.assets.unavailable': '当前托管网关未启用本地资产桥接。',
@@ -177,7 +177,7 @@ export const LOCAL_WORKSPACE_MANAGED_IMPORT_MESSAGES_ZH_TW: Record<
   'managedImport.assets.skillTarget.workerHome':
     '隔離的 Worker 主目錄（所有託管工作階段可見）',
   'managedImport.assets.skillTarget.workspace':
-    '所選本機工作區（.qwen/skills）',
+    '所選本機工作區（.10router/skills）',
   'managedImport.assets.refresh': '重新整理',
   'managedImport.assets.loading': '正在掃描宿主使用者資產…',
   'managedImport.assets.unavailable': '目前託管閘道未啟用本機資產橋接。',

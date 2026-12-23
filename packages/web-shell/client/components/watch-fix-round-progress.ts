@@ -125,7 +125,7 @@ const PR_URL_PATH_RE = /^\/([^/]+\/[^/]+)\/pull\/(\d+)\/?$/;
 const AUTOFIX_TOOL_SEARCH_RE =
   /(?:\b(?:autofix[_-]?pr|cron_(?:list|create|delete))\b|^\s*select:[^\n]*\bagent\b)/i;
 const AUTOFIX_TMP_PATH_RE =
-  /(?:^|[/\\])\.qwen[/\\]tmp[/\\]autofix-pr-[^/\\\s]+/i;
+  /(?:^|[/\\])\.10router[/\\]tmp[/\\]autofix-pr-[^/\\\s]+/i;
 const AUTOFIX_BRIEF_RE = /autofix-pr-[^/\\\s]*brief\.md$/i;
 const AUTOFIX_PLAN_RE = /autofix-pr-[^/\\\s]*plan\.json$/i;
 const CRON_TOOLS = new Set(['cron_list', 'cron_create', 'cron_delete']);

@@ -1914,7 +1914,7 @@ describe('GitWorktreeService.createUserWorktree() — carryDirtyState', () => {
     // whatever source ignores the path, or it unlinks the only mechanism.
     await fs.writeFile(
       path.join(repoRoot, '.gitignore'),
-      '.10router/*\n!.qwen/worktrees/\n',
+      '.10router/*\n!.10router/worktrees/\n',
     );
     git(repoRoot, 'add', '.gitignore');
     git(repoRoot, 'commit', '-qm', 'reinclude', '--no-verify');

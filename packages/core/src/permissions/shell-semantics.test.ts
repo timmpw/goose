@@ -478,12 +478,12 @@ describe('extractShellOperations', () => {
     ],
     [
       'combined stdout fd redirect 1>file without space',
-      'echo hi 1>.qwen/settings.json',
+      'echo hi 1>.10router/settings.json',
       write(SETTINGS),
     ],
     [
       'combined stdout fd append redirect 1>>file without space',
-      'echo hi 1>>.qwen/settings.json',
+      'echo hi 1>>.10router/settings.json',
       write(SETTINGS),
     ],
   ])('%s', (_title, command, expected) => {
@@ -750,7 +750,7 @@ describe('extractShellOperations', () => {
   // A quoted or escaped `>` ends the word; an adjacent unquoted `>` is still
   // a redirect: `echo x '>'>file` passes `>` to echo and writes `file`.
   it.each<[command: string, file: string]>([
-    ["echo x '>'>.qwen/settings.json", '.10router/settings.json'],
+    ["echo x '>'>.10router/settings.json", '.10router/settings.json'],
     ['echo x \\>>out2.txt', 'out2.txt'],
     ['echo x ">">out3.txt', 'out3.txt'],
     ["echo x $'\\x3e'>out4.txt", 'out4.txt'],
@@ -766,7 +766,7 @@ describe('extractShellOperations', () => {
     ['echo x "|">out11.txt', 'out11.txt'],
     ["echo x '|'>out12.txt", 'out12.txt'],
     ['echo x \\|>out13.txt', 'out13.txt'],
-    ['echo \'{}\' "|">.qwen/settings.json', '.10router/settings.json'],
+    ['echo \'{}\' "|">.10router/settings.json', '.10router/settings.json'],
   ])(
     'a quoted operator before a real redirect keeps the write: %s',
     (command, file) => {

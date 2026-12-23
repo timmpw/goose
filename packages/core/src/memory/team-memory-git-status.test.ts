@@ -68,7 +68,7 @@ describe('getTeamMemoryShareabilityWarning', () => {
     // The file-glob form CAN be escaped by a re-include below it.
     fs.writeFileSync(
       path.join(repo, '.gitignore'),
-      '.10router/*\n!.qwen/team-memory/\n!.qwen/team-memory/**\n',
+      '.10router/*\n!.10router/team-memory/\n!.10router/team-memory/**\n',
     );
     expect(getTeamMemoryShareabilityWarning(repo)).toBeNull();
   });
@@ -81,7 +81,7 @@ describe('getTeamMemoryShareabilityWarning', () => {
     // alone (pre-fix) would wrongly report this as shareable.
     fs.writeFileSync(
       path.join(repo, '.gitignore'),
-      '.10router/team-memory/*.md\n!.qwen/team-memory/MEMORY.md\n',
+      '.10router/team-memory/*.md\n!.10router/team-memory/MEMORY.md\n',
     );
     const warning = getTeamMemoryShareabilityWarning(repo);
     expect(warning).toContain('git-ignored');
