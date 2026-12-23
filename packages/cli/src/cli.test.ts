@@ -966,14 +966,14 @@ describe('runCliEntry', () => {
     await runCliEntry(['--help']);
 
     const helpText = stdout.join('');
-    expect(helpText).toContain('Usage: qwen [options] [command]');
+    expect(helpText).toContain('Usage: 10router [options] [command]');
     expect(helpText).toContain('\nCommands:');
     expect(helpText).toContain('\nOptions:');
     // The default command and its positional are part of the contract this
     // help output is supposed to state: `--prompt`'s own deprecation notice
     // points users at the positional prompt form, so it has to be listed.
     expect(helpText).toContain('\nPositionals:');
-    expect(helpText).toContain('qwen [query..]');
+    expect(helpText).toContain('10router [query..]');
     expect(helpText).toContain('Launch 10Router CLI');
     expect(helpText).toContain('[default]');
     expect(helpText).toContain('Positional prompt.');
@@ -1110,7 +1110,7 @@ describe('runCliEntry', () => {
   it('prints memory help to stdout and exits 0 when no subcommand is given', async () => {
     await runCliEntry(['memory']);
 
-    expect(stdout.join('')).toContain('Usage: qwen memory <command>');
+    expect(stdout.join('')).toContain('Usage: 10router memory <command>');
     expect(stdout.join('')).toContain('qwen memory import codex');
     expect(stderr.join('')).toBe('');
     expect(process.exitCode).toBeUndefined();
@@ -1122,7 +1122,7 @@ describe('runCliEntry', () => {
   it('prints memory help for the -h alias without loading the full CLI', async () => {
     await runCliEntry(['memory', '-h']);
 
-    expect(stdout.join('')).toContain('Usage: qwen memory <command>');
+    expect(stdout.join('')).toContain('Usage: 10router memory <command>');
     expect(stderr.join('')).toBe('');
     expect(process.exitCode).toBeUndefined();
     expect(mocks.memoryHandler).not.toHaveBeenCalled();
@@ -1142,7 +1142,7 @@ describe('runCliEntry', () => {
     await runCliEntry(['memory', '--json', 'import', 'codex']);
 
     expect(process.exitCode).toBe(1);
-    expect(stdout.join('')).not.toContain('Usage: qwen memory <command>');
+    expect(stdout.join('')).not.toContain('Usage: 10router memory <command>');
     expect(stderr.join('')).toContain('Unknown command: codex');
     expect(mocks.memoryImportHandler).not.toHaveBeenCalled();
     expect(mocks.main).not.toHaveBeenCalled();

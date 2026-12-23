@@ -55,7 +55,7 @@ export const removeCommand: CommandModule = {
   describe: 'Remove a server',
   builder: (yargs) =>
     yargs
-      .usage('Usage: qwen mcp remove [options] <name>')
+      .usage('Usage: 10router mcp remove [options] <name>')
       .positional('name', {
         describe: 'Name of the server',
         type: 'string',

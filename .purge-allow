@@ -8,3 +8,16 @@
 ^scripts/check-serve-fast-path-bundle\.js$ :: google-auth-library # negative check
 # Upstream attribution required by the fork's documentation.
 ^(?:README|CONTRIBUTING)\.md$ :: \[qwen-code\]\(https://github\.com/QwenLM/qwen-code\) # attribution link
+
+# --- Bundle (dist/) ---
+# Same CSI driver id and gateway error field as above, after bundling.
+^dist/chunks/[^/]+\.js$ :: storage\["driver"\]!=="diskplugin\.csi\.alibabacloud\.com" # CSI driver id literal
+^dist/chunks/[^/]+\.js$ :: \["routify_response"\] # response field name
+# nodemailer's built-in table of well-known SMTP services; only used for hosts the operator configures.
+^dist/chunks/nodemailer-[A-Z0-9]+\.js$ :: "(?:domains|host|aliases)":\[?"(?:[a-z.]*\.)?(?:qq\.com|aliyun\.com|feishu\.cn|exmail\.qq\.com)|"host":"smtp\.(?:qiye\.)?aliyun\.com"|"host":"smtp\.(?:exmail\.)?qq\.com|"host":"smtp\.feishu\.cn|Alibaba Cloud|accessUrl\|\|"https://accounts\.google\.com/o/oauth2/token" # nodemailer well-known services
+# @google/genai is kept for its shared content types; its Gemini/Vertex client is dead code
+# (no `new GoogleGenAI` in sources, google-auth-library is stubbed out at bundle time).
+^dist/chunks/[^/]+\.js$ :: (?:https://(?:\$\{[^}]+\}-)?(?:generativelanguage|aiplatform)[.\w${}-]*\.googleapis\.com|REQUIRED_VERTEX_AI_SCOPE="https://www\.googleapis\.com/auth/cloud-platform") # genai dead client
+^dist/chunks/[^/]+\.js$ :: Please use const ai = new GoogleGenAI\(\{apiKey: token\.name # genai warning text
+# The bundle step aliases google-auth-library to an inert stub.
+^esbuild\.config\.js$ :: google-auth-library # stub alias

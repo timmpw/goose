@@ -49,7 +49,7 @@ const expected = [
   {
     key: 'auth',
     command: 'auth',
-    describe: 'Configure authentication (removed)',
+    describe: 'Show how to sign in to 10Router',
     aliases: [],
   },
   {

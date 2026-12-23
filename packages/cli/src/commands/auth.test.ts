@@ -36,7 +36,7 @@ describe('auth command', () => {
   it('builds a removal notice with migration paths and no ANSI in non-TTY', () => {
     const notice = buildRemovalNotice();
 
-    expect(notice).toContain('qwen auth has been removed');
+    expect(notice).toContain('Sign in to 10Router');
     expect(notice).toContain('/auth');
     expect(notice).toContain('/doctor');
     expect(notice).toContain('TENROUTER_API_KEY');

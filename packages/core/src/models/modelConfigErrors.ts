@@ -26,7 +26,7 @@ export function getDefaultModelEnvVar(authType: string | undefined): string {
     case 'openai-responses':
       return 'OPENAI_MODEL';
     case 'anthropic':
-      return 'ANTHROPIC_MODEL';
+      return 'TENROUTER_MODEL';
     case 'gemini':
       return 'GEMINI_MODEL';
     case 'vertex-ai':

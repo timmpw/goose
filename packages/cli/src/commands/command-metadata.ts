@@ -19,7 +19,7 @@ export const commandMetadata = {
   },
   auth: {
     command: 'auth',
-    describe: 'Configure authentication (removed)',
+    describe: 'Show how to sign in to 10Router',
   },
   hooks: {
     command: 'hooks <command>',

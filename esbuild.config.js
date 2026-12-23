@@ -263,6 +263,11 @@ const mainBuild = esbuild.build({
 "use strict";`,
   },
   alias: {
+    // Vendor-cloud auth is never used; keep it out of the bundle.
+    'google-auth-library': path.resolve(
+      __dirname,
+      'scripts/10r/stubs/google-auth-library.js',
+    ),
     'is-in-ci': path.resolve(__dirname, 'packages/cli/src/patches/is-in-ci.ts'),
     'jsonc-parser': require.resolve('jsonc-parser/lib/esm/main.js'),
     '@qwen-code/web-templates': path.resolve(

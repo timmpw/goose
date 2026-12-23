@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { brandPattern, hostPattern, termPattern } from './forbidden.mjs';
 
 const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -29,77 +30,6 @@ const scanSource = !args.has('--bundle');
 const scanBundle = !args.has('--source');
 const asJson = args.has('--json');
 
-// Vendor clouds the fork must never reach: matched anywhere.
-const forbiddenHosts = [
-  'aliyuncs\\.com',
-  'aliyun\\.com',
-  'aliyun-inc\\.com',
-  'alibaba-inc\\.com',
-  'alibabacloud\\.com',
-  'alicdn\\.com',
-  'alicloudapi\\.com',
-  'dashscope(?:-[a-z]+)?\\.',
-  '(?<![\\w.-])qwen\\.ai',
-  'qwenlm\\.ai',
-  'qianwenai\\.com',
-  'qwencloud',
-  'modelscope\\.(?:cn|ai)',
-  'idealab\\.',
-  'routify',
-  'dingtalk\\.com',
-  'feishu\\.cn',
-  'larksuite\\.com',
-  'weixin\\.qq\\.com',
-  '(?<![\\w-])qq\\.com',
-  'generativelanguage\\.googleapis',
-  'aiplatform\\.googleapis',
-  'cloudcode-pa\\.googleapis',
-  'iamcredentials\\.googleapis',
-  'oauth2\\.googleapis',
-  'accounts\\.google\\.com',
-  'fonts\\.googleapis\\.com',
-  'fonts\\.gstatic\\.com',
-  'chromewebstore\\.google\\.com',
-  'unpkg\\.com',
-  'cdn\\.jsdelivr\\.net',
-  'models\\.dev',
-  'github\\.com/QwenLM',
-  'raw\\.githubusercontent\\.com/QwenLM',
-  'api\\.github\\.com/repos/QwenLM',
-  'qwenlm\\.github\\.io',
-  'ghcr\\.io/qwenlm',
-  'oss-cn-',
-  'posthog\\.com',
-  'sentry\\.io',
-  'segment\\.(?:io|com)\\b',
-  'mixpanel\\.com',
-  'amplitude\\.com',
-];
-
-// Third-party model gateways: hostname comparisons in wire-compat code are
-// fine; a URL (default endpoint) is not.
-const forbiddenUrls = [
-  'openrouter\\.ai',
-  'api\\.deepseek\\.com',
-  'api\\.x\\.ai',
-  'api\\.moonshot',
-  'api\\.minimax',
-  'bigmodel\\.cn',
-  'api\\.z\\.ai',
-  'requesty\\.ai',
-];
-
-const forbiddenTerms = [
-  'new GoogleGenAI\\b',
-  'google-auth-library',
-  'QwenLogger',
-  'x-dashscope',
-  'ArmsRum',
-];
-
-// User-facing product names of the upstream projects. Checked in UI sources
-// and built UI only; code identifiers such as `qwenDesktop` are allowed.
-const forbiddenBrandSource = ['Qwen Code', 'Gemini CLI', 'Alibaba'];
 const brandSourceFiles =
   /\.(?:tsx|html)$|(?:^|\/)i18n[^/]*\.ts$|\/locales\/[^/]+\.(?:js|json)$|core\/src\/core\/prompts\.ts$/;
 
@@ -109,7 +39,7 @@ const sourceSkip = [
   /^FORK\.md$/,
   /(?:^|\/)THIRD_PARTY_NOTICES[^/]*$/,
   /(?:^|\/)NOTICES?\.txt$/,
-  /^scripts\/10r\/purge-gate\.mjs$/,
+  /^scripts\/10r\/(?:purge-gate|forbidden)\.mjs$/,
   /^\.purge-allow$/,
   /^pnpm-lock\.yaml$/,
   /(?:^|\/)package-lock\.json$/,
@@ -139,23 +69,22 @@ const testFile =
 // Source comments may cite upstream issues or vendor wire quirks.
 const commentLine = /^\s*(?:\/\/|\/?\*|#(?!!)|<!--)/;
 
+// Characters on each side of a match that allow-list line patterns see.
+const CONTEXT = 120;
+
 const licenseHeader =
   /^\s*(?:\*|\/\/|#|<!--)?\s*(?:Copyright|@license|SPDX-License-Identifier)\b/;
 
 const allowEntries = loadAllowList();
 
-const hostPattern = new RegExp(
-  `(?:${forbiddenHosts.join('|')})|https?://(?:[\\w-]+\\.)*(?:${forbiddenUrls.join('|')})`,
-  'i',
-);
-const termPattern = new RegExp(`(?:${forbiddenTerms.join('|')})`);
-const brandPattern = new RegExp(`(?:${forbiddenBrandSource.join('|')})`);
-
 const hits = [];
 if (scanSource) scanSources();
 if (scanBundle) scanBundles();
 
-const unusedAllows = allowEntries.filter((entry) => !entry.used);
+// Entries can target sources or the bundle, so staleness is only meaningful
+// when both were scanned.
+const unusedAllows =
+  scanSource && scanBundle ? allowEntries.filter((entry) => !entry.used) : [];
 for (const entry of unusedAllows) {
   hits.push({
     file: '.purge-allow',
@@ -229,17 +158,33 @@ function scanFile(relative, absolute, { brand, skipComments = false }) {
     const line = lines[index];
     if (licenseHeader.test(line)) continue;
     const comment = skipComments && commentLine.test(line);
-    const kinds = [];
-    if (!comment && hostPattern.test(line)) kinds.push('host');
-    if (!comment && termPattern.test(line)) kinds.push('term');
-    if (brand && brandPattern.test(line)) kinds.push('brand');
-    if (kinds.length === 0) continue;
-    if (isAllowed(relative, line)) continue;
+    const checks = [];
+    if (!comment) checks.push(['host', hostPattern], ['term', termPattern]);
+    if (brand) checks.push(['brand', brandPattern]);
+    const kinds = new Set();
+    let context = '';
+    for (const [kind, pattern] of checks) {
+      if (!pattern.test(line)) continue;
+      // Judge every match on its own surroundings so one allow entry cannot
+      // cover an unrelated host on the same (minified) line.
+      for (const match of line.matchAll(
+        new RegExp(pattern.source, `${pattern.flags}g`),
+      )) {
+        const around = line.slice(
+          Math.max(0, match.index - CONTEXT),
+          match.index + match[0].length + CONTEXT,
+        );
+        if (isAllowed(relative, around)) continue;
+        kinds.add(kind);
+        context ||= around;
+      }
+    }
+    if (kinds.size === 0) continue;
     hits.push({
       file: relative,
       line: index + 1,
-      kind: kinds.join(','),
-      text: line,
+      kind: [...kinds].join(','),
+      text: line.length > 400 ? context : line,
     });
   }
 }

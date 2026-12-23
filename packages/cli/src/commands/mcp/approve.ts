@@ -87,7 +87,7 @@ export const approveCommand: CommandModule = {
     'Approve a gated MCP server (.mcp.json or workspace .10router/settings.json)',
   builder: (yargs) =>
     yargs
-      .usage('Usage: qwen mcp approve [options] [name]')
+      .usage('Usage: 10router mcp approve [options] [name]')
       .positional('name', {
         describe: 'Name of the gated server to approve',
         type: 'string',
@@ -112,7 +112,7 @@ export const rejectCommand: CommandModule = {
     'Reject a gated MCP server (.mcp.json or workspace .10router/settings.json)',
   builder: (yargs) =>
     yargs
-      .usage('Usage: qwen mcp reject [options] [name]')
+      .usage('Usage: 10router mcp reject [options] [name]')
       .positional('name', {
         describe: 'Name of the gated server to reject',
         type: 'string',

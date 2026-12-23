@@ -423,7 +423,8 @@ export function StandaloneApp({
                     canForkLocalToManaged,
                     sidebar: {
                       enabled: true,
-                      showLive: true,
+                      // Live Voice is removed in 10Router.
+                      showLive: false,
                       // Built from the sidebar's own defaults so a new entry
                       // (e.g. Agents) cannot silently drop out of the standalone
                       // shell.

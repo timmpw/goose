@@ -62,7 +62,10 @@ import {
 import { isToolEnabled } from '@qwen-code/qwen-code-core/tools/tool-utils.js';
 import { isBareMode } from '@qwen-code/qwen-code-core/utils/bareMode.js';
 import { createDebugLogger } from '@qwen-code/qwen-code-core/utils/debugLogger.js';
-import { FatalConfigError } from '@qwen-code/qwen-code-core/utils/errors.js';
+import {
+  FatalAuthenticationError,
+  FatalConfigError,
+} from '@qwen-code/qwen-code-core/utils/errors.js';
 import {
   getAllMemoryFilenames,
   setMemoryFilename as setServerMemoryFilename,
@@ -1878,7 +1881,14 @@ export async function loadCliConfig(
     resolvedCliConfig.apiKey
   ) {
     const discovery = await validateTenrouterKey(resolvedCliConfig.apiKey);
-    if (discovery.ok && discovery.defaultModel) {
+    if (!discovery.ok) {
+      throw new FatalAuthenticationError(
+        discovery.kind === 'invalid'
+          ? `${discovery.message} Run /auth or update TENROUTER_API_KEY.`
+          : `Could not reach the 10Router hub to pick a model: ${discovery.message}`,
+      );
+    }
+    if (discovery.defaultModel) {
       resolvedCliConfig.model = discovery.defaultModel;
       resolvedCliConfig.generationConfig = {
         ...resolvedCliConfig.generationConfig,

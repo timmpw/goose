@@ -17,6 +17,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import { buildQcHelperDocs } from './10r/qc-helper-docs.mjs';
 import {
   copyFileSync,
   existsSync,
@@ -604,8 +605,11 @@ export function copyBundleAssets({ root = defaultRoot } = {}) {
   const userDocsDir = join(root, 'docs', 'users');
   if (existsSync(userDocsDir)) {
     const destDocsDir = join(distDir, 'bundled', 'qc-helper', 'docs');
-    copyRecursiveSync(userDocsDir, destDocsDir);
-    console.log('Copied docs/users/ to dist/bundled/qc-helper/docs/');
+    const { skipped } = buildQcHelperDocs(userDocsDir, destDocsDir);
+    console.log(
+      `Built qc-helper docs in dist/bundled/qc-helper/docs/ (vendor lines removed from ${skipped.length} page(s))`,
+    );
+    for (const page of skipped) console.log(`  cleaned ${page}`);
   } else {
     console.warn(`Warning: User docs directory not found at ${userDocsDir}`);
   }

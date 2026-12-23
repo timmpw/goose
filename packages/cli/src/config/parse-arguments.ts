@@ -40,7 +40,7 @@ export async function parseArguments(): Promise<CliArgs> {
 
   const yargsInstance = yargs(rawArgv)
     .locale('en')
-    .scriptName('qwen')
+    .scriptName('10router')
     .usage(TOP_LEVEL_USAGE)
     .option('telemetry', TOP_LEVEL_GLOBAL_OPTIONS.telemetry)
     .option('telemetry-target', TOP_LEVEL_GLOBAL_OPTIONS['telemetry-target'])

@@ -20,9 +20,9 @@ const yellow = (value: string) => color(value, '33');
 export const buildRemovalNotice = (): string =>
   [
     '',
-    yellow(t('⚠  qwen auth has been removed.')),
+    yellow(t('Sign in to 10Router')),
     '',
-    `  ${cyan(t('Interactive'))}   →  ${t('run qwen and use /auth to enter your 10Router API key')}`,
+    `  ${cyan(t('Interactive'))}   →  ${t('run 10router and use /auth to enter your 10Router API key')}`,
     `  ${cyan(t('CI / Headless'))} →  ${t('set TENROUTER_API_KEY')}`,
     '',
     `  ${t('Check auth status')} → ${cyan('/doctor')}`,

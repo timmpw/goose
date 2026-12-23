@@ -224,7 +224,7 @@ export function DialogShell({
           }}
           className={`${styles.viewportPanel} ${themeClass} ${
             theme === WebShellThemeId.Dark ? 'dark' : ''
-          } flex flex-col gap-0 overflow-hidden p-0 font-mono text-sm ${
+          } flex flex-col gap-0 overflow-hidden p-0 font-sans text-sm ${
             fullscreen
               ? 'max-w-[calc(100vw-32px)] sm:max-w-[calc(100vw-32px)]'
               : sizeClass[size]

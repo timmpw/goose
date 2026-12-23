@@ -66,7 +66,7 @@ export const TOP_LEVEL_COMMANDS = [
     'autofix-pr <command>',
     'Internal helpers used by the /autofix-pr skill (PR worktree setup, change snapshot and its gate probe, CI logs, guarded push, replies, re-runs, the scheduled task, status, cleanup)',
   ],
-  ['auth', 'Configure authentication (removed)'],
+  ['auth', 'Show how to sign in to 10Router'],
   ['board <command>', 'Share work with other agents through a board'],
   ['channel <command>', 'Manage messaging channels (Telegram, Discord, etc.)'],
   ['extensions <command>', 'Manage 10Router extensions.'],
@@ -289,7 +289,7 @@ async function buildTopLevelHelpParser() {
   const { default: yargs } = await import('yargs');
   const parser = yargs([])
     .locale('en')
-    .scriptName('qwen')
+    .scriptName('10router')
     .usage(TOP_LEVEL_USAGE)
     .version(process.env['CLI_VERSION'] || 'unknown')
     .alias('v', 'version')
@@ -429,7 +429,7 @@ async function printTopLevelHelp(): Promise<void> {
 
 function printMcpHelp(): void {
   const lines = [
-    'Usage: qwen mcp <command>',
+    'Usage: 10router mcp <command>',
     '',
     'Manage MCP servers',
     '',
@@ -443,7 +443,7 @@ function printMcpHelp(): void {
 
 function printMemoryHelp(): void {
   const lines = [
-    'Usage: qwen memory <command>',
+    'Usage: 10router memory <command>',
     '',
     'Preview and import external memories',
     '',
@@ -479,7 +479,7 @@ async function runMcpFastPath(rawArgv: readonly string[]): Promise<void> {
   ]);
 
   const parser = yargsInstance([])
-    .scriptName('qwen')
+    .scriptName('10router')
     .command(mcpCommand)
     .version(false)
     .help()
@@ -516,7 +516,7 @@ async function runMemoryFastPath(rawArgv: readonly string[]): Promise<void> {
   ]);
 
   const parser = yargsInstance([])
-    .scriptName('qwen')
+    .scriptName('10router')
     .command(memoryCommand)
     .version(false)
     .help()
@@ -721,7 +721,9 @@ export async function runCliEntry(
     );
     const url = readSessionSendMcpUrl(argv.slice(2));
     if (!url) {
-      writeStderrLine('Usage: qwen agents session-send-mcp --url <endpoint>');
+      writeStderrLine(
+        'Usage: 10router agents session-send-mcp --url <endpoint>',
+      );
       process.exitCode = 1;
       return;
     }

@@ -24,7 +24,7 @@ import {
 
 /** Usage banner shared by both help builders, kept here with the options. */
 export const TOP_LEVEL_USAGE =
-  'Usage: qwen [options] [command]\n\n10Router - Launch an interactive CLI, use -p/--prompt for non-interactive mode';
+  'Usage: 10router [options] [command]\n\n10Router - Launch an interactive CLI, use -p/--prompt for non-interactive mode';
 
 /**
  * The default command's yargs signature, description, and positional.
