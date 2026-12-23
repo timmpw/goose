@@ -68,7 +68,7 @@ jobs:
       matrix:
         include:
           - name: 'macOS arm64'
-            os: 'macos-15'
+            os: 'macos-latest'
             artifact_suffix: 'macos-arm64'
             arch: 'arm64'
             rust_target: 'aarch64-apple-darwin'
