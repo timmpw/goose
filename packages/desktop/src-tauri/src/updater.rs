@@ -98,6 +98,7 @@ pub async fn run_cycle(app: &AppHandle) {
     }
     let result = cycle(app, &manager).await;
     if let Err(message) = result {
+        crate::append_desktop_log(app, &format!("update failed: {message}"));
         manager.set_status(app, UpdateStatus::Error { message });
     }
     manager.cycle_running.store(false, Ordering::Release);
@@ -187,6 +188,7 @@ pub async fn install_now(app: &AppHandle) -> Result<(), String> {
     crate::stop_runtime(app);
     if let Err(error) = ready.update.install(&ready.bytes) {
         let message = format!("Failed to install update: {error}");
+        crate::append_desktop_log(app, &message);
         manager.set_status(
             app,
             UpdateStatus::Error {
@@ -209,7 +211,7 @@ pub fn install_on_quit(app: &AppHandle) {
         return;
     };
     if let Err(error) = ready.update.install(&ready.bytes) {
-        eprintln!("10Router: failed to install update on quit: {error}");
+        crate::append_desktop_log(app, &format!("failed to install update on quit: {error}"));
     }
 }
 

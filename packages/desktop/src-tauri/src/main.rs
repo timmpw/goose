@@ -804,11 +804,28 @@ fn classify_failure(is_rosetta: bool, is_runtime_failure: bool) -> ErrorKind {
     }
 }
 
+/// Appends a desktop-side failure to the log the "Open log" action shows;
+/// the runtime's own output is written there by `runtime.rs`.
+pub(crate) fn append_desktop_log(app: &AppHandle, line: &str) {
+    use std::io::Write;
+    let Some(state) = app.try_state::<ApplicationState>() else {
+        return;
+    };
+    if let Ok(mut file) = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&state.log_path)
+    {
+        let _ = writeln!(file, "[desktop] {line}");
+    }
+}
+
 fn emit_runtime_failure(app: &AppHandle, generation: u64, error: String, is_runtime_failure: bool) {
     let state = app.state::<ApplicationState>();
     if state.start_generation.load(Ordering::SeqCst) != generation {
         return;
     }
+    append_desktop_log(app, &format!("runtime failed: {error}"));
     state
         .starting
         .compare_exchange(generation, 0, Ordering::SeqCst, Ordering::SeqCst)
