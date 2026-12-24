@@ -58,9 +58,15 @@ describe('validateAuthMethod', () => {
     );
   });
 
+  it.each([AuthType.USE_OPENAI, AuthType.USE_OPENAI_RESPONSES])(
+    'accepts %s, the GPT route, with a 10Router key',
+    (authType) => {
+      vi.stubEnv('TENROUTER_API_KEY', '10r_abcdefghijklmnop');
+      expect(validateAuthMethod(authType)).toBeNull();
+    },
+  );
+
   it.each([
-    AuthType.USE_OPENAI,
-    AuthType.USE_OPENAI_RESPONSES,
     AuthType.QWEN_OAUTH,
     AuthType.QWEN_SUBSCRIPTION,
     AuthType.USE_GEMINI,

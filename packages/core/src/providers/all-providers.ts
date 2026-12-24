@@ -6,11 +6,17 @@
 
 import { providerMatchesCredentials } from './provider-config.js';
 import type { ProviderConfig } from './types.js';
-import { tenrouterProvider } from './presets/tenrouter.js';
+import {
+  tenrouterGptProvider,
+  tenrouterProvider,
+} from './presets/tenrouter.js';
 
-export { tenrouterProvider };
+export { tenrouterGptProvider, tenrouterProvider };
 
-export const ALL_PROVIDERS: readonly ProviderConfig[] = [tenrouterProvider];
+export const ALL_PROVIDERS: readonly ProviderConfig[] = [
+  tenrouterProvider,
+  tenrouterGptProvider,
+];
 
 export function findProviderById(id: string): ProviderConfig | undefined {
   return ALL_PROVIDERS.find((p) => p.id === id);

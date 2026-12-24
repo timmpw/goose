@@ -83,22 +83,20 @@ describe('validateNonInteractiveAuth', () => {
     expect(config.refreshAuth).not.toHaveBeenCalled();
   });
 
-  it.each([
-    AuthType.USE_OPENAI,
-    AuthType.USE_OPENAI_RESPONSES,
-    AuthType.QWEN_OAUTH,
-    AuthType.USE_GEMINI,
-  ])('rejects %s as unsupported in 10Router', async (authType) => {
-    const config = createMockConfig(authType);
+  it.each([AuthType.QWEN_OAUTH, AuthType.USE_GEMINI])(
+    'rejects %s as unsupported in 10Router',
+    async (authType) => {
+      const config = createMockConfig(authType);
 
-    await expect(
-      validateNonInteractiveAuth(undefined, config, createSettings()),
-    ).rejects.toThrow('process.exit(1) called');
-    expect(mockWriteStderrLine).toHaveBeenCalledWith(
-      expect.stringContaining('is not supported in 10Router'),
-    );
-    expect(config.refreshAuth).not.toHaveBeenCalled();
-  });
+      await expect(
+        validateNonInteractiveAuth(undefined, config, createSettings()),
+      ).rejects.toThrow('process.exit(1) called');
+      expect(mockWriteStderrLine).toHaveBeenCalledWith(
+        expect.stringContaining('is not supported in 10Router'),
+      );
+      expect(config.refreshAuth).not.toHaveBeenCalled();
+    },
+  );
 
   it('exits when validateAuthMethod returns an error', async () => {
     vi.spyOn(auth, 'validateAuthMethod').mockReturnValue('Auth error!');

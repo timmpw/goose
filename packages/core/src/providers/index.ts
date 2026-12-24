@@ -43,6 +43,7 @@ export {
   findProviderByCredentials,
   findProviderById,
   getAllProviderBaseUrls,
+  tenrouterGptProvider,
   tenrouterProvider,
 } from './all-providers.js';
 
@@ -52,7 +53,9 @@ export {
   TENROUTER_API_KEY_PATTERN,
   TENROUTER_BASE_URL,
   TENROUTER_ENV_KEY,
+  TENROUTER_GPT_PROVIDER_ID,
   TENROUTER_HOST,
+  TENROUTER_OPENAI_BASE_URL,
   TENROUTER_PROVIDER_ID,
   validateTenrouterKey,
   type TenrouterKeyValidationResult,

@@ -7,6 +7,8 @@
 import {
   pickDefaultModel,
   TENROUTER_BASE_URL,
+  TENROUTER_GPT_PROVIDER_ID,
+  TENROUTER_OPENAI_BASE_URL,
   TENROUTER_PROVIDER_ID,
 } from './tenrouter.js';
 import { createHash } from 'node:crypto';
@@ -327,6 +329,8 @@ export function buildInstallPlan(
 ): ProviderInstallPlan {
   if (config.id === TENROUTER_PROVIDER_ID) {
     inputs = { ...inputs, baseUrl: TENROUTER_BASE_URL };
+  } else if (config.id === TENROUTER_GPT_PROVIDER_ID) {
+    inputs = { ...inputs, baseUrl: TENROUTER_OPENAI_BASE_URL };
   }
   const inputProtocol = inputs.protocol ?? config.protocol;
   const protocol = resolveModelProtocol(inputProtocol, inputs)!;

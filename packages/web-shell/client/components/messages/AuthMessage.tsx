@@ -15,11 +15,17 @@ import styles from './AuthMessage.module.css';
 // Mirrors TENROUTER_API_KEY_PATTERN in packages/core/src/providers/tenrouter.ts.
 const TENROUTER_API_KEY_PATTERN = /^10r_[A-Za-z0-9_-]{16,}$/;
 const TENROUTER_PROVIDER_ID = 'tenrouter';
+const TENROUTER_GPT_PROVIDER_ID = 'tenrouter-gpt';
 
 type AuthErrorKind = 'format' | 'invalid' | 'network' | 'server';
 
 type ValidationResult =
-  | { ok: true; models: string[]; defaultModel?: string }
+  | {
+      ok: true;
+      models: string[];
+      openaiModels?: string[];
+      defaultModel?: string;
+    }
   | { ok: false; kind: 'invalid' | 'network' | 'server' };
 
 interface AuthMessageProps {
@@ -99,6 +105,17 @@ export function AuthMessage({
   const connect = async (key: string): Promise<boolean> => {
     const result = await validate(key);
     if (!result.ok) throw new AuthError(result.kind);
+    // GPT first: the last install picks the selected model, which should be
+    // the Claude/GLM default.
+    if (result.openaiModels?.length) {
+      await workspaceActions
+        .installAuthProvider({
+          providerId: TENROUTER_GPT_PROVIDER_ID,
+          apiKey: key,
+          modelIds: result.openaiModels,
+        })
+        .catch(() => undefined);
+    }
     let install;
     try {
       install = await workspaceActions.installAuthProvider({

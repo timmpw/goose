@@ -6,9 +6,9 @@
 
 import type { Config } from '@qwen-code/qwen-code-core/config/config.js';
 import { OutputFormat } from '@qwen-code/qwen-code-core/output/types.js';
-import { AuthType } from '@qwen-code/qwen-code-core/utils/auth-type.js';
 import {
   missingTenrouterKeyMessage,
+  isTenrouterAuthType,
   unsupportedAuthTypeMessage,
   validateAuthMethod,
 } from './config/auth.js';
@@ -31,7 +31,7 @@ export async function validateNonInteractiveAuth(
     if (!authType) {
       throw new Error(missingTenrouterKeyMessage());
     }
-    if (authType !== AuthType.USE_ANTHROPIC) {
+    if (!isTenrouterAuthType(authType)) {
       throw new Error(unsupportedAuthTypeMessage(authType));
     }
     const resolvedAuthType: NonNullable<typeof authType> = authType;

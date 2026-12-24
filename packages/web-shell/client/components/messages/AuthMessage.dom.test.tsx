@@ -154,6 +154,31 @@ describe('AuthMessage', () => {
     expect(alertText()).toBeUndefined();
   });
 
+  it('installs GPT models first so the Claude/GLM default stays selected', async () => {
+    restRequest.mockResolvedValue(
+      jsonResponse({
+        ok: true,
+        models: ['glm-4.6', 'claude-sonnet-4-5'],
+        openaiModels: ['gpt-5'],
+        defaultModel: 'claude-sonnet-4-5',
+      }),
+    );
+    render({});
+    await submitKey(VALID_KEY);
+    expect(
+      workspaceActions.installAuthProvider.mock.calls.map(
+        ([request]) => request,
+      ),
+    ).toEqual([
+      { providerId: 'tenrouter-gpt', apiKey: VALID_KEY, modelIds: ['gpt-5'] },
+      {
+        providerId: 'tenrouter',
+        apiKey: VALID_KEY,
+        modelIds: ['claude-sonnet-4-5', 'glm-4.6'],
+      },
+    ]);
+  });
+
   it('shows an invalid-key error when the hub rejects the key', async () => {
     restRequest.mockResolvedValue(
       jsonResponse({

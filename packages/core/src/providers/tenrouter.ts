@@ -8,6 +8,8 @@ export const TENROUTER_BASE_URL = 'https://10r.sokolov.io';
 export const TENROUTER_HOST = new URL(TENROUTER_BASE_URL).host;
 export const TENROUTER_ENV_KEY = 'TENROUTER_API_KEY';
 export const TENROUTER_PROVIDER_ID = 'tenrouter';
+export const TENROUTER_GPT_PROVIDER_ID = 'tenrouter-gpt';
+export const TENROUTER_OPENAI_BASE_URL = `${TENROUTER_BASE_URL}/v1`;
 export const TENROUTER_API_KEY_PATTERN = /^10r_[A-Za-z0-9_-]{16,}$/;
 
 const VALIDATE_TIMEOUT_MS = 15_000;
@@ -71,7 +73,14 @@ export function pickDefaultModel(ids: string[]): string | undefined {
 }
 
 export type TenrouterKeyValidationResult =
-  | { ok: true; models: string[]; defaultModel?: string }
+  | {
+      ok: true;
+      /** Ids served over the Anthropic Messages API: Claude and GLM. */
+      models: string[];
+      /** GPT ids served over the OpenAI Responses API. */
+      openaiModels: string[];
+      defaultModel?: string;
+    }
   | {
       ok: false;
       kind: 'invalid' | 'network' | 'server';
@@ -84,19 +93,100 @@ export interface ValidateTenrouterKeyOptions {
   signal?: AbortSignal;
 }
 
-function readModelIds(body: unknown): string[] | undefined {
+interface CatalogRow {
+  id: string;
+  protocol?: string;
+}
+
+function readCatalogRows(body: unknown): CatalogRow[] | undefined {
   if (!body || typeof body !== 'object') return undefined;
   const data = (body as { data?: unknown }).data;
   if (!Array.isArray(data)) return undefined;
-  return data
-    .map((entry) =>
-      entry && typeof entry === 'object'
-        ? (entry as { id?: unknown }).id
-        : undefined,
-    )
-    .filter((id): id is string => typeof id === 'string' && id.length > 0);
+  return data.flatMap((entry) => {
+    if (!entry || typeof entry !== 'object') return [];
+    const { id, protocol } = entry as { id?: unknown; protocol?: unknown };
+    if (typeof id !== 'string' || id.length === 0) return [];
+    return [{ id, ...(typeof protocol === 'string' ? { protocol } : {}) }];
+  });
 }
 
+type CatalogFetch =
+  | { ok: true; status: number; rows: CatalogRow[] }
+  | Extract<TenrouterKeyValidationResult, { ok: false }>;
+
+async function fetchCatalog(
+  url: string,
+  apiKey: string,
+  fetchImpl: typeof fetch,
+  signal: AbortSignal,
+): Promise<CatalogFetch> {
+  let response: Response;
+  try {
+    response = await fetchImpl(url, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        'anthropic-version': '2023-06-01',
+      },
+      signal,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      kind: 'network',
+      message: `Cannot reach ${TENROUTER_HOST}: ${reason}`,
+    };
+  }
+  if (response.status === 401 || response.status === 403) {
+    return {
+      ok: false,
+      kind: 'invalid',
+      status: response.status,
+      message: '10Router rejected this API key.',
+    };
+  }
+  if (!response.ok) {
+    return {
+      ok: false,
+      kind: 'server',
+      status: response.status,
+      message: `10Router returned HTTP ${response.status}.`,
+    };
+  }
+  // A hub without the route answers with its web app's index page.
+  if (!response.headers.get('content-type')?.includes('json')) {
+    return {
+      ok: false,
+      kind: 'server',
+      status: 404,
+      message: '10Router has no model catalog at this address.',
+    };
+  }
+  let rows: CatalogRow[] | undefined;
+  try {
+    rows = readCatalogRows(await response.json());
+  } catch {
+    rows = undefined;
+  }
+  if (!rows) {
+    return {
+      ok: false,
+      kind: 'server',
+      status: response.status,
+      message: '10Router returned an unreadable model list.',
+    };
+  }
+  return { ok: true, status: response.status, rows };
+}
+
+/**
+ * Checks a key and lists its models. The hub's client catalog
+ * (/client/v1/models) carries real GLM ids and the GPT models with their
+ * protocol; a hub without it (404, or its HTML index page) falls back to
+ * the Claude Code catalog, which has neither.
+ */
 export async function validateTenrouterKey(
   key: string,
   options: ValidateTenrouterKeyOptions = {},
@@ -116,62 +206,31 @@ export async function validateTenrouterKey(
     ? AbortSignal.any([options.signal, timeout])
     : timeout;
 
-  let response: Response;
-  try {
-    response = await fetchImpl(`${TENROUTER_BASE_URL}/v1/models?limit=1000`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-        'anthropic-version': '2023-06-01',
-      },
+  let catalog = await fetchCatalog(
+    `${TENROUTER_BASE_URL}/client/v1/models`,
+    apiKey,
+    fetchImpl,
+    signal,
+  );
+  if (!catalog.ok && catalog.status === 404) {
+    catalog = await fetchCatalog(
+      `${TENROUTER_BASE_URL}/v1/models?limit=1000`,
+      apiKey,
+      fetchImpl,
       signal,
-    });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    return {
-      ok: false,
-      kind: 'network',
-      message: `Cannot reach ${TENROUTER_HOST}: ${reason}`,
-    };
+    );
   }
+  if (!catalog.ok) return catalog;
 
-  if (response.status === 401 || response.status === 403) {
-    return {
-      ok: false,
-      kind: 'invalid',
-      status: response.status,
-      message: '10Router rejected this API key.',
-    };
+  const models: string[] = [];
+  const openaiModels: string[] = [];
+  for (const row of catalog.rows) {
+    (row.protocol === 'openai-responses' ? openaiModels : models).push(row.id);
   }
-  if (!response.ok) {
-    return {
-      ok: false,
-      kind: 'server',
-      status: response.status,
-      message: `10Router returned HTTP ${response.status}.`,
-    };
-  }
-
-  let models: string[] | undefined;
-  try {
-    models = readModelIds(await response.json());
-  } catch {
-    models = undefined;
-  }
-  if (!models) {
-    return {
-      ok: false,
-      kind: 'server',
-      status: response.status,
-      message: '10Router returned an unreadable model list.',
-    };
-  }
-
   const defaultModel = pickDefaultModel(models);
   return defaultModel
-    ? { ok: true, models, defaultModel }
-    : { ok: true, models };
+    ? { ok: true, models, openaiModels, defaultModel }
+    : { ok: true, models, openaiModels };
 }
 
 export interface TenrouterUsageWindow {

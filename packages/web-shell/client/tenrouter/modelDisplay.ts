@@ -40,8 +40,28 @@ export function bareModelId(value: string): string {
     .replace(/\([^()]+\)$/, '');
 }
 
-export function describeModel(value: string): ModelDisplay {
+// Order of the families in the picker: Claude, then GPT, then GLM.
+const FAMILY_RANK: Array<[RegExp, number]> = [
+  [/^claude-/i, 0],
+  [/^(cx\/)?gpt-/i, 1],
+  [/^glm-/i, 2],
+];
+
+function familyRank(value: string): number {
   const id = bareModelId(value);
+  return FAMILY_RANK.find(([pattern]) => pattern.test(id))?.[1] ?? 3;
+}
+
+/** Stable-sorts hub models by family; ids of one family keep their order. */
+export function sortByModelFamily<T extends { id: string }>(models: T[]): T[] {
+  return [...models].sort((a, b) => familyRank(a.id) - familyRank(b.id));
+}
+
+export function describeModel(value: string): ModelDisplay {
+  const bare = bareModelId(value);
+  // `cx/` marks the hub's Codex-tuned GPT routes.
+  const codex = /^cx\//i.test(bare);
+  const id = codex ? bare.slice(3) : bare;
   const longContext = /\[1m\]$/i.test(id);
   // Drop a context tag ([1m]) and a dated snapshot suffix (-20251001).
   const base = id
@@ -66,12 +86,13 @@ export function describeModel(value: string): ModelDisplay {
     if (!match[2]) tier = 'capable';
     else if (/flash|air/.test(match[2])) tier = 'efficient';
   } else if ((match = /^gpt-(\d+(?:\.\d+)*)(?:-(.+))?$/.exec(base))) {
-    label = `GPT-${match[1]}${match[2] ? ` ${suffixWords(match[2])}` : ''}`;
-    if (!match[2]) tier = 'capable';
+    label = `GPT-${match[1]}${match[2] ? ` ${suffixWords(match[2])}` : ''}${codex ? ' Codex' : ''}`;
+    if (codex) tier = 'coding';
+    else if (!match[2]) tier = 'capable';
     else if (/codex/.test(match[2])) tier = 'coding';
     else if (/mini|nano/.test(match[2])) tier = 'fast';
   } else {
-    return { label: id, tier: null, longContext: false };
+    return { label: bare, tier: null, longContext: false };
   }
 
   return { label: longContext ? `${label} 1M` : label, tier, longContext };

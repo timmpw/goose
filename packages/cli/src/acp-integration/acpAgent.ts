@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { isTenrouterAuthType } from '../config/auth.js';
 import { MCPOAuthProvider } from '@qwen-code/qwen-code-core/mcp/oauth-provider.js';
 import * as baseUrlLayers from './base-url-layers.js';
 import { handleChapterTitle } from './chapter-title.js';
@@ -9551,7 +9552,7 @@ class QwenAgent implements Agent {
           hasToken = true;
         }
       }
-      if (authType !== AuthType.USE_ANTHROPIC) {
+      if (!isTenrouterAuthType(String(authType))) {
         return this.acpCell('auth', {
           status: 'error',
           errorKind: 'auth_env_error',

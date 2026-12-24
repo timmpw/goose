@@ -230,7 +230,6 @@ describe('createContentGenerator', () => {
 
   it.each([
     AuthType.USE_OPENAI,
-    AuthType.USE_OPENAI_RESPONSES,
     AuthType.QWEN_OAUTH,
     AuthType.QWEN_SUBSCRIPTION,
     AuthType.USE_GEMINI,

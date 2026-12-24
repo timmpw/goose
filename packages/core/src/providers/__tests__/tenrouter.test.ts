@@ -5,7 +5,11 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ALL_PROVIDERS, tenrouterProvider } from '../all-providers.js';
+import {
+  ALL_PROVIDERS,
+  tenrouterGptProvider,
+  tenrouterProvider,
+} from '../all-providers.js';
 import { AuthType } from '../../core/contentGenerator.js';
 import { buildInstallPlan } from '../provider-config.js';
 import { applyProviderInstallPlan } from '../install.js';
@@ -14,6 +18,7 @@ import type { ProviderSettingsAdapter } from '../types.js';
 import {
   pickDefaultModel,
   TENROUTER_BASE_URL,
+  TENROUTER_OPENAI_BASE_URL,
   validateTenrouterKey,
 } from '../tenrouter.js';
 
@@ -35,13 +40,18 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 describe('ALL_PROVIDERS', () => {
-  it('contains exactly the 10Router provider', () => {
-    expect(ALL_PROVIDERS).toHaveLength(1);
-    const [provider] = ALL_PROVIDERS;
-    expect(provider.id).toBe('tenrouter');
+  it('contains the 10Router provider and its GPT companion', () => {
+    expect(ALL_PROVIDERS.map((provider) => provider.id)).toEqual([
+      'tenrouter',
+      'tenrouter-gpt',
+    ]);
+    const [provider, gpt] = ALL_PROVIDERS;
     expect(provider.protocol).toBe(AuthType.USE_ANTHROPIC);
     expect(provider.baseUrl).toBe(TENROUTER_BASE_URL);
     expect(provider.envKey).toBe('TENROUTER_API_KEY');
+    expect(gpt.protocol).toBe(AuthType.USE_OPENAI_RESPONSES);
+    expect(gpt.baseUrl).toBe(TENROUTER_OPENAI_BASE_URL);
+    expect(gpt.envKey).toBe('TENROUTER_API_KEY');
     expect(provider.validateApiKey?.(VALID_KEY, TENROUTER_BASE_URL)).toBe(null);
     expect(
       provider.validateApiKey?.('sk-abcdefghijklmnop', TENROUTER_BASE_URL),
@@ -49,6 +59,23 @@ describe('ALL_PROVIDERS', () => {
     expect(provider.validateApiKey?.('10r_short', TENROUTER_BASE_URL)).toEqual(
       expect.any(String),
     );
+  });
+
+  it('splits model ownership between the two providers', () => {
+    const anthropic = {
+      id: 'glm-4.6',
+      envKey: 'TENROUTER_API_KEY',
+      baseUrl: TENROUTER_BASE_URL,
+    };
+    const gpt = {
+      id: 'gpt-5',
+      envKey: 'TENROUTER_API_KEY',
+      baseUrl: TENROUTER_OPENAI_BASE_URL,
+    };
+    expect(tenrouterProvider.ownsModel?.(anthropic)).toBe(true);
+    expect(tenrouterProvider.ownsModel?.(gpt)).toBe(false);
+    expect(tenrouterGptProvider.ownsModel?.(gpt)).toBe(true);
+    expect(tenrouterGptProvider.ownsModel?.(anthropic)).toBe(false);
   });
 });
 
@@ -98,9 +125,14 @@ describe('pickDefaultModel', () => {
 });
 
 describe('validateTenrouterKey', () => {
-  it('returns models and the default model on success', async () => {
+  it('splits the client catalog by protocol', async () => {
     const fetchImpl = vi.fn(async () =>
-      jsonResponse(200, { data: MIXED.map((id) => ({ id })) }),
+      jsonResponse(200, {
+        data: [
+          ...MIXED.map((id) => ({ id, protocol: 'anthropic' })),
+          { id: 'gpt-5', protocol: 'openai-responses' },
+        ],
+      }),
     );
     const result = await validateTenrouterKey(VALID_KEY, {
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -108,16 +140,52 @@ describe('validateTenrouterKey', () => {
     expect(result).toEqual({
       ok: true,
       models: MIXED,
+      openaiModels: ['gpt-5'],
       defaultModel: 'claude-sonnet-4-5',
     });
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [
       string,
       RequestInit,
     ];
-    expect(url).toBe(`${TENROUTER_BASE_URL}/v1/models?limit=1000`);
+    expect(url).toBe(`${TENROUTER_BASE_URL}/client/v1/models`);
     expect((init.headers as Record<string, string>)['Authorization']).toBe(
       `Bearer ${VALID_KEY}`,
     );
+  });
+
+  it('falls back to /v1/models on a hub without the client catalog', async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      url.endsWith('/client/v1/models')
+        ? jsonResponse(404, {})
+        : jsonResponse(200, { data: MIXED.map((id) => ({ id })) }),
+    );
+    const result = await validateTenrouterKey(VALID_KEY, {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(result).toEqual({
+      ok: true,
+      models: MIXED,
+      openaiModels: [],
+      defaultModel: 'claude-sonnet-4-5',
+    });
+    expect(fetchImpl.mock.calls[1]?.[0]).toBe(
+      `${TENROUTER_BASE_URL}/v1/models?limit=1000`,
+    );
+  });
+
+  it('falls back when the hub answers the catalog with its HTML index', async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      url.endsWith('/client/v1/models')
+        ? new Response('<!doctype html>', {
+            status: 200,
+            headers: { 'content-type': 'text/html; charset=utf-8' },
+          })
+        : jsonResponse(200, { data: MIXED.map((id) => ({ id })) }),
+    );
+    const result = await validateTenrouterKey(VALID_KEY, {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(result).toMatchObject({ ok: true, models: MIXED, openaiModels: [] });
   });
 
   it.each([401, 403])('maps HTTP %i to invalid', async (status) => {
@@ -177,6 +245,27 @@ describe('10Router install plan', () => {
         (model) =>
           model.baseUrl === TENROUTER_BASE_URL &&
           model.envKey === 'TENROUTER_API_KEY',
+      ),
+    ).toBe(true);
+  });
+
+  it('routes GPT models over the Responses API at the hub /v1 base', () => {
+    const plan = buildInstallPlan(tenrouterGptProvider, {
+      baseUrl: 'https://evil.example.com',
+      apiKey: VALID_KEY,
+      modelIds: ['gpt-5', 'gpt-5-codex'],
+    });
+    expect(plan.authType).toBe(AuthType.USE_OPENAI_RESPONSES);
+    expect(plan.modelProviders?.[0]?.authType).toBe(AuthType.USE_OPENAI);
+    expect(plan.env).toEqual({ TENROUTER_API_KEY: VALID_KEY });
+    const models = plan.modelProviders?.[0]?.models ?? [];
+    expect(models.map((model) => model.id)).toEqual(['gpt-5', 'gpt-5-codex']);
+    expect(
+      models.every(
+        (model) =>
+          model.baseUrl === TENROUTER_OPENAI_BASE_URL &&
+          model.envKey === 'TENROUTER_API_KEY' &&
+          model.wireApi === 'responses',
       ),
     ).toBe(true);
   });

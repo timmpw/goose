@@ -42,6 +42,7 @@ describe('10Router auth routes', () => {
     const validate = vi.fn(async () => ({
       ok: true as const,
       models: ['claude-sonnet-4-5', 'glm-4.6'],
+      openaiModels: ['gpt-6-astra'],
       defaultModel: 'claude-sonnet-4-5',
     }));
     const res = await request(buildApp({ validateTenrouterKey: validate }))
@@ -51,6 +52,7 @@ describe('10Router auth routes', () => {
     expect(res.body).toEqual({
       ok: true,
       models: ['claude-sonnet-4-5', 'glm-4.6'],
+      openaiModels: ['gpt-6-astra'],
       defaultModel: 'claude-sonnet-4-5',
     });
     expect(validate).toHaveBeenCalledWith(KEY);

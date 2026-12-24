@@ -44,8 +44,20 @@ export function missingTenrouterKeyMessage(): string {
 }
 
 /**
+ * The protocols the hub speaks with a TENROUTER_API_KEY: Anthropic Messages
+ * for Claude and GLM, OpenAI Responses for GPT (saved as `openai` with
+ * `wireApi: 'responses'`).
+ */
+export function isTenrouterAuthType(authType: string): boolean {
+  return (
+    authType === AuthType.USE_ANTHROPIC ||
+    authType === AuthType.USE_OPENAI ||
+    authType === AuthType.USE_OPENAI_RESPONSES
+  );
+}
+
+/**
  * Validate that the required credentials exist for the given auth method.
- * 10Router only speaks the Anthropic protocol with a TENROUTER_API_KEY.
  */
 export function validateAuthMethod(
   authMethod: string,
@@ -54,7 +66,7 @@ export function validateAuthMethod(
   const settings = loadSettings(process.cwd(), false);
   loadEnvironment(settings.merged);
 
-  if (authMethod !== AuthType.USE_ANTHROPIC) {
+  if (!isTenrouterAuthType(authMethod)) {
     return unsupportedAuthTypeMessage(authMethod);
   }
   if (!hasTenrouterApiKey(settings.merged, config)) {

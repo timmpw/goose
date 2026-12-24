@@ -7,7 +7,12 @@
 import { describe, expect, it } from 'vitest';
 import { getTranslator } from '../i18n';
 import { getModelDisplayName } from '../utils/modelDisplay';
-import { bareModelId, describeModel, modelSubtitleKey } from './modelDisplay';
+import {
+  bareModelId,
+  describeModel,
+  modelSubtitleKey,
+  sortByModelFamily,
+} from './modelDisplay';
 
 describe('describeModel', () => {
   it.each([
@@ -66,5 +71,39 @@ describe('describeModel', () => {
       expect(en(key)).not.toBe(key);
       expect(ru(key)).not.toBe(en(key));
     }
+  });
+});
+
+describe('hub GPT and family order', () => {
+  it('names Codex routes and marks them for coding', () => {
+    expect(describeModel('cx/gpt-6.3-astra')).toEqual({
+      label: 'GPT-6.3 Astra Codex',
+      tier: 'coding',
+      longContext: false,
+    });
+    expect(describeModel('[10Router] cx/gpt-6-sol[1m]').label).toBe(
+      'GPT-6 Sol Codex 1M',
+    );
+  });
+
+  it('lists Claude, then GPT, then GLM, keeping order within a family', () => {
+    const ids = [
+      'gpt-6-astra',
+      'glm-5.3',
+      'claude-sonnet-5',
+      'cx/gpt-6.3-astra',
+      'claude-opus-5',
+      'other',
+    ];
+    expect(
+      sortByModelFamily(ids.map((id) => ({ id }))).map((m) => m.id),
+    ).toEqual([
+      'claude-sonnet-5',
+      'claude-opus-5',
+      'gpt-6-astra',
+      'cx/gpt-6.3-astra',
+      'glm-5.3',
+      'other',
+    ]);
   });
 });

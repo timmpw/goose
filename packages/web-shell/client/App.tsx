@@ -674,6 +674,7 @@ import {
 } from './tenrouter/DesktopUpdate';
 import { TenrouterOnboarding } from './tenrouter/TenrouterOnboarding';
 import { TenrouterUsageControl } from './tenrouter/TenrouterUsage';
+import { sortByModelFamily } from './tenrouter/modelDisplay';
 import {
   formatAskUserQuestions,
   isAskUserPermission,
@@ -15291,7 +15292,9 @@ export function App({
 
   const availableModels = useMemo(
     () =>
-      (connection.models ?? []).filter(isVisibleComposerModel).map((m) => ({
+      sortByModelFamily(
+        (connection.models ?? []).filter(isVisibleComposerModel),
+      ).map((m) => ({
         id: m.id,
         channelKey: m.channelKey,
         label: getModelDisplayName(m.label || m.id),

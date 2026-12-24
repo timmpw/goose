@@ -477,7 +477,12 @@ export async function createContentGenerator(
   if (!authType) {
     throw new Error('ContentGeneratorConfig must have an authType');
   }
-  if (authType !== AuthType.USE_ANTHROPIC) {
+  // 10Router serves Claude and GLM over the Anthropic Messages API and GPT
+  // over the OpenAI Responses API; nothing else reaches the hub.
+  if (
+    authType !== AuthType.USE_ANTHROPIC &&
+    authType !== AuthType.USE_OPENAI_RESPONSES
+  ) {
     throw new Error(
       `Auth type '${authType}' is not supported in 10Router. Set TENROUTER_API_KEY and use the 10Router provider.`,
     );
@@ -494,6 +499,12 @@ export async function createContentGenerator(
   await preloadRuntimeFetchModule();
 
   const loadBaseGenerator = async (): Promise<ContentGenerator> => {
+    if (authType === AuthType.USE_OPENAI_RESPONSES) {
+      const { createOpenAIResponsesContentGenerator } = await import(
+        './openaiResponsesContentGenerator/index.js'
+      );
+      return createOpenAIResponsesContentGenerator(generatorConfig, config);
+    }
     const { createAnthropicContentGenerator } = await import(
       './anthropicContentGenerator/index.js'
     );
