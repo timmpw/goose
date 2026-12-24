@@ -62,6 +62,16 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
   'tenrouter.update.status.installing': (v) =>
     `Installing ${v?.version ?? ''}…`,
   'tenrouter.update.status.error': (v) => `Update failed: ${v?.message ?? ''}`,
+  'tenrouter.onboarding.title': 'Welcome to 10Router',
+  'tenrouter.onboarding.lead':
+    'Your coding agent runs on the corporate AI hub. Connect it with a personal API key to start.',
+  'tenrouter.onboarding.step1.title': 'Create a key in the hub',
+  'tenrouter.onboarding.step1.body':
+    'Sign in at 10r.sokolov.io, open Keys and press “Create key”. Copy the key that starts with 10r_.',
+  'tenrouter.onboarding.step1.link': 'Open 10r.sokolov.io',
+  'tenrouter.onboarding.step2.title': 'Paste the key here',
+  'tenrouter.onboarding.openFailed':
+    'Could not open the browser. Go to https://10r.sokolov.io manually.',
 };
 
 export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
@@ -118,4 +128,14 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
     `Устанавливаем ${v?.version ?? ''}…`,
   'tenrouter.update.status.error': (v) =>
     `Не удалось обновить: ${v?.message ?? ''}`,
+  'tenrouter.onboarding.title': 'Добро пожаловать в 10Router',
+  'tenrouter.onboarding.lead':
+    'Агент работает через корпоративный ИИ-хаб. Чтобы начать, подключите его персональным API-ключом.',
+  'tenrouter.onboarding.step1.title': 'Создайте ключ в хабе',
+  'tenrouter.onboarding.step1.body':
+    'Войдите на 10r.sokolov.io, откройте раздел «Ключи» и нажмите «Создать ключ». Скопируйте ключ, начинающийся с 10r_.',
+  'tenrouter.onboarding.step1.link': 'Открыть 10r.sokolov.io',
+  'tenrouter.onboarding.step2.title': 'Вставьте ключ сюда',
+  'tenrouter.onboarding.openFailed':
+    'Не удалось открыть браузер. Перейдите на https://10r.sokolov.io вручную.',
 };

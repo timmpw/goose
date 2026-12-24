@@ -672,6 +672,7 @@ import {
   DesktopUpdateBanner,
   DesktopUpdateSection,
 } from './tenrouter/DesktopUpdate';
+import { TenrouterOnboarding } from './tenrouter/TenrouterOnboarding';
 import {
   formatAskUserQuestions,
   isAskUserPermission,
@@ -26199,17 +26200,50 @@ export function App({
     ],
   );
 
+  const needsTenrouterKey =
+    !managedMode &&
+    !renderWelcomeHeader &&
+    modelManagementPolicy.allowAdd &&
+    connection.status === 'connected' &&
+    !availableModels.length &&
+    isUnconfiguredWorkspace(connection.providers, composerWorkspaceCwd);
   const welcomeHeader = useMemo(
     () => (
       <>
         {renderWelcomeHeader ? (
           renderWelcomeHeader(welcomeHeaderProps)
+        ) : needsTenrouterKey ? (
+          <TenrouterOnboarding
+            onChatProviderConfigured={() => {
+              if (subscriptionDraftModelRef.current) {
+                setPendingModel(connectionRef.current.currentModel ?? '');
+                explicitWelcomeSelection.current = undefined;
+              }
+            }}
+            onMessage={(text, type = 'status') => {
+              store.dispatch([
+                type === 'error'
+                  ? { type: 'error', text }
+                  : {
+                      type: 'status',
+                      promptId: `local-command:${randomUUID()}`,
+                      text,
+                    },
+              ]);
+            }}
+          />
         ) : (
           <WelcomeHeader {...welcomeHeaderProps} brandOnly />
         )}
       </>
     ),
-    [renderWelcomeHeader, welcomeHeaderProps],
+    [
+      renderWelcomeHeader,
+      welcomeHeaderProps,
+      needsTenrouterKey,
+      setPendingModel,
+      store,
+    ],
   );
   const welcomeFooter = useMemo(
     () => renderWelcomeFooter?.(welcomeHeaderProps),
