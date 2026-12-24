@@ -6,6 +6,7 @@
 
 import * as net from 'node:net';
 import { ALL_PROVIDERS } from '@qwen-code/qwen-code-core/providers/all-providers.js';
+import { TENROUTER_GPT_PROVIDER_ID } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import { shouldShowStep } from '@qwen-code/qwen-code-core/providers/provider-config.js';
 import type {
   ServeAuthProviderCatalog,
@@ -74,7 +75,11 @@ function buildAuthProviderDescriptor(
 export function buildAuthProviderCatalog(
   workspaceCwd: string,
 ): ServeAuthProviderCatalog {
-  const providers = ALL_PROVIDERS.map(buildAuthProviderDescriptor);
+  // The GPT companion is installed by the key form with the main provider,
+  // never chosen on its own.
+  const providers = ALL_PROVIDERS.filter(
+    (provider) => provider.id !== TENROUTER_GPT_PROVIDER_ID,
+  ).map(buildAuthProviderDescriptor);
   return {
     v: 1,
     workspaceCwd,

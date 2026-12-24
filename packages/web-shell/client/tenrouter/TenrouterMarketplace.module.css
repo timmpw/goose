@@ -8,19 +8,19 @@
 .muted {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
 }
 
 .notice {
   margin: 0;
   color: var(--primary);
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
 }
 
 .error {
   margin: 0;
   color: var(--error-color, #ef4444);
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
 }
 
 .grid {
@@ -80,7 +80,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -112,7 +112,7 @@
 
 .sectionTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--web-shell-font-scale, 1));
   font-weight: 600;
 }
 
@@ -144,5 +144,5 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
 }

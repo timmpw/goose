@@ -47,13 +47,13 @@
 .detail {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: calc(12px * var(--web-shell-font-scale, 1));
 }
 
 .error {
   margin: 0;
   color: var(--error-color, #ef4444);
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
 }
 
 .platform {
@@ -66,7 +66,7 @@
 
 .platformName {
   margin: 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--web-shell-font-scale, 1));
   font-weight: 600;
 }
 
@@ -74,7 +74,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12px;
+  font-size: calc(12px * var(--web-shell-font-scale, 1));
 }
 
 .meterRow {

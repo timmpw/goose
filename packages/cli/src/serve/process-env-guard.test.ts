@@ -728,9 +728,11 @@ const allowedProcessEnvAccesses = normalizeAllowances([
         'The collaboration opt-in is read once at daemon startup and is process-scoped ' +
         'by design: it governs work no session owns (the dispatch timer and Host ' +
         'transport routes), so it cannot be a per-session setting. ' +
-        'The Hosted pool instance and work-poll settings are captured once when the server installs its process-scoped private routes.',
+        'The Hosted pool instance and work-poll settings are captured once when the server installs its process-scoped private routes. ' +
+        'The 10Router usage and marketplace routes fall back to the daemon-wide TENROUTER_API_KEY when settings hold no key.',
       accesses: {
         'computed:HOSTED_HARNESS_WORK_URL_ENV': 1,
+        'computed:TENROUTER_ENV_KEY': 1,
         whole: 1,
         'key:QWEN_CODE_ENABLE_AGENT_COLLABORATION': 1,
         'key:QWEN_HOSTED_HARNESS_INSTANCE_ID': 1,
