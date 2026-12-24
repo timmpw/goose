@@ -39,28 +39,37 @@ dmg="${dmgs[0]}"
 notary_json="$(mktemp)"
 trap 'rm -f "$notary_json"' EXIT
 
-notary_exit=0
-xcrun notarytool submit "$dmg" \
-  --apple-id "$APPLE_ID" \
-  --password "$APPLE_PASSWORD" \
-  --team-id "$APPLE_TEAM_ID" \
-  --wait --timeout 20m \
-  --output-format json > "$notary_json" || notary_exit=$?
+# An upload that never gets a submission id is an Apple-side or network
+# hiccup, not a rejection; retry those, and only those.
+for attempt in 1 2 3; do
+  notary_exit=0
+  xcrun notarytool submit "$dmg" \
+    --apple-id "$APPLE_ID" \
+    --password "$APPLE_PASSWORD" \
+    --team-id "$APPLE_TEAM_ID" \
+    --wait --timeout 20m \
+    --output-format json > "$notary_json" || notary_exit=$?
 
-notary_status=""
-submission_id=""
-# One field per line: notary statuses may contain spaces ("In Progress").
-{ read -r notary_status; read -r submission_id; } < <(
-  node -e '
-    const fs = require("node:fs");
-    try {
-      const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-      process.stdout.write((data.status ?? "") + "\n" + (data.id ?? "") + "\n");
-    } catch {
-      process.stdout.write("\n\n");
-    }
-  ' "$notary_json"
-) || true
+  notary_status=""
+  submission_id=""
+  # One field per line: notary statuses may contain spaces ("In Progress").
+  { read -r notary_status; read -r submission_id; } < <(
+    node -e '
+      const fs = require("node:fs");
+      try {
+        const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+        process.stdout.write((data.status ?? "") + "\n" + (data.id ?? "") + "\n");
+      } catch {
+        process.stdout.write("\n\n");
+      }
+    ' "$notary_json"
+  ) || true
+  if [ -n "$submission_id" ] || [ "$attempt" = 3 ]; then
+    break
+  fi
+  echo "::warning::notarytool returned no submission id (exit=${notary_exit}); retrying in 30s (attempt ${attempt}/3)." >&2
+  sleep 30
+done
 
 if [ "$notary_exit" -ne 0 ] || [ "$notary_status" != 'Accepted' ] || [ -z "$submission_id" ]; then
   echo "::error::Apple notarization failed for $(basename "$dmg") (exit=${notary_exit}, status=${notary_status:-unknown}, id=${submission_id:-none})." >&2
