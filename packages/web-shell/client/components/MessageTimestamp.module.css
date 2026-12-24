@@ -66,6 +66,26 @@
   transition: opacity 0.12s ease;
 }
 
+/*
+ * The more-actions trigger sits in the top-right corner instead of in flow:
+ * after a block-level message body it otherwise wraps onto a line of its own.
+ */
+.rowActions {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 4px;
+  z-index: 5;
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.row:hover > .rowActions,
+.row:focus-within > .rowActions,
+.rowActions[data-menu-open='true'] {
+  opacity: 1;
+}
+
 .row:hover > .tip {
   opacity: 1;
 }

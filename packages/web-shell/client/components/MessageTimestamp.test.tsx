@@ -96,6 +96,17 @@ describe('MessageTimestamp', () => {
     expect(container.querySelector('button')).toBeNull();
   });
 
+  it('keeps the more-actions trigger in the row corner, not on a line of its own', () => {
+    const container = render(
+      <MessageTimestamp onDelete={vi.fn()}>
+        <div>body</div>
+      </MessageTimestamp>,
+    );
+    const trigger = container.querySelector('[aria-haspopup="menu"]')!;
+    expect(trigger.parentElement?.className).toBe(styles.rowActions);
+    expect(trigger.parentElement?.parentElement?.className).toBe(styles.row);
+  });
+
   it('reveals the wall-clock time as a hover tooltip when a timestamp is set', () => {
     const ts = new Date(2026, 5, 13, 9, 8, 7).getTime();
     const container = render(

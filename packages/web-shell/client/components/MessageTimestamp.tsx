@@ -248,7 +248,14 @@ export function MessageTimestamp({
       ) : (
         copyButton
       )}
-      {moreActions}
+      {moreActions && (
+        <span
+          className={styles.rowActions}
+          data-menu-open={menuOpen || undefined}
+        >
+          {moreActions}
+        </span>
+      )}
       {trailingAction}
     </div>
   );
