@@ -75,6 +75,7 @@ import {
   TooltipTrigger,
 } from '../ui/tooltip';
 import type { EmbeddedManagerPage } from '../plugins/manager-page';
+import { TenrouterMarketplace } from '../../tenrouter/TenrouterMarketplace';
 import styles from './AgentsManagerPage.module.css';
 
 interface AgentsManagerPageProps {
@@ -146,8 +147,23 @@ export function AgentsManagerPage({
     error: agentsError,
     reload,
     getAgent,
+    createAgent,
     deleteAgent,
   } = useAgents({ autoLoad: true });
+  const [listView, setListView] = useState<'installed' | 'marketplace'>(
+    'installed',
+  );
+  const installedAgentNames = useMemo(
+    () => new Set(agents.map((agent) => agent.name)),
+    [agents],
+  );
+  const userAgentNames = useMemo(
+    () =>
+      agents
+        .filter((agent) => agent.level === 'user' && !agent.isBuiltin)
+        .map((agent) => agent.name),
+    [agents],
+  );
 
   const [query, setQuery] = useState('');
   const [levelFilter, setLevelFilter] = useState<AgentLevelFilter>('all');
@@ -702,139 +718,191 @@ export function AgentsManagerPage({
           </div>
         </div>
 
-        {agentsError && !listErrorDismissed ? (
-          <ManagementNotice
-            tone="error"
-            noticeKey={agentsError.message}
-            closeLabel={t('common.close')}
-            onDismiss={() => setListErrorDismissed(true)}
-          >
-            {agentsError.message}
-          </ManagementNotice>
-        ) : null}
-
-        {listNotice ? (
-          <ManagementNotice
-            tone="success"
-            noticeKey={listNotice}
-            closeLabel={t('common.close')}
-            onDismiss={() => setListNotice(null)}
-          >
-            {listNotice}
-          </ManagementNotice>
-        ) : null}
-
-        <div className="relative">
-          <SearchIcon className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            name="agent-search"
-            aria-label={t('common.search')}
-            autoComplete="off"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t('common.search')}
-            className="ps-9"
-          />
-        </div>
-
         <ToggleGroup
           type="single"
-          value={levelFilter}
+          value={listView}
           onValueChange={(value) => {
-            if (value) setLevelFilter(value as AgentLevelFilter);
+            if (value) setListView(value as 'installed' | 'marketplace');
           }}
           variant="outline"
           size="sm"
-          aria-label={t('agent.level.filter')}
+          aria-label={t('tenrouter.marketplace.tab.marketplace')}
         >
-          {levelOptions.map((option) => (
-            <ToggleGroupItem key={option.value} value={option.value}>
-              {option.label}
-            </ToggleGroupItem>
-          ))}
+          <ToggleGroupItem value="installed">
+            {t('tenrouter.marketplace.tab.installed')}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="marketplace">
+            {t('tenrouter.marketplace.tab.marketplace')}
+          </ToggleGroupItem>
         </ToggleGroup>
 
-        {filteredAgents.length ? (
-          <div
-            className={styles.agentGrid}
-            data-column-count={Math.min(filteredAgents.length, 4)}
-          >
-            {filteredAgents.map((agent) => (
-              <Card
-                key={`${agent.level}:${agent.name}`}
-                size="sm"
-                role="button"
-                tabIndex={0}
-                aria-label={agent.name}
-                className="cursor-pointer transition-colors hover:bg-accent/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                onClick={() => {
-                  setListNotice(null);
-                  setMutationError(null);
-                  setSelection({ name: agent.name, level: agent.level });
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    setListNotice(null);
-                    setMutationError(null);
-                    setSelection({ name: agent.name, level: agent.level });
-                  }
-                }}
+        {listView === 'marketplace' ? (
+          <TenrouterMarketplace
+            kind="agents"
+            installedNames={installedAgentNames}
+            onInstallAgent={async (config) => {
+              await createAgent({ ...config, scope: 'global' });
+              await reload();
+            }}
+            submittableAgents={userAgentNames}
+            loadAgentForSubmission={async (name) => {
+              const agent = await getAgent(name, scopeForLevel('user'));
+              return {
+                name: agent.name,
+                description: agent.description,
+                systemPrompt: agent.systemPrompt,
+                ...(agent.tools ? { tools: agent.tools } : {}),
+                ...(agent.disallowedTools
+                  ? { disallowedTools: agent.disallowedTools }
+                  : {}),
+                ...(agent.color ? { color: agent.color } : {}),
+              };
+            }}
+          />
+        ) : (
+          <>
+            {agentsError && !listErrorDismissed ? (
+              <ManagementNotice
+                tone="error"
+                noticeKey={agentsError.message}
+                closeLabel={t('common.close')}
+                onDismiss={() => setListErrorDismissed(true)}
               >
-                <CardHeader className="block">
-                  <div className="flex items-start gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
-                      <BotIcon className="size-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex min-w-0 items-start justify-between gap-2">
-                        <CardTitle className="min-w-0 flex-1 truncate">
-                          {agent.name}
-                        </CardTitle>
-                        <div className="flex shrink-0 gap-1">
-                          <Badge variant="outline" className="text-[10px]">
-                            {levelLabel(agent.level, t)}
-                          </Badge>
-                          {isOverridden(agent, agents) ? (
-                            <Badge variant="secondary" className="text-[10px]">
-                              {t('agent.overriddenBadge')}
-                            </Badge>
-                          ) : null}
+                {agentsError.message}
+              </ManagementNotice>
+            ) : null}
+
+            {listNotice ? (
+              <ManagementNotice
+                tone="success"
+                noticeKey={listNotice}
+                closeLabel={t('common.close')}
+                onDismiss={() => setListNotice(null)}
+              >
+                {listNotice}
+              </ManagementNotice>
+            ) : null}
+
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                name="agent-search"
+                aria-label={t('common.search')}
+                autoComplete="off"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('common.search')}
+                className="ps-9"
+              />
+            </div>
+
+            <ToggleGroup
+              type="single"
+              value={levelFilter}
+              onValueChange={(value) => {
+                if (value) setLevelFilter(value as AgentLevelFilter);
+              }}
+              variant="outline"
+              size="sm"
+              aria-label={t('agent.level.filter')}
+            >
+              {levelOptions.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value}>
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+
+            {filteredAgents.length ? (
+              <div
+                className={styles.agentGrid}
+                data-column-count={Math.min(filteredAgents.length, 4)}
+              >
+                {filteredAgents.map((agent) => (
+                  <Card
+                    key={`${agent.level}:${agent.name}`}
+                    size="sm"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={agent.name}
+                    className="cursor-pointer transition-colors hover:bg-accent/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                    onClick={() => {
+                      setListNotice(null);
+                      setMutationError(null);
+                      setSelection({ name: agent.name, level: agent.level });
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setListNotice(null);
+                        setMutationError(null);
+                        setSelection({ name: agent.name, level: agent.level });
+                      }
+                    }}
+                  >
+                    <CardHeader className="block">
+                      <div className="flex items-start gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+                          <BotIcon className="size-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex min-w-0 items-start justify-between gap-2">
+                            <CardTitle className="min-w-0 flex-1 truncate">
+                              {agent.name}
+                            </CardTitle>
+                            <div className="flex shrink-0 gap-1">
+                              <Badge variant="outline" className="text-[10px]">
+                                {levelLabel(agent.level, t)}
+                              </Badge>
+                              {isOverridden(agent, agents) ? (
+                                <Badge
+                                  variant="secondary"
+                                  className="text-[10px]"
+                                >
+                                  {t('agent.overriddenBadge')}
+                                </Badge>
+                              ) : null}
+                            </div>
+                          </div>
+                          <CardDescription className="mt-1 min-w-0 text-xs">
+                            <TooltipProvider delayDuration={300}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="block truncate">
+                                    {agent.description || '—'}
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {agent.description || '—'}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </CardDescription>
                         </div>
                       </div>
-                      <CardDescription className="mt-1 min-w-0 text-xs">
-                        <TooltipProvider delayDuration={300}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <span className="block truncate">
-                                {agent.description || '—'}
-                              </span>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              {agent.description || '—'}
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                {query || levelFilter !== 'all' ? <SearchIcon /> : <BotIcon />}
-              </EmptyMedia>
-              <EmptyTitle>
-                {query || levelFilter !== 'all'
-                  ? t('agent.noMatches')
-                  : t('agent.empty')}
-              </EmptyTitle>
-            </EmptyHeader>
-          </Empty>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    {query || levelFilter !== 'all' ? (
+                      <SearchIcon />
+                    ) : (
+                      <BotIcon />
+                    )}
+                  </EmptyMedia>
+                  <EmptyTitle>
+                    {query || levelFilter !== 'all'
+                      ? t('agent.noMatches')
+                      : t('agent.empty')}
+                  </EmptyTitle>
+                </EmptyHeader>
+              </Empty>
+            )}
+          </>
         )}
       </div>
     </div>

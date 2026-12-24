@@ -86,6 +86,7 @@ import {
   SelectValue,
 } from '../ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { TenrouterMarketplace } from '../../tenrouter/TenrouterMarketplace';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Textarea } from '../ui/textarea';
 import type { EmbeddedManagerPage } from '../plugins/manager-page';
@@ -485,6 +486,13 @@ export function McpManagerPage({
 
   const servers = useMemo(
     () => (status.servers ?? []).filter(isManagedServerVisible),
+    [status.servers],
+  );
+  const [listView, setListView] = useState<'installed' | 'marketplace'>(
+    'installed',
+  );
+  const installedServerNames = useMemo(
+    () => new Set((status.servers ?? []).map((server) => server.name)),
     [status.servers],
   );
   const selectedServer =
@@ -1701,79 +1709,114 @@ export function McpManagerPage({
           </Alert>
         ) : null}
 
-        <div className="relative">
-          <SearchIcon className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="ps-9"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={`${t('common.search')} MCP…`}
-          />
-        </div>
         <ToggleGroup
           type="single"
-          value={sourceFilter}
+          value={listView}
           onValueChange={(value) => {
-            if (value) setSourceFilter(value as SourceFilter);
+            if (value) setListView(value as 'installed' | 'marketplace');
           }}
           variant="outline"
           size="sm"
-          aria-label={t('mcp.source')}
+          aria-label={t('tenrouter.marketplace.tab.marketplace')}
         >
-          {sourceOptions.map((option) => (
-            <ToggleGroupItem key={option.value} value={option.value}>
-              {option.label}
-            </ToggleGroupItem>
-          ))}
+          <ToggleGroupItem value="installed">
+            {t('tenrouter.marketplace.tab.installed')}
+          </ToggleGroupItem>
+          <ToggleGroupItem value="marketplace">
+            {t('tenrouter.marketplace.tab.marketplace')}
+          </ToggleGroupItem>
         </ToggleGroup>
 
-        {initializing && connectingCount === 0 ? (
-          <div className="flex flex-col items-center gap-2 py-6 text-muted-foreground">
-            <Spinner className="size-6" />
-            <span className="text-sm">{t('mcp.loadingStatus')}</span>
-          </div>
-        ) : filteredServers.length ? (
-          <div
-            className={styles.serverGrid}
-            data-column-count={Math.min(filteredServers.length, 4)}
-          >
-            {filteredServers.map((server) => (
-              <McpServerCard
-                key={server.name}
-                name={server.name}
-                description={server.description}
-                status={
-                  <Badge
-                    variant="secondary"
-                    className={`${statusBadgeClass(server)} shrink-0 text-[10px]`}
-                  >
-                    {statusLabel(server, t)}
-                  </Badge>
-                }
-                onOpen={() => openServer(server)}
-              />
-            ))}
-          </div>
+        {listView === 'marketplace' ? (
+          <TenrouterMarketplace
+            kind="mcp"
+            installedNames={installedServerNames}
+            onInstallMcp={async (name, config) => {
+              const result = await mcp.setConfigServer(name, 'user', config);
+              if (result.activation !== 'deferred') {
+                await observeDiscovery(false).catch(() => false);
+              }
+            }}
+          />
         ) : (
-          <Empty className="border">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                {query || sourceFilter !== 'all' ? (
-                  <SearchIcon />
-                ) : (
-                  <ServerIcon />
-                )}
-              </EmptyMedia>
-              <EmptyTitle>
-                {query || sourceFilter !== 'all'
-                  ? t('mcp.noMatches')
-                  : t('mcp.empty')}
-              </EmptyTitle>
-              {!query && sourceFilter === 'all' ? (
-                <EmptyDescription>{t('mcp.emptyDescription')}</EmptyDescription>
-              ) : null}
-            </EmptyHeader>
-          </Empty>
+          <>
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="ps-9"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={`${t('common.search')} MCP…`}
+              />
+            </div>
+            <ToggleGroup
+              type="single"
+              value={sourceFilter}
+              onValueChange={(value) => {
+                if (value) setSourceFilter(value as SourceFilter);
+              }}
+              variant="outline"
+              size="sm"
+              aria-label={t('mcp.source')}
+            >
+              {sourceOptions.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value}>
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+
+            {initializing && connectingCount === 0 ? (
+              <div className="flex flex-col items-center gap-2 py-6 text-muted-foreground">
+                <Spinner className="size-6" />
+                <span className="text-sm">{t('mcp.loadingStatus')}</span>
+              </div>
+            ) : filteredServers.length ? (
+              <div
+                className={styles.serverGrid}
+                data-column-count={Math.min(filteredServers.length, 4)}
+              >
+                {filteredServers.map((server) => (
+                  <McpServerCard
+                    key={server.name}
+                    name={server.name}
+                    description={server.description}
+                    status={
+                      <Badge
+                        variant="secondary"
+                        className={`${statusBadgeClass(server)} shrink-0 text-[10px]`}
+                      >
+                        {statusLabel(server, t)}
+                      </Badge>
+                    }
+                    onOpen={() => openServer(server)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    {query || sourceFilter !== 'all' ? (
+                      <SearchIcon />
+                    ) : (
+                      <ServerIcon />
+                    )}
+                  </EmptyMedia>
+                  <EmptyTitle>
+                    {query || sourceFilter !== 'all'
+                      ? t('mcp.noMatches')
+                      : t('mcp.empty')}
+                  </EmptyTitle>
+                  {!query && sourceFilter === 'all' ? (
+                    <EmptyDescription>
+                      {t('mcp.emptyDescription')}
+                    </EmptyDescription>
+                  ) : null}
+                </EmptyHeader>
+              </Empty>
+            )}
+          </>
         )}
       </div>
       {editorDialog}

@@ -408,7 +408,8 @@ const WEB_SHELL_CSP_DIRECTIVES = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' data:",
   "style-src 'self' 'unsafe-inline' data:",
   "font-src 'self' data:",
-  "img-src 'self' data: blob:",
+  // Marketplace logos are served by the 10Router hub.
+  "img-src 'self' data: blob: https://10r.sokolov.io",
   "media-src 'self' data:",
   "worker-src 'self' blob:",
   // base-uri does NOT fall back to default-src; lock it so an injected <base>

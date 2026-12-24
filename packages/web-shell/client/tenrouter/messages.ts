@@ -93,6 +93,39 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
     'Connect a 10Router key to see limits.',
   'tenrouter.usage.error.invalid': '10Router rejected the key.',
   'tenrouter.usage.error.unavailable': 'Could not reach 10r.sokolov.io.',
+  'tenrouter.marketplace.tab.installed': 'Installed',
+  'tenrouter.marketplace.tab.marketplace': 'Marketplace',
+  'tenrouter.marketplace.lead.mcp':
+    'MCP servers approved for the company. Install one in a click; secrets stay on this computer.',
+  'tenrouter.marketplace.lead.agents':
+    'Agents shared by colleagues and approved by moderators.',
+  'tenrouter.marketplace.loading': 'Loading the marketplace…',
+  'tenrouter.marketplace.empty': 'Nothing here yet.',
+  'tenrouter.marketplace.installs': (v) => `${v?.count ?? 0} installs`,
+  'tenrouter.marketplace.install': 'Install',
+  'tenrouter.marketplace.installing': 'Installing…',
+  'tenrouter.marketplace.alreadyInstalled': 'Installed',
+  'tenrouter.marketplace.installed': (v) => `“${v?.name ?? ''}” installed.`,
+  'tenrouter.marketplace.installTitle': (v) => `Install ${v?.name ?? ''}`,
+  'tenrouter.marketplace.envLead':
+    'Fill in the values this server needs. They are saved only in your local settings.',
+  'tenrouter.marketplace.noEnv': 'This server needs no settings.',
+  'tenrouter.marketplace.submitTitle': 'Share your agent',
+  'tenrouter.marketplace.submitLead':
+    'Send one of your personal agents for moderation. It appears in the marketplace once approved.',
+  'tenrouter.marketplace.submitPick': 'Choose an agent',
+  'tenrouter.marketplace.submit': 'Send for moderation',
+  'tenrouter.marketplace.submitted': 'Sent for moderation.',
+  'tenrouter.marketplace.noUserAgents':
+    'You have no personal agents yet. Create one on the Installed tab.',
+  'tenrouter.marketplace.status.pending': 'Under review',
+  'tenrouter.marketplace.status.approved': 'Published',
+  'tenrouter.marketplace.status.rejected': 'Rejected',
+  'tenrouter.marketplace.error.not_configured':
+    'Connect a 10Router key to use the marketplace.',
+  'tenrouter.marketplace.error.unavailable':
+    'The marketplace is not available on 10r.sokolov.io yet.',
+  'tenrouter.marketplace.error.network': 'Could not reach 10r.sokolov.io.',
 };
 
 export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
@@ -180,4 +213,38 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
     'Подключите ключ 10Router, чтобы видеть лимиты.',
   'tenrouter.usage.error.invalid': '10Router отклонил ключ.',
   'tenrouter.usage.error.unavailable': 'Не удалось связаться с 10r.sokolov.io.',
+  'tenrouter.marketplace.tab.installed': 'Установленные',
+  'tenrouter.marketplace.tab.marketplace': 'Маркетплейс',
+  'tenrouter.marketplace.lead.mcp':
+    'MCP-серверы, одобренные для компании. Установка в один клик, секреты остаются на этом компьютере.',
+  'tenrouter.marketplace.lead.agents':
+    'Агенты, которыми поделились коллеги и которые прошли модерацию.',
+  'tenrouter.marketplace.loading': 'Загружаем маркетплейс…',
+  'tenrouter.marketplace.empty': 'Здесь пока пусто.',
+  'tenrouter.marketplace.installs': (v) => `Установок: ${v?.count ?? 0}`,
+  'tenrouter.marketplace.install': 'Установить',
+  'tenrouter.marketplace.installing': 'Устанавливаем…',
+  'tenrouter.marketplace.alreadyInstalled': 'Установлен',
+  'tenrouter.marketplace.installed': (v) => `«${v?.name ?? ''}» установлен.`,
+  'tenrouter.marketplace.installTitle': (v) => `Установка: ${v?.name ?? ''}`,
+  'tenrouter.marketplace.envLead':
+    'Заполните значения, которые нужны серверу. Они сохраняются только в локальных настройках.',
+  'tenrouter.marketplace.noEnv': 'Этому серверу не нужны настройки.',
+  'tenrouter.marketplace.submitTitle': 'Поделиться агентом',
+  'tenrouter.marketplace.submitLead':
+    'Отправьте одного из своих личных агентов на модерацию. После одобрения он появится в маркетплейсе.',
+  'tenrouter.marketplace.submitPick': 'Выберите агента',
+  'tenrouter.marketplace.submit': 'Отправить на модерацию',
+  'tenrouter.marketplace.submitted': 'Отправлено на модерацию.',
+  'tenrouter.marketplace.noUserAgents':
+    'У вас пока нет личных агентов. Создайте агента на вкладке «Установленные».',
+  'tenrouter.marketplace.status.pending': 'На модерации',
+  'tenrouter.marketplace.status.approved': 'Опубликован',
+  'tenrouter.marketplace.status.rejected': 'Отклонён',
+  'tenrouter.marketplace.error.not_configured':
+    'Подключите ключ 10Router, чтобы пользоваться маркетплейсом.',
+  'tenrouter.marketplace.error.unavailable':
+    'Маркетплейс на 10r.sokolov.io пока не включён.',
+  'tenrouter.marketplace.error.network':
+    'Не удалось связаться с 10r.sokolov.io.',
 };
