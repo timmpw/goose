@@ -153,6 +153,30 @@ describe('validateTenrouterKey', () => {
     );
   });
 
+  it('keeps only GPT models from the OpenAI half of the catalog', async () => {
+    const ids = [
+      'claude-haiku-4-5',
+      'gpt-6-astra',
+      'cx/gpt-6.3-astra[1m]',
+      'cx/gpt-5.6-sol-review',
+      'cx/gpt-reserve',
+      'cx/codex-auto-review',
+      'oc/big-pickle',
+      'mmf/mimo-auto',
+    ];
+    const result = await validateTenrouterKey(VALID_KEY, {
+      fetchImpl: (async () =>
+        jsonResponse(200, {
+          data: ids.map((id) => ({ id, protocol: 'openai-responses' })),
+        })) as unknown as typeof fetch,
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      models: [],
+      openaiModels: ['gpt-6-astra', 'cx/gpt-6.3-astra[1m]'],
+    });
+  });
+
   it('falls back to /v1/models on a hub without the client catalog', async () => {
     const fetchImpl = vi.fn(async (url: string) =>
       url.endsWith('/client/v1/models')

@@ -110,6 +110,13 @@ function readCatalogRows(body: unknown): CatalogRow[] | undefined {
   });
 }
 
+// The hub's OpenAI integration also lists free third-party routes (oc/,
+// mmf/), a Claude alias and service routes (reserve, review); the client
+// offers only the GPT models themselves.
+function isClientGptModel(id: string): boolean {
+  return /^(cx\/)?gpt-\d/.test(id) && !/-review(\[|$)/.test(id);
+}
+
 type CatalogFetch =
   | { ok: true; status: number; rows: CatalogRow[] }
   | Extract<TenrouterKeyValidationResult, { ok: false }>;
@@ -225,7 +232,8 @@ export async function validateTenrouterKey(
   const models: string[] = [];
   const openaiModels: string[] = [];
   for (const row of catalog.rows) {
-    (row.protocol === 'openai-responses' ? openaiModels : models).push(row.id);
+    if (row.protocol !== 'openai-responses') models.push(row.id);
+    else if (isClientGptModel(row.id)) openaiModels.push(row.id);
   }
   const defaultModel = pickDefaultModel(models);
   return defaultModel
