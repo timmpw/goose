@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
-use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewWindow};
+use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewWindow};
 
 const DEFAULT_WIDTH: u32 = 1280;
 const DEFAULT_HEIGHT: u32 = 820;
@@ -36,6 +36,10 @@ pub struct WindowState {
     pub x: i32,
     pub y: i32,
     pub maximized: bool,
+    /// 0.1.4 and earlier stored physical pixels, which restored at half size
+    /// on Retina displays because the window builder works in logical pixels.
+    #[serde(default)]
+    pub logical: bool,
 }
 
 pub struct SettingsStore {
@@ -96,12 +100,17 @@ impl SettingsStore {
     }
 
     pub fn save_window(&self, window: &WebviewWindow) -> Result<(), String> {
+        let scale = window
+            .scale_factor()
+            .map_err(|error| format!("Failed to read window scale factor: {error}"))?;
         let position = window
             .outer_position()
-            .map_err(|error| format!("Failed to read window position: {error}"))?;
+            .map_err(|error| format!("Failed to read window position: {error}"))?
+            .to_logical(scale);
         let size = window
             .inner_size()
-            .map_err(|error| format!("Failed to read window size: {error}"))?;
+            .map_err(|error| format!("Failed to read window size: {error}"))?
+            .to_logical(scale);
         let maximized = window
             .is_maximized()
             .map_err(|error| format!("Failed to read window maximized state: {error}"))?;
@@ -160,15 +169,20 @@ pub fn restore_window(window: &WebviewWindow, state: Option<&WindowState>) {
         let _ = window.center();
         return;
     };
-    let size = PhysicalSize::new(state.width.max(MIN_WIDTH), state.height.max(MIN_HEIGHT));
-    let _ = window.set_size(size);
+    let scale = window.scale_factor().unwrap_or(1.0);
+    let to_logical = |value: f64| if state.logical { value } else { value / scale };
+    let width = to_logical(f64::from(state.width)).max(f64::from(MIN_WIDTH));
+    let height = to_logical(f64::from(state.height)).max(f64::from(MIN_HEIGHT));
+    let x = to_logical(f64::from(state.x));
+    let y = to_logical(f64::from(state.y));
+    let _ = window.set_size(LogicalSize::new(width, height));
     if window
-        .monitor_from_point(f64::from(state.x), f64::from(state.y))
+        .monitor_from_point(x * scale, y * scale)
         .ok()
         .flatten()
         .is_some()
     {
-        let _ = window.set_position(PhysicalPosition::new(state.x, state.y));
+        let _ = window.set_position(LogicalPosition::new(x, y));
     } else {
         let _ = window.center();
     }
@@ -201,12 +215,12 @@ fn parse_settings(contents: &str) -> DesktopSettings {
 
 fn saved_window_state(
     previous: Option<&WindowState>,
-    position: PhysicalPosition<i32>,
-    size: PhysicalSize<u32>,
+    position: LogicalPosition<i32>,
+    size: LogicalSize<u32>,
     maximized: bool,
 ) -> WindowState {
     if maximized {
-        if let Some(previous) = previous {
+        if let Some(previous) = previous.filter(|previous| previous.logical) {
             return WindowState {
                 maximized: true,
                 ..previous.clone()
@@ -218,6 +232,7 @@ fn saved_window_state(
             x: position.x,
             y: position.y,
             maximized: true,
+            logical: true,
         };
     }
     WindowState {
@@ -226,6 +241,7 @@ fn saved_window_state(
         x: position.x,
         y: position.y,
         maximized,
+        logical: true,
     }
 }
 
@@ -272,7 +288,7 @@ mod tests {
     };
     use std::ffi::OsStr;
     use std::fs;
-    use tauri::{PhysicalPosition, PhysicalSize};
+    use tauri::{LogicalPosition, LogicalSize};
 
     #[test]
     fn settings_remain_backward_compatible_when_fields_are_missing() {
@@ -332,6 +348,7 @@ mod tests {
             x: 20,
             y: 40,
             maximized: true,
+            logical: true,
         };
         let json = serde_json::to_string(&state).expect("serialize");
         let restored: WindowState = serde_json::from_str(&json).expect("deserialize");
@@ -347,11 +364,12 @@ mod tests {
             x: 10,
             y: 20,
             maximized: false,
+            logical: true,
         };
         let state = saved_window_state(
             Some(&previous),
-            PhysicalPosition::new(0, 0),
-            PhysicalSize::new(1920, 1080),
+            LogicalPosition::new(0, 0),
+            LogicalSize::new(1920, 1080),
             true,
         );
         assert_eq!(state.width, 1000);
@@ -365,8 +383,8 @@ mod tests {
     fn maximized_first_save_uses_default_normal_size() {
         let state = saved_window_state(
             None,
-            PhysicalPosition::new(40, 50),
-            PhysicalSize::new(2560, 1440),
+            LogicalPosition::new(40, 50),
+            LogicalSize::new(2560, 1440),
             true,
         );
         assert_eq!(state.width, 1280);
