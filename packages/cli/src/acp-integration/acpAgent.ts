@@ -4725,6 +4725,7 @@ class QwenAgent implements Agent {
                 settings.merged.mcpServers,
                 workspaceRoot,
                 config.getTopTierMcpServers(),
+                settings.merged.env,
               );
           const bootAllowed = config.getCliAllowedMcpServerNames();
           const gating = isBareOrSafe

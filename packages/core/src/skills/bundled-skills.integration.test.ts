@@ -154,7 +154,8 @@ describe('bundled SKILL.md files', () => {
     const catalog = readCatalog(bundledDir, 'bundled');
     expect(catalog.length).toBeGreaterThan(0);
     const listing = renderAvailableSkillsBlock(catalog).length;
-    expect(listing).toBeLessThanOrEqual(3_550);
+    // 10Router: +Imaginarium, the hub's image-generation skill.
+    expect(listing).toBeLessThanOrEqual(3_650);
     expect(listing).toBeLessThanOrEqual(MAX_SKILL_LISTING_CHARS);
   });
 

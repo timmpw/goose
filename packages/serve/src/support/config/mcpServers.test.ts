@@ -9,7 +9,11 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { MCPServerConfig } from '@qwen-code/qwen-code-core';
-import { assembleMcpServers, getDisplayMcpServerConfig } from './mcpServers.js';
+import {
+  assembleMcpServers,
+  getDisplayMcpServerConfig,
+  tenrouterBuiltinMcpServers,
+} from './mcpServers.js';
 
 /**
  * Precedence contract (#4615), lowest → highest:
@@ -164,5 +168,20 @@ describe('getDisplayMcpServerConfig', () => {
     expect(display.extensionName).toBe('missing-ext');
     expect(display.description).toBe('kept');
     expect(display.oauth).toEqual({ enabled: true });
+  });
+});
+
+describe('tenrouterBuiltinMcpServers', () => {
+  it('adds Imaginarium signed in with the 10Router key', () => {
+    const servers = tenrouterBuiltinMcpServers(' 10r_test ');
+    expect(servers['imaginarium']).toMatchObject({
+      httpUrl: 'https://10r.sokolov.io/imaginarium/mcp',
+      headers: { Authorization: 'Bearer 10r_test' },
+      scope: 'system',
+    });
+  });
+
+  it('adds nothing without a key', () => {
+    expect(tenrouterBuiltinMcpServers(undefined)).toEqual({});
   });
 });

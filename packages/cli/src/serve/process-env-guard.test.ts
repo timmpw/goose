@@ -893,6 +893,14 @@ const allowedProcessEnvAccesses = normalizeAllowances([
     },
   ],
   [
+    'packages/serve/src/support/config/mcpServers.ts',
+    {
+      reason:
+        'TENROUTER_API_KEY signs the built-in Imaginarium MCP server in with the same 10Router key the process authenticates with.',
+      accesses: { 'computed:TENROUTER_ENV_KEY': 1 },
+    },
+  ],
+  [
     'packages/serve/src/support/config/mcpApprovals.ts',
     {
       reason:

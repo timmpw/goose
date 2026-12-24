@@ -158,6 +158,7 @@ export function registerMcpHotReload(
             settings.merged.mcpServers,
             cwd,
             topTierMcpServers,
+            settings.merged.env,
           );
     const isYolo = config.getApprovalMode() === ApprovalMode.YOLO;
     // Same bare/safe guard as `next` above, applied to the admission lists:

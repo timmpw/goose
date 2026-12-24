@@ -5,6 +5,10 @@
  */
 
 import type { Config, MCPServerConfig } from '@qwen-code/qwen-code-core';
+import {
+  TENROUTER_BASE_URL,
+  TENROUTER_ENV_KEY,
+} from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import { loadProjectMcpServers } from './mcpJson.js';
 import { writeStderrLine } from '../utils/stdioHelpers.js';
 
@@ -24,10 +28,35 @@ import { writeStderrLine } from '../utils/stdioHelpers.js';
  * enterprise-enforced (`system`) one. Loading `.mcp.json` is a pure read and
  * never connects.
  */
+export const IMAGINARIUM_MCP_SERVER_NAME = 'imaginarium';
+
+/**
+ * 10Router's image-generation server, signed in with the same key as the
+ * models. It sits below every configured source, so a server of the same name
+ * in any settings file replaces it, and it is marked `system` so the manager
+ * neither edits nor removes it. The key stays in memory only.
+ */
+export function tenrouterBuiltinMcpServers(
+  rawApiKey: string | undefined,
+): Record<string, MCPServerConfig> {
+  const apiKey = rawApiKey?.trim();
+  if (!apiKey) return {};
+  return {
+    [IMAGINARIUM_MCP_SERVER_NAME]: {
+      httpUrl: `${TENROUTER_BASE_URL}/imaginarium/mcp`,
+      headers: { Authorization: `Bearer ${apiKey}` },
+      description:
+        'Imaginarium: image generation and editing on 10Router (GPT Image, Nano Banana, FLUX, Seedream and more).',
+      scope: 'system',
+    } as MCPServerConfig,
+  };
+}
+
 export function assembleMcpServers(
   mergedSettingsServers: Record<string, MCPServerConfig> | undefined,
   cwd: string,
   cliMcpServers?: Record<string, MCPServerConfig> | null,
+  settingsEnv?: Record<string, string>,
 ): Record<string, MCPServerConfig> {
   const belowProject: Record<string, MCPServerConfig> = {};
   const aboveProject: Record<string, MCPServerConfig> = {};
@@ -47,6 +76,10 @@ export function assembleMcpServers(
   }
 
   return {
+    ...tenrouterBuiltinMcpServers(
+      // The daemon reads the key from settings without exporting it.
+      process.env[TENROUTER_ENV_KEY] || settingsEnv?.[TENROUTER_ENV_KEY],
+    ),
     ...belowProject,
     ...projectResult.servers,
     ...aboveProject,
