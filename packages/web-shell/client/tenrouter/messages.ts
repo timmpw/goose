@@ -76,7 +76,7 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
   'tenrouter.usage.refresh': 'Refresh',
   'tenrouter.usage.loading': 'Loading…',
   'tenrouter.usage.summary': (v) =>
-    `Key “${v?.key ?? ''}” · today $${v?.usd ?? '0.00'} · ${v?.requests ?? 0} requests`,
+    `Key “${v?.key ?? ''}” · ${v?.requests ?? 0} requests today`,
   'tenrouter.usage.platform.claude': 'Claude',
   'tenrouter.usage.platform.openai': 'OpenAI (GPT)',
   'tenrouter.usage.platform.glm': 'GLM',
@@ -116,6 +116,21 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
   'tenrouter.marketplace.submitPick': 'Choose an agent',
   'tenrouter.marketplace.submit': 'Send for moderation',
   'tenrouter.marketplace.submitted': 'Sent for moderation.',
+  'tenrouter.marketplace.mcpSubmitTitle': 'Share your MCP server',
+  'tenrouter.marketplace.mcpSubmitLead':
+    'Open one of your MCP servers and press "Add to marketplace". After moderation it appears here for everyone.',
+  'tenrouter.marketplace.mcpSubmitButton': 'Add to marketplace',
+  'tenrouter.marketplace.mcpSubmitDialog': (v) =>
+    `Add ${v?.name ?? ''} to the marketplace`,
+  'tenrouter.marketplace.fieldTitle': 'Title',
+  'tenrouter.marketplace.fieldDescription': 'Description',
+  'tenrouter.marketplace.secretsTitle': 'Secrets',
+  'tenrouter.marketplace.secretsLead':
+    'Checked values are not sent: each person who installs the server enters their own. Unchecked values are shared as they are.',
+  'tenrouter.marketplace.secretSource.env': (v) => `Variable ${v?.name ?? ''}`,
+  'tenrouter.marketplace.secretSource.header': (v) => `Header ${v?.name ?? ''}`,
+  'tenrouter.marketplace.secretSource.query': (v) =>
+    `URL parameter ${v?.name ?? ''}`,
   'tenrouter.marketplace.noUserAgents':
     'You have no personal agents yet. Create one on the Installed tab.',
   'tenrouter.marketplace.status.pending': 'Under review',
@@ -196,7 +211,7 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
   'tenrouter.usage.refresh': 'Обновить',
   'tenrouter.usage.loading': 'Загрузка…',
   'tenrouter.usage.summary': (v) =>
-    `Ключ «${v?.key ?? ''}» · сегодня $${v?.usd ?? '0.00'} · запросов: ${v?.requests ?? 0}`,
+    `Ключ «${v?.key ?? ''}» · запросов сегодня: ${v?.requests ?? 0}`,
   'tenrouter.usage.platform.claude': 'Claude',
   'tenrouter.usage.platform.openai': 'OpenAI (GPT)',
   'tenrouter.usage.platform.glm': 'GLM',
@@ -236,6 +251,23 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
   'tenrouter.marketplace.submitPick': 'Выберите агента',
   'tenrouter.marketplace.submit': 'Отправить на модерацию',
   'tenrouter.marketplace.submitted': 'Отправлено на модерацию.',
+  'tenrouter.marketplace.mcpSubmitTitle': 'Поделиться MCP-сервером',
+  'tenrouter.marketplace.mcpSubmitLead':
+    'Откройте свой MCP-сервер и нажмите «Добавить в маркетплейс». После модерации он появится здесь для всех.',
+  'tenrouter.marketplace.mcpSubmitButton': 'Добавить в маркетплейс',
+  'tenrouter.marketplace.mcpSubmitDialog': (v) =>
+    `Добавить ${v?.name ?? ''} в маркетплейс`,
+  'tenrouter.marketplace.fieldTitle': 'Название',
+  'tenrouter.marketplace.fieldDescription': 'Описание',
+  'tenrouter.marketplace.secretsTitle': 'Секреты',
+  'tenrouter.marketplace.secretsLead':
+    'Отмеченные значения не отправляются: каждый, кто установит сервер, введёт свои. Неотмеченные уйдут как есть.',
+  'tenrouter.marketplace.secretSource.env': (v) =>
+    `Переменная ${v?.name ?? ''}`,
+  'tenrouter.marketplace.secretSource.header': (v) =>
+    `Заголовок ${v?.name ?? ''}`,
+  'tenrouter.marketplace.secretSource.query': (v) =>
+    `Параметр URL ${v?.name ?? ''}`,
   'tenrouter.marketplace.noUserAgents':
     'У вас пока нет личных агентов. Создайте агента на вкладке «Установленные».',
   'tenrouter.marketplace.status.pending': 'На модерации',

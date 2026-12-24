@@ -86,7 +86,10 @@ import {
   SelectValue,
 } from '../ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
-import { TenrouterMarketplace } from '../../tenrouter/TenrouterMarketplace';
+import {
+  TenrouterMarketplace,
+  TenrouterMcpSubmitDialog,
+} from '../../tenrouter/TenrouterMarketplace';
 import { ToggleGroup, ToggleGroupItem } from '../ui/toggle-group';
 import { Textarea } from '../ui/textarea';
 import type { EmbeddedManagerPage } from '../plugins/manager-page';
@@ -99,6 +102,22 @@ import {
 
 type McpStatus = Awaited<ReturnType<DaemonWorkspaceActions['loadMcpStatus']>>;
 type T = ReturnType<typeof useI18n>['t'];
+/** Imaginarium is added by 10Router itself and signed in with the user's key. */
+function isTenrouterBuiltin(server: DaemonWorkspaceMcpServerStatus): boolean {
+  return (
+    server.name === 'imaginarium' &&
+    configOriginValue(server) === 'system_settings'
+  );
+}
+
+function isTenrouterShareable(server: DaemonWorkspaceMcpServerStatus): boolean {
+  const origin = configOriginValue(server);
+  return (
+    (origin === 'user_settings' || origin === 'workspace_settings') &&
+    server.name !== 'imaginarium'
+  );
+}
+
 type SourceFilter = 'all' | 'user' | 'workspace' | 'extension';
 type McpSettingsScope = 'user' | 'workspace';
 const DEFAULT_MCP_SERVER_CONFIG = '{\n  "command": "",\n  "args": []\n}';
@@ -158,7 +177,8 @@ function isManagedServerVisible(
   return (
     origin === 'extension' ||
     origin === 'workspace_settings' ||
-    origin === 'user_settings'
+    origin === 'user_settings' ||
+    isTenrouterBuiltin(server)
   );
 }
 
@@ -247,6 +267,7 @@ function serverActions(
   if (
     !server.disabled &&
     !awaitingApproval &&
+    !isTenrouterBuiltin(server) &&
     (server.mcpStatus !== 'disconnected' || server.requiresAuth)
   ) {
     actions.push({
@@ -337,6 +358,10 @@ export function McpManagerPage({
   const [serverConfig, setServerConfig] = useState(DEFAULT_MCP_SERVER_CONFIG);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [serverToShare, setServerToShare] = useState<{
+    name: string;
+    stored: Record<string, unknown>;
+  } | null>(null);
   const [serverToRemove, setServerToRemove] =
     useState<DaemonWorkspaceMcpServerStatus | null>(null);
   const [notice, setNotice] = useState<{
@@ -777,6 +802,41 @@ export function McpManagerPage({
               ? t('daemon.capacity.exhausted')
               : extractErrorDetail(error),
           }),
+          error: true,
+        });
+      } finally {
+        setBusyServer(null);
+      }
+    },
+    [busyServer, mcp, t],
+  );
+
+  const openShareServer = useCallback(
+    async (server: DaemonWorkspaceMcpServerStatus) => {
+      if (busyServer) return;
+      const origin = configOriginValue(server);
+      if (origin !== 'user_settings' && origin !== 'workspace_settings') {
+        return;
+      }
+      setBusyServer(server.name);
+      setNotice(null);
+      try {
+        const configStatus = await mcp.loadConfig();
+        const stored =
+          configStatus[origin === 'workspace_settings' ? 'workspace' : 'user'][
+            server.name
+          ];
+        if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+          throw new Error(t('mcp.edit.notFound'));
+        }
+        setServerToShare({
+          name: server.name,
+          stored: stored as Record<string, unknown>,
+        });
+      } catch (error) {
+        setNotice({
+          serverName: server.name,
+          text: t('mcp.action.failed', { error: extractErrorDetail(error) }),
           error: true,
         });
       } finally {
@@ -1383,6 +1443,17 @@ export function McpManagerPage({
                   </Badge>
                 </div>
               </div>
+              {isTenrouterShareable(selectedServer) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busyServer !== null}
+                  data-testid="mcp-server-share"
+                  onClick={() => void openShareServer(selectedServer)}
+                >
+                  {t('tenrouter.marketplace.mcpSubmitButton')}
+                </Button>
+              )}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -1604,6 +1675,13 @@ export function McpManagerPage({
           </div>
         </div>
         {removeDialog}
+        {serverToShare && (
+          <TenrouterMcpSubmitDialog
+            serverName={serverToShare.name}
+            stored={serverToShare.stored}
+            onClose={() => setServerToShare(null)}
+          />
+        )}
         {editorDialog}
       </>
     );

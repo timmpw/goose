@@ -110,9 +110,14 @@ export function registerTenrouterMarketplaceRoutes(
 
   const validId = (id: string) => /^\d{1,18}$/.test(id);
 
-  app.get('/workspace/tenrouter/marketplace/agents/mine', (_req, res) =>
-    forward(res, '/marketplace/v1/agents/mine'),
-  );
+  app.get('/workspace/tenrouter/marketplace/:kind/mine', (req, res) => {
+    const { kind } = req.params;
+    if (!KINDS.has(kind)) {
+      res.status(404).json({ error: 'Unknown marketplace section.' });
+      return;
+    }
+    return forward(res, `/marketplace/v1/${kind}/mine`);
+  });
 
   app.get('/workspace/tenrouter/marketplace/:kind', (req, res) => {
     const { kind } = req.params;
@@ -205,6 +210,43 @@ export function registerTenrouterMarketplaceRoutes(
       return forward(res, '/marketplace/v1/agents', {
         method: 'POST',
         body: JSON.stringify({ markdown }),
+      });
+    },
+  );
+
+  app.post(
+    '/workspace/tenrouter/marketplace/mcp',
+    mutate({ strict: true }),
+    (req, res) => {
+      const body = safeBody(req);
+      const { slug, title, description, config } = body;
+      const valid =
+        typeof slug === 'string' &&
+        /^[a-z0-9][a-z0-9-]{0,63}$/.test(slug) &&
+        typeof title === 'string' &&
+        title.trim() !== '' &&
+        (description === undefined || typeof description === 'string') &&
+        config !== null &&
+        typeof config === 'object' &&
+        !Array.isArray(config);
+      const payload = valid
+        ? JSON.stringify({
+            slug,
+            title,
+            description: description ?? '',
+            config,
+          })
+        : '';
+      if (!valid || Buffer.byteLength(payload) > MAX_SUBMIT_BYTES) {
+        res.status(400).json({
+          error: '`slug`, `title` and `config` describe the MCP server.',
+          code: 'invalid_request',
+        });
+        return;
+      }
+      return forward(res, '/marketplace/v1/mcp', {
+        method: 'POST',
+        body: payload,
       });
     },
   );

@@ -91,6 +91,58 @@ describe('10Router marketplace proxy', () => {
     });
   });
 
+  it('submits an MCP server and lists the MCP author queue', async () => {
+    const fetchImpl = vi.fn(async () => json(201, { status: 'pending' }));
+    const server = app(fetchImpl);
+    const config = {
+      transport: 'http',
+      url: 'https://example.com/mcp',
+      headers: { Authorization: 'Bearer ${AUTHORIZATION}' },
+      env: [
+        {
+          name: 'AUTHORIZATION',
+          description: '',
+          required: true,
+          secret: true,
+        },
+      ],
+    };
+    const res = await request(server)
+      .post('/workspace/tenrouter/marketplace/mcp')
+      .send({ slug: 'search', title: 'Search', description: 'Web', config });
+    expect(res.status).toBe(201);
+    await request(server).get('/workspace/tenrouter/marketplace/mcp/mine');
+    const calls = fetchImpl.mock.calls as unknown as Array<
+      [string, RequestInit]
+    >;
+    expect(calls.map(([url]) => url)).toEqual([
+      'https://10r.sokolov.io/marketplace/v1/mcp',
+      'https://10r.sokolov.io/marketplace/v1/mcp/mine',
+    ]);
+    expect(JSON.parse(String(calls[0][1].body))).toEqual({
+      slug: 'search',
+      title: 'Search',
+      description: 'Web',
+      config,
+    });
+  });
+
+  it('rejects an MCP submission without a slug, title or config', async () => {
+    const fetchImpl = vi.fn();
+    const server = app(fetchImpl);
+    for (const body of [
+      { slug: 'Bad Slug', title: 'A', config: {} },
+      { slug: 'a', title: ' ', config: {} },
+      { slug: 'a', title: 'A', config: [] },
+    ]) {
+      const res = await request(server)
+        .post('/workspace/tenrouter/marketplace/mcp')
+        .send(body);
+      expect(res.status).toBe(400);
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it('rejects unknown sections, bad ids and empty submissions locally', async () => {
     const fetchImpl = vi.fn();
     const server = app(fetchImpl);

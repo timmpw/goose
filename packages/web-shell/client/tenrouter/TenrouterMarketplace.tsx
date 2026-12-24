@@ -23,6 +23,11 @@ import { useI18n } from '../i18n';
 import {
   agentMarkdown,
   buildMcpServerConfig,
+  envDefaults,
+  marketplaceSlug,
+  mcpSubmissionConfig,
+  mcpSubmissionFields,
+  type McpSubmissionField,
   type MarketplaceAgentConfig,
   type MarketplaceEntry,
   type MarketplaceKind,
@@ -271,6 +276,17 @@ export function TenrouterMarketplace({
           })}
         </ul>
       )}
+      {kind === 'mcp' && (
+        <section className={styles.submit}>
+          <h3 className={styles.sectionTitle}>
+            {t('tenrouter.marketplace.mcpSubmitTitle')}
+          </h3>
+          <p className={styles.muted}>
+            {t('tenrouter.marketplace.mcpSubmitLead')}
+          </p>
+          <MySubmissions request={request} kind="mcp" />
+        </section>
+      )}
       {kind === 'agents' && submittableAgents && loadAgentForSubmission && (
         <AgentSubmission
           request={request}
@@ -304,7 +320,9 @@ function McpInstallDialog({
   onInstall: (values: Record<string, string>) => Promise<void>;
 }) {
   const { t } = useI18n();
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    envDefaults(config),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const missing = config.env.some(
@@ -393,22 +411,7 @@ function AgentSubmission({
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
-  const [mine, setMine] = useState<MarketplaceSubmission[]>([]);
-
-  const loadMine = useCallback(async () => {
-    try {
-      const body = await readJson<{ items: MarketplaceSubmission[] }>(
-        await request(`${BASE}/agents/mine`),
-      );
-      setMine(body.items ?? []);
-    } catch {
-      setMine([]);
-    }
-  }, [request]);
-
-  useEffect(() => {
-    void loadMine();
-  }, [loadMine]);
+  const [submittedCount, setSubmittedCount] = useState(0);
 
   const submit = async () => {
     if (!selected || busy) return;
@@ -425,7 +428,7 @@ function AgentSubmission({
       );
       setMessage({ text: t('tenrouter.marketplace.submitted') });
       setSelected('');
-      void loadMine();
+      setSubmittedCount((count) => count + 1);
     } catch (err) {
       setMessage({
         text: err instanceof Error ? err.message : String(err),
@@ -480,29 +483,217 @@ function AgentSubmission({
           {message.text}
         </p>
       )}
-      {mine.length > 0 && (
-        <ul className={styles.mine}>
-          {mine.map((submission) => (
-            <li key={submission.id} className={styles.mineRow}>
-              <span>{submission.title || submission.slug}</span>
-              <Badge
-                variant={
-                  submission.status === 'rejected'
-                    ? 'destructive'
-                    : submission.status === 'approved'
-                      ? 'default'
-                      : 'secondary'
-                }
-              >
-                {t(`tenrouter.marketplace.status.${submission.status}`)}
-              </Badge>
-              {submission.status === 'rejected' && submission.reject_reason && (
-                <span className={styles.muted}>{submission.reject_reason}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <MySubmissions request={request} kind="agents" refresh={submittedCount} />
     </section>
+  );
+}
+
+function MySubmissions({
+  request,
+  kind,
+  refresh = 0,
+}: {
+  request: Request;
+  kind: MarketplaceKind;
+  refresh?: number;
+}) {
+  const { t } = useI18n();
+  const [mine, setMine] = useState<MarketplaceSubmission[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void request(`${BASE}/${kind}/mine`)
+      .then((response) =>
+        readJson<{ items: MarketplaceSubmission[] }>(response),
+      )
+      .then((body) => !cancelled && setMine(body.items ?? []))
+      .catch(() => !cancelled && setMine([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [request, kind, refresh]);
+
+  if (!mine.length) return null;
+  return (
+    <ul className={styles.mine}>
+      {mine.map((submission) => (
+        <li key={submission.id} className={styles.mineRow}>
+          <span>{submission.title || submission.slug}</span>
+          <Badge
+            variant={
+              submission.status === 'rejected'
+                ? 'destructive'
+                : submission.status === 'approved'
+                  ? 'default'
+                  : 'secondary'
+            }
+          >
+            {t(`tenrouter.marketplace.status.${submission.status}`)}
+          </Badge>
+          {submission.status === 'rejected' && submission.reject_reason && (
+            <span className={styles.muted}>{submission.reject_reason}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Sends a local MCP server to the hub for moderation. Values that look like
+ * credentials start out marked secret and leave the machine only as
+ * placeholders each installer fills in.
+ */
+export function TenrouterMcpSubmitDialog({
+  serverName,
+  stored,
+  onClose,
+}: {
+  serverName: string;
+  stored: Record<string, unknown>;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  const request = useDaemonRequest();
+  const [title, setTitle] = useState(serverName);
+  const [description, setDescription] = useState(
+    typeof stored['description'] === 'string' ? stored['description'] : '',
+  );
+  const [fields, setFields] = useState<McpSubmissionField[]>(() =>
+    mcpSubmissionFields(stored),
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [done, setDone] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy || !title.trim()) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await readJson(
+        await request(`${BASE}/mcp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slug: marketplaceSlug(serverName),
+            title: title.trim(),
+            description: description.trim(),
+            config: mcpSubmissionConfig(stored, fields),
+          }),
+        }),
+      );
+      setDone(true);
+    } catch (err) {
+      setError(
+        err instanceof MarketplaceRequestError && err.code
+          ? t(`tenrouter.marketplace.error.${err.code}`, {
+              message: err.message,
+            })
+          : err instanceof Error
+            ? err.message
+            : String(err),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DialogShell
+      title={t('tenrouter.marketplace.mcpSubmitDialog', { name: serverName })}
+      size="sm"
+      onClose={onClose}
+    >
+      {done ? (
+        <div className={styles.form}>
+          <p className={styles.notice} role="status">
+            {t('tenrouter.marketplace.submitted')}
+          </p>
+          <div className={styles.formActions}>
+            <Button type="button" onClick={onClose}>
+              {t('common.close')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <form
+          className={styles.form}
+          onSubmit={(event) => void submit(event)}
+          noValidate
+        >
+          <Field>
+            <FieldLabel htmlFor="mp-submit-title">
+              {t('tenrouter.marketplace.fieldTitle')}
+            </FieldLabel>
+            <Input
+              id="mp-submit-title"
+              value={title}
+              disabled={busy}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="mp-submit-description">
+              {t('tenrouter.marketplace.fieldDescription')}
+            </FieldLabel>
+            <Input
+              id="mp-submit-description"
+              value={description}
+              disabled={busy}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </Field>
+          {fields.length > 0 && (
+            <fieldset className={styles.secrets}>
+              <legend className={styles.sectionTitle}>
+                {t('tenrouter.marketplace.secretsTitle')}
+              </legend>
+              <p className={styles.muted}>
+                {t('tenrouter.marketplace.secretsLead')}
+              </p>
+              {fields.map((field) => (
+                <label key={field.id} className={styles.secretRow}>
+                  <input
+                    type="checkbox"
+                    checked={field.secret}
+                    disabled={busy}
+                    onChange={(event) =>
+                      setFields((current) =>
+                        current.map((item) =>
+                          item.id === field.id
+                            ? { ...item, secret: event.target.checked }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                  <span>
+                    {t(`tenrouter.marketplace.secretSource.${field.source}`, {
+                      name: field.key,
+                    })}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+          <div className={styles.formActions}>
+            <Button type="button" variant="outline" onClick={onClose}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" disabled={busy || !title.trim()}>
+              <SendIcon data-icon="inline-start" />
+              {t('tenrouter.marketplace.submit')}
+            </Button>
+          </div>
+        </form>
+      )}
+    </DialogShell>
   );
 }

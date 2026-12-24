@@ -9,7 +9,10 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n';
 import { cleanupReact, mountReact } from '../test/reactHarness';
-import { TenrouterMarketplace } from './TenrouterMarketplace';
+import {
+  TenrouterMarketplace,
+  TenrouterMcpSubmitDialog,
+} from './TenrouterMarketplace';
 
 const restRequest = vi.fn();
 
@@ -94,7 +97,9 @@ describe('TenrouterMarketplace', () => {
   });
 
   it('marks installed items and explains a hub without the marketplace', async () => {
-    restRequest.mockResolvedValueOnce(json({ items: [agent] }));
+    restRequest.mockImplementation(async (path: string) =>
+      path.endsWith('/mine') ? json({ items: [] }) : json({ items: [agent] }),
+    );
     const installed = mountReact(
       <I18nProvider language="ru">
         <TenrouterMarketplace
@@ -108,8 +113,10 @@ describe('TenrouterMarketplace', () => {
     expect(installed.querySelector('button')).toBe(null);
     cleanupReact();
 
-    restRequest.mockResolvedValueOnce(
-      json({ error: 'no', code: 'unavailable' }, 502),
+    restRequest.mockImplementation(async (path: string) =>
+      path.endsWith('/mine')
+        ? json({ items: [] })
+        : json({ error: 'no', code: 'unavailable' }, 502),
     );
     const missing = mountReact(
       <I18nProvider language="ru">
@@ -120,5 +127,59 @@ describe('TenrouterMarketplace', () => {
     expect(missing.querySelector('[role="alert"]')!.textContent).toBe(
       'Маркетплейс на 10r.sokolov.io пока не включён.',
     );
+  });
+
+  it('sends a local MCP server with its secrets as placeholders', async () => {
+    restRequest.mockImplementation(async () =>
+      json({ id: 3, status: 'pending' }, 201),
+    );
+    const view = mountReact(
+      <I18nProvider language="ru">
+        <TenrouterMcpSubmitDialog
+          serverName="Search API"
+          stored={{
+            httpUrl: 'https://search.example.com/mcp?region=eu&api_key=abc',
+            headers: { Authorization: 'Bearer sk-live', 'X-Team': 'core' },
+            description: 'Web search',
+          }}
+          onClose={() => undefined}
+        />
+      </I18nProvider>,
+    );
+    await flush();
+    const form = document.querySelector('form')!;
+    await act(async () => {
+      form.dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
+    });
+    await flush();
+    const [path, init] = restRequest.mock.calls.at(-1) as [string, RequestInit];
+    expect(path).toBe('/workspace/tenrouter/marketplace/mcp');
+    const body = JSON.parse(String(init.body));
+    expect(body.slug).toBe('search-api');
+    expect(body.config).toEqual({
+      transport: 'http',
+      url: 'https://search.example.com/mcp?region=eu&api_key=${API_KEY}',
+      headers: { Authorization: 'Bearer ${AUTHORIZATION}', 'X-Team': 'core' },
+      env: [
+        {
+          name: 'AUTHORIZATION',
+          description: 'Header Authorization',
+          required: true,
+          secret: true,
+        },
+        {
+          name: 'API_KEY',
+          description: 'URL parameter api_key',
+          required: true,
+          secret: true,
+        },
+      ],
+    });
+    expect(JSON.stringify(body)).not.toContain('sk-live');
+    expect(JSON.stringify(body)).not.toContain('abc');
+    expect(document.body.textContent).toContain('Отправлено на модерацию.');
+    expect(view).toBeTruthy();
   });
 });

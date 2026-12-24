@@ -63,7 +63,8 @@ describe('TenrouterUsagePanel', () => {
     vi.setSystemTime(new Date('2026-12-24T10:00:00Z'));
     const container = mount({ usage, loading: false, onReload: () => {} });
     const text = container.textContent ?? '';
-    expect(text).toContain('Ключ «laptop» · сегодня $3.46 · запросов: 12');
+    expect(text).toContain('Ключ «laptop» · запросов сегодня: 12');
+    expect(text).not.toContain('$');
     const claude = container.querySelector('[data-platform="claude"]')!;
     expect(claude.textContent).toContain('42%');
     expect(claude.textContent).toContain('Сброс через 2 ч 30 мин');

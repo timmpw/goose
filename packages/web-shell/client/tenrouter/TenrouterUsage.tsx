@@ -223,7 +223,6 @@ export function TenrouterUsagePanel({
           <p className={styles.summary}>
             {t('tenrouter.usage.summary', {
               key: usage.key_name,
-              usd: usage.spent_today_usd.toFixed(2),
               requests: usage.requests,
             })}
           </p>
