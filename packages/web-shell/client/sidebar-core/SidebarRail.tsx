@@ -114,6 +114,8 @@ export interface SidebarRailProps {
   moreContent?: ReactNode;
   /** Host controls rendered inside the More popover (portal sources). */
   moreExtras?: ReactNode;
+  /** Host control rendered as the first rail footer slot. */
+  usageControl?: ReactNode;
   collapseControl?: ReactNode;
 }
 
@@ -350,6 +352,7 @@ export function SidebarRail({
   onSettingsClick,
   moreContent,
   moreExtras,
+  usageControl,
   collapseControl,
 }: SidebarRailProps) {
   const { t, isRtl } = useI18n();
@@ -391,6 +394,7 @@ export function SidebarRail({
   });
 
   const railBaseFooterSlots =
+    (usageControl ? 1 : 0) +
     (settingsVisible ? 1 : 0) +
     (hasBaseMoreContent ? 1 : 0) +
     (collapseControl ? 1 : 0);
@@ -434,7 +438,10 @@ export function SidebarRail({
   const railMoreButtonVisible =
     hasBaseMoreContent || overflowRailNavEntries.length > 0;
   const railFooterVisible =
-    settingsVisible || railMoreButtonVisible || Boolean(collapseControl);
+    Boolean(usageControl) ||
+    settingsVisible ||
+    railMoreButtonVisible ||
+    Boolean(collapseControl);
   useEffect(() => {
     if (!railMoreButtonVisible) onMoreOpenChange(false);
   }, [railMoreButtonVisible, onMoreOpenChange]);
@@ -560,6 +567,7 @@ export function SidebarRail({
         </div>
         {railFooterVisible && (
           <div className={styles.footer} data-web-shell-rail-footer>
+            {usageControl}
             {settingsVisible && (
               <button
                 className={styles.collapseButton}

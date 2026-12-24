@@ -173,3 +173,98 @@ export async function validateTenrouterKey(
     ? { ok: true, models, defaultModel }
     : { ok: true, models };
 }
+
+export interface TenrouterUsageWindow {
+  key: string;
+  label: string;
+  utilization_percent: number;
+  resets_at?: string;
+}
+
+export interface TenrouterUsagePlatform {
+  platform: string;
+  multiplier: number;
+  claimed: boolean;
+  windows?: TenrouterUsageWindow[];
+  slots: Array<{
+    held: boolean;
+    active: boolean;
+    windows?: TenrouterUsageWindow[];
+    free_percent?: number;
+  }>;
+  tokens?: { spent: number; limit: number };
+}
+
+export interface TenrouterUsage {
+  key_name: string;
+  spent_today_usd: number;
+  requests: number;
+  in: number;
+  out: number;
+  tz: string;
+  platforms: TenrouterUsagePlatform[];
+}
+
+export type TenrouterUsageResult =
+  | { ok: true; usage: TenrouterUsage }
+  | {
+      ok: false;
+      kind: 'invalid' | 'network' | 'server';
+      message: string;
+    };
+
+export async function fetchTenrouterUsage(
+  key: string,
+  options: ValidateTenrouterKeyOptions = {},
+): Promise<TenrouterUsageResult> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const timeout = AbortSignal.timeout(VALIDATE_TIMEOUT_MS);
+  const signal = options.signal
+    ? AbortSignal.any([options.signal, timeout])
+    : timeout;
+
+  let response: Response;
+  try {
+    response = await fetchImpl(`${TENROUTER_BASE_URL}/public/key-today`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ token: key.trim() }),
+      signal,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      kind: 'network',
+      message: `Cannot reach ${TENROUTER_HOST}: ${reason}`,
+    };
+  }
+  if (response.status === 401 || response.status === 404) {
+    return {
+      ok: false,
+      kind: 'invalid',
+      message: '10Router rejected the key.',
+    };
+  }
+  if (!response.ok) {
+    return {
+      ok: false,
+      kind: 'server',
+      message: `${TENROUTER_HOST} answered ${response.status}.`,
+    };
+  }
+  const body = (await response.json().catch(() => undefined)) as
+    | Partial<TenrouterUsage>
+    | undefined;
+  if (!body || !Array.isArray(body.platforms)) {
+    return {
+      ok: false,
+      kind: 'server',
+      message: `${TENROUTER_HOST} returned an unexpected usage response.`,
+    };
+  }
+  return { ok: true, usage: body as TenrouterUsage };
+}

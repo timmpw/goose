@@ -1,0 +1,109 @@
+.popover {
+  width: 320px;
+  padding: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  color: var(--foreground);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.reload {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+}
+
+.reload:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.reload [data-spinning] {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.summary,
+.detail {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.error {
+  margin: 0;
+  color: var(--error-color, #ef4444);
+  font-size: 13px;
+}
+
+.platform {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.platformName {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.meterRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meterValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.fill[data-level='mid'] {
+  background: #f59e0b;
+}
+
+.fill[data-level='high'] {
+  background: var(--error-color, #ef4444);
+}

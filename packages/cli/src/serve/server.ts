@@ -170,6 +170,8 @@ import { registerAutofixPrSessionStartRoutes } from './routes/autofix-pr-session
 import type { PrRepairModelRouter } from './server/pr-repair-model-router.js';
 import { createHealthRoutes } from './routes/health.js';
 import { registerWorkspaceAuthRoutes } from './routes/workspace-auth.js';
+import { registerTenrouterUsageRoutes } from './routes/tenrouter-usage.js';
+import { TENROUTER_ENV_KEY } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import type { WorkspaceFileSystemFactory } from './fs/index.js';
 import {
   registerWorkspaceFileReadRoutes,
@@ -3686,6 +3688,17 @@ export function createServeApp(
     syncModelProvidersRuntime: () =>
       syncModelProvidersRuntime('POST /workspace/auth/provider'),
     captureGenerationAssertion: capturePrimaryGenerationAssertion,
+  });
+  registerTenrouterUsageRoutes(app, {
+    readApiKey: () => {
+      try {
+        const stored = loadLiveSettings().env?.[TENROUTER_ENV_KEY];
+        if (typeof stored === 'string' && stored.trim()) return stored;
+      } catch {
+        // Unreadable settings: fall back to the daemon's environment.
+      }
+      return process.env[TENROUTER_ENV_KEY];
+    },
   });
 
   const virtualSubagentSessions = new VirtualSubagentSessions();

@@ -742,6 +742,8 @@ export interface WebShellSidebarWorkspaceOverviewOptions {
 export type { WorkspaceManagementTarget, WorkspaceOverviewItem };
 
 interface WebShellSidebarProps {
+  /** Host control shown in the rail footer above Settings (10Router usage). */
+  railUsageControl?: (triggerClassName: string) => ReactNode;
   collapsed: boolean;
   layout?: 'single' | 'rail';
   activePage?: string;
@@ -1318,6 +1320,7 @@ function SidebarSessionSurface({
 }
 
 export function WebShellSidebar({
+  railUsageControl,
   collapsed,
   layout = 'single',
   activePage = 'home',
@@ -10223,6 +10226,7 @@ export function WebShellSidebar({
                   )}
               </>
             }
+            usageControl={railUsageControl?.(styles.collapseButton)}
             collapseControl={collapseControl}
           />
         )}

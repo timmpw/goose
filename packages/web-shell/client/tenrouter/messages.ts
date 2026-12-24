@@ -72,6 +72,27 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
   'tenrouter.onboarding.step2.title': 'Paste the key here',
   'tenrouter.onboarding.openFailed':
     'Could not open the browser. Go to https://10r.sokolov.io manually.',
+  'tenrouter.usage.title': 'Limits and usage',
+  'tenrouter.usage.refresh': 'Refresh',
+  'tenrouter.usage.loading': 'Loading…',
+  'tenrouter.usage.summary': (v) =>
+    `Key “${v?.key ?? ''}” · today $${v?.usd ?? '0.00'} · ${v?.requests ?? 0} requests`,
+  'tenrouter.usage.platform.claude': 'Claude',
+  'tenrouter.usage.platform.openai': 'OpenAI (GPT)',
+  'tenrouter.usage.platform.glm': 'GLM',
+  'tenrouter.usage.tokens': (v) =>
+    `Tokens ${v?.spent ?? 0} of ${v?.limit ?? 0}`,
+  'tenrouter.usage.window': '5-hour window',
+  'tenrouter.usage.resetsIn': (v) =>
+    Number(v?.hours) > 0
+      ? `Resets in ${v?.hours} h ${v?.minutes} min`
+      : `Resets in ${v?.minutes} min`,
+  'tenrouter.usage.noWindow': 'No limit data from the provider yet.',
+  'tenrouter.usage.notUsedToday': 'Not used today.',
+  'tenrouter.usage.error.notConfigured':
+    'Connect a 10Router key to see limits.',
+  'tenrouter.usage.error.invalid': '10Router rejected the key.',
+  'tenrouter.usage.error.unavailable': 'Could not reach 10r.sokolov.io.',
 };
 
 export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
@@ -138,4 +159,25 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
   'tenrouter.onboarding.step2.title': 'Вставьте ключ сюда',
   'tenrouter.onboarding.openFailed':
     'Не удалось открыть браузер. Перейдите на https://10r.sokolov.io вручную.',
+  'tenrouter.usage.title': 'Лимиты и расход',
+  'tenrouter.usage.refresh': 'Обновить',
+  'tenrouter.usage.loading': 'Загрузка…',
+  'tenrouter.usage.summary': (v) =>
+    `Ключ «${v?.key ?? ''}» · сегодня $${v?.usd ?? '0.00'} · запросов: ${v?.requests ?? 0}`,
+  'tenrouter.usage.platform.claude': 'Claude',
+  'tenrouter.usage.platform.openai': 'OpenAI (GPT)',
+  'tenrouter.usage.platform.glm': 'GLM',
+  'tenrouter.usage.tokens': (v) =>
+    `Токены: ${v?.spent ?? 0} из ${v?.limit ?? 0}`,
+  'tenrouter.usage.window': '5-часовое окно',
+  'tenrouter.usage.resetsIn': (v) =>
+    Number(v?.hours) > 0
+      ? `Сброс через ${v?.hours} ч ${v?.minutes} мин`
+      : `Сброс через ${v?.minutes} мин`,
+  'tenrouter.usage.noWindow': 'Провайдер пока не сообщил лимиты.',
+  'tenrouter.usage.notUsedToday': 'Сегодня не использовался.',
+  'tenrouter.usage.error.notConfigured':
+    'Подключите ключ 10Router, чтобы видеть лимиты.',
+  'tenrouter.usage.error.invalid': '10Router отклонил ключ.',
+  'tenrouter.usage.error.unavailable': 'Не удалось связаться с 10r.sokolov.io.',
 };

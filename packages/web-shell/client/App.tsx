@@ -673,6 +673,7 @@ import {
   DesktopUpdateSection,
 } from './tenrouter/DesktopUpdate';
 import { TenrouterOnboarding } from './tenrouter/TenrouterOnboarding';
+import { TenrouterUsageControl } from './tenrouter/TenrouterUsage';
 import {
   formatAskUserQuestions,
   isAskUserPermission,
@@ -28918,6 +28919,15 @@ export function App({
                   aria-hidden="true"
                 />
                 <WebShellSidebar
+                  railUsageControl={
+                    needsTenrouterKey
+                      ? undefined
+                      : (triggerClassName) => (
+                          <TenrouterUsageControl
+                            triggerClassName={triggerClassName}
+                          />
+                        )
+                  }
                   creations={creations}
                   sessionHeader={
                     <RestartRecoveryPanel
