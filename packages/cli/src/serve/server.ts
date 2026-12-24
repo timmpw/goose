@@ -171,6 +171,7 @@ import type { PrRepairModelRouter } from './server/pr-repair-model-router.js';
 import { createHealthRoutes } from './routes/health.js';
 import { registerWorkspaceAuthRoutes } from './routes/workspace-auth.js';
 import { registerTenrouterUsageRoutes } from './routes/tenrouter-usage.js';
+import { registerTenrouterMarketplaceRoutes } from './routes/tenrouter-marketplace.js';
 import { TENROUTER_ENV_KEY } from '@qwen-code/qwen-code-core/providers/tenrouter.js';
 import type { WorkspaceFileSystemFactory } from './fs/index.js';
 import {
@@ -3689,15 +3690,36 @@ export function createServeApp(
       syncModelProvidersRuntime('POST /workspace/auth/provider'),
     captureGenerationAssertion: capturePrimaryGenerationAssertion,
   });
-  registerTenrouterUsageRoutes(app, {
-    readApiKey: () => {
-      try {
-        const stored = loadLiveSettings().env?.[TENROUTER_ENV_KEY];
-        if (typeof stored === 'string' && stored.trim()) return stored;
-      } catch {
-        // Unreadable settings: fall back to the daemon's environment.
-      }
-      return process.env[TENROUTER_ENV_KEY];
+  const readTenrouterApiKey = () => {
+    try {
+      const stored = loadLiveSettings().env?.[TENROUTER_ENV_KEY];
+      if (typeof stored === 'string' && stored.trim()) return stored;
+    } catch {
+      // Unreadable settings: fall back to the daemon's environment.
+    }
+    return process.env[TENROUTER_ENV_KEY];
+  };
+  registerTenrouterUsageRoutes(app, { readApiKey: readTenrouterApiKey });
+  registerTenrouterMarketplaceRoutes(app, {
+    readApiKey: readTenrouterApiKey,
+    mutate,
+    parseAgentMarkdown: async (markdown) => {
+      const { createDaemonSubagentManager } = await import(
+        './workspace-agents.js'
+      );
+      const config = createDaemonSubagentManager(
+        primaryBoundWorkspace,
+      ).parseSubagentContent(markdown, 'marketplace-agent.md', 'user');
+      return {
+        name: config.name,
+        description: config.description,
+        systemPrompt: config.systemPrompt,
+        ...(config.tools ? { tools: config.tools } : {}),
+        ...(config.disallowedTools
+          ? { disallowedTools: config.disallowedTools }
+          : {}),
+        ...(config.color ? { color: config.color } : {}),
+      };
     },
   });
 
