@@ -9,7 +9,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -91,7 +90,6 @@ export interface SidebarRailHome {
   badge?: ReactNode;
   triggerRef: Ref<HTMLButtonElement>;
   onClick: () => void;
-  onPointerEnter: (event: ReactPointerEvent<HTMLButtonElement>) => void;
 }
 
 export interface SidebarRailProps {
@@ -531,7 +529,6 @@ export function SidebarRail({
             onClick={home.onClick}
             data-web-shell-home-trigger
             ref={home.triggerRef}
-            onPointerEnter={home.onPointerEnter}
           >
             <span className={styles.navIcon}>
               <HouseIcon size={16} strokeWidth={1.2} />

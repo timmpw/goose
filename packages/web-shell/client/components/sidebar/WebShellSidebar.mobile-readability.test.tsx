@@ -790,37 +790,6 @@ describe('WebShellSidebar mobile readability and narrow layout', () => {
   // / 36px slot sizing stops matching the DOM it contains. Each arm mounts
   // fresh: the touch media state is read once on mount, so re-rendering the same
   // root would keep the previous arm's answer.
-  it.each([
-    ['coarse', true],
-    ['fine', false],
-  ] as const)(
-    'carries the action-sheet attribute into the rail Home preview on a %s pointer',
-    async (_label, coarse) => {
-      setTouchMedia(coarse);
-      active.sessions = [
-        makeSession('alpha', { displayName: 'Alpha session' }),
-      ];
-      active.data = active.sessions;
-      renderSidebar({ collapsed: true, layout: 'rail', containerWidth: 1280 });
-      await flushSidebar();
-      expect(
-        container.querySelector('aside')!.hasAttribute('data-action-sheet'),
-      ).toBe(coarse);
-
-      const home = container.querySelector<HTMLButtonElement>(
-        '[data-web-shell-home-trigger]',
-      );
-      expect(home).not.toBeNull();
-      const hover = new PointerEvent('pointerover', { bubbles: true });
-      Object.defineProperty(hover, 'pointerType', { value: 'mouse' });
-      act(() => home!.dispatchEvent(hover));
-      await flushSidebar();
-      const preview = document.querySelector('[data-web-shell-home-popover]');
-      expect(preview).not.toBeNull();
-      expect(preview!.querySelector('[class*="sessionRow"]')).not.toBeNull();
-      expect(preview!.hasAttribute('data-action-sheet')).toBe(coarse);
-    },
-  );
 
   it('promotes Live in the phone navigation sheet only when realtime voice is enabled in capabilities', async () => {
     const navLabels = () => {

@@ -10162,12 +10162,6 @@ export function WebShellSidebar({
               badge: statusBadge,
               triggerRef: homeTriggerRef,
               onClick: () => openNavigation(onOpenHome, true),
-              onPointerEnter: (event) => {
-                if (event.pointerType === 'mouse' && homePreviewAvailable) {
-                  setMoreOpen(false);
-                  setHomePreviewOpen(true);
-                }
-              },
             }}
             healthStrips={renderHealthStrips(true)}
             overloadInRail={overloadInRail}

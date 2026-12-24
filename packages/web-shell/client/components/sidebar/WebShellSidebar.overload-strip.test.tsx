@@ -521,37 +521,6 @@ describe('WebShellSidebar overload strip', () => {
     expect(element!.textContent).toBe('');
   });
 
-  it('keeps exactly one warning when the home preview opens', async () => {
-    renderSidebar({
-      collapsed: true,
-      layout: 'rail',
-      overloadPaused: true,
-    });
-    await flushSidebar();
-    const home = container.querySelector<HTMLButtonElement>(
-      '[data-web-shell-home-trigger]',
-    );
-    expect(home).not.toBeNull();
-    const pointer = new MouseEvent('pointerover', {
-      bubbles: true,
-      composed: true,
-    });
-    Object.defineProperty(pointer, 'pointerType', { value: 'mouse' });
-    act(() => {
-      home!.dispatchEvent(pointer);
-    });
-    await flushSidebar();
-
-    expect(
-      document.querySelectorAll('[data-web-shell-overload-strip]'),
-    ).toHaveLength(1);
-    expect(
-      document.querySelector(
-        '[data-web-shell-home-popover] [data-web-shell-overload-strip]',
-      ),
-    ).not.toBeNull();
-  });
-
   it('keeps the rail warning when selection mode carries into a non-home page', async () => {
     renderSidebar({
       collapsed: false,
