@@ -425,11 +425,20 @@ export function StandaloneApp({
                       enabled: true,
                       // Live Voice is removed in 10Router.
                       showLive: false,
+                      // No channels in 10Router yet, so no Tasks/Channels
+                      // switch above the session list.
+                      showSessionSourceSwitch: false,
                       // Built from the sidebar's own defaults so a new entry
                       // (e.g. Agents) cannot silently drop out of the standalone
-                      // shell.
+                      // shell. 10Router hides the event inbox, channels and PR
+                      // watches for now; their pages still open from commands.
                       primaryNav: {
-                        items: DEFAULT_PRIMARY_NAV_ITEMS,
+                        items: DEFAULT_PRIMARY_NAV_ITEMS.filter(
+                          (item) =>
+                            item !== 'eventInbox' &&
+                            item !== 'channels' &&
+                            item !== 'prWatches',
+                        ),
                       },
                       footer: {
                         items: defaultFooterItems,
