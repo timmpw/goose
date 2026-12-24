@@ -16,6 +16,8 @@
     "allow-open-download-page",
     "allow-open-logs",
     "allow-reset-conversations-dir",
-    "allow-restart-runtime"
+    "allow-restart-runtime",
+    "allow-update-state",
+    "allow-check-updates-now"
   ]
 }

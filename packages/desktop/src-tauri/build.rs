@@ -14,6 +14,8 @@ const COMMANDS: &[&str] = &[
     "reset_conversations_dir",
     "restart_runtime",
     "set_web_preview_origin",
+    "update_state",
+    "check_updates_now",
 ];
 
 fn main() {

@@ -212,8 +212,9 @@ async function initialize() {
         showFailure(String(payload), 'generic');
       }
     }),
-    listen('update-available', ({ payload }) => {
-      updateVersion = String(payload);
+    listen('desktop-update-status', ({ payload }) => {
+      if (payload?.status?.state !== 'ready') return;
+      updateVersion = String(payload.status.version);
       update.hidden = download.hidden === false;
       update.textContent = `Install ${updateVersion}`;
     }),

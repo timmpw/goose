@@ -669,6 +669,10 @@ import { useVoiceModelPicker } from './settings/use-voice-model-picker';
 import { WorkspaceDirectoriesSection } from './components/workspaces/WorkspaceDirectoriesSection';
 import { DesktopConversationsSection } from './components/desktop/DesktopConversationsSection';
 import {
+  DesktopUpdateBanner,
+  DesktopUpdateSection,
+} from './tenrouter/DesktopUpdate';
+import {
   formatAskUserQuestions,
   isAskUserPermission,
 } from './utils/askUserPermission';
@@ -27914,7 +27918,12 @@ export function App({
               ) : undefined
             }
             desktopConversationsSection={
-              isDesktopShell() ? <DesktopConversationsSection /> : undefined
+              isDesktopShell() ? (
+                <>
+                  <DesktopUpdateSection />
+                  <DesktopConversationsSection />
+                </>
+              ) : undefined
             }
             modelPreferencesWorkspaceCwd={modelPreferencesWorkspaceCwd}
             modelManagementSectionProps={
@@ -28828,6 +28837,8 @@ export function App({
               </div>
             </DialogShell>
           )}
+
+          {isDesktopShell() && <DesktopUpdateBanner />}
 
           {portalRoot
             ? createPortal(

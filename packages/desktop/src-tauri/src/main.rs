@@ -2,6 +2,7 @@
 
 mod desktop_state;
 mod runtime;
+mod updater;
 
 use command_group::GroupChild;
 use desktop_state::{default_window_size, restore_window, zoom_after, SettingsStore, DEFAULT_ZOOM};
@@ -17,10 +18,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent, WebviewWindowBuilder};
 use tauri::{
-    AppHandle, Emitter, Listener, Manager, RunEvent, State, WebviewUrl, WebviewWindow,
-    WindowEvent,
+    AppHandle, Emitter, Listener, Manager, RunEvent, State, WebviewUrl, WebviewWindow, WindowEvent,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_updater::{Update, UpdaterExt};
 use url::Url;
 
@@ -39,7 +39,7 @@ static FULLSCREEN_HIDE_GENERATION: AtomicU64 = AtomicU64::new(0);
 const DEFAULT_WORKSPACE_DIRECTORY: &str = "10Router";
 const DESKTOP_DOWNLOAD_URL: &str =
     "https://github.com/timmpw/goose/releases/tag/10router-desktop-latest";
-const UPDATE_CHECK_TIMEOUT: Duration = Duration::from_secs(3);
+const UPDATE_CHECK_TIMEOUT: Duration = Duration::from_secs(15);
 const UPDATE_FEED_URLS: [&str; 1] = [
     "https://github.com/timmpw/goose/releases/download/10router-desktop-latest/desktop-latest.json",
 ];
@@ -215,6 +215,8 @@ fn main() {
             restart_runtime,
             set_web_preview_origin,
             install_update,
+            update_state,
+            check_updates_now,
         ])
         .setup(setup_app);
 
@@ -277,6 +279,7 @@ fn main() {
         RunEvent::Exit | RunEvent::ExitRequested { .. } => {
             save_window_state(app_handle);
             stop_runtime(app_handle);
+            updater::install_on_quit(app_handle);
         }
         #[cfg(target_os = "macos")]
         RunEvent::Reopen {
@@ -331,51 +334,48 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     });
     let (width, height) = default_window_size();
 
-    let window_builder = WebviewWindowBuilder::new(
-        &handle,
-        "main",
-        WebviewUrl::App("index.html".into()),
-    )
-        .title("10Router")
-        .inner_size(width, height)
-        .min_inner_size(900.0, 600.0)
-        // The native handler swallows OS file drops before the page sees them;
-        // Web Shell owns drag-and-drop through HTML5 events.
-        .disable_drag_drop_handler()
-        .initialization_script(ZOOM_HOTKEY_SCRIPT)
-        .on_page_load(|webview, payload| {
-            // Re-apply on every document: the bootstrap page and the
-            // daemon-served Web Shell are separate loads of the same webview.
-            if !matches!(payload.event(), PageLoadEvent::Finished) {
-                return;
-            }
-            if let Some(state) = webview.try_state::<ApplicationState>() {
-                let _ = webview.set_zoom(state.settings.zoom().unwrap_or(DEFAULT_ZOOM));
-            }
-        })
-        .on_navigation(move |url| {
-            is_allowed_navigation(url, &navigation_origin, &navigation_preview_origins)
-        })
-        .on_new_window(|url, _features| {
-            if is_safe_external_url(&url) {
-                let _ = open::that_detached(url.as_str());
-            }
-            NewWindowResponse::Deny
-        })
-        .on_download(|webview, event| match event {
-            DownloadEvent::Requested { url, .. } => webview
-                .url()
-                .ok()
-                .and_then(|current| origin_of(&current).ok())
-                .is_some_and(|current_origin| {
-                    url.scheme() == "blob"
-                        && lock(&webview.app_handle().state::<ApplicationState>().origin)
-                            .as_ref()
-                            .is_some_and(|runtime_origin| current_origin == *runtime_origin)
-                }),
-            DownloadEvent::Finished { .. } => true,
-            _ => false,
-        });
+    let window_builder =
+        WebviewWindowBuilder::new(&handle, "main", WebviewUrl::App("index.html".into()))
+            .title("10Router")
+            .inner_size(width, height)
+            .min_inner_size(900.0, 600.0)
+            // The native handler swallows OS file drops before the page sees them;
+            // Web Shell owns drag-and-drop through HTML5 events.
+            .disable_drag_drop_handler()
+            .initialization_script(ZOOM_HOTKEY_SCRIPT)
+            .on_page_load(|webview, payload| {
+                // Re-apply on every document: the bootstrap page and the
+                // daemon-served Web Shell are separate loads of the same webview.
+                if !matches!(payload.event(), PageLoadEvent::Finished) {
+                    return;
+                }
+                if let Some(state) = webview.try_state::<ApplicationState>() {
+                    let _ = webview.set_zoom(state.settings.zoom().unwrap_or(DEFAULT_ZOOM));
+                }
+            })
+            .on_navigation(move |url| {
+                is_allowed_navigation(url, &navigation_origin, &navigation_preview_origins)
+            })
+            .on_new_window(|url, _features| {
+                if is_safe_external_url(&url) {
+                    let _ = open::that_detached(url.as_str());
+                }
+                NewWindowResponse::Deny
+            })
+            .on_download(|webview, event| match event {
+                DownloadEvent::Requested { url, .. } => webview
+                    .url()
+                    .ok()
+                    .and_then(|current| origin_of(&current).ok())
+                    .is_some_and(|current_origin| {
+                        url.scheme() == "blob"
+                            && lock(&webview.app_handle().state::<ApplicationState>().origin)
+                                .as_ref()
+                                .is_some_and(|runtime_origin| current_origin == *runtime_origin)
+                    }),
+                DownloadEvent::Finished { .. } => true,
+                _ => false,
+            });
     #[cfg(target_os = "macos")]
     let window_builder = window_builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
@@ -416,7 +416,10 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             let _ = handle.emit("runtime-failed", failure);
         }
     }
-    check_updates_silently(handle.clone());
+    handle.manage(updater::UpdateManager::default());
+    if !cfg!(debug_assertions) && !updates_disabled() {
+        updater::spawn_background_checks(handle.clone());
+    }
     spawn_window_state_flusher(handle);
     Ok(())
 }
@@ -631,10 +634,7 @@ fn open_download_page(webview: WebviewWindow) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn open_logs(
-    webview: WebviewWindow,
-    state: State<'_, ApplicationState>,
-) -> Result<(), String> {
+fn open_logs(webview: WebviewWindow, state: State<'_, ApplicationState>) -> Result<(), String> {
     require_bootstrap_origin(&webview)?;
     if let Some(parent) = state.log_path.parent() {
         fs::create_dir_all(parent)
@@ -650,38 +650,24 @@ fn open_logs(
 
 #[tauri::command]
 async fn install_update(webview: WebviewWindow, app: AppHandle) -> Result<(), String> {
-    require_bootstrap_origin(&webview)?;
-    let update = check_for_update(&app)
-        .await?
-        .ok_or_else(|| "No desktop update is available.".to_string())?;
-    let version = update.version.clone();
-    let confirmed = tauri::async_runtime::spawn_blocking({
-        let app = app.clone();
-        move || {
-            app.dialog()
-                .message(format!(
-                    "Install 10Router {version} and restart now?"
-                ))
-                .title("10Router update")
-                .kind(MessageDialogKind::Info)
-                .buttons(MessageDialogButtons::OkCancelCustom(
-                    "Install and restart".to_string(),
-                    "Cancel".to_string(),
-                ))
-                .blocking_show()
-        }
-    })
-    .await
-    .map_err(|error| format!("Failed to show update confirmation: {error}"))?;
-    if !confirmed {
-        return Ok(());
-    }
-    update
-        .download_and_install(|_, _| {}, || {})
-        .await
-        .map_err(|error| format!("Failed to install update: {error}"))?;
-    app.request_restart();
-    Ok(())
+    require_desktop_origin(&webview)?;
+    updater::install_now(&app).await
+}
+
+#[tauri::command]
+fn update_state(webview: WebviewWindow, app: AppHandle) -> Result<updater::UpdateSnapshot, String> {
+    require_desktop_origin(&webview)?;
+    Ok(app.state::<updater::UpdateManager>().snapshot(&app))
+}
+
+#[tauri::command]
+async fn check_updates_now(
+    webview: WebviewWindow,
+    app: AppHandle,
+) -> Result<updater::UpdateSnapshot, String> {
+    require_desktop_origin(&webview)?;
+    updater::run_cycle(&app).await;
+    Ok(app.state::<updater::UpdateManager>().snapshot(&app))
 }
 
 fn start_runtime_async(app: AppHandle, workspace: PathBuf, create_if_missing: bool) {
@@ -887,10 +873,7 @@ fn default_workspace(app: &AppHandle) -> Result<(PathBuf, bool), String> {
         .path()
         .home_dir()
         .map_err(|error| format!("Failed to resolve the home directory: {error}"))?;
-    Ok((
-        default_workspace_path(&home, override_dir.as_deref()),
-        true,
-    ))
+    Ok((default_workspace_path(&home, override_dir.as_deref()), true))
 }
 
 // An empty override is treated as unset so the ~/Documents/10Router default wins,
@@ -1061,8 +1044,7 @@ fn is_loopback_preview_host(host: &str) -> bool {
 }
 
 fn preview_origin_of(raw: &str, runtime_origin: &Url) -> Result<Url, String> {
-    let parsed =
-        Url::parse(raw.trim()).map_err(|error| format!("Invalid preview URL: {error}"))?;
+    let parsed = Url::parse(raw.trim()).map_err(|error| format!("Invalid preview URL: {error}"))?;
     if !matches!(parsed.scheme(), "http" | "https")
         || !parsed.username().is_empty()
         || parsed.password().is_some()
@@ -1142,58 +1124,6 @@ fn updates_disabled() -> bool {
 
 fn updates_disabled_value(value: Option<&OsStr>) -> bool {
     value == Some(OsStr::new("1"))
-}
-
-fn check_updates_silently(app: AppHandle) {
-    if cfg!(debug_assertions) || updates_disabled() {
-        return;
-    }
-    tauri::async_runtime::spawn(async move {
-        let Ok(Some(update)) = check_for_update(&app).await else {
-            return;
-        };
-        let _ = app.emit("update-available", update.version.clone());
-        let version = update.version.clone();
-        let confirmed = tauri::async_runtime::spawn_blocking({
-            let app = app.clone();
-            let version = version.clone();
-            move || {
-                app.dialog()
-                    .message(format!(
-                        "10Router {version} is available. Install and restart now?"
-                    ))
-                    .title("10Router update")
-                    .kind(MessageDialogKind::Info)
-                    .buttons(MessageDialogButtons::OkCancelCustom(
-                        "Install and restart".to_string(),
-                        "Later".to_string(),
-                    ))
-                    .blocking_show()
-            }
-        })
-        .await;
-        if !matches!(confirmed, Ok(true)) {
-            return;
-        }
-        if let Err(error) = update.download_and_install(|_, _| {}, || {}).await {
-            let _ = tauri::async_runtime::spawn_blocking({
-                let app = app.clone();
-                let version = version.clone();
-                move || {
-                    app.dialog()
-                        .message(format!(
-                            "10Router {version} could not be installed.\n\n{error}\n\nSave your work before quitting. Reinstall 10Router if it does not reopen."
-                        ))
-                        .title("10Router update failed")
-                        .kind(MessageDialogKind::Error)
-                        .blocking_show()
-                }
-            })
-            .await;
-            return;
-        }
-        app.request_restart();
-    });
 }
 
 fn configured_updater_endpoints(app: &AppHandle) -> Option<Vec<String>> {
@@ -1338,8 +1268,8 @@ mod tests {
         default_workspace_path, ensure_workspace_dir, is_allowed_navigation, is_bootstrap_url,
         is_rosetta_sysctl_output, is_safe_external_url, is_same_origin, origin_of,
         preview_origin_of, resolve_update_endpoints, update_web_preview_origin,
-        updates_disabled_value, BootstrapState, ErrorKind,
-        RuntimeFailure, BOOTSTRAP_URL, DESKTOP_DOWNLOAD_URL, UPDATE_FEED_URLS,
+        updates_disabled_value, BootstrapState, ErrorKind, RuntimeFailure, BOOTSTRAP_URL,
+        DESKTOP_DOWNLOAD_URL, UPDATE_FEED_URLS,
     };
     #[cfg(target_os = "macos")]
     use super::{
@@ -1416,9 +1346,7 @@ mod tests {
     #[test]
     fn updater_uses_configured_endpoints_over_the_default_feeds() {
         assert_eq!(
-            resolve_update_endpoints(Some(vec![
-                "https://brand.example/feed.json".to_string()
-            ])),
+            resolve_update_endpoints(Some(vec!["https://brand.example/feed.json".to_string()])),
             vec!["https://brand.example/feed.json".to_string()]
         );
     }
@@ -1454,7 +1382,10 @@ mod tests {
 
     #[test]
     fn updater_ignores_absent_or_blank_configured_target() {
-        assert_eq!(configured_updater_target_from_plugins(&HashMap::new()), None);
+        assert_eq!(
+            configured_updater_target_from_plugins(&HashMap::new()),
+            None
+        );
 
         let mut blank = HashMap::new();
         blank.insert("qwenDesktop".to_string(), json!({ "updaterTarget": "   " }));
@@ -1685,9 +1616,7 @@ mod tests {
 
     #[test]
     fn allows_only_the_recorded_origin_once_it_is_set() {
-        let origin = Mutex::new(Some(
-            Url::parse("http://127.0.0.1:49152/").expect("origin"),
-        ));
+        let origin = Mutex::new(Some(Url::parse("http://127.0.0.1:49152/").expect("origin")));
         let preview_origins = Mutex::new(HashMap::new());
         assert!(is_allowed_navigation(
             &Url::parse("http://127.0.0.1:49152/session/123").expect("same origin"),
@@ -1708,9 +1637,7 @@ mod tests {
 
     #[test]
     fn allows_bootstrap_even_after_origin_is_set() {
-        let origin = Mutex::new(Some(
-            Url::parse("http://127.0.0.1:49152/").expect("origin"),
-        ));
+        let origin = Mutex::new(Some(Url::parse("http://127.0.0.1:49152/").expect("origin")));
         let preview_origins = Mutex::new(HashMap::new());
         assert!(is_allowed_navigation(
             &Url::parse(BOOTSTRAP_URL).expect("bootstrap"),
@@ -1898,7 +1825,10 @@ mod tests {
         let url = Url::parse(DESKTOP_DOWNLOAD_URL).expect("download URL");
         assert_eq!(url.scheme(), "https");
         assert_eq!(url.host_str(), Some("github.com"));
-        assert_eq!(url.path(), "/timmpw/goose/releases/tag/10router-desktop-latest");
+        assert_eq!(
+            url.path(),
+            "/timmpw/goose/releases/tag/10router-desktop-latest"
+        );
         assert!(is_safe_external_url(&url));
     }
 

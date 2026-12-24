@@ -42,6 +42,26 @@ export const TENROUTER_MESSAGES_EN: Record<string, MessageEntry> = {
   'tenrouter.history.deleteFailed': 'Could not delete the conversation.',
   'tenrouter.history.count': (v) => plural(v?.count, 'conversation'),
   'tenrouter.history.openOverview': 'Open session overview',
+  'tenrouter.update.readyTitle': (v) =>
+    `10Router ${v?.version ?? ''} is ready to install`,
+  'tenrouter.update.readyHint':
+    'Restart now, or it installs when you quit 10Router.',
+  'tenrouter.update.restart': 'Restart and update',
+  'tenrouter.update.later': 'Later',
+  'tenrouter.update.sectionTitle': 'Updates',
+  'tenrouter.update.currentVersion': (v) => `Version ${v?.version ?? ''}`,
+  'tenrouter.update.checkNow': 'Check for updates',
+  'tenrouter.update.status.idle':
+    'Updates are checked automatically every few hours.',
+  'tenrouter.update.status.checking': 'Checking for updates…',
+  'tenrouter.update.status.upToDate': '10Router is up to date.',
+  'tenrouter.update.status.downloading': (v) =>
+    `Downloading ${v?.version ?? ''}…`,
+  'tenrouter.update.status.downloadingPercent': (v) =>
+    `Downloading ${v?.version ?? ''}: ${v?.percent ?? 0}%`,
+  'tenrouter.update.status.installing': (v) =>
+    `Installing ${v?.version ?? ''}…`,
+  'tenrouter.update.status.error': (v) => `Update failed: ${v?.message ?? ''}`,
 };
 
 export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
@@ -77,4 +97,25 @@ export const TENROUTER_MESSAGES_RU: Record<string, MessageEntry> = {
   'tenrouter.history.count': (v) =>
     `${v?.count ?? 0} ${ruPlural(v?.count, 'разговор', 'разговора', 'разговоров')}`,
   'tenrouter.history.openOverview': 'Открыть обзор сессий',
+  'tenrouter.update.readyTitle': (v) =>
+    `10Router ${v?.version ?? ''} готов к установке`,
+  'tenrouter.update.readyHint':
+    'Перезапустите сейчас или обновление установится при выходе из 10Router.',
+  'tenrouter.update.restart': 'Перезапустить и обновить',
+  'tenrouter.update.later': 'Позже',
+  'tenrouter.update.sectionTitle': 'Обновления',
+  'tenrouter.update.currentVersion': (v) => `Версия ${v?.version ?? ''}`,
+  'tenrouter.update.checkNow': 'Проверить обновления',
+  'tenrouter.update.status.idle':
+    'Обновления проверяются автоматически раз в несколько часов.',
+  'tenrouter.update.status.checking': 'Проверяем обновления…',
+  'tenrouter.update.status.upToDate': 'Установлена последняя версия.',
+  'tenrouter.update.status.downloading': (v) =>
+    `Скачиваем ${v?.version ?? ''}…`,
+  'tenrouter.update.status.downloadingPercent': (v) =>
+    `Скачиваем ${v?.version ?? ''}: ${v?.percent ?? 0}%`,
+  'tenrouter.update.status.installing': (v) =>
+    `Устанавливаем ${v?.version ?? ''}…`,
+  'tenrouter.update.status.error': (v) =>
+    `Не удалось обновить: ${v?.message ?? ''}`,
 };
