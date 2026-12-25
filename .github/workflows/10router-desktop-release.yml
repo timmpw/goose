@@ -67,12 +67,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Hosted arm64 macOS runners repeatedly went unassigned, so the
+          # arm64 build cross-compiles on Intel. An Intel host cannot execute
+          # arm64 binaries, so this leg skips the smoke runs; signing,
+          # notarization and the stapler check still apply.
           - name: 'macOS arm64'
-            os: 'macos-latest'
+            os: 'macos-15-intel'
             artifact_suffix: 'macos-arm64'
             arch: 'arm64'
             rust_target: 'aarch64-apple-darwin'
             tauri_args: '--target aarch64-apple-darwin --bundles app,dmg'
+            skip_smoke: true
           - name: 'macOS x64'
             os: 'macos-15-intel'
             artifact_suffix: 'macos-x64'
@@ -242,6 +247,7 @@ jobs:
         run: 'node scripts/prepare-runtime.js --refresh-checksums'
 
       - name: 'Verify bundled runtime'
+        if: '${{ !matrix.skip_smoke }}'
         working-directory: 'packages/desktop'
         run: 'npm run smoke:runtime'
 
@@ -293,7 +299,7 @@ jobs:
         run: 'bash .github/scripts/notarize-macos-dmg.sh "packages/desktop/src-tauri/target/${{ matrix.rust_target }}/release/bundle/dmg"'
 
       - name: 'Smoke packaged application (macOS)'
-        if: "runner.os == 'macOS'"
+        if: "runner.os == 'macOS' && !matrix.skip_smoke"
         working-directory: 'packages/desktop'
         shell: 'bash'
         run: |
